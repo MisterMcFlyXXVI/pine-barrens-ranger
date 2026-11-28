@@ -19,6 +19,7 @@ import type { MapId } from '../data/mapgen';
 import { T } from '../data/tiles';
 import { pickCryptid, rollVariant, encounterChance, eligible } from './spawn';
 import { sfx } from '../audio/sfx';
+import { CRYPTID_BY_ID } from '../data/cryptids';
 
 export type SignKind = 'eyes' | 'rustle' | 'ripple' | 'tracks';
 export type Approach = 'quiet' | 'bumped';
@@ -41,6 +42,10 @@ export interface Sign {
   seed: number;
   /** Set out by a scene: stays until you deal with it, whatever the hour. */
   pinned?: boolean;
+  /** Steps taken close by without stopping: it warns you, then bolts. */
+  wary?: number;
+  /** The tutorial Jackalope: forgiving, never spooked by walking. */
+  guide?: boolean;
 }
 
 const WATERY = new Set<number>([T.WATER, T.SHALLOW, T.SPRING]);
@@ -69,6 +74,9 @@ export class Sightings {
     this.checkT -= dt;
     const recheck = this.checkT <= 0;
     if (recheck) this.checkT = 2;
+    // Standing still settles a wary clue (one warning step forgiven each second).
+    if (!game.player.moving) for (const s of this.signs) if (s.wary) s.wary = Math.max(0, s.wary - dt);
+    this.tutorial(game, dt);
     for (const s of this.signs) {
       if (!s.live) { s.fade -= dt; continue; }
       s.age += dt;
@@ -90,12 +98,35 @@ export class Sightings {
       }
     }
     if (game.quietToday() || this.cool > 0) return;
+    // The first clue on the trail is the tutorial one (see tutorial()).
+    if (!game.progress.flags.has('tut_clue_done') && m.id === 'PINE_TRAIL_AND_ORCHARD' && game.clock.phase() === 'day') return;
     this.spawnT -= dt;
     if (this.spawnT > 0) return;
     this.spawnT = SPAWN_MIN + Math.random() * SPAWN_JITTER;
     // A wisp night and Elias's binocular strap each let you keep track of one more.
     const cap = CAP + (game.wispNight === game.clock.day ? 1 : 0) + (game.keepsake('binocular_strap') ? 1 : 0);
     if (this.signs.filter((s) => s.live && !s.pinned).length < cap) this.trySpawn(game);
+  }
+
+  private tutT = 2;
+  /** The first clue is handed to you: a calm Jackalope in the grass near the cabin trail, by day. */
+  private tutorial(game: Game, dt: number): void {
+    const f = game.progress.flags;
+    if (f.has('tut_clue_done') || game.mode !== 'play' || game.overlays.length) return;
+    if (game.cur.id !== 'PINE_TRAIL_AND_ORCHARD' || game.clock.phase() !== 'day' || game.quietToday()) return;
+    if (this.signs.some((s) => s.live)) return;
+    this.tutT -= dt;
+    if (this.tutT > 0) return;
+    this.tutT = 25;
+    const p = game.player, m = game.cur, def = CRYPTID_BY_ID.jackalope;
+    for (let k = 0; k < 40; k++) {
+      const a = Math.random() * Math.PI * 2, r = 5 + Math.random() * 3;
+      const x = Math.round(p.tx + Math.cos(a) * r), y = Math.round(p.ty + Math.sin(a) * r);
+      if (!m.inBounds(x, y) || m.portalAt(x, y) || m.blocked(x, y, true) || m.ground(x, y) === T.PATH) continue;
+      this.signs.push({ x, y, kind: 'rustle', def, variant: 'normal', age: 0, ttl: 1e9, live: true, fade: 0, prints: [], seed: Math.random() * 100, pinned: true, guide: true });
+      game.toast('Something is rustling in the grass nearby. Walk up slowly (don\'t run), face it and press A to raise the camcorder.');
+      return;
+    }
   }
 
   /** A scene sets something out on purpose (eyes in the dark, waiting). */
@@ -188,7 +219,14 @@ export class Sightings {
         if (t === 'predator' || t === 'territorial') { if (d <= 2 && game.look.outfit !== 'wendigo_mantle') { this.engage(game, s, 'bumped'); return; } continue; }
         const chance = (t === 'skittish' ? 0.8 : t === 'spectral' ? 0.6 : 0.45) * cap;
         if (Math.random() < chance) this.spook(game, s);
-      } else if (!running && d <= 2 && t === 'skittish' && Math.random() < 0.1 * cap) this.spook(game, s);
+      } else if (!running && d <= 3 && t === 'skittish' && !s.guide) {
+        // Walking close: it warns you first (ears up, a rustle), and only bolts if you keep coming without a pause.
+        s.wary = (s.wary ?? 0) + 1;
+        if (s.wary === 2) {
+          game.particles.leaves(s.x * 16 + 8, s.y * 16 + 10); sfx.rustle();
+          game.toast(`The ${s.def.name} has noticed you. Stop and stand still, or ease in slowly.`);
+        } else if (s.wary > 4 + (cap < 1 ? 2 : 0)) this.spook(game, s);
+      }
     }
   }
 
@@ -197,13 +235,14 @@ export class Sightings {
     const px = s.x * 16 + 8, py = s.y * 16 + 10;
     if (s.kind === 'ripple') game.particles.splash(px, py); else game.particles.leaves(px, py);
     sfx.rustle();
-    game.toast('Whatever it was heard you coming, and slipped away. (Walk, don\'t run.)');
+    game.toast('It bolted. (Close in slowly and stop when it stirs: it settles if you stand still.)');
   }
 
   /** Raise the camcorder. */
   engage(game: Game, s: Sign, approach: Approach): void {
     this.signs = this.signs.filter((o) => o !== s);
     this.cool = 10;
+    game.progress.flags.add('tut_clue_done');
     game.startEncounter(s.def, s.variant, game.cur.ground(s.x, s.y) === T.SLOPE, false, approach);
   }
 

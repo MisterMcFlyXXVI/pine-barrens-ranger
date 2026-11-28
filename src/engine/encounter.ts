@@ -15,7 +15,7 @@ import { CryptidDef, STANCE_COUNTERS, Stance, Trait, Variant } from '../data/cry
 import { ITEMS, BAIT_KINDS } from '../data/items';
 import { cryptidFrame } from '../graphics/cryptidSprites';
 import { ICON } from '../graphics/sprites';
-import { drawText, drawTextRight, textWidth, wrapText } from '../graphics/font';
+import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
 import { panel, bar, inRect, Rect } from '../ui/panel';
 import { sfx } from '../audio/sfx';
@@ -34,7 +34,9 @@ export interface EncounterSetup {
   approach?: 'quiet' | 'bumped';
 }
 
-type Phase = 'alert' | 'wipeIn' | 'msg' | 'menu' | 'kitCat' | 'kitPick' | 'wipeOut';
+type Phase = 'alert' | 'wipeIn' | 'msg' | 'menu' | 'kitCat' | 'kitPick' | 'focus' | 'wipeOut';
+/** Shots before it loses interest (so dithering costs you). */
+const SHOT_LIMIT = 12;
 type Category = keyof Kit;
 type Outcome = 'logged' | 'bolted' | 'retreat' | 'fled' | 'forced';
 
@@ -92,6 +94,9 @@ export class Encounter implements Overlay {
   /** Clipped move descriptions in the Field Kit screens (tap to read all). */
   private mores: Array<More | null> = [];
   private flash = 0;
+  /** Flash Photo focus beat: sweeping marker (0..1) and whether the last lock was sharp. */
+  private focusPos = 0;
+  private focusSharp = true;
   private shake = 0;
   private outcome: Outcome | null = null;
   private rnd = Math.random;
@@ -205,6 +210,13 @@ export class Encounter implements Overlay {
     if (this.has('mistShield') && !this.gear('thermal_lens') && this.game.look.hat !== 'mothman_goggles') this.say('A shimmering mist shield surrounds it. Trust gains are halved.');
     if (this.has('timer4')) this.say('Its tail hook is slipping. You have 4 turns!');
     if (this.gear('parabolic_dish')) { this.stanceKnown = true; this.say(`Your Parabolic Dish reads its stance: ${this.stance}.`); }
+    // First time through: a quick field guide, once.
+    if (!this.game.progress.flags.has('tut_enc')) {
+      this.game.progress.flags.add('tut_enc');
+      this.say('FIELD GUIDE: Fill TRUST to 100% to log it. Don\'t let STARTLE hit 100% or it bolts. Every turn it gets a little jumpier, and you only have ' + SHOT_LIMIT + ' shots.');
+      this.say('FIELD GUIDE: BAIT is food it may love (the Dex notes favorites once you\'ve seen it eat). SIGNAL calms its mood (see STANCE). DOC records it. STEALTH steadies it.');
+      this.say('FIELD GUIDE: Try BAIT first: pick something from your bag in KIT. A Flash Photo needs high Trust, and you\'ll have to hold focus: press A when the marker is in the green.');
+    }
     this.nextMsg();
   }
 
@@ -322,6 +334,7 @@ export class Encounter implements Overlay {
     if (this.has('flashImmune')) { this.say('The flash passes right through it. Nothing on the film.'); return; }
     if (this.has('feedFirst') && !this.fedBait) { this.addStartle(40); this.say('The flash panics it! You should have offered food first.'); return; }
     if (this.has('flashLove')) { this.addTrust(25); this.obs.photo = true; this.say(`The ${n} basks in the flash! GOLD PHOTO captured!`); return; }
+    if (!this.focusSharp) { this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
     const camLv = this.game.progress.tools.camera;
     const need = [75, 65, 55][camLv] ?? 75;
     if (chronos || this.trust >= need) {
@@ -389,7 +402,7 @@ export class Encounter implements Overlay {
       this.outcome = 'fled';
       return;
     }
-    if (this.turn >= 25) {
+    if (this.turn >= SHOT_LIMIT) {
       this.say(`The ${n} loses interest and wanders off into the trees.`);
       this.outcome = 'fled';
       return;
@@ -544,12 +557,27 @@ export class Encounter implements Overlay {
             this.game.kit.bait = alts[0];
           }
           if (cat === 'signal' && !availableSignals(this.game).includes(id)) this.game.kit.signal = 'dim_lantern';
+          if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.gear('chronos_shutter') && !this.has('flashImmune')) {
+            this.phase = 'focus'; this.focusPos = 0; this.t = 0; return;
+          }
+          this.focusSharp = true;
           this.doMove(cat, this.game.kit[cat]);
         } else if (pick === 4) { this.phase = 'kitCat'; this.kitCat = 0; }
         else {
           this.say('You back away slowly and slip out of sight.');
           this.outcome = 'retreat';
           this.nextMsg();
+        }
+        return;
+      }
+      case 'focus': {
+        this.focusPos = (this.t * 0.9) % 2;
+        const x = this.focusPos > 1 ? 2 - this.focusPos : this.focusPos;
+        if (inp.pressed('b')) { this.phase = 'menu'; sfx.cancel(); return; }
+        if (inp.pressed('a') || inp.taps.length) {
+          const half = 0.07 + this.trust * 0.0016;
+          this.focusSharp = Math.abs(x - 0.5) <= half;
+          this.doMove('document', 'flash_photo');
         }
         return;
       }
@@ -755,6 +783,15 @@ export class Encounter implements Overlay {
         g.fillStyle = hex(P.LANTERN);
         g.fillRect(W - 12, boxY + L.boxH - 8, 5, 1); g.fillRect(W - 11, boxY + L.boxH - 7, 3, 1); g.fillRect(W - 10, boxY + L.boxH - 6, 1, 1);
       }
+    } else if (this.phase === 'focus') {
+      const bw = W - 40, bx = 20, byF = boxY + Math.floor(L.boxH / 2) - 2;
+      drawTextCentered(g, 'HOLD FOCUS: PRESS A IN THE GREEN   (B: BACK)', W / 2, boxY + 6, P.LANTERN);
+      g.fillStyle = hex(P.VOID); g.fillRect(bx - 1, byF - 1, bw + 2, 9);
+      g.fillStyle = hex(P.SHADOW); g.fillRect(bx, byF, bw, 7);
+      const half = 0.07 + this.trust * 0.0016;
+      g.fillStyle = hex(P.FERN); g.fillRect(Math.round(bx + bw * (0.5 - half)), byF, Math.round(bw * half * 2), 7);
+      const mx = this.focusPos > 1 ? 2 - this.focusPos : this.focusPos;
+      g.fillStyle = hex(P.LANTERN); g.fillRect(Math.round(bx + bw * mx) - 1, byF - 2, 3, 11);
     } else if (this.phase === 'menu' || this.phase === 'kitCat' || this.phase === 'kitPick') {
       const labels = [...CATS.map((c) => this.cellLabel(c)), ['', 'KIT'], ['', 'RUN']];
       L.cells.forEach((r, i) => {
@@ -867,7 +904,7 @@ export class Encounter implements Overlay {
     const bars = Math.ceil(frac * 4);
     g.fillStyle = hex(frac < 0.25 ? P.RED : P.FOG);
     for (let i = 0; i < bars; i++) g.fillRect(bxB + 2 + i * 3.5, byB + 2, 2, 3);
-    drawTextRight(g, `SHOT ${this.turn + 1}`, bxB - 3, byB + 1, P.FOG, P.VOID);
+    drawTextRight(g, `SHOT ${Math.min(SHOT_LIMIT, this.turn + 1)}/${SHOT_LIMIT}`, bxB - 3, byB + 1, P.FOG, P.VOID);
     // Focus reticle on the subject; it tightens (zooms) as Trust grows.
     const zoom = 1 + this.shownTrust / 100;
     // The cryptid is drawn 24*s square from (cx - 12s, cy - 22s): centre the reticle on it.
