@@ -386,9 +386,9 @@ function porchLamp(p: Pen, x: number, y: number, night: boolean): void {
   if (night && litNow) litNow.push(['lamp', x + 2, y + 3]);
 }
 
-function diner(night: boolean): Canv {
+function diner(night: boolean, wear = 0.6): Canv {
   const W = 128, H = 112;
-  const { c, p } = facade(W, H, 44, P.FOG, P.MIST, P.RED, P.CRAN, 1300, 0.6);
+  const { c, p } = facade(W, H, 44, P.FOG, P.MIST, P.RED, P.CRAN, 1300, wear);
   chimneyStack(p, 104, 4, 22);
   p.rect(2, 72, W - 4, 4, P.RED); p.rect(2, 80, W - 4, 2, P.RED);
   const neon = glow(night, 'sign');
@@ -411,9 +411,9 @@ function diner(night: boolean): Canv {
   return outline(c);
 }
 
-function store(night: boolean): Canv {
+function store(night: boolean, wear = 0.8): Canv {
   const W = 128, H = 112;
-  const { c, p } = facade(W, H, 44, P.AMBER, P.RUST, P.FOREST, P.PINE, 1310, 0.8);
+  const { c, p } = facade(W, H, 44, P.AMBER, P.RUST, P.FOREST, P.PINE, 1310, wear);
   atticWindow(p, 64, 10, night);
   p.rect(6, 50, W - 12, 6, P.FOREST); for (let x = 6; x < W - 6; x += 8) p.rect(x, 50, 4, 6, P.FOG);
   p.rect(84, 50, 4, 6, P.RUST); // a faded awning stripe
@@ -471,33 +471,88 @@ function museum(night: boolean): Canv {
   return outline(c);
 }
 
-function house(night: boolean, seed: number): Canv {
+/**
+ * A house's roof shape and how far gone it is. Paint is separate (HOUSE_PAINT), so
+ * the six homes on Hollow Lane read as six different buildings, not one recoloured.
+ */
+const HOUSE_ROOF: Array<[number, number, number]> = [
+  [P.TWILIGHT, P.SHADOW, 0.5],  // 0 gable-front, cedar shingle
+  [P.CRAN, P.SHADOW, 0.7],      // 1 white clapboard with a full front porch
+  [P.FOREST, P.PINE, 1],        // 2 sagging side-gable, dormer, bare board
+  [P.SHADOW, P.VOID, 0.45],     // 3 sage with shutters and a porch
+  [P.PINE, P.SHADOW, 0.7],      // 4 brick front, attic window
+  [P.RUST, P.CRAN, 0.3],        // 5 half-timbered plaster
+];
+
+interface HousePaint { wall: number; wallSh: number; trim: number; shutter: number; curtain: number; door: number; bloom: number }
+
+const HOUSE_PAINT: HousePaint[] = [
+  { wall: P.AMBER, wallSh: P.RUST, trim: P.FOG, shutter: -1, curtain: P.CRAN, door: P.FOREST, bloom: P.RED },
+  { wall: P.FOG, wallSh: P.MIST, trim: P.LANTERN, shutter: P.FOREST, curtain: P.RED, door: P.FOREST, bloom: P.LANTERN },
+  { wall: P.LANTERN, wallSh: P.AMBER, trim: P.FOG, shutter: P.FOREST, curtain: P.RED, door: P.TWILIGHT, bloom: P.VIOLET },
+  { wall: P.MOSS, wallSh: P.FOREST, trim: P.FOG, shutter: P.SHADOW, curtain: P.LANTERN, door: P.CRAN, bloom: P.RED },
+  { wall: P.RUST, wallSh: P.CRAN, trim: -1, shutter: -1, curtain: P.FOG, door: P.FOREST, bloom: P.LANTERN },
+  { wall: P.MIST, wallSh: P.TWILIGHT, trim: P.FOG, shutter: P.SHADOW, curtain: P.FOG, door: P.FOREST, bloom: P.MOON },
+];
+
+/** style + paint for the six homes on Hollow Lane (Agnes, Miller-Thorne, Finch, Calloway, Ruth, Meissgeier). */
+const HOUSE_LOOKS: Array<[number, number]> = [[0, 0], [1, 1], [2, 5], [3, 3], [4, 4], [5, 2]];
+
+/** A sagging full-width porch: shed roof on posts, a rail, boards underfoot. */
+function porch(p: Pen, W: number, H: number, roof: number, roofSh: number, floorCol: number): void {
+  const y0 = 52;
+  p.rect(3, H - 14, W - 6, 8, floorCol);
+  for (let y = H - 13; y < H - 6; y += 3) p.hline(3, W - 4, y, P.SHADOW);
+  p.rect(W / 2 - 10, H - 5, 20, 4, P.MIST); p.hline(W / 2 - 10, W / 2 + 9, H - 2, P.SHADOW);
+  for (const x of [7, 30, 62, W - 10]) { p.rect(x, y0 + 4, 3, H - 12 - y0, P.SHADOW); p.vline(x, y0 + 4, H - 12, P.TWILIGHT); }
+  p.hline(7, W - 10, H - 22, P.AMBER); p.hline(7, W - 10, H - 21, P.RUST);
+  for (let x = 10; x < W - 10; x += 6) p.px(x, H - 21, P.SHADOW);
+  // The porch roof sags a little in the middle.
+  for (let x = 2; x < W - 2; x++) {
+    const sag = Math.round(Math.sin((x / (W - 4)) * Math.PI) * 2);
+    p.px(x, y0 + sag, P.SHADOW);
+    p.px(x, y0 + 1 + sag, roof);
+    p.px(x, y0 + 2 + sag, roofSh);
+  }
+  p.hline(2, W - 3, y0 + 4, P.SHADOW);
+}
+
+/** A gabled dormer in the roof; its window lights with the attic. */
+function dormer(p: Pen, cx: number, y: number, night: boolean): void {
+  for (let k = 0; k < 9; k++) p.hline(cx - 2 - k, cx + 2 + k, y + k, k === 8 ? P.SHADOW : P.TWILIGHT);
+  p.rect(cx - 8, y + 9, 17, 15, P.FOG); p.rect(cx - 7, y + 10, 15, 13, night ? P.SHADOW : P.MIST);
+  p.rect(cx - 5, y + 12, 11, 9, night ? P.SHADOW : P.TWILIGHT);
+  p.vline(cx, y + 12, y + 20, P.SHADOW);
+  if (night && litNow && glow(night, 'attic')) litNow.push(['attic', cx, y + 16]);
+}
+
+function house(night: boolean, style: number, paint: number): Canv {
   const W = 96, H = 96;
-  // Old paint and natural stuff: 0 cedar shingle (Agnes), 1 white clapboard (Miller-Thorne), 2 butter yellow (Finch),
-  // 3 sage green (Calloway), 4 red brick (Ruth), 5 half-timbered plaster (Meissgeier).
-  const roofs = [[P.TWILIGHT, P.SHADOW], [P.CRAN, P.SHADOW], [P.FOREST, P.PINE], [P.SHADOW, P.VOID], [P.PINE, P.SHADOW], [P.RUST, P.CRAN]];
-  const walls = [[P.AMBER, P.RUST], [P.FOG, P.MIST], [P.LANTERN, P.AMBER], [P.MOSS, P.FOREST], [P.RUST, P.CRAN], [P.FOG, P.MIST]];
-  const trims = [P.FOG, P.LANTERN, P.FOG, P.FOG, -1, -1];
-  const shutters = [-1, P.FOREST, P.FOREST, P.SHADOW, -1, P.FOREST];
-  const [rf, rs] = roofs[seed % 6];
-  const [wl, ws] = walls[seed % 6];
-  const { c, p } = facade(W, H, 44, wl, ws, rf, rs, 1320 + seed, [0.5, 0.75, 1, 0.4, 0.7, 0.3][seed % 6], trims[seed % 6]);
-  if (seed === 5) fachwerk(p, W, H);
-  if (seed === 4) { for (let y = 46; y < H - 6; y += 4) for (let x = 3 + ((y >> 2) % 2) * 4; x < W - 3; x += 8) p.vline(x, y + 1, y + 3, P.CRAN); } // brick coursing
-  chimneyStack(p, seed === 1 || seed === 4 ? 18 : 70, 2, 20);
-  atticWindow(p, 48, 18, night);
-  const curtain = [P.CRAN, P.RED, P.RED, P.LANTERN, P.FOG, P.RED][seed % 6];
-  window4(p, 14, 60, night, 16, 14, curtain, 'main', shutters[seed % 6]);
-  flowerBox(p, 14, 78, 16, [P.RED, P.LANTERN, P.VIOLET, P.RED, P.LANTERN, P.RED][seed % 6]);
-  door(p, 38, 66, 30, [P.FOREST, P.FOREST, P.TWILIGHT, P.CRAN, P.FOREST, P.FOREST][seed % 6]);
-  window4(p, 70, 60, night, 14, 14, curtain, 'main', shutters[seed % 6]);
+  const [rf, rs, wear] = HOUSE_ROOF[style % 6];
+  const pt = HOUSE_PAINT[paint % 6];
+  const { c, p } = facade(W, H, 44, pt.wall, pt.wallSh, rf, rs, 1320 + style * 7 + paint, wear, pt.trim);
+  if (style === 5) fachwerk(p, W, H);
+  if (paint === 4) { for (let y = 46; y < H - 6; y += 4) for (let x = 3 + ((y >> 2) % 2) * 4; x < W - 3; x += 8) p.vline(x, y + 1, y + 3, P.CRAN); } // brick coursing
+  chimneyStack(p, style === 1 || paint === 4 ? 18 : 70, 2, 20);
+  if (style === 0 || style === 4) atticWindow(p, 48, 18, night);
+  if (style === 2) dormer(p, 40, 20, night);
+  if (style === 3) { atticWindow(p, 30, 18, night); atticWindow(p, 66, 18, night); }
+  if (style === 1 || style === 3) porch(p, W, H, rf, rs, P.AMBER);
+  window4(p, 14, 60, night, 16, 14, pt.curtain, 'main', pt.shutter);
+  flowerBox(p, 14, 78, 16, pt.bloom);
+  door(p, 38, 66, 30, pt.door);
+  window4(p, 70, 60, night, 14, 14, pt.curtain, 'main', pt.shutter);
   porchLamp(p, 54, 68, night);
-  if (seed === 0) ivy(p, 6, H - 1, 50, 8, 1325, 2, W - 3);
-  if (seed === 1) { ivy(p, W - 8, H - 1, 70, 14, 1326, 2, W - 3); ivy(p, 30, H - 1, 22, 4, 1327, 2, W - 3); }
-  if (seed === 2) ivy(p, 88, H - 1, 36, 6, 1328, 2, W - 3);
-  if (seed === 3) ivy(p, 8, H - 1, 30, 6, 1329, 2, W - 3);
-  if (seed === 4) { ivy(p, 6, H - 1, 58, 10, 1330, 2, W - 3); ivy(p, W - 8, H - 1, 40, 8, 1334, 2, W - 3); }
-  if (seed === 5) { barnStar(p, 77, 51, 6); ivy(p, 6, H - 1, 26, 4, 1335, 2, W - 3); }
+  if (style === 0) ivy(p, 6, H - 1, 50, 8, 1325, 2, W - 3);
+  if (style === 1) { ivy(p, W - 8, H - 1, 70, 14, 1326, 2, W - 3); ivy(p, 30, H - 1, 22, 4, 1327, 2, W - 3); }
+  if (style === 2) { ivy(p, 88, H - 1, 36, 6, 1328, 2, W - 3); ivy(p, 6, H - 1, 44, 8, 1336, 2, W - 3); }
+  if (style === 3) ivy(p, 8, H - 1, 30, 6, 1329, 2, W - 3);
+  if (style === 4) { ivy(p, 6, H - 1, 58, 10, 1330, 2, W - 3); ivy(p, W - 8, H - 1, 40, 8, 1334, 2, W - 3); }
+  if (style === 5) { barnStar(p, 77, 51, 6); ivy(p, 6, H - 1, 26, 4, 1335, 2, W - 3); }
+  if (paint === 5) { // weathered grey: bare wood where the paint has gone
+    const r = mulberry32(1337);
+    for (let i = 0; i < 5; i++) p.rect(6 + Math.round(r() * (W - 20)), 50 + Math.round(r() * 30), 5, 3, P.AMBER);
+  }
   return outline(c);
 }
 
@@ -537,6 +592,123 @@ function station(night: boolean, restored: boolean): Canv {
   p.ellipse(56, 18, 6, 6, P.FOG); p.px(56, 15, P.SHADOW); p.px(56, 16, P.SHADOW); p.px(57, 18, P.SHADOW);
   ivy(p, 6, H - 1, restored ? 30 : 70, 12, 1331, 2, W - 3);
   ivy(p, W - 8, H - 1, restored ? 20 : 58, 10, 1332, 2, W - 3);
+  return outline(c);
+}
+
+/**
+ * The old chapel on the hill above Main Street: white clapboard gone grey, a steeple
+ * leaning a hair off plumb, windows boarded, and one votive candle somebody still keeps.
+ */
+function church(night: boolean): Canv {
+  const W = 128, H = 144;
+  const { c, p } = mk(W, H);
+  const r = mulberry32(1710);
+  trimNow = P.FOG;
+  const wall = night ? P.SHADOW : P.FOG, wallSh = night ? P.TWILIGHT : P.MIST;
+  const roof = night ? P.SHADOW : P.TWILIGHT, roofSh = night ? P.VOID : P.SHADOW;
+  const pane = night ? P.SHADOW : P.TWILIGHT;
+  // Fieldstone foundation under the whole front.
+  p.rect(4, H - 8, W - 8, 8, P.SHADOW);
+  for (let y = H - 8; y < H; y += 3) for (let x = 6 + ((y >> 1) % 2) * 3; x < W - 6; x += 6) { p.rect(x, y, 5, 2, P.TWILIGHT); p.px(x, y, P.MIST); }
+  // The nave: clapboard wall under a long roof sagging between the gable ends.
+  p.rect(6, 92, W - 12, H - 100, wall);
+  for (let y = 95; y < H - 8; y += 4) p.hline(6, W - 7, y, wallSh);
+  for (let y = 58; y < 92; y++) {
+    const t = (y - 58) / 34, half = Math.round(t * 62), sag = Math.round(Math.sin(t * Math.PI) * 2);
+    for (let x = W / 2 - half + sag; x < W / 2 + half + sag; x++) p.px(x, y, (y - 58) % 4 === 3 || (x + (y >> 2) * 3) % 7 === 0 ? roofSh : roof);
+  }
+  p.hline(2, W - 3, 92, P.SHADOW); p.hline(6, W - 7, 93, wallSh);
+  // Moss creeping over the shingles, a few slipped ones.
+  for (let i = 0; i < 9; i++) {
+    const y = 60 + Math.round(r() * 28), half = Math.round(((y - 58) / 34) * 62);
+    const x = W / 2 - half + 8 + Math.round(r() * Math.max(4, half * 2 - 16));
+    p.rect(x, y, 3, 2, P.MOSS); p.px(x + 1, y - 1, P.FERN);
+  }
+  for (let i = 0; i < 5; i++) {
+    const y = 60 + Math.round(r() * 28), half = Math.round(((y - 58) / 34) * 62);
+    p.rect(W / 2 - half + 10 + Math.round(r() * Math.max(4, half * 2 - 20)), y, 4, 2, P.SHADOW);
+  }
+  // Tower, belfry and the bell.
+  p.rect(44, 64, 40, H - 72, wall);
+  for (let y = 70; y < H - 8; y += 4) p.hline(44, 83, y, wallSh);
+  for (const x of [44, 80]) { p.rect(x, 64, 3, H - 72, trimNow); p.vline(x + 2, 70, H - 10, wallSh); }
+  p.rect(54, 68, 20, 18, P.SHADOW); p.rect(55, 69, 18, 16, night ? P.VOID : P.TWILIGHT);
+  for (let x = 57; x < 73; x += 2) p.vline(x, 69, 84, P.SHADOW);
+  p.rect(62, 72, 4, 5, P.AMBER); p.hline(60, 67, 77, P.LANTERN); p.px(64, 78, P.SHADOW); p.px(64, 70, P.VOID);
+  // Steeple, leaning a hair east, with a plain cross on top.
+  for (let y = 10; y <= 66; y++) {
+    const k = (y - 10) / 56, half = Math.round(2 + k * 19), lean = Math.round(k * 3);
+    p.hline(64 - half + lean, 64 + half + lean, y, y < 14 ? P.TWILIGHT : y % 5 === 0 ? roofSh : roof);
+  }
+  p.vline(67, 12, 66, roofSh);
+  p.rect(64, 0, 2, 11, P.SHADOW); p.hline(61, 68, 4, P.SHADOW);
+  // Boarded door, plank over plank.
+  door(p, 52, 112, 24, P.TWILIGHT);
+  for (let y = 115; y < 134; y += 7) { p.rect(50, y, 16, 3, P.AMBER); p.hline(50, 65, y + 2, P.RUST); p.px(52, y + 1, P.SHADOW); p.px(63, y + 1, P.SHADOW); }
+  // Two tall windows: one boarded, one with a pane left in it.
+  for (const wx of [14, 96]) {
+    p.rect(wx - 2, 102, 16, 30, P.SHADOW); p.rect(wx, 104, 12, 26, trimNow);
+    p.rect(wx + 2, 106, 8, 22, pane);
+    p.px(wx + 5, 102, P.SHADOW); p.px(wx + 4, 103, P.SHADOW); p.px(wx + 6, 103, P.SHADOW);
+    if (wx === 96) {
+      for (const yy of [110, 118]) { p.rect(wx + 1, yy, 10, 3, P.AMBER); p.hline(wx + 1, wx + 10, yy + 2, P.RUST); }
+      p.line(wx + 2, 107, wx + 9, 126, P.AMBER); p.line(wx + 9, 107, wx + 2, 126, P.AMBER);
+    } else if (night) p.rect(wx + 2, 106, 3, 4, P.MIST);
+  }
+  // The votive window over the door: still burning, whoever keeps it.
+  p.rect(58, 96, 12, 14, P.SHADOW); p.rect(59, 97, 10, 12, trimNow);
+  p.rect(61, 99, 6, 8, glow(night, 'main') ? P.LANTERN : pane);
+  if (glow(night, 'main') && litNow) litNow.push(['main', 64, 103]);
+  // A lantern by the door, ivy up both corners, weeds in the foundation.
+  p.rect(84, 100, 4, 5, P.SHADOW); p.rect(85, 101, 2, 3, night ? P.LANTERN : P.MIST);
+  if (night && litNow) litNow.push(['lamp', 86, 103]);
+  ivy(p, 8, H - 1, 56, 10, 1711, 5, W - 6);
+  ivy(p, W - 10, H - 1, 70, 12, 1712, 5, W - 6);
+  for (let i = 0; i < 12; i++) p.px(8 + Math.round(r() * (W - 16)), H - 9 - Math.round(r() * 3), r() < 0.5 ? P.MOSS : P.FERN);
+  return outline(c);
+}
+
+/* ---------------- Main Street furniture & the churchyard ---------------- */
+
+/** A creosote pole: crossarm, three insulators, a transformer can, an old bleached notice. */
+function utilityPole(): Canv {
+  const { c, p } = mk(16, 46);
+  p.rect(7, 4, 3, 42, P.SHADOW); p.vline(7, 4, 45, P.TWILIGHT);
+  p.rect(1, 9, 14, 3, P.AMBER); p.hline(1, 14, 11, P.RUST);
+  for (const x of [2, 7, 12]) { p.rect(x, 6, 2, 3, P.FOG); p.px(x, 5, P.MIST); }
+  p.rect(9, 18, 5, 7, P.MIST); p.hline(9, 13, 20, P.TWILIGHT);
+  p.rect(6, 30, 5, 4, P.FOG); p.px(7, 31, P.SHADOW);
+  for (let i = 0; i < 6; i++) p.px(8 + (i % 2), 40 - i, P.MOSS);
+  return outline(c);
+}
+
+function hydrant(): Canv {
+  const { c, p } = mk(16, 16);
+  p.rect(5, 5, 6, 10, P.RED); p.rect(4, 4, 8, 2, P.CRAN); p.px(8, 3, P.RUST);
+  p.rect(3, 8, 2, 3, P.CRAN); p.rect(11, 8, 2, 3, P.CRAN);
+  p.rect(4, 15, 8, 1, P.SHADOW);
+  p.px(6, 6, P.LANTERN); p.px(7, 12, P.RUST);
+  return outline(c);
+}
+
+function coalBin(): Canv {
+  const { c, p } = mk(16, 18);
+  p.rect(1, 6, 14, 12, P.RUST); p.rect(1, 5, 14, 3, P.AMBER);
+  for (let x = 3; x < 15; x += 4) p.vline(x, 8, 17, P.CRAN);
+  for (let i = 0; i < 6; i++) p.px(2 + i * 2, 3 + (i % 2), P.SHADOW);
+  p.px(3, 9, P.MIST);
+  return outline(c);
+}
+
+function gravestone(seed: number): Canv {
+  const { c, p } = mk(16, 22);
+  const lean = seed === 1 ? 1 : seed === 2 ? -1 : 0;
+  p.rect(4 + lean, 6, 9, 15, P.MIST);
+  p.ellipse(8 + lean, 6, 4.5, 4, P.MIST);
+  p.rect(5 + lean, 4, 7, 3, P.FOG);
+  p.hline(6 + lean, 10 + lean, 10, P.TWILIGHT); p.hline(6 + lean, 9 + lean, 12, P.TWILIGHT);
+  if (seed === 2) { p.px(5 + lean, 8, P.MOSS); p.px(6 + lean, 9, P.MOSS); }
+  p.rect(3 + lean, 20, 11, 2, P.SHADOW);
   return outline(c);
 }
 
@@ -719,11 +891,18 @@ export function bakeTown(): void {
   OBJ.poster = [poster()];
   OBJ.hedge = [hedge()];
   OBJ.boothseat = [boothSeat()];
+  OBJ.utilitypole = [utilityPole()];
+  OBJ.hydrant = [hydrant()];
+  OBJ.coalbin = [coalBin()];
+  OBJ.gravestone = [gravestone(0), gravestone(1), gravestone(2)];
 
-  STRUCT.diner = bakeArt('diner', diner);
-  STRUCT.store = bakeArt('store', store);
+  STRUCT.diner = bakeArt('diner', (n) => diner(n, 0.6));
+  bakeArt('diner2', (n) => diner(n, 0.12)); // after the County Grant: cleaned up, repainted
+  STRUCT.store = bakeArt('store', (n) => store(n, 0.8));
+  bakeArt('store2', (n) => store(n, 0.15));
   STRUCT.museum = bakeArt('museum', museum);
-  STRUCT.house = [0, 1, 2, 3, 4, 5].flatMap((k) => bakeArt(`house${k}`, (n) => house(n, k)));
+  STRUCT.church = bakeArt('church', church);
+  STRUCT.house = [0, 1, 2, 3, 4, 5].flatMap((k) => bakeArt(`house${k}`, (n) => house(n, HOUSE_LOOKS[k][0], HOUSE_LOOKS[k][1])));
   STRUCT.station = [...bakeArt('station0', (n) => station(n, false)), ...bakeArt('station1', (n) => station(n, true))];
   STRUCT.mineBoarded = [mineBoarded()];
   STRUCT.mineOpen = [mineOpen()];

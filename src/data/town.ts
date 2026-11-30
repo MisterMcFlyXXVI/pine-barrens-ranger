@@ -42,6 +42,20 @@ export const FESTIVAL_STALLS: ReadonlyArray<[number, number, 'pie' | 'lantern' |
   [31, 32, 'pie'], [30, 29, 'lantern'], [46, 30, 'cider'], [45, 33, 'crafts'],
 ];
 
+/** Shadowed spots (alley mouths, the churchyard, the tree line) where something watches after sundown. */
+export const TOWN_SHADOWS: ReadonlyArray<[number, number]> = [
+  [11, 41], [19, 49], [22, 47], [30, 48], [44, 46], [56, 46], [61, 47],
+  [16, 17], [18, 20], [21, 18], [55, 20], [62, 21],
+  [45, 40], [64, 39], [12, 12], [45, 12], [64, 12], [68, 33],
+];
+
+/** The trail something heavy left through town before dawn (kept to the lanes, where the ground shows it). */
+export const TOWN_PRINTS: ReadonlyArray<[number, number]> = [
+  [10, 49], [11, 49], [12, 49], [13, 49], [14, 49], [15, 49], [16, 49], [17, 49],
+  [20, 45], [20, 44], [20, 43], [20, 42],
+  [55, 40], [55, 41], [55, 42],
+];
+
 export function buildTown(): MapDef {
   const W = 84, H = 72;
   const b = new Builder(W, H, T.GRASS);
@@ -100,6 +114,16 @@ export function buildTown(): MapDef {
 
   // Buildings
   b.structure({ kind: 'museum', x: 32, y: 14, w: 12, h: 8, door: { x: 37, y: 21 }, open: true, windows: [[28, 98], [164, 98]] });
+  // The old chapel on the hill beside the Historical Society, and the churchyard the town still tends.
+  b.structure({ kind: 'church', x: 23, y: 14, w: 8, h: 6, door: { x: 27, y: 19 }, open: false, windows: [],
+    lockedMsg: 'The chapel door is padlocked and the bell rope is taken in. "PINE HOLLOW METHODIST EPISCOPAL -- SERVICES SUNDAY 11, WHEN THERE IS A PREACHER." Somebody still leaves a candle burning in the window.' });
+  const grave = (gx: number, gy: number, text: string) => { b.setO(gx, gy, O.GRAVESTONE); b.signs.set(b.i(gx, gy), text); };
+  grave(17, 16, "A slate headstone worn nearly smooth: '...VANCE ... 1888'. Somebody has propped a jar of ramps against it.");
+  grave(19, 16, "A limestone marker: 'HADDIX, EARL -- 1931-1978. HE WENT DOWN AFTER WALTER AND CAME UP WITH HIM.' Ruth has been here this week.");
+  grave(21, 16, "A small stone, the carving filled in with moss: 'INFANT SON OF J. & M. CALLOWAY, 1918'. A whittled toy deer stands on the base.");
+  grave(18, 18, "A plain fieldstone with a chiselled line: 'NO. 3 -- 1927 -- THE ONES WHO WERE NEVER BROUGHT UP.' There are pennies on the top.");
+  grave(20, 18, "A newer granite stone, the letters still sharp: 'MILLER, HOMER. 1901-1974. HE KEPT THE WHISTLE-STOP.' A coffee cup sits on the base.");
+  b.sign(25, 20, 'PINE HOLLOW METHODIST EPISCOPAL CHURCH, EST. 1904. The bell is rung for services and for the mines. Both have been quiet a while. The trustees meet the first Tuesday, if there are trustees.');
   b.structure({ kind: 'diner', x: 14, y: 29, w: 8, h: 6, door: { x: 17, y: 34 }, open: true, windows: [[20, 70], [100, 70]], chimney: [107, -14] });
   b.structure({ kind: 'store', x: 50, y: 29, w: 8, h: 6, door: { x: 53, y: 34 }, open: true, windows: [[20, 70], [100, 70]] });
   // Homes: each front door opens onto its interior (you're invited in at 4 hearts with someone who lives there).
@@ -130,6 +154,7 @@ export function buildTown(): MapDef {
       }
     }
   };
+  walk([[27, 20], [27, 26]]);                               // the chapel's gravel walk down to the park
   walk([[14, 49], [55, 49]]);                               // Hollow Lane, along the house fronts
   walk([[14, 47], [14, 49]]); walk([[51, 47], [51, 49]]);   // Agnes's and the Calloways' front walks (Barney's and the Miller-Thornes' doors open right onto the lane)
   walk([[20, 37], [20, 49]]); walk([[34, 37], [34, 49]]); walk([[46, 37], [46, 49]]); // up to Main Street between the houses
@@ -201,6 +226,10 @@ export function buildTown(): MapDef {
   prop([[58, 33], [58, 32], [66, 34]], O.CAT);
   prop([[42, 48], [42, 49], [37, 49]], O.DOG);
   prop([[20, 35], [21, 34], [21, 35]], O.GUMBALL);
+  // Main Street furniture: the hydrant nobody has painted since the bicentennial, and coal bins by the doors.
+  prop([[29, 35], [28, 35], [45, 35]], O.HYDRANT);
+  prop([[15, 48], [12, 48], [19, 48]], O.COAL_BIN);
+  prop([[48, 42], [48, 43], [47, 42]], O.COAL_BIN);
   // Multi-tile railroad & mine works, only where the whole footprint is clear.
   const put = (ax: number, ay: number, o: number, fw: number, fh: number, text: string) => {
     for (let y = ay - fh + 1; y <= ay; y++) for (let x = ax; x < ax + fw; x++) {
@@ -222,6 +251,17 @@ export function buildTown(): MapDef {
   for (let x = 55; x <= 63; x++) if (b.o(x, 8) === O.NONE && b.g(x, 8) !== T.PATH) b.setG(x, 8, T.RAIL);
   for (const x of [57, 61]) if (b.o(x, 8) === O.NONE && b.g(x, 8) === T.RAIL) { b.setO(x, 8, O.MINE_CART); b.signs.set(b.i(x, 8), 'An ore car, rusted to the rails and still half full of coal. Someone has chalked "PIPPA + SAM CRYPTID CLUB HQ" on the side.'); }
   for (const [ax, ay] of [[47, 8], [45, 8], [46, 11], [50, 11]] as Array<[number, number]>) if (put(ax, ay, O.LAMP_HOUSE, 2, 2, 'LAMP HOUSE. Each miner hung a brass check on the board going in, and took it back coming out. A few checks are still hanging. Gideon won\'t say whose.')) break;
+
+  // Main Street's creosote poles. The renderer hangs the wires between them (and down to the eaves).
+  const poles: Array<[number, number]> = [];
+  for (const [px, py] of [[12, 39], [24, 39], [36, 39], [48, 39], [60, 39]] as Array<[number, number]>) {
+    for (const [ax, ay] of [[px, py], [px, py + 1], [px, py - 1]] as Array<[number, number]>) {
+      if (b.o(ax, ay) !== O.NONE || b.structAt.has(b.i(ax, ay)) || b.g(ax, ay) === T.PATH || b.g(ax, ay) === T.RAIL) continue;
+      b.setO(ax, ay, O.UTILITY_POLE);
+      poles.push([ax, ay]);
+      break;
+    }
+  }
 
   return wrap(b, 'PINE_HOLLOW_TOWN', 'Pine Hollow Town', {
     portals: [

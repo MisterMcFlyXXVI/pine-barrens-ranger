@@ -45,7 +45,7 @@ export interface Portal {
 }
 
 export interface Structure {
-  kind: 'cabin' | 'shed' | 'mine' | 'tower' | 'diner' | 'store' | 'museum' | 'house' | 'station';
+  kind: 'cabin' | 'shed' | 'mine' | 'tower' | 'diner' | 'store' | 'museum' | 'house' | 'station' | 'church';
   x: number; y: number; w: number; h: number;
   door: { x: number; y: number };
   /** Door leads somewhere via a portal (else it is locked). */
