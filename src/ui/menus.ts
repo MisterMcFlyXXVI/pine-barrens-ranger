@@ -31,13 +31,15 @@ import { ACT_TITLES, JOURNAL_PAGES } from '../data/campaign';
 import { objectives } from '../engine/campaign';
 import { OUTFIT_PERKS } from '../data/outfits';
 import { OUTFITS, HATS, outfitById, hatById } from '../data/outfits';
+import { MANUAL } from '../data/manual';
+import { leads } from '../engine/hints';
 import { HOTBAR_SIZE } from '../engine/inventory';
 import { panel, slotBox, inRect, Rect } from './panel';
 import { drawItemSlot } from './hud';
 import type { Dir } from '../util';
 import { touchOn } from '../util';
 import { accountEmail } from '../engine/account';
-import { drawClipped, More, tapMore } from './readMore';
+import { drawClipped, More, tapMore, TextPopup } from './readMore';
 import { listStatus } from '../engine/materials';
 import { friendState, giftedToday, hearts, taste } from '../engine/friends';
 import { FRIENDS, FriendId, MAX_HEARTS, POINTS_PER_HEART } from '../data/friends';
@@ -453,19 +455,21 @@ export class DresserMenu implements Overlay {
 /* ------------------------------------------------------------------ */
 
 /** Journal pages the controller buttons jump straight to. */
-export const JOURNAL_SHORTCUTS = { campaign: 'campaign', journal: 'journal', quests: 'quests', materials: 'materials' } as const;
+export const JOURNAL_SHORTCUTS = { campaign: 'campaign', journal: 'journal', quests: 'quests', materials: 'materials', manual: 'manual' } as const;
 export type JournalShortcut = keyof typeof JOURNAL_SHORTCUTS;
 
 export class JournalMenu implements Overlay {
   closed = false;
   private mores: Array<More | null> = [];
   private page = 0;
+  /** Cursor on the Field Manual page, for keyboard readers. */
+  private manualRow = 0;
 
   /** Open on a given page (CAMPAIGN / JOURNAL / QUESTS / LIST buttons). */
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'next', 'manual', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
     return JournalMenu.IDS.filter((id) => (id !== 'mineledger' && id !== 'minealmanac') || game.progress.mine.kit);
@@ -480,6 +484,21 @@ export class JournalMenu implements Overlay {
     for (const t of inp.taps) if (tapMore(game, this.mores, t)) return;
     const act = this.action;
     if (act && (inp.pressed('a') || inp.taps.some((t) => inRect(act.rect, t.x, t.y)))) { sfx.open(); act.open(); return; }
+    // The Field Manual is a list to read, not just a page to look at.
+    if (JournalMenu.idsFor(game)[this.page] === 'manual') {
+      const entries = MANUAL.filter((e) => !e.show || e.show(game));
+      if (entries.length) {
+        if (inp.repeat('up')) { this.manualRow = (this.manualRow + entries.length - 1) % entries.length; sfx.blip(); }
+        if (inp.repeat('down')) { this.manualRow = (this.manualRow + 1) % entries.length; sfx.blip(); }
+        if (this.manualRow >= entries.length) this.manualRow = 0;
+        if (inp.pressed('a')) {
+          const e = entries[this.manualRow];
+          sfx.open();
+          game.openOverlay(new TextPopup(e.title, e.body.map((t) => ({ text: t, color: P.SHADOW }))));
+          return;
+        }
+      }
+    }
     if (inp.repeat('left')) { this.page = (this.page + n - 1) % n; sfx.blip(); }
     if (inp.repeat('right') || inp.pressed('a') || inp.taps.length) { this.page = (this.page + 1) % n; sfx.blip(); }
     if (inp.pressed('b') || inp.pressed('dex')) { this.closed = true; sfx.cancel(); }
@@ -506,7 +525,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -557,6 +576,29 @@ export class JournalMenu implements Overlay {
       this.button(g, 'OPEN THE ALBUM (A)', x, y + h - 26, w, () => game.openOverlay(new PhotoAlbum()));
       return;
     }
+    if (id === 'next') {
+      // What is worth doing right now, worked out from the save.
+      line('RIGHT NOW', P.CRAN);
+      const now = leads(game);
+      if (!now.length) line('- Nothing pressing. The Campaign page has the story; the town has the rest.', P.FOREST);
+      for (const lead of now) wrapText(`- ${lead.text}`, w - 12).forEach((t, i) => line(t, i === 0 ? (lead.hot ? P.RUST : P.FOREST) : P.CRAN));
+      ly += 2;
+      wrapText('Every system, in plain words: the FIELD MANUAL (H).', w - 12).forEach((l) => line(l, P.FOREST));
+      return;
+    }
+    if (id === 'manual') {
+      const entries = MANUAL.filter((e) => !e.show || e.show(game));
+      if (this.manualRow >= entries.length) this.manualRow = 0;
+      entries.forEach((e, i) => {
+        if (ly > y + h - 16) return;
+        const sel = i === this.manualRow;
+        drawText(g, sel ? `> ${e.title}` : `  ${e.title}`, lx, ly, sel ? P.CRAN : P.FOREST);
+        this.mores.push({ rect: { x: lx - 2, y: ly - 2, w: w - 10, h: 9 }, title: e.title, body: e.body.map((t) => ({ text: t, color: P.SHADOW })) });
+        ly += 8;
+      });
+      drawText(g, 'U/D: PICK   A: READ   < >: PAGES', lx, y + h - 10, P.RUST);
+      return;
+    }
     // The original pages, by their old order.
     const legacy = ({ campaign: 0, journal: 1, quests: 2, materials: 3, folks: 4, almanac: 5, controls: 6 } as Record<string, number>)[id];
     const page = legacy - 1;
@@ -586,6 +628,8 @@ export class JournalMenu implements Overlay {
       line(`TOTAL EARNED: ${game.stats.shippedGold}G   DAYS: ${game.stats.daysPlayed}`);
       ly += 2;
       wrapText('Lure crops draw specific cryptids. Keep a stock of each before venturing past the trails.', w - 12).forEach((l) => line(l, P.CRAN));
+      ly += 2;
+      line(touchOn() ? 'STUCK? FIELD MANUAL: TAP TO TURN PAGES.' : 'STUCK? H: THE FIELD MANUAL.', P.CRAN);
     } else if (page === 1) {
       const pr = game.progress;
       const ori = oriSummary(game);
@@ -684,11 +728,13 @@ export class JournalMenu implements Overlay {
         'SND: MUSIC/SOUND   PAD: HIDE TOUCH CONTROLS', 'TAP TEXT BOXES, MENU ROWS & BATTLE MOVES',
         'TALK WHILE HOLDING AN ITEM TO GIVE A GIFT',
         'TAP A DESCRIPTION (OR MORE) TO READ IT ALL',
+        'FIELD MANUAL: TAP TO TURN PAGES, THEN A SYSTEM',
         'TALL GRASS, REEDS, FERNS, SHALLOWS & FOG HIDE CRYPTIDS',
         'SLEEP IN BED TO SAVE & END THE DAY', 'HOLD A TO KEEP SWINGING A TOOL',
       ] : [
         'MOVE: WASD / ARROWS / D-PAD', 'A: SPACE / E / ENTER - USE, TALK', 'B: SHIFT / ESC - RUN, CANCEL',
-        '1-9 / WHEEL / TAP: HOTBAR', 'I or B: BAG   TAB or J: CRYPTID-DEX   P: MAP', 'M: MUSIC/SOUND   PAD: TOUCH CONTROLS', 'TALK WHILE HOLDING AN ITEM TO GIVE A GIFT',
+        '1-9 / WHEEL / TAP: HOTBAR', 'I or B: BAG   TAB or J: CRYPTID-DEX   P: MAP', 'M: MUSIC/SOUND   PAD: TOUCH CONTROLS',         'TALK WHILE HOLDING AN ITEM TO GIVE A GIFT',
+        'H: FIELD MANUAL - EVERY SYSTEM, IN PLAIN WORDS',
         'TALL GRASS, REEDS, FERNS, SHALLOWS & FOG HIDE CRYPTIDS',
         'SLEEP IN BED TO SAVE & END THE DAY', 'HOLD A TO KEEP SWINGING A TOOL',
       ];

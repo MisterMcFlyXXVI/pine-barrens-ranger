@@ -26,6 +26,7 @@ export const UPDATE: GameUpdate = {
     'The General Store and the Diner both mention the darkroom, and Clara always has a FILM line. No chance discovery required.',
     'Reverend Amos Garrett rides the Elk circuit and preaches in the old churchyard on Sundays at 11, weather willing — a tall, thin old man in a wide black hat, with a beard he has clearly been growing since the last revival.',
     'Sit through a service for a sermon, a hymn of your choosing, and a Sabbath calm that steadies your nerve with cryptids for the rest of the day. Rain cancels; he takes dinner at the Whistle-Stop instead.',
+    'New in the Journal: a FIELD MANUAL (H) that puts every system in plain words — film, wild clues, trust, the town, the service, restoration, weather — and a NEXT STEPS page that says what is worth doing right now. Nothing important lives only in a toast that already faded.',
   ],
 };
 
