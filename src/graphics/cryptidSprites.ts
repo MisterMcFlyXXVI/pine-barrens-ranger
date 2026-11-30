@@ -8,6 +8,8 @@ import { P } from './palette';
 import { ICON } from './sprites';
 import { CRYPTIDS, Variant } from '../data/cryptids';
 import { hash2 } from '../util';
+import { CRYPTID_ART, artRamps } from './cryptidArt';
+import { Paint } from './cryptidPaint';
 
 type Draw = (p: Pen, f: number) => void;
 
@@ -395,15 +397,38 @@ function addAura(src: Canv, f: number): Canv {
   return c;
 }
 
+/** How many idle frames a creature animates through. */
+export function cryptidFrames(id: string): number {
+  return CRYPTID_ART[id]?.frames ?? 2;
+}
+
+/** Draw a pilot species through the shared shaded-volume pipeline. */
+function artFrame(id: string, variant: Variant, f: number, size?: number): Canv {
+  const art = CRYPTID_ART[id];
+  const fr = ((f % art.frames) + art.frames) % art.frames;
+  const key = `${id}|${variant}|${fr}|${size ?? 24}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const p = new Paint(size ?? 24, size ?? 24);
+  art.draw(p, fr);
+  const s = p.render(artRamps(art, variant), { textures: art.textures, seed: art.seed });
+  const g = s.getContext('2d');
+  if (g) art.details(g, fr, variant);
+  cache.set(key, s);
+  return s;
+}
+
 export function cryptidFrame(id: string, variant: Variant, f: number): Canv {
-  const key = `${id}|${variant}|${f}`;
+  if (CRYPTID_ART[id]) return artFrame(id, variant, f);
+  const fr = ((f % 2) + 2) % 2;
+  const key = `${id}|${variant}|${fr}`;
   let c = cache.get(key);
   if (c) return c;
-  let s = baseDraw(id, f);
+  let s = baseDraw(id, fr);
   if (variant === 'albino') s = recolor(s, ALBINO_SWAP);
   if (variant === 'static') s = recolor(s, [[SHADOW, TWILIGHT], [VOID, TWILIGHT]]);
   s = outline(s);
-  if (variant === 'static') s = addAura(s, f);
+  if (variant === 'static') s = addAura(s, fr);
   cache.set(key, s);
   return s;
 }
@@ -413,7 +438,7 @@ export function cryptidSilhouette(id: string, color: number = SHADOW, eyes = fal
   const key = `${id}|sil|${color}|${eyes}`;
   let c = cache.get(key);
   if (c) return c;
-  const src = baseDraw(id, 0);
+  const src = CRYPTID_ART[id] ? cryptidFrame(id, 'normal', 0) : baseDraw(id, 0);
   const swaps: Array<[number, number]> = [];
   for (let i = 0; i < 16; i++) if (!(eyes && (i === RED || i === LANTERN))) swaps.push([i, color]);
   c = outline(recolor(src, swaps));
@@ -423,8 +448,7 @@ export function cryptidSilhouette(id: string, color: number = SHADOW, eyes = fal
 
 export function bakeCryptids(): void {
   for (const cr of CRYPTIDS) {
-    cryptidFrame(cr.id, 'normal', 0);
-    cryptidFrame(cr.id, 'normal', 1);
+    for (let f = 0; f < cryptidFrames(cr.id); f++) cryptidFrame(cr.id, 'normal', f);
     // Specimen icon: a shrunken portrait on a paper tag
     const { c, g } = makeCanvas(16, 16);
     const p = new Pen(g);

@@ -596,14 +596,14 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
           if (o === O.CASE) {
             const cid = m.def.meta?.get(i);
             if (cid === 'sheepsquatch' && game.progress.flags.has('carving')) { extra = carvingSprite(); ex = dx + 2; ey = dy + 4; es = 12; }
-            else if (cid && game.progress.donated.has(cid)) { extra = cryptidFrame(cid, 'normal', Math.floor(time * 2 + x) % 2); ex = dx + 2; ey = dy + 4; es = 12; }
+            else if (cid && game.progress.donated.has(cid)) { extra = cryptidFrame(cid, 'normal', Math.floor(time * 2 + x)); ex = dx + 2; ey = dy + 4; es = 12; }
           } else if (o === O.TABLE && m.id === 'CABIN_INTERIOR') {
             extra = MISC.vanceBook; ex = dx + 2; ey = dy - 1; es = 12;
           } else if (o === O.PEDESTAL) {
             const item = game.progress.displays[`${m.id}:${i}`];
             if (item) {
               const c = CRYPTIDS.find((cc) => cc.drop.id === item);
-              extra = c ? cryptidFrame(c.id, 'normal', Math.floor(time * 2) % 2) : ICON[item] ?? null;
+              extra = c ? cryptidFrame(c.id, 'normal', Math.floor(time * 2.4)) : ICON[item] ?? null;
               ex = dx + 2; ey = dy + 1; es = 12;
             }
           }
@@ -866,7 +866,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   const visitor = visitorHere(game);
   if (visitor) {
     const [vx, vy] = visitorPos(game, visitor);
-    const spr = cryptidFrame(visitor.id, 'normal', Math.floor(time * 2) % 2);
+    const spr = cryptidFrame(visitor.id, 'normal', Math.floor(time * 2.4));
     const lift = visitor.lift ?? 0;
     const flip = visitor.id === 'nightcrawler' && (time * 0.12) % 2 > 1;
     list.push({ y: (vy + 1) * 16 + (visitor.id === 'mothman' ? 64 : 0.6), fn: () => {

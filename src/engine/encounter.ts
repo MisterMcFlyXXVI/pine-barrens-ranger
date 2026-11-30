@@ -14,6 +14,7 @@ import type { Overlay } from '../ui/overlay';
 import { CryptidDef, STANCE_COUNTERS, Stance, Trait, Variant } from '../data/cryptids';
 import { ITEMS, BAIT_KINDS } from '../data/items';
 import { cryptidFrame } from '../graphics/cryptidSprites';
+import { drawCryptidFx } from '../graphics/cryptidFx';
 import { ICON } from '../graphics/sprites';
 import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
@@ -727,12 +728,15 @@ export class Encounter implements Overlay {
     g.fillStyle = hex(P.VOID); g.globalAlpha = 0.3;
     g.beginPath(); g.ellipse(cx, cy + 2, 14 * s, 3.5 * s, 0, 0, Math.PI * 2); g.fill();
     g.globalAlpha = 1;
-    const frame = Math.floor(time * 2.2) % 2;
+    const frame = Math.floor(time * 2.6);
     const spr = cryptidFrame(this.def.id, this.setup.variant, frame);
     const sh = this.shake > 0 && settings().shake ? Math.round(Math.sin(time * 70) * 2 * s * this.shake) : 0;
     const fade = this.outcome === 'bolted' || this.outcome === 'fled' || this.outcome === 'retreat';
     if (fade && !this.queue.length) g.globalAlpha = 0.35;
     g.drawImage(spr, cx - 12 * s + sh, cy - 22 * s, 24 * s, 24 * s);
+    drawCryptidFx(g, this.setup.variant, {
+      x: cx - 12 * s + sh, y: cy - 22 * s, w: 24 * s, h: 24 * s, scale: s, time, seed: this.def.num,
+    });
     g.globalAlpha = 1;
     // Trust sparkles
     if (this.shownTrust < (this.cur?.trust ?? this.trust) - 1) {

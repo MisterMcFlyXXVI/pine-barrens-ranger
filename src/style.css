@@ -458,6 +458,14 @@ body {
 .acct-note { padding: 8px; border-radius: 6px; background: var(--pine); color: var(--lantern); font-size: 13px; }
 .acct-note.bad { background: var(--cran); color: var(--fog); }
 
+/* What's-new notice (src/ui/updateNotice.ts), on the account panel's styles. */
+.upd-kicker { margin: 0 0 10px; text-align: center; font-size: 10px; letter-spacing: 0.8px; color: var(--mist); }
+.upd-art { display: flex; justify-content: center; gap: 6px; margin: 2px 0 12px; }
+.upd-sprite { width: 66px; height: 66px; image-rendering: pixelated; background: var(--pine); border: 2px solid var(--forest); border-radius: 6px; }
+.upd-list { margin: 0; padding-left: 18px; }
+.upd-list li { margin: 7px 0; line-height: 1.35; }
+.upd-once { margin-top: 10px; text-align: center; }
+
 /* The Deep Seam: headlamp SHUT and Sounding Bar TAP pills, shown only underground. */
 .pills.pages { gap: 8px; }
 .pills.pages .pill::before { inset: -8px -4px; } /* the two rows sit close: keep their tap targets from overlapping */
