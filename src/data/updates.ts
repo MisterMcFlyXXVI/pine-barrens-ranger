@@ -10,20 +10,21 @@ export interface GameUpdate {
   id: string;
   kicker: string;
   notes: string[];
-  /** Cryptid ids shown in the preview strip. */
-  preview: string[];
+  /** Cryptid ids for the optional sprite strip; leave out for a non-art update. */
+  preview?: string[];
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-11-cryptid-art-complete',
-  kicker: 'CRYPTID FIELD GUIDE UPDATE · NOV 2026',
+  id: '2026-11-encounter-redesign',
+  kicker: 'CRYPTID ENCOUNTER UPDATE · NOV 2026',
   notes: [
-    'All 37 cryptids are now redrawn with bolder silhouettes, clearer faces and four idle frames each.',
-    'The last five: Slide-Rock Bolter, Skunk Ape, Grafton Monster, Sasquatch (Elder) and The Weaver.',
-    'Every redrawn cryptid has fresh albino and static-charged variants.',
-    'Same 16-colour palette, 24×24 sprites and procedural art — no external images.',
+    'Every turn in the viewfinder now costs 3 in-game minutes, so the clock keeps running while you work a cryptid.',
+    'Cryptids telegraph what they are about to do — approach, display, feint, watch, forage, withdraw or charge — and answering the right way is what earns Trust.',
+    'A display, a forage or a legendary signature tell opens a PHOTO WINDOW: flash then and the print is guaranteed Gold.',
+    'Film is finite now: six exposures to a roll, sold at the General Store and the Outfitter.',
+    'PUSH IN once an encounter for a big Trust jump — and hold your ground when a predator charges instead of giving it the turn.',
+    'Bolt from a species, or force a retreat, and it stays warier for three days. The eight legendaries now have their own tells and phases.',
   ],
-  preview: ['bolter', 'skunk_ape', 'grafton', 'sasquatch', 'weaver'],
 };
 
 export const UPDATE_SEEN_KEY = 'pbr_update_seen';

@@ -62,8 +62,10 @@ export function openUpdateNotice(): void {
     <button type="button" class="acct-btn primary" data-act="ok">GOT IT</button>`;
 
   const art = card.querySelector('.upd-art');
+  const preview = UPDATE.preview ?? [];
+  if (art && preview.length === 0) art.remove(); // text-only note: no empty strip
   if (art) {
-    for (const id of UPDATE.preview) {
+    for (const id of preview) {
       const cv = document.createElement('canvas');
       cv.className = 'upd-sprite';
       cv.width = cv.height = 72;

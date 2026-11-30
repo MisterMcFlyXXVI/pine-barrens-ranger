@@ -21,7 +21,7 @@ import { Lighting } from '../graphics/lighting';
 import { ICON, MISC } from '../graphics/sprites';
 import type { Look } from '../graphics/playerSprite';
 import { sfx, Surface } from '../audio/sfx';
-import { Clock, DAY_START } from './clock';
+import { Clock, DAY_START, DAY_END } from './clock';
 import { Inventory, Stack, HOTBAR_SIZE } from './inventory';
 import { MapRuntime } from './world';
 import { Player, TOOL_DURATION } from './player';
@@ -226,6 +226,7 @@ export class Game {
     this.lunarNight = 0;
     this.progress = new Progress();
     this.progress.flags.add('carry2');
+    this.progress.flags.add('film_seeded');
     this.talks.clear();
     this.summoned.clear();
     this.rollDayWeather();
@@ -299,6 +300,14 @@ export class Game {
     this.wispNight = d.wispNight ?? 0;
     this.lunarNight = d.lunarNight ?? 0;
     this.progress = Progress.load(d.progress);
+    // Film arrived with the encounter rework: give older saves a starting roll once.
+    if (!this.progress.flags.has('film_seeded')) {
+      this.progress.flags.add('film_seeded');
+      if (this.inv.count('film_roll') === 0) {
+        const left = this.inv.add('film_roll', 6);
+        if (left > 0) this.storage.add('film_roll', left);
+      }
+    }
     // Specimens on display in a rebuilt room go back to the Storage Crate.
     for (const id of rebuilt) for (const [k, item] of Object.entries(this.progress.displays)) {
       if (!k.startsWith(`${id}:`)) continue;
@@ -1248,6 +1257,11 @@ export class Game {
   }
 
   quietToday(): boolean { return this.gunshots.get(this.cur.id) === this.clock.day; }
+
+  /** Time spent inside an encounter (never passes the player out mid-overlay). */
+  spendMinutes(n: number): void {
+    this.clock.minutes = Math.min(DAY_END - 1, this.clock.minutes + n);
+  }
 
   startEncounter(def: CryptidDef, variant: Variant, slope: boolean, summoned: boolean, approach?: Approach): void {
     this.player.chain = false;

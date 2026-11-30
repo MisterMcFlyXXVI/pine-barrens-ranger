@@ -136,6 +136,7 @@ const base: ItemDef[] = [
   { id: 'static_radio', name: 'Static Radio', kind: 'gear', price: 0, stack: 1, desc: 'Signal: counters AGITATED/SPECTRAL. Tunes Indrid Cold.' },
   { id: 'parabolic_dish', name: 'Parabolic Sound Dish', kind: 'gear', price: 0, stack: 1, desc: 'Reveals stance on Turn 1; +30% Trust on vocal cryptids.' },
   { id: 'chronos_shutter', name: 'Chronos Shutter Mod', kind: 'gear', price: 0, stack: 1, desc: 'Flash Photo causes no Startle and always yields Gold.' },
+  { id: 'film_roll', name: 'Camera Film Roll', kind: 'gear', price: 0, stack: 99, desc: 'One exposure. A Flash Photo spends one roll; watch for the PHOTO WINDOW first.' },
 
   // ---- Placeable lure mounts ----
   { id: 'lure_totem', name: 'Wooden Lure Totem', kind: 'placeable', price: 0, stack: 9, desc: 'Place 3 in the Old Growth, then visit at dusk. Something very large answers.' },
@@ -247,4 +248,5 @@ export const STARTING_ITEMS: ReadonlyArray<[string, number]> = [
   ['hoe', 1], ['watering_can', 1], ['machete', 1],
   ['seed_clover', 10], ['seed_catnip', 5], ['seed_moss', 3], ['seed_corn', 3],
   ['seed_shroom', 2], ['seed_pepper', 2], ['seed_cranberry', 2], ['seed_moonberry', 1],
+  ['film_roll', 6],
 ];
