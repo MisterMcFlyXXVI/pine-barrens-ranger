@@ -15,8 +15,8 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-film-and-the-circuit',
-  kicker: 'FILM & THE CIRCUIT RIDER · DEC 2026',
+  id: '2026-11-town-film-and-faith',
+  kicker: 'THE TOWN, FILM & THE CIRCUIT RIDER · NOV 2026',
   notes: [
     'The town has grown up a little: six distinct houses and paint jobs, porches and dormers, telegraph poles and slack wires, a hydrant, coal bins, and a chapel on the hill with a churchyard and five stories in the stones.',
     'The town changes with the seasons: wreaths and coloured lights in the candle season, pumpkins in the fall, snow on the roofs, and repainted storefronts when a grant comes through.',
