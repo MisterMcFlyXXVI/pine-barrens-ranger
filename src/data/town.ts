@@ -116,7 +116,7 @@ export function buildTown(): MapDef {
   b.structure({ kind: 'museum', x: 32, y: 14, w: 12, h: 8, door: { x: 37, y: 21 }, open: true, windows: [[28, 98], [164, 98]] });
   // The old chapel on the hill beside the Historical Society, and the churchyard the town still tends.
   b.structure({ kind: 'church', x: 23, y: 14, w: 8, h: 6, door: { x: 27, y: 19 }, open: false, windows: [],
-    lockedMsg: 'The chapel door is padlocked and the bell rope is taken in. "PINE HOLLOW METHODIST EPISCOPAL -- SERVICES SUNDAY 11, WHEN THERE IS A PREACHER." Somebody still leaves a candle burning in the window.' });
+    lockedMsg: 'The chapel door is padlocked and the bell rope is taken in. "PINE HOLLOW METHODIST EPISCOPAL -- SERVICES SUNDAY 11, WHEN THERE IS A PREACHER." In dry weather the circuit holds the service out in the yard, among the stones. Somebody still leaves a candle burning in the window.' });
   const grave = (gx: number, gy: number, text: string) => { b.setO(gx, gy, O.GRAVESTONE); b.signs.set(b.i(gx, gy), text); };
   grave(17, 16, "A slate headstone worn nearly smooth: '...VANCE ... 1888'. Somebody has propped a jar of ramps against it.");
   grave(19, 16, "A limestone marker: 'HADDIX, EARL -- 1931-1978. HE WENT DOWN AFTER WALTER AND CAME UP WITH HIM.' Ruth has been here this week.");
@@ -124,6 +124,7 @@ export function buildTown(): MapDef {
   grave(18, 18, "A plain fieldstone with a chiselled line: 'NO. 3 -- 1927 -- THE ONES WHO WERE NEVER BROUGHT UP.' There are pennies on the top.");
   grave(20, 18, "A newer granite stone, the letters still sharp: 'MILLER, HOMER. 1901-1974. HE KEPT THE WHISTLE-STOP.' A coffee cup sits on the base.");
   b.sign(25, 20, 'PINE HOLLOW METHODIST EPISCOPAL CHURCH, EST. 1904. The bell is rung for services and for the mines. Both have been quiet a while. The trustees meet the first Tuesday, if there are trustees.');
+  b.sign(28, 20, 'REV. A. GARRETT -- ELK CIRCUIT. Sunday service at eleven in the churchyard, weather willing. (The door stays locked until the roof is seen to; the yard is the church.)' + ' A hand-lettered line beneath, in the reverend\'s own careful capitals: "ALL WELCOME. NO COLLECTION PLATE. BRING A CHAIR IF YOU HAVE ONE."');
   b.structure({ kind: 'diner', x: 14, y: 29, w: 8, h: 6, door: { x: 17, y: 34 }, open: true, windows: [[20, 70], [100, 70]], chimney: [107, -14] });
   b.structure({ kind: 'store', x: 50, y: 29, w: 8, h: 6, door: { x: 53, y: 34 }, open: true, windows: [[20, 70], [100, 70]] });
   // Homes: each front door opens onto its interior (you're invited in at 4 hearts with someone who lives there).

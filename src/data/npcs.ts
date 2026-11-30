@@ -11,8 +11,9 @@ import { P } from '../graphics/palette';
 import { CRYPTIDS, CryptidDef } from './cryptids';
 import { ITEMS } from './items';
 import { HOME_SPOTS } from './homes';
+import { serviceHour } from './church';
 
-export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter';
+export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett';
 
 export interface Stop {
   map: MapId;
@@ -103,10 +104,20 @@ export const herbDay = (c: { weekday: string; wet: boolean }) => (c.weekday === 
 /** Omi Liesl's Saturday bakery stall in the Town Square. */
 export const bakeryStall = (c: { weekday: string; wet: boolean; minutes: number }) => c.weekday === 'Sat' && !c.wet && between(c.minutes, H(9), H(13));
 
+/** Sunday service in the churchyard (eleven till the last of the dinner crowd, dry weather only): a good part of the town turns up. */
+const CHURCH: Record<string, Stop> = {
+  liesl: town(24, 23, 'up'), walter: town(25, 23, 'up'), agnes: town(26, 23, 'up'),
+  pippa: town(28, 23, 'up'), sam: town(29, 23, 'up'), clara: town(30, 23, 'up'),
+  vance: town(24, 24, 'up'), ruth: town(25, 24, 'up'), barnaby: town(26, 24, 'up'),
+  toby: town(28, 24, 'up'), matthias: town(29, 24, 'up'),
+};
+const atService = (c: ScheduleCtx) => c.weekday === 'Sun' && !c.wet && serviceHour(c.minutes);
+
 /** The Junior Cryptid Club's day: town in the morning, the orchard after lunch, home by dark (with rain, Sunday and Saturday versions). */
 function kidDay(c: ScheduleCtx, id: 'pippa' | 'sam', k: number): Stop {
   const m = c.minutes, o = k * 15;
   if (c.festival && m >= H(18)) return FEST[id];
+  if (atService(c)) return CHURCH[id];
   if (m < H(7, 30 + o)) return asleep(id);
   if (sundayBreakfast(c)) return diner(7 + k * 4, 8, 'up', 'sunday');
   if (m < H(8, 15 + o)) return homeAm(id);
@@ -127,6 +138,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.agnes;
+      if (atService(c)) return CHURCH.agnes;
       if (m < H(7)) return asleep('agnes');
       if (sundayBreakfast(c)) return diner(14, 8, 'right', 'sunday');
       if (m < H(8) || (c.weekday === 'Sun' && m < H(12))) return homeAm('agnes');
@@ -160,6 +172,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.barnaby;
+      if (atService(c)) return CHURCH.barnaby;
       if (m < H(6, 30)) return asleep('barnaby');
       if (sundayBreakfast(c)) return c.campaignDone ? diner(13, 8, 'right', 'sunday') : diner(5, 8, 'up', 'sunday');
       if (m < H(7)) return homeAm('barnaby');
@@ -251,6 +264,7 @@ export const NPCS: readonly NpcDef[] = [
       'A Machete\'s only as good as the steel. Bring me Iron Nails and I\'ll make it sing.',
       'Bog Waders. Don\'t go into that marsh without them. Ask Toby.',
       'The Hopkinsville Goblins came up out of the mine the year it closed. Silver, like they were made of it.',
+      'Clara develops film over the diner. Chemicals smell like a struck match. She will not let me within ten feet of them, which is fair.',
       'Mabel says I talk to the anvil more than people. The anvil doesn\'t argue.',
     ],
     rumor: 'Gideon wipes his hands: "Miners used to see the {c} {time}, round {place}. Old-timers left {lure} out for it."',
@@ -262,6 +276,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.clara;
+      if (atService(c)) return CHURCH.clara;
       // She broadcasts till the small hours, so mornings start late.
       if (m < H(8)) return asleep('clara');
       if (m < H(9)) return homeAm('clara');
@@ -285,6 +300,7 @@ export const NPCS: readonly NpcDef[] = [
       'Every cryptid in this valley is from somewhere louder. Wyoming, Ohio, the Pine Barrens. They come here for the quiet. So do people, I think.',
       'A Parabolic Dish would let us record their calls cleanly. Pike sells the plans on foggy nights.',
       'The man in the green suit at the Crossroads asked me for the time. I checked. My watch had stopped.',
+      'I keep a darkroom over the diner. A negative holds more than its subject -- look at the background of a good frame and the woods look back.',
       'My doctorate is in ethnography. My hobby is getting chased by things with too many teeth.',
     ],
     rumor: 'Clara checks her call log: "A listener reported the {c} {time} near {place}. Bait of choice: {lure}."',
@@ -339,6 +355,7 @@ export const NPCS: readonly NpcDef[] = [
       if (s === 1) return { map: 'CRANBERRY_BOG_AND_SPRINGS', x: 32, y: 70, dir: 'down' };
       if (!(s === 2 || c.questDone('toby'))) return null;
       if (c.festival && m >= H(18)) return town(44, 32, 'left');
+      if (atService(c)) return CHURCH.toby;
       if (m < H(7)) return asleep('toby');
       if (sundayBreakfast(c)) return diner(3, 8, 'up', 'sunday');
       if (m < H(8)) return homeAm('toby');
@@ -394,6 +411,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return town(40, 31, 'left');
+      if (atService(c)) return CHURCH.ruth;
       if (m < H(6, 30)) return asleep('ruth');
       if (sundayBreakfast(c)) return diner(14, 11, 'right', 'sunday');
       if (m < H(9) || (c.wet && m < H(17))) return homeAm('ruth');
@@ -428,6 +446,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.liesl;
+      if (atService(c)) return CHURCH.liesl;
       if (m < H(5)) return asleep('liesl');
       if (sundayBreakfast(c)) return diner(13, 9, 'right', 'sunday');
       if (m < H(9) || (c.weekday === 'Sun' && m < H(12))) return homeAm('liesl');
@@ -467,6 +486,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.matthias;
+      if (atService(c)) return CHURCH.matthias;
       if (m < H(7)) return asleep('matthias');
       if (sundayBreakfast(c)) return diner(11, 9, 'up', 'sunday');
       if (m < H(8)) return homeAm('matthias');
@@ -504,6 +524,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.walter;
+      if (atService(c)) return CHURCH.walter;
       if (m < H(5, 30)) return asleep('walter');
       if (sundayBreakfast(c)) return diner(14, 9, 'right', 'sunday');
       if (m < H(6, 30)) return homeAm('walter');
@@ -540,6 +561,39 @@ export const NPCS: readonly NpcDef[] = [
     },
   },
   {
+    id: 'garrett', name: 'Reverend Amos Garrett', title: 'Circuit Preacher', kind: 'person',
+    body: { ...body('garrett', P.LANTERN, P.AMBER, P.FOG, P.MOON, P.VOID, 'longbeard'), build: 'b' },
+    look: { outfit: 'npc_preacher', hat: 'npc_widebrim' },
+    where: (c) => {
+      const m = c.minutes;
+      // The Elk circuit: Pine Hollow on Sundays, and the rest of the week belongs to other hollers.
+      if (c.weekday !== 'Sun') return null;
+      if (m < H(8, 15)) return null;
+      // Rain calls it off: no service, dinner at the Whistle-Stop, and back on the road.
+      if (c.wet) return m < H(14) ? diner(6, 8, 'right', 'sunday') : null;
+      if (m < H(10, 55)) return town(27, 21, 'down', 0, 'arrive');
+      if (m < H(12, 40)) return town(27, 21, 'down', 0, 'service');
+      if (m < H(14)) return diner(6, 8, 'right', 'sunday');
+      return null;
+    },
+    lines: {
+      arrive: ['I am early. I am always early. The Lord and I have an understanding about it.', 'Mind the chairs. Two of them are buckets and one of them is not a chair at all.'],
+      service: ['Sit anywhere that isn\'t a headstone. The back row is for backsliders, and it is plenty full.', 'We are short a hymnbook. You will have to sing from memory, and the good Lord will have to cope.'],
+      sunday: ['Mabel\'s biscuits are the closest thing to a sacrament in this county. I have looked into it.', 'I take dinner here after the service. It is the only hour of the week I am not on the road, and I intend to spend it eating.'],
+      rain: ['No service in the rain. The hymnals are older than I am, and I am not carrying them back to the Ford wet.', 'Rain is good for the hay and hard on the righteous. Sit, and tell me what you have been finding in the woods.'],
+    },
+    greet: ['Ranger. Come and sit. The grass is dry enough.', 'Ah. The one who talks to the creatures. I have been wanting to meet you.', 'No collection plate. I know what a ranger makes.'],
+    chat: [
+      'Methodist Episcopal, on the Elk circuit. Four counties, one horse, and a Ford that hates hills. Pine Hollow has had no settled preacher since \'75, so the circuit sends me when it can.',
+      'I was at Danny Vance\'s funeral. There was no body. His brother read the Twenty-Third Psalm and then walked out into the rain and kept walking. I have prayed for that man every Sunday since.',
+      'The stone in that yard says THE ONES WHO WERE NEVER BROUGHT UP. Eleven names above it and a space beneath. I read all eleven every time I come. It takes a while. It ought to.',
+      'Folks ask whether I believe in their Mothman. I tell them I believe in their grief, and I have seen stranger things than that comfort a person.',
+      'That bell up there has not rung since the mine closed. When they put a roof on the chapel I will ring it myself. I was a blacksmith\'s son before I was a preacher. I have the arms for it.',
+      'Suspenders are a theology, Ranger. A man needs something holding him up that he can see.',
+    ],
+    rumor: 'Reverend Garrett folds his hands: "I buried a man who swore he saw the {c} {time}, out by {place}. He was not a liar. His people left {lure} out, and it never came to the house."',
+  },
+  {
     id: 'inspector', name: 'Harlan Pruitt', title: 'County Inspector', kind: 'person',
     body: body('inspector', P.LANTERN, P.AMBER, P.SHADOW, P.VOID, P.SHADOW, 'short'),
     look: { outfit: 'npc_county', hat: 'npc_county_cap' },
@@ -564,6 +618,7 @@ export const NPCS: readonly NpcDef[] = [
       if (!c.campaignDone) return null;
       const m = c.minutes;
       if (c.festival && m >= H(18)) return town(38, 31, 'down');
+      if (atService(c)) return CHURCH.vance;
       if (m < H(7)) return asleep('vance');
       if (sundayBreakfast(c)) return diner(14, 9, 'right', 'sunday');
       if (m < H(8)) return homeAm('vance');

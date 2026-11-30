@@ -5,6 +5,7 @@
 import { oriTick } from './orientation';
 import { recordPrints, goldCount, backfillAlbum } from './album';
 import { markMilestone } from './barks';
+import { developFilm } from './film';
 import { morningNews, eveningEventToday, eventNow, eventStallAt, winterBeaten, eventOn } from './calendar';
 import { Companion, petPet, petOvernight, adoptionTick , petHouseInteract } from './pet';
 import { NamePrompt } from '../ui/namePrompt';
@@ -1969,7 +1970,7 @@ export class Game {
         return true;
       case 'counter':
         sfx.blip();
-        this.openOverlay(new Dialog([m.id === 'DINER_INT' ? 'A bell sits on the counter. "SERVING 6:15 AM TO 9 PM. BREAK 2 TO 2:30. SUNDAY BREAKFAST 8 TO 11 -- ALL WELCOME."' : m.id === 'STORE_INT' ? 'A sign: "OPEN 8 TO 5. LUNCH 12 TO 1. SUNDAYS CLOSED AFTER 1. Afternoons I\'m at the anvil out back. -- G.T."' : 'The front desk. Agnes keeps hours 8 AM to 5 PM.']));
+        this.openOverlay(new Dialog([m.id === 'DINER_INT' ? 'A bell sits on the counter. "SERVING 6:15 AM TO 9 PM. BREAK 2 TO 2:30. SUNDAY BREAKFAST 8 TO 11 -- ALL WELCOME. FILM DEVELOPED UPSTAIRS -- ASK FOR DR. OKAFOR."' : m.id === 'STORE_INT' ? 'A sign: "OPEN 8 TO 5. LUNCH 12 TO 1. SUNDAYS CLOSED AFTER 1. Afternoons I\'m at the anvil out back. FILM: Clara develops it over the diner; I just sell the rolls. -- G.T."' : 'The front desk. Agnes keeps hours 8 AM to 5 PM.']));
         return true;
       case 'case': {
         const cid = m.def.meta?.get(m.anchorIdx(i)) ?? '';
@@ -2292,6 +2293,8 @@ export class Game {
     this.clock.minutes = DAY_START;
     this.summoned.clear();
     this.rollDayWeather();
+    const strips = developFilm(this);
+    if (strips) lines.push(`Dr. Okafor's negatives are hanging to dry at the diner: ${strips} strip${strips === 1 ? '' : 's'} ready. (Ask her about film.)`);
     const wm = this.dayWeather.morning;
     if (wm === 'RAIN' || wm === 'STORM') {
       let n = 0;
@@ -2308,6 +2311,7 @@ export class Game {
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
     if (this.progress.days.memorial === this.clock.day) lines.push('Tonight: Memorial Night in the Town Park, 7 to 11 PM. Twelve lanterns for the men of the 1914 shift.');
     if (this.unreadLetters().length) lines.push('There\'s a letter waiting in your mailbox.');
+    if (this.clock.weekday === 'Sun' && wm !== 'RAIN' && wm !== 'STORM') lines.push('Sunday: Reverend Garrett holds the eleven o\'clock service in the old churchyard.');
     if (this.progress.has('festival') && this.clock.weekday === 'Sun') lines.push('Tonight: the Pine Hollow Folklore Festival in the Town Park!');
     else if (this.dayWeather.evening === 'FOG') lines.push('Fog tonight: the Traveling Merchants may visit the Town Square.');
     for (const m of this.maps.values()) { m.spawnForage(this.clock.day, this.forageBoosts()); checkSnares(m); }

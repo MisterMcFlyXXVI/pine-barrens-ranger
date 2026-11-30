@@ -23,6 +23,7 @@ import { sfx } from '../audio/sfx';
 import { DOCUMENTS, Kit, MOVE_DESC, MOVE_NAMES, SIGNALS, SIGNAL_GEAR, STEALTHS, stars } from './dex';
 import { clamp } from '../util';
 import { O } from '../data/tiles';
+import { exposeFilm } from './film';
 import { drawClipped, More, tapMore } from '../ui/readMore';
 
 export interface EncounterSetup {
@@ -312,6 +313,7 @@ export class Encounter implements Overlay {
       this.say('FIELD GUIDE: BAIT is food it may love. SIGNAL calms its mood (see STANCE). DOC records it. STEALTH steadies it.');
       this.say('FIELD GUIDE: Watch the INTENT at the top of the viewfinder. Answer it: freeze for a feint or a charge, offer food when it forages, stand your ground when it displays.');
       this.say('FIELD GUIDE: PUSH IN is a gamble: +20 Trust, +18 Startle, once. A Flash Photo needs film; catch the PHOTO WINDOW for a free gold shot. Every turn spends daylight.');
+      this.say('FIELD GUIDE: Spent rolls come home with exposed frames. Dr. Okafor develops them in the darkroom over the diner, and the negatives name what else was standing there.');
     }
     this.rollIntent();
     this.nextMsg();
@@ -436,6 +438,7 @@ export class Encounter implements Overlay {
     if (this.has('feedFirst') && !this.fedBait) { this.addStartle(40); this.say('The flash panics it! You should have offered food first.'); return; }
     if (this.window > 0) {
       if (!this.game.inv.remove('film_roll', 1)) { this.addStartle(4); this.say('The shutter clicks on an empty camera.'); return; }
+      this.exposeFrame();
       this.obs.photo = true; this.obs.behavior = true;
       this.addTrust(12);
       this.say('You catch the display full-frame. GOLD PHOTO captured!');
@@ -443,6 +446,7 @@ export class Encounter implements Overlay {
     }
     if (this.game.inv.count('film_roll') <= 0) { this.addStartle(4); this.say('No film left. The shutter clicks on nothing.'); return; }
     this.game.inv.remove('film_roll', 1);
+    this.exposeFrame();
     if (this.has('flashLove')) { this.addTrust(25); this.obs.photo = true; this.say(`The ${n} basks in the flash! GOLD PHOTO captured!`); return; }
     if (!this.focusSharp) { this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
     const camLv = this.game.progress.tools.camera;
@@ -609,6 +613,11 @@ export class Encounter implements Overlay {
   /* ------------------------------------------------------------ */
 
   private hasFilm(): boolean { return this.game.inv.count('film_roll') > 0; }
+
+  /** A spent roll carries an exposure home; the first one names the darkroom. */
+  private exposeFrame(): void {
+    if (exposeFilm(this.game, this.def.id)) this.say('Frame exposed. Dr. Okafor develops film in the darkroom over the diner.');
+  }
 
   /** Roll the creature's next move: a signature tell every third turn for mythics, else a temperament-weighted intent. */
   private rollIntent(): void {
@@ -782,7 +791,7 @@ export class Encounter implements Overlay {
           }
           if (cat === 'signal' && !availableSignals(this.game).includes(id)) this.game.kit.signal = 'dim_lantern';
           if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.hasFilm()) {
-            this.say('Your camera is out of film. Gideon sells rolls at the General Store.');
+            this.say('Your camera is out of film. Gideon sells rolls at the General Store (and Dr. Okafor develops them over the diner).');
             this.nextMsg();
             return;
           }

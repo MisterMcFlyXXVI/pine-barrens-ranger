@@ -16,6 +16,9 @@ import { ITEMS } from '../data/items';
 import { stars } from './dex';
 import { sfx } from '../audio/sfx';
 import { hash2 } from '../util';
+import { collectFilm, dropFilm } from './film';
+import { churchService } from './church';
+import { DARKROOM_HINT } from '../data/film';
 import { agnesStory } from './campaign';
 import { INSPECTOR_OPEN, INSPECTOR_CHOICES, INSPECTOR_CLOSE, INSPECTOR_FESTIVAL } from '../data/campaign';
 import { dailyChat, giftable, giftedToday, giveGift, hearts } from './friends';
@@ -289,6 +292,48 @@ export function talkTo(game: Game, npc: NpcRT): void {
           ...(first ? ['BARNEY: "Here: a souvenir. Real No. 3 coal. Sell it, throw it, keep it on your mantel. That\'s three lumps, and the first ones are free."'] : []),
         ]));
       } });
+      break;
+    case 'clara': {
+      // Her darkroom: drop the exposed rolls off, collect the negatives the next morning.
+      const film = p.film;
+      if (film.strips > 0) pages.unshift('DR. OKAFOR: "Your negatives are dry. Pull up a stool -- I read them with the loupe."');
+      else if (film.dropRolls > 0) pages.unshift('DR. OKAFOR: "Your film is in the bath. Tomorrow morning, Ranger. A fixer bath will not be hurried."');
+      if (film.strips > 0) {
+        choices.unshift({ label: `Negatives (${film.strips})`, fn: () => {
+          sfx.trustChime();
+          game.openOverlay(new Dialog(collectFilm(game)));
+        } });
+      } else if (film.exposed > 0) {
+        choices.unshift({ label: `Develop film (${film.exposed})`, fn: () => {
+          const n = dropFilm(game);
+          sfx.confirm();
+          game.openOverlay(new Dialog([
+            `You hand over ${n} exposed roll${n === 1 ? '' : 's'}. Clara holds them up to the window, one eye shut, and grins.`,
+            'DR. OKAFOR: "Good. Real exposures, not a camera full of scenery. I will run them tonight -- developer, stop, fixer, the whole smell."',
+            'DR. OKAFOR: "The university pays for the chemicals, so it is free to you. Come by in the morning and I will have your negatives and a pot of coffee."',
+            '(Your negatives will be ready tomorrow morning. Talk to Clara again then.)',
+          ]));
+        } });
+      } else if (film.dropRolls > 0) {
+        choices.unshift({ label: 'My film?', fn: () => {
+          game.openOverlay(new Dialog(['DR. OKAFOR: "Still in the fixer. Tomorrow morning. Go and shoot something worth developing."']));
+        } });
+      } else {
+        choices.unshift({ label: 'Film?', fn: () => {
+          game.openOverlay(new Dialog([
+            'DR. OKAFOR: "I keep a darkroom above the diner. Shoot a roll, leave it with me, and I will develop it overnight."',
+            `(${DARKROOM_HINT})`,
+            'DR. OKAFOR: "The background of a frame says more than the subject. I read your negatives for free -- the university pays for the chemicals, and I am nosy."',
+          ]));
+        } });
+      }
+      break;
+    }
+    case 'garrett':
+      // Sunday: he preaches in the churchyard at eleven, weather willing.
+      if (tag === 'service') choices.unshift({ label: 'The service', fn: () => churchService(game) });
+      else if (tag === 'arrive') pages.push('REVEREND GARRETT: "Service at eleven. I am not starting early for one ranger, however good the company."');
+      else pages.push('(Reverend Garrett rides the Elk circuit: Pine Hollow on Sundays, service at eleven in the churchyard, weather willing. Then dinner at the Whistle-Stop, and back on the road.)');
       break;
     case 'ezri':
     case 'pike':

@@ -15,15 +15,17 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-11-encounter-redesign',
-  kicker: 'CRYPTID ENCOUNTER UPDATE · NOV 2026',
+  id: '2026-12-film-and-the-circuit',
+  kicker: 'FILM & THE CIRCUIT RIDER · DEC 2026',
   notes: [
-    'Every turn in the viewfinder now costs 3 in-game minutes, so the clock keeps running while you work a cryptid.',
-    'Cryptids telegraph what they are about to do — approach, display, feint, watch, forage, withdraw or charge — and answering the right way is what earns Trust.',
-    'A display, a forage or a legendary signature tell opens a PHOTO WINDOW: flash then and the print is guaranteed Gold.',
-    'Film is finite now: six exposures to a roll, sold at the General Store and the Outfitter.',
-    'PUSH IN once an encounter for a big Trust jump — and hold your ground when a predator charges instead of giving it the turn.',
-    'Bolt from a species, or force a retreat, and it stays warier for three days. The eight legendaries now have their own tells and phases.',
+    'The town has grown up a little: six distinct houses and paint jobs, porches and dormers, telegraph poles and slack wires, a hydrant, coal bins, and a chapel on the hill with a churchyard and five stories in the stones.',
+    'The town changes with the seasons: wreaths and coloured lights in the candle season, pumpkins in the fall, snow on the roofs, and repainted storefronts when a grant comes through.',
+    'Something watches from the alley mouths and the churchyard after dark, and something heavy crosses the lanes before dawn. Look for the eyes. Look for the prints.',
+    'Flash photos now leave exposed frames. Dr. Okafor develops film in her darkroom over the diner: drop a roll off, collect the negatives the next morning — free, because the university pays for the chemicals.',
+    'Every developed strip is a lead. Clara reads the background of your frames and names a cryptid that walks that ground, its hours, and the bait it wants. The first frame you ever shoot tells you where to take the film.',
+    'The General Store and the Diner both mention the darkroom, and Clara always has a FILM line. No chance discovery required.',
+    'Reverend Amos Garrett rides the Elk circuit and preaches in the old churchyard on Sundays at 11, weather willing — a tall, thin old man in a wide black hat, with a beard he has clearly been growing since the last revival.',
+    'Sit through a service for a sermon, a hymn of your choosing, and a Sabbath calm that steadies your nerve with cryptids for the rest of the day. Rain cancels; he takes dinner at the Whistle-Stop instead.',
   ],
 };
 

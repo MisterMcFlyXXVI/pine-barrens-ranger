@@ -1,0 +1,96 @@
+/**
+ * The circuit rider and the old churchyard.
+ *
+ * Pine Hollow's Methodist Episcopal chapel has been locked since the mine
+ * closed, so the Elk circuit sends Reverend Amos Garrett when it can. He holds
+ * the service outdoors, among the headstones, and rides on after dinner. The
+ * sermon rotates weekly; the hymns are old and public-domain, as hymns are.
+ */
+
+export const SERVICE_START = 11 * 60;
+/** He keeps preaching until the last of the dinner crowd drifts off (the clock moves fast). */
+export const SERVICE_END = 12 * 60 + 40;
+/** Where he stands: on the chapel walk, in front of the churchyard seats. */
+export const SERVICE_SPOT: readonly [number, number] = [27, 21];
+/** The service is called for in real weather (nobody sits in the rain for a locked chapel). */
+export const serviceHour = (minutes: number): boolean => minutes >= SERVICE_START - 5 && minutes < SERVICE_END;
+
+export interface Sermon {
+  title: string;
+  /** The reverend's text, in his own voice, one page per line. */
+  lines: string[];
+}
+
+export const SERMONS: readonly Sermon[] = [
+  {
+    title: "The Widow's Oil",
+    lines: [
+      'REVEREND GARRETT: "The widow came to Elisha with one jar of oil and a debt she could not pay. And he did not hand her money. He asked her what she had in the house."',
+      'REVEREND GARRETT: "One jar. That was the whole answer. So they poured it out into every vessel the neighbours would lend, and it did not run dry until every vessel was full. Now I look at this town and I count jars. Mabel\'s oven. Gideon\'s anvil. Agnes\'s ledgers. Barney\'s rusted track. One jar apiece, and no two the same."',
+      'REVEREND GARRETT: "The chapel door behind me is padlocked, and has been since \'79. I want to say plainly: that is not where the church is. The church is out here, in the grass, with the names on these stones behind you. Pour out what you have. It will not run dry before the vessels are full."',
+    ],
+  },
+  {
+    title: 'Consider the Lilies',
+    lines: [
+      'REVEREND GARRETT: "Consider the lilies of the field, how they grow. They do not labour, and they are not afraid. I have preached in four counties, and I have noticed that the people who live closest to the woods are the ones least inclined to be afraid of them."',
+      'REVEREND GARRETT: "Now some of you have things in these hills that I have not seen and would not know how to name. I have heard the reports on Dr. Okafor\'s radio, and I have buried two men who swore to what they saw. I am not going to stand in this yard and tell you the Lord made a world with no room in it for mystery."',
+      'REVEREND GARRETT: "What I will tell you is this. Fear is a poor shepherd. It scatters the flock every time. Whatever walks on the ridge, it was given this valley the same as we were, and it has been here longer. Go out with a light and a steady hand, and leave it its room."',
+    ],
+  },
+  {
+    title: 'The Ninety and Nine',
+    lines: [
+      'REVEREND GARRETT: "A man had a hundred sheep and lost one, and he left the ninety and nine in the open country and went after the one until he found it. I have always thought that was a foolish way to run a flock. I have also always thought it was the whole of the gospel."',
+      'REVEREND GARRETT: "There is a stone in this yard that says THE ONES WHO WERE NEVER BROUGHT UP. Eleven names above it, and a space beneath. I read them every time I come. It takes a while. It ought to."',
+      'REVEREND GARRETT: "Danny Vance is not in this yard, because there was nothing to put here. His brother walked out of that funeral and kept walking for three years. I am not going to pretend I know where Danny is. I know that he is not forgotten, and I know that the Shepherd does not count by hundreds. He counts by ones."',
+    ],
+  },
+];
+
+/** A different sermon each week (the circuit comes round every seventh day). */
+export const sermonFor = (day: number): Sermon => SERMONS[Math.floor((day - 1) / 7) % SERMONS.length];
+
+export interface Hymn {
+  id: string;
+  title: string;
+  lines: string[];
+}
+
+/** Traditional hymns, all long out of copyright. */
+export const HYMNS: readonly Hymn[] = [
+  {
+    id: 'amazing_grace',
+    title: 'Amazing Grace',
+    lines: [
+      'You sing the old one, and the yard picks it up in four different keys. Ruth sings harmony a third above everybody, and does not care what anybody thinks.',
+      '"Amazing grace, how sweet the sound / that saved a wretch like me. / I once was lost, but now am found, / was blind, but now I see."',
+    ],
+  },
+  {
+    id: 'wayfaring_stranger',
+    title: 'Wayfaring Stranger',
+    lines: [
+      'Barnaby starts it too low and the reverend patiently brings it up. By the second line the whole churchyard is in, and somebody behind you is crying quietly and singing anyway.',
+      '"I am a poor wayfaring stranger / while traveling through this world of woe; / yet there\'s no sickness, toil nor danger / in that bright land to which I go."',
+    ],
+  },
+  {
+    id: 'shall_we_gather',
+    title: 'Shall We Gather at the River',
+    lines: [
+      'The children know this one best, and sing it twice as loud as anybody, which is the correct way to sing it.',
+      '"Shall we gather at the river, / where bright angel feet have trod; / with its crystal tide forever / flowing by the throne of God?"',
+    ],
+  },
+];
+
+export const SERVICE_OPEN: readonly string[] = [
+  'The chapel door is still padlocked, so the service is held in the churchyard, among the leaning stones. Folding chairs have been carried out from somewhere; the front row is a plank on two buckets.',
+  'A tin bucket by the walk holds a few sprigs of mountain mint, and somebody has set a fresh candle in the chapel window. The bell rope is still taken in.',
+];
+
+export const SERVICE_BLESSING: readonly string[] = [
+  'REVEREND GARRETT: "Now go home and eat something. That is also a sacrament, whatever Mabel tells you."',
+  'He shakes every hand at the gate, including yours, and holds it a moment longer than the others. "Come back when the roof is on," he says. "I want to see this town ring that bell."',
+];
