@@ -186,12 +186,13 @@ function outfitColor(o: OutfitDef, x: number, y: number, back: boolean, part: Pa
       if (!back && Math.abs(x + 0.5 - cx) < 2.2 && y <= 12) return o.trim;
       return o.main;
     case 'preacher': {
-      // A black coat worn open over a white shirt, with the suspenders showing either side of the buttons.
-      if (part === 'sleeve') return o.main;
+      // A black coat buttoned to the throat, a strip of white shirt showing under the
+      // beard and rust-leather braces down the chest (black braces on a black coat vanish
+      // at 24px), each with a brass buckle at the breast.
+      if (part === 'sleeve' || back) return o.main;
       const off = Math.abs(x + 0.5 - cx);
-      if (!back && off < 1.2) return y === 13 ? o.accent : o.trim; // shirt front, one amber stud
-      if (!back && off > 1.2 && off < 2.2 && y >= 11 && y <= 16) return y === 12 ? o.accent : o.shade; // suspenders + buckles
-      if (!back && y >= 15 && off < 3.4) return o.main;
+      if (y <= 12 && off < 1.2) return o.trim;                     // the shirt at the throat
+      if (off > 1.2 && off < 2.2) return y === 12 ? o.accent : o.shade; // the braces, one buckle each
       return o.main;
     }
   }
@@ -404,17 +405,22 @@ function hairExtras(p: Pen, view: 'down' | 'up' | 'left', hy: number): void {
       else if (side) { p.rect(8, hy + 5, 4, 3, HAIR); }
       return;
     case 'longbeard':
-      // Hair to the collar and a beard well down the chest: the circuit rider's whole face is fur.
+      // Hair to the collar and a beard to mid-chest, tapering to a point: long
+      // enough to be his whole face, short enough that the coat still reads.
       if (side) {
-        p.rect(12, hy + 2, 3, 6, HAIR);
-        p.rect(8, hy + 5, 4, 7, HAIR);
-        p.px(8, hy + 11, HAIR_SH); p.hline(9, 11, hy + 7, HAIR_SH); p.px(11, hy + 6, HAIR_SH);
+        p.rect(12, hy + 2, 3, 5, HAIR);
+        p.rect(8, hy + 5, 4, 3, HAIR);
+        p.px(9, hy + 8, HAIR); p.px(10, hy + 8, HAIR);
+        p.px(8, hy + 7, HAIR_SH); p.px(11, hy + 5, HAIR_SH);
+      } else if (view === 'up') {
+        p.rect(9, hy + 5, 6, 4, HAIR); p.px(10, hy + 8, HAIR_SH); // down the nape
       } else {
-        p.rect(8, hy + 5, 2, 7, HAIR); p.rect(15, hy + 5, 2, 7, HAIR);
-        p.rect(9, hy + 5, 6, 6, HAIR);
-        p.hline(9, 14, hy + 10, HAIR); p.px(9, hy + 11, HAIR); p.px(14, hy + 11, HAIR);
-        p.vline(11, hy + 6, hy + 10, HAIR_SH);
-        if (view === 'up') p.rect(9, hy + 6, 6, 5, HAIR);
+        p.rect(8, hy + 5, 1, 3, HAIR); p.rect(15, hy + 5, 1, 3, HAIR);
+        p.rect(9, hy + 5, 6, 3, HAIR);
+        p.hline(10, 13, hy + 8, HAIR); // the point meets the collar, so the shirt below it is its own shape
+        p.px(9, hy + 3, HAIR); p.px(10, hy + 3, HAIR);   // brows, so the face reads
+        p.px(13, hy + 3, HAIR); p.px(14, hy + 3, HAIR);
+        p.px(10, hy + 6, HAIR_SH); p.px(13, hy + 7, HAIR_SH);
       }
       return;
     case 'curly':

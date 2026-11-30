@@ -84,7 +84,8 @@ export const NPC_OUTFITS: readonly OutfitDef[] = [
   { id: 'npc_furs', name: 'Belsnickel Furs', style: 'cloak', main: 9, shade: 10, trim: 1, accent: 8, starter: false, source: 'npc' },
   { id: 'npc_krampus', name: 'Krampus Furs', style: 'cloak', main: 0, shade: 1, trim: 10, accent: 11, starter: false, source: 'npc' },
   { id: 'npc_pike', name: 'Machinist Coat', style: 'slicker', main: 12, shade: 1, trim: 8, accent: 7, starter: false, source: 'npc' },
-  { id: 'npc_preacher', name: 'Circuit Rider Black', style: 'preacher', main: 0, shade: 1, trim: 6, accent: 8, starter: false, source: 'npc', legs: { kind: 'pants', main: 0, shade: 1, boot: 0 } },
+  // shade is the suspenders (rust leather, so they read against the black coat at 24px).
+  { id: 'npc_preacher', name: 'Circuit Rider Black', style: 'preacher', main: 0, shade: 9, trim: 6, accent: 8, starter: false, source: 'npc', legs: { kind: 'pants', main: 0, shade: 1, boot: 0 } },
 ];
 
 export const NPC_HATS: readonly HatDef[] = [
