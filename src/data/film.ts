@@ -10,6 +10,12 @@ export interface FilmFrame {
   cryptid: string;
   /** The map it was taken on: the negatives name the neighbours you didn't notice. */
   map: string;
+  /**
+   * Shot in the open world rather than in an encounter: tracks, a rubbed tree, a
+   * flattened nest. A wild frame is a hunch, so its negative stays vague and
+   * never names the animal (see readWild in src/engine/film.ts).
+   */
+  wild?: boolean;
 }
 
 export interface FilmState {
@@ -47,7 +53,7 @@ export function loadFilm(d: Partial<FilmState> | null | undefined): FilmState {
   f.frames = (Array.isArray(d.frames) ? d.frames : [])
     .filter((x) => x && typeof x.map === 'string')
     .slice(-FRAME_MEMORY)
-    .map((x) => ({ cryptid: typeof x.cryptid === 'string' ? x.cryptid : '', map: x.map }));
+    .map((x) => ({ cryptid: typeof x.cryptid === 'string' ? x.cryptid : '', map: x.map, wild: x.wild === true }));
   f.dropRolls = count(d.dropRolls);
   f.dropDay = count(d.dropDay);
   f.readyDay = count(d.readyDay);

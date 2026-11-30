@@ -124,7 +124,7 @@ export function buildTown(): MapDef {
   grave(18, 18, "A plain fieldstone with a chiselled line: 'NO. 3 -- 1927 -- THE ONES WHO WERE NEVER BROUGHT UP.' There are pennies on the top.");
   grave(20, 18, "A newer granite stone, the letters still sharp: 'MILLER, HOMER. 1901-1974. HE KEPT THE WHISTLE-STOP.' A coffee cup sits on the base.");
   b.sign(25, 20, 'PINE HOLLOW METHODIST EPISCOPAL CHURCH, EST. 1904. The bell is rung for services and for the mines. Both have been quiet a while. The trustees meet the first Tuesday, if there are trustees.');
-  b.sign(28, 20, 'REV. A. GARRETT -- ELK CIRCUIT. Sunday service at eleven in the churchyard, weather willing. (The door stays locked until the roof is seen to; the yard is the church.)' + ' A hand-lettered line beneath, in the reverend\'s own careful capitals: "ALL WELCOME. NO COLLECTION PLATE. BRING A CHAIR IF YOU HAVE ONE."');
+  b.sign(28, 20, 'REV. D. GARRETT -- ELK CIRCUIT. Sunday service at eleven in the churchyard, weather willing. (The door stays locked until the roof is seen to; the yard is the church.)' + ' A hand-lettered line beneath, in the reverend\'s own careful capitals: "ALL WELCOME. NO COLLECTION PLATE. BRING A CHAIR IF YOU HAVE ONE."');
   b.structure({ kind: 'diner', x: 14, y: 29, w: 8, h: 6, door: { x: 17, y: 34 }, open: true, windows: [[20, 70], [100, 70]], chimney: [107, -14] });
   b.structure({ kind: 'store', x: 50, y: 29, w: 8, h: 6, door: { x: 53, y: 34 }, open: true, windows: [[20, 70], [100, 70]] });
   // Homes: each front door opens onto its interior (you're invited in at 4 hearts with someone who lives there).

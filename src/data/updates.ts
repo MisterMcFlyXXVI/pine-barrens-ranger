@@ -15,18 +15,15 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-11-town-film-and-faith',
-  kicker: 'THE TOWN, FILM & THE CIRCUIT RIDER · NOV 2026',
+  id: '2026-12-chapel-roof-wild-film',
+  kicker: 'THE CHAPEL ROOF, WILD FILM & A READABLE MANUAL · DEC 2026',
   notes: [
-    'The town has grown up a little: six distinct houses and paint jobs, porches and dormers, telegraph poles and slack wires, a hydrant, coal bins, and a chapel on the hill with a churchyard and five stories in the stones.',
-    'The town changes with the seasons: wreaths and coloured lights in the candle season, pumpkins in the fall, snow on the roofs, and repainted storefronts when a grant comes through.',
-    'Something watches from the alley mouths and the churchyard after dark, and something heavy crosses the lanes before dawn. Look for the eyes. Look for the prints.',
-    'Flash photos now leave exposed frames. Dr. Okafor develops film in her darkroom over the diner: drop a roll off, collect the negatives the next morning — free, because the university pays for the chemicals.',
-    'Every developed strip is a lead. Clara reads the background of your frames and names a cryptid that walks that ground, its hours, and the bait it wants. The first frame you ever shoot tells you where to take the film.',
-    'The General Store and the Diner both mention the darkroom, and Clara always has a FILM line. No chance discovery required.',
-    'Reverend D. Garrett rides the Elk circuit and preaches in the old churchyard on Sundays at 11, weather willing — a tall, thin old man in a wide black hat, with a beard he has clearly been growing since the last revival.',
-    'Sit through a service for a sermon, a hymn of your choosing, and a Sabbath calm that steadies your nerve with cryptids for the rest of the day. Rain cancels; he takes dinner at the Whistle-Stop instead.',
-    'New in the Journal: a FIELD MANUAL (H) that puts every system in plain words — film, wild clues, trust, the town, the service, restoration, weather — and a NEXT STEPS page that says what is worth doing right now. Nothing important lives only in a toast that already faded.',
+    'A fifth Restoration Ledger project: the CHAPEL ROOF & BELL. Fund it and the town puts new tin on the roof, takes the boards off the windows, and hangs the bell rope where anyone can reach it.',
+    'Reverend D. Garrett finally gets his bell. Once the roof is on, rain no longer calls off the Sunday service: it moves indoors, and he rings the bell at the close — four times, for the ones who are not there to hear it.',
+    'WILD PHOTOGRAPHY. Tracks, a rubbed tree, a flattened nest: face one and press A to shoot a frame without an encounter. Clara cannot name that animal from a print, so the negative is a hunch instead — its hours, its ground, and the bait it favors — and only a real sighting puts it in the Dex.',
+    'Your bag now shows the film at a glance: how many frames are shot, how many are at the darkroom, and how many developed strips are waiting at the diner. No more walking across town to check.',
+    'The Field Manual marks unread entries with a star, so you can see what you have not read yet — and NEXT STEPS counts them.',
+    'New manual page: HUNTING — BOW & RIFLE. Range, noise, ammunition, what a deer costs you in bag space, and why the rifle clears a map of cryptids for the day.',
   ],
 };
 

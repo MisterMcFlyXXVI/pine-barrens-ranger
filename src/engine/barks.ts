@@ -118,6 +118,13 @@ const PROJECT: Record<string, Lines> = {
     pippa: 'The gazebo is the new Club HQ. Grandma Ruth says no. We\'re appealing.',
     gideon: 'Ridgepole\'s true to a sixteenth. Toby helped. Don\'t tell him I said so.',
   },
+  proj_chapel: {
+    _: 'The bell went out over the town this morning and half the street came onto their porches to listen. Nineteen years.',
+    garrett: '"I rang it four times," the reverend says, and he has not stopped being pleased about it. "One for the service, one for the roof, one for the town, and one for the ones who never came home. That is the correct number."',
+    ruth: 'That bell. Earl and I were married under it, and I have not heard it since. I had to sit down on the step.',
+    barnaby: 'I hauled that tin up on the handcar myself. Reverend rode up front with his boots on the rail like a boy.',
+    toby: 'I dropped one nail. One! Nobody saw. Gideon saw.',
+  },
   mine_open: {
     _: 'The lamp house is lit. First time since \'78. People keep walking up the hill just to look at it.',
     gideon: 'I put my hand on the boards last night. The hum\'s still there. But it doesn\'t sound lonely anymore.',

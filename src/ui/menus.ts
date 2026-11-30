@@ -209,13 +209,14 @@ export class BagMenu implements Overlay {
     const gridW = cols * (S + gap) - gap;
     const w = gridW + 10;
     const rows = Math.ceil(game.inv.slots.length / cols);
-    const h = 14 + rows * (S + gap) + 4 + 34;
+    // An extra line under the header carries the film state (shot / developing / ready).
+    const h = 14 + 9 + rows * (S + gap) + 4 + 34;
     const x = Math.floor((game.w - w) / 2);
     const y = Math.max(2, Math.floor((game.h - h) / 2) - 8);
     const slots: Rect[] = [];
     for (let i = 0; i < game.inv.slots.length; i++) {
       const cx = i % cols, cy = Math.floor(i / cols);
-      slots.push({ x: x + 5 + cx * (S + gap), y: y + 13 + cy * (S + gap) + (cy > 0 ? 2 : 0), w: S, h: S });
+      slots.push({ x: x + 5 + cx * (S + gap), y: y + 22 + cy * (S + gap) + (cy > 0 ? 2 : 0), w: S, h: S });
     }
     return { x, y, w, h, slots };
   }
@@ -268,6 +269,10 @@ export class BagMenu implements Overlay {
     const packName = UPGRADES.pack[game.progress.tools.pack]?.name ?? 'Bag';
     drawText(g, `${packName.toUpperCase()} ${used}/${game.inv.slots.length}`, L.x + 5, L.y + 5, used >= game.inv.slots.length ? P.AMBER : P.LANTERN);
     drawTextRight(g, `${game.gold}G`, L.x + L.w - 5, L.y + 5, P.AMBER);
+    const film = game.progress.film;
+    const bits = [film.exposed ? `${film.exposed} SHOT` : '', film.dropRolls ? `${film.dropRolls} DARKROOM` : '', film.strips ? `${film.strips} READY` : '']
+      .filter((s) => s);
+    drawText(g, bits.length ? `FILM ${bits.join(' / ')}` : `FILM ${game.inv.count('film_roll')} ROLLS`, L.x + 5, L.y + 14, bits.length ? P.AMBER : P.MIST);
     L.slots.forEach((r, i) => {
       drawItemSlot(game, g, r, i, i === this.cursor, i < HOTBAR_SIZE ? String(i + 1) : undefined);
       if (i === game.sel) { g.fillStyle = hex(P.FERN); g.fillRect(r.x + 6, r.y + r.h, 6, 1); }
@@ -493,6 +498,7 @@ export class JournalMenu implements Overlay {
         if (this.manualRow >= entries.length) this.manualRow = 0;
         if (inp.pressed('a')) {
           const e = entries[this.manualRow];
+          game.progress.flags.add(`manual_read_${e.id}`);
           sfx.open();
           game.openOverlay(new TextPopup(e.title, e.body.map((t) => ({ text: t, color: P.SHADOW }))));
           return;
@@ -583,7 +589,8 @@ export class JournalMenu implements Overlay {
       if (!now.length) line('- Nothing pressing. The Campaign page has the story; the town has the rest.', P.FOREST);
       for (const lead of now) wrapText(`- ${lead.text}`, w - 12).forEach((t, i) => line(t, i === 0 ? (lead.hot ? P.RUST : P.FOREST) : P.CRAN));
       ly += 2;
-      wrapText('Every system, in plain words: the FIELD MANUAL (H).', w - 12).forEach((l) => line(l, P.FOREST));
+      const unread = MANUAL.filter((e) => (!e.show || e.show(game)) && !game.progress.flags.has(`manual_read_${e.id}`)).length;
+      wrapText(`Every system, in plain words: the FIELD MANUAL (H).${unread ? ` ${unread} unread.` : ''}`, w - 12).forEach((l) => line(l, P.FOREST));
       return;
     }
     if (id === 'manual') {
@@ -592,8 +599,14 @@ export class JournalMenu implements Overlay {
       entries.forEach((e, i) => {
         if (ly > y + h - 16) return;
         const sel = i === this.manualRow;
-        drawText(g, sel ? `> ${e.title}` : `  ${e.title}`, lx, ly, sel ? P.CRAN : P.FOREST);
-        this.mores.push({ rect: { x: lx - 2, y: ly - 2, w: w - 10, h: 9 }, title: e.title, body: e.body.map((t) => ({ text: t, color: P.SHADOW })) });
+        const unread = !game.progress.flags.has(`manual_read_${e.id}`);
+        drawText(g, `${sel ? '>' : unread ? '*' : ' '} ${e.title}`, lx, ly, sel ? P.CRAN : unread ? P.AMBER : P.FOREST);
+        this.mores.push({
+          rect: { x: lx - 2, y: ly - 2, w: w - 10, h: 9 },
+          title: e.title,
+          body: e.body.map((t) => ({ text: t, color: P.SHADOW })),
+          on: () => game.progress.flags.add(`manual_read_${e.id}`),
+        });
         ly += 8;
       });
       drawText(g, 'U/D: PICK   A: READ   < >: PAGES', lx, y + h - 10, P.RUST);

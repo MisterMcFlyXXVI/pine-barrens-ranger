@@ -165,7 +165,7 @@ function fenceMask(m: MapRuntime, x: number, y: number): number {
 
 /** Pick the sprite for an object tile, honouring variants & animation frames. */
 /** Progress-dependent visuals, set once per frame by renderWorld. */
-const flags = { grant: false, gift: false, station: false, mine: false, neon: false };
+const flags = { grant: false, gift: false, station: false, mine: false, neon: false, chapel: false };
 
 /** Set each frame: is this map's handcar stop repaired? (objSprite has no game handle.) */
 let stopFixed = false;
@@ -263,6 +263,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.HYDRANT: return OBJ.hydrant[0];
     case O.COAL_BIN: return OBJ.coalbin[0];
     case O.GRAVESTONE: return pick(OBJ.gravestone, h);
+    case O.WILD_FRAME: return OBJ.tracks[0];
     case O.PINE: return pick(OBJ.pine, h);
     case O.OAK: return pick(OBJ.oak, h);
     case O.BRUSH: return pick(OBJ.brush, h);
@@ -552,6 +553,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   flags.station = game.progress.flags.has('proj_station');
   flags.mine = game.progress.flags.has('mine_open');
   flags.neon = game.progress.flags.has('proj_neon');
+  flags.chapel = game.progress.flags.has('proj_chapel');
   flags.gift = game.progress.has('giftshop');
 
   // ---- Quest tracks / pages (flat decals) ----
@@ -674,7 +676,8 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     const artKey = s.kind === 'house' ? `house${s.variant ?? (s.x + s.y) % 3}`
       : s.kind === 'station' ? `station${flags.station ? 1 : 0}`
         : (s.kind === 'diner' || s.kind === 'store') && flags.grant ? `${s.kind}2` // County Grant money: fresh paint
-          : s.kind;
+          : s.kind === 'church' && flags.chapel ? 'churchRoof' // Restoration Ledger P5
+            : s.kind;
     const art = TOWN_ART[artKey];
     let img: Canv;
     let layers: Canv[] = [];
@@ -686,7 +689,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
         for (const k of ['lamp', ...groups]) for (const [wx, wy] of art.lights[k] ?? []) lights.push({ x: s.x * 16 + wx - cx, y: (s.y + s.h) * 16 - img.height + wy - cy, r: k === 'lamp' ? 11 : 13 });
       }
     } else {
-      const frames = s.kind === 'mine' ? (flags.mine ? STRUCT.mineOpen : m.id === 'PINE_HOLLOW_TOWN' ? STRUCT.mineBoarded : STRUCT.mine) : STRUCT[s.kind];
+      const frames = s.kind === 'mine' ? (flags.mine ? STRUCT.mineOpen : m.id === 'PINE_HOLLOW_TOWN' ? STRUCT.mineBoarded : STRUCT.mine) : STRUCT[artKey] ?? STRUCT[s.kind];
       img = s.kind === 'tower' ? frames[Math.floor(time * 1.2) % 2] : frames[night && frames.length > 1 ? 1 : 0];
       if (night) for (const [wx, wy] of s.windows) lights.push({ x: s.x * 16 + wx - cx, y: s.y * 16 + wy - cy, r: s.kind === 'tower' ? 18 : 26 });
     }

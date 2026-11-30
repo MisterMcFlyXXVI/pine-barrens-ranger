@@ -24,6 +24,7 @@ export const MANUAL: readonly ManualEntry[] = [
       'Take the exposures to Dr. Okafor. She develops them free, overnight, in the darkroom over the diner, and the morning sheet tells you when the negatives are ready to collect.',
       'Each strip names a cryptid that shares that ground: its hours, where it walks, and the bait it favors. Every strip also marks the rumor in your Cryptid-Dex, so a roll is never spent for nothing.',
       'She works the diner counter until three, is in town till five, and broadcasts from the radio tower after that; in rain she keeps to her room above the diner. Film is six rolls for 40g at the General Store counter, and you start with six.',
+      'A wild frame is the other use of film. Tracks, a rubbed tree, a flattened nest: face it and press A, and one roll buys you a photograph without an encounter. The negative comes back as a hunch (its hours, its ground, the bait it wants) and never a name; only a real sighting puts a species in the Dex.',
     ],
   },
   {
@@ -32,6 +33,15 @@ export const MANUAL: readonly ManualEntry[] = [
       'Cryptids show themselves before you ever get close: a pair of eyes low in the dark, brush shaking, rings spreading on still water, a short line of fresh prints. A clue slips away after a minute or so.',
       'Walk, do not run. Running within four paces spooks the shy ones. Get close, stop when it stirs, let it settle, then face the clue and press A to raise the camcorder.',
       'Clues turn up in tall grass, reeds, ferns, shallows, fog and dark. New ones appear as you walk; more of them at once as you gain keepsakes.',
+    ],
+  },
+  {
+    id: 'hunting', title: 'HUNTING: BOW & RIFLE',
+    body: [
+      'Deer keep to the Pine Trail, the Old Growth and Radio Ridge. Hold the bow or the rifle, face a deer within range and press A; stop the moving marker inside the green and the shot is clean.',
+      'The Hunting Bow is quiet: cryptids never hear it, arrows can often be recovered, but it only reaches 3 tiles and the sweet spot is tight. Walk, do not run, to get close.',
+      'The Deer Rifle reaches 6 tiles with a wider, slower sweet spot, and its report scares every cryptid off that map for the rest of the day. Cartridges are not recoverable.',
+      'A deer gives venison and a hide, so leave two bag slots free. Gideon sells both weapons and their ammunition at the General Store; arrows can also be crafted at the Porch Workbench.',
     ],
   },
   {
@@ -61,9 +71,10 @@ export const MANUAL: readonly ManualEntry[] = [
   {
     id: 'service', title: 'SUNDAY SERVICE',
     body: [
-      'Reverend D. Garrett rides the Elk circuit. Service is Sundays, eleven to about a quarter to one, outdoors in the old churchyard; the chapel itself is still padlocked.',
-      'Come in dry weather. Rain or storm calls it off, and he takes dinner at the Whistle-Stop instead.',
+      'Reverend D. Garrett rides the Elk circuit. Service is Sundays, eleven to about a quarter to one, outdoors in the old churchyard for as long as the chapel is padlocked.',
+      'Until then, come in dry weather: rain or storm calls it off, and he takes dinner at the Whistle-Stop instead.',
       'A service costs 35 minutes and gives back 25 energy and a Sabbath calm: +20% Trust for the rest of the day. The first one leaves you his order of service.',
+      'Fund the Chapel Roof on the Restoration Ledger (P5) and the town puts the roof on: the service moves indoors, rain no longer calls it off, and the bell rings at the close.',
     ],
   },
   {
@@ -76,7 +87,7 @@ export const MANUAL: readonly ManualEntry[] = [
   {
     id: 'ledger', title: 'RESTORATION',
     body: [
-      'The Town Restoration Ledger is open on the lectern at the Historical Society, with a copy over your workbench. Four projects: the diner neon, the station roof, the park gazebo and the mine.',
+      'The Town Restoration Ledger is open on the lectern at the Historical Society, with a copy over your workbench. Five projects: the diner neon, the station roof, the park gazebo, the mine and the chapel roof.',
       'Each needs materials and coin. Materials in the Storage Crate count. Fund one and the town changes: Story Hour, late handcar runs, Sunday porch music.',
       'At 32 donations the County Grant matches the town, halving the coins every project still needs.',
     ],

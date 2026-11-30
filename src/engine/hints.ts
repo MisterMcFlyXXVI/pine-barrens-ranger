@@ -25,12 +25,17 @@ export function leads(game: Game): Lead[] {
 
   // The service is the one thing with a clock on it.
   if (c.weekday === 'Sun' && p.days.service !== c.day && c.minutes < SERVICE_END) {
-    if (wet) {
+    // The chapel only shelters the service once the town has roofed it (Ledger P5).
+    const roofed = funded(game, 'chapel');
+    const where = roofed ? 'in the chapel' : 'in the old churchyard';
+    if (wet && !roofed) {
       out.push({ text: 'CHURCH: rained out. Reverend Garrett is at the diner until one.' });
     } else if (c.minutes < SERVICE_START) {
-      out.push({ hot: true, text: 'CHURCH: service at 11 in the old churchyard. Reverend Garrett is setting out chairs.' });
+      out.push({ hot: true, text: roofed
+        ? 'CHURCH: service at 11 in the chapel, rain or shine. Reverend Garrett is up the tower with the bell rope.'
+        : 'CHURCH: service at 11 in the old churchyard. Reverend Garrett is setting out chairs.' });
     } else {
-      out.push({ hot: true, text: 'CHURCH: the service is on now, in the old churchyard.' });
+      out.push({ hot: true, text: `CHURCH: the service is on now, ${where}.` });
     }
   }
 

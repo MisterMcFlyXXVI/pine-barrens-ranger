@@ -173,6 +173,15 @@ class Sfx {
   knock(): void { this.noise(0.05, 0.12, 'lowpass', 400, 200, 3); this.noise(0.05, 0.12, 'lowpass', 400, 200, 3, 0.16); }
   /** A frog hopping into the water. */
   plop(): void { this.tone('triangle', 620, 180, 0.09, 0.07); this.noise(0.08, 0.05, 'bandpass', 900, 400, 2, 0.03); }
+  /** The chapel bell: a struck fundamental with two inharmonic partials, left to ring. */
+  churchBell(): void {
+    for (const [f, d, v] of [[196, 0, 0.5], [293, 0.01, 0.28], [392, 0.02, 0.2], [523, 0.03, 0.12], [784, 0.04, 0.06]] as const) {
+      this.tone('triangle', f, f, 1.6, v, d);
+      this.tone('sine', f * 2.01, f * 2.0, 1.1, v * 0.35, d);
+    }
+    this.noise(0.08, 0.05, 'bandpass', 2400, 1200, 2);
+  }
+
   /** Porch wind chimes. */
   chimes(): void { for (const [k, f] of [[0, 1568], [1, 1976], [2, 1760], [3, 2349]] as const) this.tone('triangle', f, f, 0.5, 0.025, k * 0.11 + Math.random() * 0.05); }
   bump(): void { this.tone('square', 90, 70, 0.06, 0.05); }

@@ -5,12 +5,13 @@
 import { oriTick } from './orientation';
 import { recordPrints, goldCount, backfillAlbum } from './album';
 import { markMilestone } from './barks';
-import { developFilm } from './film';
+import { developFilm, wildShot } from './film';
 import { morningNews, eveningEventToday, eventNow, eventStallAt, winterBeaten, eventOn } from './calendar';
 import { Companion, petPet, petOvernight, adoptionTick , petHouseInteract } from './pet';
 import { NamePrompt } from '../ui/namePrompt';
 import { onSettings, settings, adoptSaveSettings } from './settings';
 import { LORE } from '../data/lore';
+import { CHAPEL_DOOR_ROOF } from '../data/church';
 import { DEFAULT_LOOK, bodyFor, setPlayerName, nameOrRanger } from '../data/appearance';
 import type { Appearance } from '../data/appearance';
 import { setPlayerBody } from '../graphics/playerSprite';
@@ -1774,7 +1775,11 @@ export class Game {
         return true;
       case 'structure': {
         const s = m.structureAt(tx, ty);
-        if (s && !s.open && s.lockedMsg) { sfx.bump(); this.openOverlay(new Dialog([s.lockedMsg])); }
+        if (s && !s.open && s.lockedMsg) {
+          sfx.bump();
+          const roofed = s.kind === 'church' && funded(this, 'chapel');
+          this.openOverlay(new Dialog([roofed ? CHAPEL_DOOR_ROOF : s.lockedMsg]));
+        }
         return !!s && !s.open;
       }
       case 'bed':
@@ -1828,6 +1833,9 @@ export class Game {
         return true;
       case 'gazebo':
         gazeboRest(this);
+        return true;
+      case 'shoot':
+        wildShot(this, tx, ty);
         return true;
       case 'ship':
         this.shipSelected();
@@ -2179,7 +2187,7 @@ export class Game {
     const labels: Partial<Record<string, string>> = {
       forage: 'PICK UP', harvest: 'HARVEST', bed: 'SLEEP', desk: 'SAVE', dresser: 'WARDROBE', workbench: 'WORKBENCH', trap: 'DISMANTLE', gazebo: 'SIT', ledger: 'LEDGER',
       ship: 'SHIP', barrel: 'REFILL', sign: 'READ', rocker: 'SIT', radio: 'RADIO', cat: 'PET', dog: 'PET', gumball: 'GUMBALL 1G', mailbox: 'MAIL', fireplace: 'LOOK',
-      bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK',
+      bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';

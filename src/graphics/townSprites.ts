@@ -599,7 +599,7 @@ function station(night: boolean, restored: boolean): Canv {
  * The old chapel on the hill above Main Street: white clapboard gone grey, a steeple
  * leaning a hair off plumb, windows boarded, and one votive candle somebody still keeps.
  */
-function church(night: boolean): Canv {
+function church(night: boolean, roofed = false): Canv {
   const W = 128, H = 144;
   const { c, p } = mk(W, H);
   const r = mulberry32(1710);
@@ -615,18 +615,31 @@ function church(night: boolean): Canv {
   for (let y = 95; y < H - 8; y += 4) p.hline(6, W - 7, y, wallSh);
   for (let y = 58; y < 92; y++) {
     const t = (y - 58) / 34, half = Math.round(t * 62), sag = Math.round(Math.sin(t * Math.PI) * 2);
-    for (let x = W / 2 - half + sag; x < W / 2 + half + sag; x++) p.px(x, y, (y - 58) % 4 === 3 || (x + (y >> 2) * 3) % 7 === 0 ? roofSh : roof);
+    for (let x = W / 2 - half + sag; x < W / 2 + half + sag; x++) {
+      const line = roofed
+        ? (y - 58) % 5 === 0 ? (night ? P.TWILIGHT : P.MIST) : x % 13 === 0 ? (night ? P.SHADOW : P.MIST) : roof
+        : (y - 58) % 4 === 3 || (x + (y >> 2) * 3) % 7 === 0 ? roofSh : roof;
+      p.px(x, y, line);
+    }
   }
   p.hline(2, W - 3, 92, P.SHADOW); p.hline(6, W - 7, 93, wallSh);
-  // Moss creeping over the shingles, a few slipped ones.
-  for (let i = 0; i < 9; i++) {
-    const y = 60 + Math.round(r() * 28), half = Math.round(((y - 58) / 34) * 62);
-    const x = W / 2 - half + 8 + Math.round(r() * Math.max(4, half * 2 - 16));
-    p.rect(x, y, 3, 2, P.MOSS); p.px(x + 1, y - 1, P.FERN);
-  }
-  for (let i = 0; i < 5; i++) {
-    const y = 60 + Math.round(r() * 28), half = Math.round(((y - 58) / 34) * 62);
-    p.rect(W / 2 - half + 10 + Math.round(r() * Math.max(4, half * 2 - 20)), y, 4, 2, P.SHADOW);
+  if (roofed) {
+    // New tin: the eave catches the light along both sides of the tower, and a
+    // fresh gutter runs the length of the nave.
+    p.hline(6, 43, 91, night ? P.TWILIGHT : P.FOG);
+    p.hline(84, W - 7, 91, night ? P.TWILIGHT : P.FOG);
+    p.hline(6, 43, 92, P.AMBER); p.hline(84, W - 7, 92, P.AMBER);
+  } else {
+    // Moss creeping over the shingles, a few slipped ones.
+    for (let i = 0; i < 9; i++) {
+      const y = 60 + Math.round(r() * 28), half = Math.round(((y - 58) / 34) * 62);
+      const x = W / 2 - half + 8 + Math.round(r() * Math.max(4, half * 2 - 16));
+      p.rect(x, y, 3, 2, P.MOSS); p.px(x + 1, y - 1, P.FERN);
+    }
+    for (let i = 0; i < 5; i++) {
+      const y = 60 + Math.round(r() * 28), half = Math.round(((y - 58) / 34) * 62);
+      p.rect(W / 2 - half + 10 + Math.round(r() * Math.max(4, half * 2 - 20)), y, 4, 2, P.SHADOW);
+    }
   }
   // Tower, belfry and the bell.
   p.rect(44, 64, 40, H - 72, wall);
@@ -635,6 +648,12 @@ function church(night: boolean): Canv {
   p.rect(54, 68, 20, 18, P.SHADOW); p.rect(55, 69, 18, 16, night ? P.VOID : P.TWILIGHT);
   for (let x = 57; x < 73; x += 2) p.vline(x, 69, 84, P.SHADOW);
   p.rect(62, 72, 4, 5, P.AMBER); p.hline(60, 67, 77, P.LANTERN); p.px(64, 78, P.SHADOW); p.px(64, 70, P.VOID);
+  if (roofed) {
+    // The bell swings free on a new yoke, its clapper showing under the mouth.
+    p.rect(61, 70, 6, 2, P.AMBER); p.hline(60, 67, 69, P.LANTERN);
+    p.rect(62, 72, 4, 5, P.AMBER); p.hline(60, 67, 77, P.LANTERN);
+    p.px(64, 78, P.RUST); p.px(64, 79, P.SHADOW);
+  }
   // Steeple, leaning a hair east, with a plain cross on top.
   for (let y = 10; y <= 66; y++) {
     const k = (y - 10) / 56, half = Math.round(2 + k * 19), lean = Math.round(k * 3);
@@ -642,9 +661,20 @@ function church(night: boolean): Canv {
   }
   p.vline(67, 12, 66, roofSh);
   p.rect(64, 0, 2, 11, P.SHADOW); p.hline(61, 68, 4, P.SHADOW);
-  // Boarded door, plank over plank.
   door(p, 52, 112, 24, P.TWILIGHT);
-  for (let y = 115; y < 134; y += 7) { p.rect(50, y, 16, 3, P.AMBER); p.hline(50, 65, y + 2, P.RUST); p.px(52, y + 1, P.SHADOW); p.px(63, y + 1, P.SHADOW); }
+  if (roofed) {
+    // Unlatched and standing open: dark nave, warm threshold, the old door leaf swung wide.
+    p.rect(52, 113, 24, 20, P.SHADOW);
+    p.rect(54, 114, 20, 18, night ? P.VOID : P.SHADOW);
+    for (let y = 114; y < 132; y += 4) p.hline(54, 73, y, night ? P.SHADOW : P.TWILIGHT);
+    // Candlelight on the floorboards, coming up the aisle to the threshold.
+    p.rect(54, 126, 18, 5, P.AMBER); p.hline(55, 71, 126, P.LANTERN); p.hline(57, 69, 130, P.RUST);
+    p.hline(52, 75, 133, P.LANTERN); p.hline(52, 75, 134, P.AMBER);
+    p.rect(72, 112, 5, 22, P.RUST); p.vline(72, 112, 133, P.AMBER); p.px(74, 123, P.LANTERN);
+  } else {
+    // Boarded door, plank over plank.
+    for (let y = 115; y < 134; y += 7) { p.rect(50, y, 16, 3, P.AMBER); p.hline(50, 65, y + 2, P.RUST); p.px(52, y + 1, P.SHADOW); p.px(63, y + 1, P.SHADOW); }
+  }
   // Two tall windows: one boarded, one with a pane left in it.
   for (const wx of [14, 96]) {
     p.rect(wx - 2, 102, 16, 30, P.SHADOW); p.rect(wx, 104, 12, 26, trimNow);
@@ -680,6 +710,16 @@ function utilityPole(): Canv {
   p.rect(6, 30, 5, 4, P.FOG); p.px(7, 31, P.SHADOW);
   for (let i = 0; i < 6; i++) p.px(8 + (i % 2), 40 - i, P.MOSS);
   return outline(c);
+}
+
+/** Something passed here: staggered prints in soft ground, a snapped stem. */
+function wildFrame(): Canv {
+  const { c, p } = mk(16, 16);
+  for (let i = 0; i < 7; i++) p.px(2 + ((i * 5) % 12), 13 - ((i * 3) % 7), P.MOSS);
+  const print = (x: number, y: number) => { p.rect(x, y, 2, 3, P.RUST); p.px(x, y, P.AMBER); p.px(x + 1, y + 2, P.SHADOW); };
+  print(3, 5); print(7, 8); print(11, 4);
+  p.line(2, 14, 8, 7, P.FERN); p.px(8, 7, P.MOSS); p.px(9, 6, P.FERN);
+  return c;
 }
 
 function hydrant(): Canv {
@@ -895,6 +935,7 @@ export function bakeTown(): void {
   OBJ.hydrant = [hydrant()];
   OBJ.coalbin = [coalBin()];
   OBJ.gravestone = [gravestone(0), gravestone(1), gravestone(2)];
+  OBJ.tracks = [wildFrame()];
 
   STRUCT.diner = bakeArt('diner', (n) => diner(n, 0.6));
   bakeArt('diner2', (n) => diner(n, 0.12)); // after the County Grant: cleaned up, repainted
@@ -902,6 +943,7 @@ export function bakeTown(): void {
   bakeArt('store2', (n) => store(n, 0.15));
   STRUCT.museum = bakeArt('museum', museum);
   STRUCT.church = bakeArt('church', church);
+  bakeArt('churchRoof', (n) => church(n, true));
   STRUCT.house = [0, 1, 2, 3, 4, 5].flatMap((k) => bakeArt(`house${k}`, (n) => house(n, HOUSE_LOOKS[k][0], HOUSE_LOOKS[k][1])));
   STRUCT.station = [...bakeArt('station0', (n) => station(n, false)), ...bakeArt('station1', (n) => station(n, true))];
   STRUCT.mineBoarded = [mineBoarded()];

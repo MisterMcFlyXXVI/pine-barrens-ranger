@@ -19,6 +19,8 @@ export interface Sermon {
   title: string;
   /** The reverend's text, in his own voice, one page per line. */
   lines: string[];
+  /** Retold once the town has roofed the chapel (the padlock is gone from the text). */
+  afterRoof?: string[];
 }
 
 export const SERMONS: readonly Sermon[] = [
@@ -28,6 +30,11 @@ export const SERMONS: readonly Sermon[] = [
       'REVEREND GARRETT: "The widow came to Elisha with one jar of oil and a debt she could not pay. And he did not hand her money. He asked her what she had in the house."',
       'REVEREND GARRETT: "One jar. That was the whole answer. So they poured it out into every vessel the neighbours would lend, and it did not run dry until every vessel was full. Now I look at this town and I count jars. Mabel\'s oven. Gideon\'s anvil. Agnes\'s ledgers. Barney\'s rusted track. One jar apiece, and no two the same."',
       'REVEREND GARRETT: "The chapel door behind me is padlocked, and has been since \'79. I want to say plainly: that is not where the church is. The church is out here, in the grass, with the names on these stones behind you. Pour out what you have. It will not run dry before the vessels are full."',
+    ],
+    afterRoof: [
+      'REVEREND GARRETT: "The widow came to Elisha with one jar of oil and a debt she could not pay. And he did not hand her money. He asked her what she had in the house."',
+      'REVEREND GARRETT: "One jar. That was the whole answer. So they poured it out into every vessel the neighbours would lend, and it did not run dry until every vessel was full. Now I look at this town and I count jars. Mabel\'s oven. Gideon\'s anvil. Agnes\'s ledgers. Barney\'s rusted track. One jar apiece, and no two the same."',
+      'REVEREND GARRETT: "The roof is on, and the door is open, and I rang that bell this morning with nobody here to hear it but me and the swallows. I will say the same thing I said when it was padlocked: this building is not the church. The church is the jars. But I will tell you, it is a good deal easier to hear one another out of the rain."',
     ],
   },
   {
@@ -94,3 +101,25 @@ export const SERVICE_BLESSING: readonly string[] = [
   'REVEREND GARRETT: "Now go home and eat something. That is also a sacrament, whatever Mabel tells you."',
   'He shakes every hand at the gate, including yours, and holds it a moment longer than the others. "Come back when the roof is on," he says. "I want to see this town ring that bell."',
 ];
+
+/* ------------------------------------------------------------------ */
+/* After the town roofs the chapel (Restoration Ledger P5)             */
+/* ------------------------------------------------------------------ */
+
+/** The service moves inside when it rains, so the opening reads differently. */
+export const SERVICE_OPEN_ROOF: readonly string[] = [
+  'The chapel door stands open for the first time since \'79. New tin on the roof, the boards down off the windows, and the pews pushed back to make room for the folding chairs.',
+  'The bell rope hangs by the door where anybody can reach it. Somebody has set a fresh candle in every window, and the whole nave smells of pine sawdust and candle smoke.',
+];
+
+export const SERVICE_BLESSING_ROOF: readonly string[] = [
+  'REVEREND GARRETT: "Now go home and eat something. That is also a sacrament, whatever Mabel tells you."',
+  'He shakes every hand at the gate, then goes back up the walk and climbs to the bell. The rope is stiff with age; he puts his whole back into it, and the bell goes out over the town -- one, two, three, and a fourth for the ones who are not here to hear it.',
+  '(The chapel is open now: rain no longer calls off the service, and the bell rings at the end of it.)',
+];
+
+/** Reading the chapel door once the roof is on. */
+export const CHAPEL_DOOR_ROOF = 'The chapel door is unlatched. New tin on the roof, the boards down off the windows, and the bell rope hanging where anyone can reach it. "PINE HOLLOW METHODIST EPISCOPAL -- SERVICES SUNDAY 11. RAIN OR SHINE." The nave smells of sawdust and candle smoke.';
+
+/** The old sign by the walk, rewritten on the morning after the roof goes on. */
+export const CHAPEL_SIGN_ROOF = 'REV. D. GARRETT -- ELK CIRCUIT. Sunday service at eleven, inside the chapel now, rain or shine. (The trustees saw to the roof. The yard is still the church; the building is simply dry.) A hand-lettered line beneath, in the reverend\'s own careful capitals: "ALL WELCOME. NO COLLECTION PLATE. BELL RUNG AT THE CLOSE."';
