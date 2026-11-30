@@ -561,7 +561,7 @@ export const NPCS: readonly NpcDef[] = [
     },
   },
   {
-    id: 'garrett', name: 'Reverend Amos Garrett', title: 'Circuit Preacher', kind: 'person',
+    id: 'garrett', name: 'Reverend D. Garrett', title: 'Circuit Preacher', kind: 'person',
     body: { ...body('garrett', P.LANTERN, P.AMBER, P.FOG, P.MOON, P.VOID, 'longbeard'), build: 'b' },
     look: { outfit: 'npc_preacher', hat: 'npc_widebrim' },
     where: (c) => {

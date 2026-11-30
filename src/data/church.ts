@@ -2,7 +2,7 @@
  * The circuit rider and the old churchyard.
  *
  * Pine Hollow's Methodist Episcopal chapel has been locked since the mine
- * closed, so the Elk circuit sends Reverend Amos Garrett when it can. He holds
+ * closed, so the Elk circuit sends Reverend D. Garrett when it can. He holds
  * the service outdoors, among the headstones, and rides on after dinner. The
  * sermon rotates weekly; the hymns are old and public-domain, as hymns are.
  */

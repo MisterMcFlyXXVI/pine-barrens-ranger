@@ -61,7 +61,7 @@ export const MANUAL: readonly ManualEntry[] = [
   {
     id: 'service', title: 'SUNDAY SERVICE',
     body: [
-      'Reverend Amos Garrett rides the Elk circuit. Service is Sundays, eleven to about a quarter to one, outdoors in the old churchyard; the chapel itself is still padlocked.',
+      'Reverend D. Garrett rides the Elk circuit. Service is Sundays, eleven to about a quarter to one, outdoors in the old churchyard; the chapel itself is still padlocked.',
       'Come in dry weather. Rain or storm calls it off, and he takes dinner at the Whistle-Stop instead.',
       'A service costs 35 minutes and gives back 25 energy and a Sabbath calm: +20% Trust for the rest of the day. The first one leaves you his order of service.',
     ],
