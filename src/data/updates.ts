@@ -15,15 +15,15 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-11-cryptid-art',
+  id: '2026-11-cryptid-art-complete',
   kicker: 'CRYPTID FIELD GUIDE UPDATE · NOV 2026',
   notes: [
-    '32 of 37 cryptids redrawn with bolder silhouettes, clearer faces and four idle frames each.',
+    'All 37 cryptids are now redrawn with bolder silhouettes, clearer faces and four idle frames each.',
+    'The last five: Slide-Rock Bolter, Skunk Ape, Grafton Monster, Sasquatch (Elder) and The Weaver.',
     'Every redrawn cryptid has fresh albino and static-charged variants.',
-    "The Fresno Nightcrawler and Will-o'-the-Wisp were rebuilt from the folklore.",
-    'Next: the last five cryptids, including Sasquatch and The Weaver.',
+    'Same 16-colour palette, 24×24 sprites and procedural art — no external images.',
   ],
-  preview: ['jackalope', 'mothman', 'nightcrawler', 'wisp'],
+  preview: ['bolter', 'skunk_ape', 'grafton', 'sasquatch', 'weaver'],
 };
 
 export const UPDATE_SEEN_KEY = 'pbr_update_seen';

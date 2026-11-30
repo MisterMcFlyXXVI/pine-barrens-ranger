@@ -1,10 +1,9 @@
 /**
  * Upgraded cryptid art, built on the shared Paint pipeline.
  *
- * The pilot species (Wendigo, Sheepsquatch, Snarly Yow) and batch 1 (the
- * predator quadrupeds) are authored as layered material volumes with
- * three-tone ramps, textured coats, expressive eyes and four idle frames. The
- * rest of the roster keeps its original art until each batch is rewritten.
+ * The pilot species (Wendigo, Sheepsquatch, Snarly Yow) and batches 1-5 are
+ * authored as layered material volumes with three-tone ramps, textured coats,
+ * expressive eyes and four idle frames. All 37 species now use this pipeline.
  */
 import { Pen } from './canvas';
 import { P } from './palette';
@@ -13,6 +12,7 @@ import { BATCH1 } from './cryptidArtBatch1';
 import { BATCH2 } from './cryptidArtBatch2';
 import { BATCH3 } from './cryptidArtBatch3';
 import { BATCH4 } from './cryptidArtBatch4';
+import { BATCH5 } from './cryptidArtBatch5';
 import type { Variant } from '../data/cryptids';
 
 export interface CreatureArt {
@@ -381,6 +381,7 @@ export const CRYPTID_ART: Record<string, CreatureArt> = {
   ...BATCH2,
   ...BATCH3,
   ...BATCH4,
+  ...BATCH5,
 };
 
 export function hasUpgradedArt(id: string): boolean {

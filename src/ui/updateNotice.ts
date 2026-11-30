@@ -11,10 +11,11 @@ import { cryptidFrame } from '../graphics/cryptidSprites';
 import { loadResume, loadSave } from '../engine/save';
 
 const NAMES: Record<string, string> = {
-  jackalope: 'Jackalope',
-  mothman: 'Mothman',
-  nightcrawler: 'Fresno Nightcrawler',
-  wisp: "Will-o'-the-Wisp",
+  bolter: 'Slide-Rock Bolter',
+  skunk_ape: 'Skunk Ape',
+  grafton: 'Grafton Monster',
+  sasquatch: 'Sasquatch (Elder)',
+  weaver: 'The Weaver',
 };
 
 let root: HTMLDivElement | null = null;

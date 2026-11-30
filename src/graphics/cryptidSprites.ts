@@ -1,5 +1,5 @@
 /**
- * 37 procedural 24x24 cryptid sprites, each with a distinct 2-frame idle
+ * 37 procedural 24x24 cryptid sprites, each with a distinct 2-4 frame idle
  * loop. Rare variants are derived: Albino (fog/moonlight palette swap) and
  * Static-Charged (crackling lantern/mist aura).
  */
