@@ -109,19 +109,19 @@ export function buildTown(): MapDef {
   // Shade trees, the miners' memorial and the flag.
   for (const [x, y] of [[31, 24], [45, 24], [31, 33], [45, 33]]) if (b.o(x, y) === O.NONE) b.setO(x, y, O.OAK);
   b.setO(38, 25, O.STATUE);
-  b.signs.set(b.i(38, 25), "MINERS' MEMORIAL. \"To the men of Pine Hollow No. 3, who went down in the dark so the rest of us could have light. 1927.\" Somebody keeps fresh ramps and a pepperoni roll at the base.");
+  b.signs.set(b.i(38, 25), "MINERS' MEMORIAL. \"To the men of Pine Hollow No. 3, who went down in the dark so the rest of us could have light. 1914. 1978.\" Somebody keeps fresh ramps and a pepperoni roll at the base.");
   if (b.o(36, 24) === O.NONE) b.setO(36, 24, O.FLAGPOLE);
 
   // Buildings
   b.structure({ kind: 'museum', x: 32, y: 14, w: 12, h: 8, door: { x: 37, y: 21 }, open: true, windows: [[28, 98], [164, 98]] });
   // The old chapel on the hill beside the Historical Society, and the churchyard the town still tends.
-  b.structure({ kind: 'church', x: 23, y: 14, w: 8, h: 6, door: { x: 27, y: 19 }, open: false, windows: [],
+  b.structure({ kind: 'church', x: 23, y: 14, w: 8, h: 6, door: { x: 27, y: 19 }, open: true, windows: [],
     lockedMsg: 'The chapel door is padlocked and the bell rope is taken in. "PINE HOLLOW METHODIST EPISCOPAL -- SERVICES SUNDAY 11, WHEN THERE IS A PREACHER." In dry weather the circuit holds the service out in the yard, among the stones. Somebody still leaves a candle burning in the window.' });
   const grave = (gx: number, gy: number, text: string) => { b.setO(gx, gy, O.GRAVESTONE); b.signs.set(b.i(gx, gy), text); };
   grave(17, 16, "A slate headstone worn nearly smooth: '...VANCE ... 1888'. Somebody has propped a jar of ramps against it.");
   grave(19, 16, "A limestone marker: 'HADDIX, EARL -- 1931-1978. HE WENT DOWN AFTER WALTER AND CAME UP WITH HIM.' Ruth has been here this week.");
   grave(21, 16, "A small stone, the carving filled in with moss: 'INFANT SON OF J. & M. CALLOWAY, 1918'. A whittled toy deer stands on the base.");
-  grave(18, 18, "A plain fieldstone with a chiselled line: 'NO. 3 -- 1927 -- THE ONES WHO WERE NEVER BROUGHT UP.' There are pennies on the top.");
+  grave(18, 18, "A plain fieldstone with a chiselled line: 'NO. 3 -- 1914 -- THE ONES WHO WERE NEVER BROUGHT UP.' There are pennies on the top.");
   grave(20, 18, "A newer granite stone, the letters still sharp: 'MILLER, HOMER. 1901-1974. HE KEPT THE WHISTLE-STOP.' A coffee cup sits on the base.");
   b.sign(25, 20, 'PINE HOLLOW METHODIST EPISCOPAL CHURCH, EST. 1904. The bell is rung for services and for the mines. Both have been quiet a while. The trustees meet the first Tuesday, if there are trustees.');
   b.sign(28, 20, 'REV. D. GARRETT -- ELK CIRCUIT. Sunday service at eleven in the churchyard, weather willing. (The door stays locked until the roof is seen to; the yard is the church.)' + ' A hand-lettered line beneath, in the reverend\'s own careful capitals: "ALL WELCOME. NO COLLECTION PLATE. BRING A CHAIR IF YOU HAVE ONE."');
@@ -271,6 +271,7 @@ export function buildTown(): MapDef {
       { x: 17, y: 34, w: 1, h: 1, to: 'DINER_INT', tx: 10, ty: 12, dir: 'up', closedMsg: '' },
       { x: 53, y: 34, w: 1, h: 1, to: 'STORE_INT', tx: 10, ty: 12, dir: 'up', closedMsg: '' },
       { x: 37, y: 21, w: 1, h: 1, to: 'MUSEUM_INT', tx: 13, ty: 18, dir: 'up', closedMsg: '' },
+      { x: 27, y: 19, w: 1, h: 1, to: 'CHAPEL_INT', tx: 7, ty: 11, dir: 'up', requires: 'chapel', closedMsg: 'The chapel door is padlocked and the bell rope is taken in. "PINE HOLLOW METHODIST EPISCOPAL -- SERVICES SUNDAY 11, WHEN THERE IS A PREACHER." In dry weather the circuit holds the service out in the yard, among the stones.' },
       { x: 14, y: 46, w: 1, h: 1, to: 'HOUSE_VANCE', tx: 8, ty: 9, dir: 'up', closedMsg: '', requires: 'home' },
       { x: 26, y: 48, w: 1, h: 1, to: 'HOUSE_FINCH', tx: 8, ty: 9, dir: 'up', closedMsg: '', requires: 'home' },
       { x: 40, y: 48, w: 1, h: 1, to: 'HOUSE_MILLER', tx: 9, ty: 9, dir: 'up', closedMsg: '', requires: 'home' },
@@ -370,6 +371,25 @@ export function buildMuseum(): MapDef {
       { x: 13, y: 19, w: 1, h: 1, to: 'PINE_HOLLOW_TOWN', tx: 37, ty: 22, dir: 'down', closedMsg: '' },
       { x: 2, y: 17, w: 1, h: 1, to: 'MUSEUM_BASEMENT', tx: 3, ty: 8, dir: 'right', closedMsg: '', requires: 'archive' },
     ],
+  });
+}
+
+/** The chapel nave (Ledger P5): two banks of pews, a lectern, the bell rope by the door, a brass plaque, and the memorial stone. */
+export function buildChapel(): MapDef {
+  const W = 15, H = 13;
+  const b = shell(W, H, T.FLOOR, 7);
+  b.rectG(6, 3, 3, 8, T.RUG); // the aisle runner, door to lectern
+  for (const x of [3, 11]) b.setO(x, 1, O.WINDOW);
+  b.setO(7, 3, O.LECTERN);
+  b.setO(2, 3, O.MEMORIAL_STONE);
+  b.setO(12, 3, O.HYMN_BOARD);
+  for (const y of [6, 8, 10]) for (const x of [2, 3, 4, 5, 9, 10, 11, 12]) b.setO(x, y, O.PEW);
+  b.setO(9, 11, O.BELL_ROPE);
+  b.setO(5, 11, O.CHAPEL_PLAQUE);
+  b.setO(1, 4, O.PLANT); b.setO(13, 4, O.PLANT);
+  return wrap(b, 'CHAPEL_INT', 'Pine Hollow Methodist Chapel', {
+    indoor: true, battleColors: [P.AMBER, P.RUST],
+    portals: [{ x: 7, y: 12, w: 1, h: 1, to: 'PINE_HOLLOW_TOWN', tx: 27, ty: 20, dir: 'down', closedMsg: '' }],
   });
 }
 

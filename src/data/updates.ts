@@ -15,15 +15,14 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-chapel-roof-wild-film',
-  kicker: 'THE CHAPEL ROOF, WILD FILM & A READABLE MANUAL · DEC 2026',
+  id: '2026-12-chapel-nave-wild-hunches',
+  kicker: 'THE CHAPEL NAVE, WILD HUNCHES & THE LEDGER LIST · DEC 2026',
   notes: [
-    'A fifth Restoration Ledger project: the CHAPEL ROOF & BELL. Fund it and the town puts new tin on the roof, takes the boards off the windows, and hangs the bell rope where anyone can reach it.',
-    'Reverend D. Garrett finally gets his bell. Once the roof is on, rain no longer calls off the Sunday service: it moves indoors, and he rings the bell at the close — four times, for the ones who are not there to hear it.',
-    'WILD PHOTOGRAPHY. Tracks, a rubbed tree, a flattened nest: face one and press A to shoot a frame without an encounter. Clara cannot name that animal from a print, so the negative is a hunch instead — its hours, its ground, and the bait it favors — and only a real sighting puts it in the Dex.',
-    'Your bag now shows the film at a glance: how many frames are shot, how many are at the darkroom, and how many developed strips are waiting at the diner. No more walking across town to check.',
-    'The Field Manual marks unread entries with a star, so you can see what you have not read yet — and NEXT STEPS counts them.',
-    'New manual page: HUNTING — BOW & RIFLE. Range, noise, ammunition, what a deer costs you in bag space, and why the rifle clears a map of cryptids for the day.',
+    'THE CHAPEL IS OPEN. Fund the Chapel Roof & Bell and you can walk right in: pews, a lectern, a hymn board, the bell rope by the door, a brass plaque, and the memorial stone for the ones who were never brought up. Pull the rope up to four times a day. Sit in a pew to rest, or to wait out the rain.',
+    'The Sunday service now meets indoors in any weather once the roof is on. Outdoors only for a reason: a graveside service for the twelve after the Deep Seam is sealed, Decoration Day (Spring 21), and Homecoming (Summer 14).',
+    'WILD FRAMES have four looks now (tracks, a rubbed tree, a flattened nest, creek prints) and each frame carries a hunch. Log the animal later and the hunch pays off with a free roll of film.',
+    'NEXT STEPS nudges you when you carry film but have never shot a wild frame, and counts new Field Manual pages. A toast tells you when a new page opens.',
+    'The Restoration Ledger can add a project\'s missing materials to your Materials List, and NEXT STEPS flags projects you can fund right now.',
   ],
 };
 

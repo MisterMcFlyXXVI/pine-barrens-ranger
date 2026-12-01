@@ -589,8 +589,13 @@ export class JournalMenu implements Overlay {
       if (!now.length) line('- Nothing pressing. The Campaign page has the story; the town has the rest.', P.FOREST);
       for (const lead of now) wrapText(`- ${lead.text}`, w - 12).forEach((t, i) => line(t, i === 0 ? (lead.hot ? P.RUST : P.FOREST) : P.CRAN));
       ly += 2;
-      const unread = MANUAL.filter((e) => (!e.show || e.show(game)) && !game.progress.flags.has(`manual_read_${e.id}`)).length;
-      wrapText(`Every system, in plain words: the FIELD MANUAL (H).${unread ? ` ${unread} unread.` : ''}`, w - 12).forEach((l) => line(l, P.FOREST));
+      const shown = MANUAL.filter((e) => !e.show || e.show(game));
+      const unread = shown.filter((e) => !game.progress.flags.has(`manual_read_${e.id}`)).length;
+      const fresh = shown.filter((e) => game.progress.flags.has(`manual_new_${e.id}`) && !game.progress.flags.has(`manual_read_${e.id}`));
+      const note = fresh.length
+        ? `${fresh.length} new manual page${fresh.length === 1 ? '' : 's'}: ${fresh.map((e) => e.title).join(', ')} (H).`
+        : `Every system, in plain words: the FIELD MANUAL (H).${unread ? ` ${unread} unread.` : ''}`;
+      wrapText(note, w - 12).forEach((l) => line(l, fresh.length ? P.RUST : P.FOREST));
       return;
     }
     if (id === 'manual') {

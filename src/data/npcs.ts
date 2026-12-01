@@ -11,7 +11,7 @@ import { P } from '../graphics/palette';
 import { CRYPTIDS, CryptidDef } from './cryptids';
 import { ITEMS } from './items';
 import { HOME_SPOTS } from './homes';
-import { serviceHour } from './church';
+import { serviceHour, serviceVenue } from './church';
 
 export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett';
 
@@ -41,6 +41,8 @@ export interface ScheduleCtx {
   /** Absolute day number, a story flag check, and the day a story letter arrives (0 = not yet sent). */
   day: number;
   flag: (f: string) => boolean;
+  /** A once-a-day marker from progress.days (the absolute day it was set), if any. */
+  mark: (k: string) => number | undefined;
   mailDay: (id: string) => number;
   questStage: (id: string) => number;
   questDone: (id: string) => boolean;
@@ -111,13 +113,23 @@ const CHURCH: Record<string, Stop> = {
   vance: town(24, 24, 'up'), ruth: town(25, 24, 'up'), barnaby: town(26, 24, 'up'),
   toby: town(28, 24, 'up'), matthias: town(29, 24, 'up'),
 };
-const atService = (c: ScheduleCtx) => c.weekday === 'Sun' && !c.wet && serviceHour(c.minutes);
+/** Where the Sunday service is held today (the chapel once the town has roofed it, unless there is a reason to be outdoors). */
+const churchVenue = (c: ScheduleCtx) => serviceVenue({ roofed: c.flag('proj_chapel'), wet: c.wet, day: c.day, sealedDay: c.mark('m_seam_sealed'), gravesideDone: c.flag('graveside_done') });
+/** The pews, where the congregation sits once the service is indoors. */
+const CHAPEL_SEATS: Record<string, Stop> = {
+  liesl: at('CHAPEL_INT', 3, 6, 'up'), walter: at('CHAPEL_INT', 4, 6, 'up'), agnes: at('CHAPEL_INT', 3, 8, 'up'), ruth: at('CHAPEL_INT', 4, 8, 'up'),
+  barnaby: at('CHAPEL_INT', 3, 10, 'up'), pippa: at('CHAPEL_INT', 10, 6, 'up'), sam: at('CHAPEL_INT', 11, 6, 'up'),
+  clara: at('CHAPEL_INT', 10, 8, 'up'), vance: at('CHAPEL_INT', 11, 8, 'up'), toby: at('CHAPEL_INT', 10, 10, 'up'), matthias: at('CHAPEL_INT', 11, 10, 'up'),
+};
+const churchStop = (id: string, c: ScheduleCtx): Stop => (churchVenue(c).where === 'chapel' ? CHAPEL_SEATS[id] : CHURCH[id]);
+/** A roofed chapel holds the service in any weather; the open churchyard only in dry weather. */
+const atService = (c: ScheduleCtx) => c.weekday === 'Sun' && serviceHour(c.minutes) && (c.flag('proj_chapel') || !c.wet);
 
 /** The Junior Cryptid Club's day: town in the morning, the orchard after lunch, home by dark (with rain, Sunday and Saturday versions). */
 function kidDay(c: ScheduleCtx, id: 'pippa' | 'sam', k: number): Stop {
   const m = c.minutes, o = k * 15;
   if (c.festival && m >= H(18)) return FEST[id];
-  if (atService(c)) return CHURCH[id];
+  if (atService(c)) return churchStop(id, c);
   if (m < H(7, 30 + o)) return asleep(id);
   if (sundayBreakfast(c)) return diner(7 + k * 4, 8, 'up', 'sunday');
   if (m < H(8, 15 + o)) return homeAm(id);
@@ -138,7 +150,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.agnes;
-      if (atService(c)) return CHURCH.agnes;
+      if (atService(c)) return churchStop('agnes', c);
       if (m < H(7)) return asleep('agnes');
       if (sundayBreakfast(c)) return diner(14, 8, 'right', 'sunday');
       if (m < H(8) || (c.weekday === 'Sun' && m < H(12))) return homeAm('agnes');
@@ -172,7 +184,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.barnaby;
-      if (atService(c)) return CHURCH.barnaby;
+      if (atService(c)) return churchStop('barnaby', c);
       if (m < H(6, 30)) return asleep('barnaby');
       if (sundayBreakfast(c)) return c.campaignDone ? diner(13, 8, 'right', 'sunday') : diner(5, 8, 'up', 'sunday');
       if (m < H(7)) return homeAm('barnaby');
@@ -276,7 +288,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.clara;
-      if (atService(c)) return CHURCH.clara;
+      if (atService(c)) return churchStop('clara', c);
       // She broadcasts till the small hours, so mornings start late.
       if (m < H(8)) return asleep('clara');
       if (m < H(9)) return homeAm('clara');
@@ -355,7 +367,7 @@ export const NPCS: readonly NpcDef[] = [
       if (s === 1) return { map: 'CRANBERRY_BOG_AND_SPRINGS', x: 32, y: 70, dir: 'down' };
       if (!(s === 2 || c.questDone('toby'))) return null;
       if (c.festival && m >= H(18)) return town(44, 32, 'left');
-      if (atService(c)) return CHURCH.toby;
+      if (atService(c)) return churchStop('toby', c);
       if (m < H(7)) return asleep('toby');
       if (sundayBreakfast(c)) return diner(3, 8, 'up', 'sunday');
       if (m < H(8)) return homeAm('toby');
@@ -411,7 +423,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return town(40, 31, 'left');
-      if (atService(c)) return CHURCH.ruth;
+      if (atService(c)) return churchStop('ruth', c);
       if (m < H(6, 30)) return asleep('ruth');
       if (sundayBreakfast(c)) return diner(14, 11, 'right', 'sunday');
       if (m < H(9) || (c.wet && m < H(17))) return homeAm('ruth');
@@ -446,7 +458,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.liesl;
-      if (atService(c)) return CHURCH.liesl;
+      if (atService(c)) return churchStop('liesl', c);
       if (m < H(5)) return asleep('liesl');
       if (sundayBreakfast(c)) return diner(13, 9, 'right', 'sunday');
       if (m < H(9) || (c.weekday === 'Sun' && m < H(12))) return homeAm('liesl');
@@ -486,7 +498,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.matthias;
-      if (atService(c)) return CHURCH.matthias;
+      if (atService(c)) return churchStop('matthias', c);
       if (m < H(7)) return asleep('matthias');
       if (sundayBreakfast(c)) return diner(11, 9, 'up', 'sunday');
       if (m < H(8)) return homeAm('matthias');
@@ -524,7 +536,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       if (c.festival && m >= H(18)) return FEST.walter;
-      if (atService(c)) return CHURCH.walter;
+      if (atService(c)) return churchStop('walter', c);
       if (m < H(5, 30)) return asleep('walter');
       if (sundayBreakfast(c)) return diner(14, 9, 'right', 'sunday');
       if (m < H(6, 30)) return homeAm('walter');
@@ -570,9 +582,10 @@ export const NPCS: readonly NpcDef[] = [
       if (c.weekday !== 'Sun') return null;
       if (m < H(8, 15)) return null;
       // Rain calls it off: no service, dinner at the Whistle-Stop, and back on the road.
-      if (c.wet) return m < H(14) ? diner(6, 8, 'right', 'sunday') : null;
-      if (m < H(10, 55)) return town(27, 21, 'down', 0, 'arrive');
-      if (m < H(12, 40)) return town(27, 21, 'down', 0, 'service');
+      if (c.wet && !c.flag('proj_chapel')) return m < H(14) ? diner(6, 8, 'right', 'sunday') : null;
+      const indoors = churchVenue(c).where === 'chapel';
+      if (m < H(10, 55)) return indoors ? at('CHAPEL_INT', 7, 4, 'down', 0, 'arrive') : town(27, 21, 'down', 0, 'arrive');
+      if (m < H(12, 40)) return indoors ? at('CHAPEL_INT', 7, 4, 'down', 0, 'service') : town(27, 21, 'down', 0, 'service');
       if (m < H(14)) return diner(6, 8, 'right', 'sunday');
       return null;
     },
@@ -586,7 +599,7 @@ export const NPCS: readonly NpcDef[] = [
     chat: [
       'Methodist Episcopal, on the Elk circuit. Four counties, one horse, and a Ford that hates hills. Pine Hollow has had no settled preacher since \'75, so the circuit sends me when it can.',
       'I was at Danny Vance\'s funeral. There was no body. His brother read the Twenty-Third Psalm and then walked out into the rain and kept walking. I have prayed for that man every Sunday since.',
-      'The stone in that yard says THE ONES WHO WERE NEVER BROUGHT UP. Eleven names above it and a space beneath. I read all eleven every time I come. It takes a while. It ought to.',
+      'The stone in that yard says THE ONES WHO WERE NEVER BROUGHT UP. Twelve names on it, the last in a newer bronze strip beneath. I read all twelve every time I come. It takes a while. It ought to.',
       'Folks ask whether I believe in their Mothman. I tell them I believe in their grief, and I have seen stranger things than that comfort a person.',
       'That bell up there has not rung since the mine closed. When they put a roof on the chapel I will ring it myself. I was a blacksmith\'s son before I was a preacher. I have the arms for it.',
       'Suspenders are a theology, Ranger. A man needs something holding him up that he can see.',
@@ -618,7 +631,7 @@ export const NPCS: readonly NpcDef[] = [
       if (!c.campaignDone) return null;
       const m = c.minutes;
       if (c.festival && m >= H(18)) return town(38, 31, 'down');
-      if (atService(c)) return CHURCH.vance;
+      if (atService(c)) return churchStop('vance', c);
       if (m < H(7)) return asleep('vance');
       if (sundayBreakfast(c)) return diner(14, 9, 'right', 'sunday');
       if (m < H(8)) return homeAm('vance');

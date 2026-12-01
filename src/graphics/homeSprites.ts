@@ -452,6 +452,86 @@ function ravenPerch(): Canv {
   }, 16, 26);
 }
 
+/* ------------------------------ the chapel ------------------------------ */
+
+/** One pew tile: a back rail over a plank seat, so a row of them reads as one bench. */
+function pewTile(): Canv {
+  return art((p) => {
+    p.rect(0, 4, 16, 3, RUST); p.hline(0, 15, 4, AMBER); p.hline(0, 15, 6, CRAN);
+    p.rect(0, 7, 16, 4, AMBER); p.hline(0, 15, 7, LANTERN); p.hline(0, 15, 10, RUST);
+    p.rect(0, 11, 16, 3, CRAN); p.hline(0, 15, 11, SHADOW);
+    p.px(5, 8, RUST); p.px(11, 9, RUST);
+  }, 16, 16, false);
+}
+
+function lectern(): Canv {
+  return art((p) => {
+    p.rect(3, 9, 10, 11, RUST); p.vline(3, 9, 19, AMBER); p.vline(12, 9, 19, CRAN);
+    p.rect(2, 7, 12, 3, AMBER); p.hline(2, 13, 7, LANTERN);
+    p.rect(4, 2, 8, 5, FOG); p.vline(8, 2, 6, MIST); p.hline(5, 7, 4, MIST); p.hline(9, 11, 4, MIST);
+    p.rect(2, 20, 12, 2, SHADOW);
+  }, 16, 22);
+}
+
+function bellRope(): Canv {
+  return art((p) => {
+    p.vline(8, 0, 25, FOG); p.vline(7, 0, 25, MIST);
+    for (let y = 11; y < 18; y++) p.hline(5, 10, y, y % 2 ? RED : FOG);
+    p.rect(7, 25, 3, 2, MIST);
+    p.rect(2, 0, 12, 2, SHADOW);
+  }, 16, 28);
+}
+
+function hymnBoard(): Canv {
+  return art((p) => {
+    p.rect(2, 1, 12, 11, SHADOW); p.rect(3, 2, 10, 9, VOID);
+    for (const [x, y] of [[4, 4], [6, 4], [9, 4], [11, 4], [5, 7], [8, 7], [10, 7]]) p.rect(x, y, 1, 2, FOG);
+    p.rect(3, 12, 2, 8, RUST); p.rect(11, 12, 2, 8, RUST); p.hline(3, 12, 18, CRAN);
+  }, 16, 20);
+}
+
+function chapelPlaque(): Canv {
+  return art((p) => {
+    p.rect(3, 7, 10, 9, RUST); p.hline(3, 12, 7, AMBER);
+    p.rect(4, 3, 8, 6, LANTERN); p.hline(4, 11, 3, FOG); p.rect(4, 8, 8, 1, AMBER);
+    for (const y of [4, 6]) p.hline(5, 10, y, CRAN);
+  }, 16, 16);
+}
+
+function memorialStone(): Canv {
+  return art((p) => {
+    p.rect(3, 3, 10, 15, MIST); p.rect(4, 2, 8, 1, MIST); p.vline(3, 3, 17, FOG); p.vline(12, 3, 17, TWILIGHT);
+    for (const y of [5, 7, 9, 11]) p.hline(5, 10, y, TWILIGHT);
+    p.rect(2, 18, 12, 2, SHADOW);
+    p.px(5, 17, RED); p.px(6, 16, LANTERN); p.px(9, 17, LANTERN);
+  }, 16, 20);
+}
+
+/* ------------------------------ wild frames ------------------------------ */
+
+/** Something passed here. 0 tracks in soft ground, 1 a rubbed tree, 2 a flattened nest, 3 prints on a creek stone. */
+function wildFrame(v: number): Canv {
+  return art((p) => {
+    if (v === 0) {
+      p.ellipse(8, 10, 7, 4, CRAN); p.ellipse(8, 10, 6, 3, RUST);
+      for (const [x, y] of [[4, 9], [5, 8], [9, 10], [10, 9], [6, 12], [7, 11]]) { p.px(x, y, SHADOW); p.px(x + 1, y, SHADOW); }
+      p.px(13, 5, LANTERN);
+    } else if (v === 1) {
+      p.rect(6, 1, 5, 14, RUST); p.vline(6, 1, 14, AMBER); p.vline(10, 1, 14, CRAN);
+      p.rect(6, 5, 5, 4, LANTERN); p.hline(7, 9, 6, FOG); p.px(7, 7, AMBER); // the rub: bark scraped pale at shoulder height
+      p.px(4, 13, FERN); p.px(12, 12, FERN); p.px(3, 12, MOSS); p.px(11, 4, LANTERN);
+    } else if (v === 2) {
+      p.ellipse(8, 10, 7, 4, FOREST); p.ellipse(8, 10, 5.5, 2.8, MOSS);
+      for (const [x, y] of [[5, 9], [7, 11], [10, 10], [8, 8], [11, 11], [4, 11]]) p.px(x, y, FERN);
+      p.px(6, 10, LANTERN); p.px(9, 9, LANTERN); p.px(13, 4, LANTERN);
+    } else {
+      p.ellipse(8, 10, 7, 4, MIST); p.ellipse(8, 9, 6, 3, FOG);
+      for (const [x, y] of [[4, 9], [8, 10], [11, 9]]) { p.rect(x, y, 2, 2, TWILIGHT); p.px(x - 1, y - 1, TWILIGHT); }
+      p.hline(2, 13, 13, MIST); p.px(14, 5, LANTERN);
+    }
+  }, 16, 16, false);
+}
+
 /* ------------------------------ icons ------------------------------ */
 
 function shrink(c: Canv): Canv {
@@ -494,6 +574,9 @@ export function bakeHomestead(): void {
   HS.pethouse_pup = [dogHouse()];
   HS.pethouse_cat = [catTower()];
   HS.pethouse_raven = [ravenPerch()];
+  HS.wild = [0, 1, 2, 3].map(wildFrame);
+  HS.pew = [pewTile()]; HS.lectern = [lectern()]; HS.bellrope = [bellRope()]; HS.hymnboard = [hymnBoard()];
+  HS.plaque = [chapelPlaque()]; HS.memorial = [memorialStone()];
   HS.porchswing = [porchSwing(0), porchSwing(1)];
   HS.skep = [beeSkep(0), beeSkep(1)];
   HS.smokehouse = [smokehouse()];

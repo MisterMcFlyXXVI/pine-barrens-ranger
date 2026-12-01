@@ -5,6 +5,8 @@
  * in src/engine/film.ts.
  */
 
+import { hash2 } from '../util';
+
 export interface FilmFrame {
   /** The cryptid that was in the frame (so a negative can be about something you actually saw). */
   cryptid: string;
@@ -16,6 +18,19 @@ export interface FilmFrame {
    * never names the animal (see readWild in src/engine/film.ts).
    */
   wild?: boolean;
+  /** The species a wild frame is a hunch about (picked when the frame was shot, so it never changes). */
+  hint?: string;
+}
+
+/** What a wild frame leaves behind once shot: a hunch that closes when you log that species. */
+export interface Hunch {
+  map: string;
+  /** Which of the four wild-frame looks (tracks, rubbed bark, nest, creek prints). */
+  variant: number;
+  /** The species it was about. Never shown before you have logged it. */
+  hint: string;
+  day: number;
+  resolved: boolean;
 }
 
 export interface FilmState {
@@ -33,7 +48,20 @@ export interface FilmState {
   strips: number;
   /** Lifetime strips developed (for the flavour line on the notice). */
   developed: number;
+  /** Wild-frame hunches, oldest first. */
+  hunches: Hunch[];
 }
+
+/** How many hunches are remembered, and how long an unanswered one lasts. */
+export const HUNCH_MEMORY = 12;
+export const HUNCH_DAYS = 28;
+/** The four things a wild frame can show, matching the four overworld sprites. */
+export const WILD_NAMES = ['tracks', 'rubbed tree', 'flattened nest', 'creek prints'] as const;
+/** Same hash everywhere, so the sprite you see and the frame you shoot always agree. */
+export const wildVariant = (x: number, y: number): number => Math.floor(hash2(x, y, 41) * 4) % 4;
+/** Days a shot wild spot needs before it has fresh sign again. */
+export const WILD_COOLDOWN = 3;
+export const WILD_HINT = 'Tracks, a rubbed tree or a flattened nest at the edge of cover make good frames too: face one, press A, and one roll buys a hunch about what passed.';
 
 /** How many recent frames the negatives remember (a short strip, not a ledger). */
 export const FRAME_MEMORY = 24;
@@ -41,7 +69,7 @@ export const FRAME_MEMORY = 24;
 export const READS_PER_BATCH = 3;
 
 export const freshFilm = (): FilmState => ({
-  exposed: 0, frames: [], dropRolls: 0, dropDay: 0, readyDay: 0, strips: 0, developed: 0,
+  exposed: 0, frames: [], dropRolls: 0, dropDay: 0, readyDay: 0, strips: 0, developed: 0, hunches: [],
 });
 
 const count = (n: unknown): number => (typeof n === 'number' && isFinite(n) && n > 0 ? Math.floor(n) : 0);
@@ -53,7 +81,11 @@ export function loadFilm(d: Partial<FilmState> | null | undefined): FilmState {
   f.frames = (Array.isArray(d.frames) ? d.frames : [])
     .filter((x) => x && typeof x.map === 'string')
     .slice(-FRAME_MEMORY)
-    .map((x) => ({ cryptid: typeof x.cryptid === 'string' ? x.cryptid : '', map: x.map, wild: x.wild === true }));
+    .map((x) => ({ cryptid: typeof x.cryptid === 'string' ? x.cryptid : '', map: x.map, wild: x.wild === true, hint: typeof x.hint === 'string' ? x.hint : undefined }));
+  f.hunches = (Array.isArray(d.hunches) ? d.hunches : [])
+    .filter((h) => h && typeof h.map === 'string' && typeof h.hint === 'string')
+    .slice(-HUNCH_MEMORY)
+    .map((h) => ({ map: h.map, variant: count(h.variant) % 4, hint: h.hint, day: count(h.day), resolved: h.resolved === true }));
   f.dropRolls = count(d.dropRolls);
   f.dropDay = count(d.dropDay);
   f.readyDay = count(d.readyDay);

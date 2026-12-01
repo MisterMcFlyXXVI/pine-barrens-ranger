@@ -18,7 +18,7 @@ import { sfx } from '../audio/sfx';
 import { hash2 } from '../util';
 import { collectFilm, dropFilm } from './film';
 import { churchService } from './church';
-import { DARKROOM_HINT } from '../data/film';
+import { DARKROOM_HINT, WILD_HINT } from '../data/film';
 import { agnesStory } from './campaign';
 import { INSPECTOR_OPEN, INSPECTOR_CHOICES, INSPECTOR_CLOSE, INSPECTOR_FESTIVAL } from '../data/campaign';
 import { dailyChat, giftable, giftedToday, giveGift, hearts } from './friends';
@@ -324,6 +324,8 @@ export function talkTo(game: Game, npc: NpcRT): void {
             'DR. OKAFOR: "I keep a darkroom above the diner. Shoot a roll, leave it with me, and I will develop it overnight."',
             `(${DARKROOM_HINT})`,
             'DR. OKAFOR: "The background of a frame says more than the subject. I read your negatives for free -- the university pays for the chemicals, and I am nosy."',
+            'DR. OKAFOR: "And you do not need the animal in the frame. Tracks in soft ground, a rubbed tree, a nest of flattened grass: shoot those and I will tell you what kind of thing walks there, and when."',
+            `(${WILD_HINT})`,
           ]));
         } });
       }

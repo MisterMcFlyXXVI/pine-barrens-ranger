@@ -14,7 +14,11 @@ export interface ManualEntry {
   body: string[];
   /** Only list this once it would mean something. */
   show?: (game: Game) => boolean;
+  /** Toast "Field Manual updated" for this page even on a save that already qualifies (a page added after launch). */
+  announce?: boolean;
 }
+
+const owns = (game: Game, id: string): boolean => game.inv.count(id) + game.storage.count(id) > 0;
 
 export const MANUAL: readonly ManualEntry[] = [
   {
@@ -36,7 +40,20 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'wild', title: 'WILD FRAMES',
+    show: (game) => game.progress.flags.has('film_hint') || owns(game, 'film_roll'),
+    announce: true,
+    body: [
+      'Tracks pressed into soft ground, a rubbed tree, a flattened nest, prints on a creek stone: a small glint at the edge of cover means something passed. Face it, press A, and one roll buys the frame.',
+      'Dr. Okafor cannot name an animal from a print, so the negative comes back as a hunch: when it keeps its hours and where it walks. It never names the animal, and it never marks your Dex.',
+      'The hunch is settled the moment you shoot it. Log that animal later, in any encounter, and the frame is answered: Clara confirms what it was and sends a free roll for the guess.',
+      'A spot has no fresh sign for three days after you shoot it, and an unanswered hunch fades after a month. NEXT STEPS keeps the newest open hunch in view.',
+    ],
+  },
+  {
     id: 'hunting', title: 'HUNTING: BOW & RIFLE',
+    show: (game) => owns(game, 'hunting_bow') || owns(game, 'deer_rifle'),
+    announce: true,
     body: [
       'Deer keep to the Pine Trail, the Old Growth and Radio Ridge. Hold the bow or the rifle, face a deer within range and press A; stop the moving marker inside the green and the shot is clean.',
       'The Hunting Bow is quiet: cryptids never hear it, arrows can often be recovered, but it only reaches 3 tiles and the sweet spot is tight. Walk, do not run, to get close.',
@@ -74,7 +91,7 @@ export const MANUAL: readonly ManualEntry[] = [
       'Reverend D. Garrett rides the Elk circuit. Service is Sundays, eleven to about a quarter to one, outdoors in the old churchyard for as long as the chapel is padlocked.',
       'Until then, come in dry weather: rain or storm calls it off, and he takes dinner at the Whistle-Stop instead.',
       'A service costs 35 minutes and gives back 25 energy and a Sabbath calm: +20% Trust for the rest of the day. The first one leaves you his order of service.',
-      'Fund the Chapel Roof on the Restoration Ledger (P5) and the town puts the roof on: the service moves indoors, rain no longer calls it off, and the bell rings at the close.',
+      'Fund the Chapel Roof on the Restoration Ledger (P5) and the town puts the roof on: from then on the service is held in the chapel every Sunday, in any weather, and the bell rings at the close. It moves back outdoors only for a reason: a graveside service for the twelve, Decoration Day, and Homecoming. Between services the pews are open: sit a while, or wait out the rain.',
     ],
   },
   {

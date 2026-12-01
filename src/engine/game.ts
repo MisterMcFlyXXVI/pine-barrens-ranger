@@ -5,7 +5,9 @@
 import { oriTick } from './orientation';
 import { recordPrints, goldCount, backfillAlbum } from './album';
 import { markMilestone } from './barks';
-import { developFilm, wildShot } from './film';
+import { developFilm, wildShot, resolveHunches } from './film';
+import { manualTick, seedManual } from './hints';
+import { pewSit, ringRope, hymnBoard, chapelPlaque, memorialStone, lecternLook } from './chapel';
 import { morningNews, eveningEventToday, eventNow, eventStallAt, winterBeaten, eventOn } from './calendar';
 import { Companion, petPet, petOvernight, adoptionTick , petHouseInteract } from './pet';
 import { NamePrompt } from '../ui/namePrompt';
@@ -240,6 +242,7 @@ export class Game {
       this.inv.resize(this.bagCapacity());
       for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !this.inv.count(it.id)) this.inv.add(it.id, 1);
     }
+    seedManual(this);
     // Start on the cabin porch (Act I), after the Firewatch-style intro.
     this.enterMap('CABIN_YARD', 29, 19, 'down');
     this.banner.t = 0;
@@ -942,7 +945,7 @@ export class Game {
       this.companion.update(this, dt);
       this.sightings.update(this, dt);
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); needsWatch.tick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); needsWatch.tick(this); }
       this.updatePlayer(dt);
       mineTick(this, dt);
       homesteadTick(this);
@@ -1141,7 +1144,7 @@ export class Game {
     const [dx, dy] = DIR_VEC[d];
     const nx = p.tx + dx, ny = p.ty + dy;
     const portal = this.cur.portalAt(nx, ny);
-    const locked = portal && portal.requires === 'archive' && !this.progress.has('archive');
+    const locked = portal && ((portal.requires === 'archive' && !this.progress.has('archive')) || (portal.requires === 'chapel' && !funded(this, 'chapel')));
     if (portal && portal.to === 'COAL_MINE' && funded(this, 'mine') && this.msgCd <= 0) {
       this.msgCd = 1.5;
       p.chain = false;
@@ -1277,6 +1280,8 @@ export class Game {
     if (firstLog && def.id === 'mothman') markMilestone(this, 'mothman');
     if (firstLog && ['sasquatch', 'wendigo', 'thunderbird', 'awful'].includes(def.id)) markMilestone(this, `warden_${def.id}`);
     if (rareNew && variant !== 'normal') markMilestone(this, `rare_${def.id}:${variant}`);
+    const solved = resolveHunches(this, def);
+    if (solved) this.toast(solved);
   }
 
   /** Called by the encounter as it closes. */
@@ -1821,6 +1826,12 @@ export class Game {
       case 'pethouse':
         petHouseInteract(this);
         return true;
+      case 'pew': pewSit(this); return true;
+      case 'bellrope': ringRope(this); return true;
+      case 'hymnboard': hymnBoard(this); return true;
+      case 'plaque': chapelPlaque(this); return true;
+      case 'memorial': memorialStone(this); return true;
+      case 'lectern': lecternLook(this); return true;
       case 'barnstar':
         sfx.blip();
         this.openOverlay(new Dialog(['Your painted barn star: eight points, red and gold, in a ring of tulips. The Snallygaster gives a yard with a star a wide berth, Omi says. (Snallygaster encounters start calmer while it stands.)'], [
@@ -2188,7 +2199,7 @@ export class Game {
       forage: 'PICK UP', harvest: 'HARVEST', bed: 'SLEEP', desk: 'SAVE', dresser: 'WARDROBE', workbench: 'WORKBENCH', trap: 'DISMANTLE', gazebo: 'SIT', ledger: 'LEDGER',
       ship: 'SHIP', barrel: 'REFILL', sign: 'READ', rocker: 'SIT', radio: 'RADIO', cat: 'PET', dog: 'PET', gumball: 'GUMBALL 1G', mailbox: 'MAIL', fireplace: 'LOOK',
       bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
-      board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY',
+      board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';

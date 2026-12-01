@@ -15,6 +15,7 @@ export type MapId =
   | 'DINER_INT'
   | 'STORE_INT'
   | 'MUSEUM_INT'
+  | 'CHAPEL_INT'
   | 'MUSEUM_BASEMENT'
   | 'HOUSE_VANCE'
   | 'HOUSE_FINCH'
@@ -41,7 +42,7 @@ export interface Portal {
   /** Shown instead once the Town Restoration Grant is awarded. */
   grantMsg?: string;
   /** Progress gate (e.g. the Archive Basement needs 6 donations). */
-  requires?: 'archive' | 'home';
+  requires?: 'archive' | 'home' | 'chapel';
 }
 
 export interface Structure {

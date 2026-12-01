@@ -11,9 +11,10 @@
  * frame you ever expose says so in the viewfinder.
  */
 import type { Game } from './game';
-import { CRYPTIDS, CryptidDef } from '../data/cryptids';
+import { CRYPTIDS, CRYPTID_BY_ID, CryptidDef } from '../data/cryptids';
 import { ITEMS } from '../data/items';
-import { DARKROOM_HINT, FRAME_MEMORY, READS_PER_BATCH } from '../data/film';
+import { DARKROOM_HINT, FRAME_MEMORY, HUNCH_DAYS, HUNCH_MEMORY, READS_PER_BATCH, WILD_COOLDOWN, WILD_NAMES, wildVariant } from '../data/film';
+import type { FilmFrame } from '../data/film';
 import { hash2 } from '../util';
 import { stars } from './dex';
 import { Dialog } from '../ui/menus';
@@ -54,11 +55,16 @@ export function exposeFilm(game: Game, cryptid: string): boolean {
  * its negative never names the animal (see readWild). Returns true the first
  * time a frame is ever exposed, so the caller can point at the darkroom.
  */
-export function exposeWild(game: Game, subject: string): boolean {
+export function exposeWild(game: Game, subject: string, variant = 0): boolean {
   const f = game.progress.film;
   if (!game.inv.remove('film_roll', 1)) return false;
   f.exposed++;
-  f.frames.push({ cryptid: '', map: game.cur.id, wild: true });
+  // The hunch is settled now, not when the negative is read: the same animal, every time.
+  const hint = pickHint(game, game.cur.id, variant);
+  f.frames.push({ cryptid: '', map: game.cur.id, wild: true, hint });
+  f.hunches.push({ map: game.cur.id, variant, hint, day: game.clock.day, resolved: false });
+  while (f.hunches.length > HUNCH_MEMORY) f.hunches.shift();
+  game.progress.flags.add('wild_shot');
   if (f.frames.length > FRAME_MEMORY) f.frames.shift();
   if (game.progress.flags.has('film_hint')) return false;
   game.progress.flags.add('film_hint');
@@ -76,6 +82,14 @@ const WILD_SUBJECTS: readonly string[] = [
 
 /** Interacting with a wild frame on the map: spend a roll, or leave it alone. */
 export function wildShot(game: Game, x: number, y: number): void {
+  // A spot you just shot has no fresh sign for a few days.
+  const key = `wf_${game.cur.id}_${x}_${y}`;
+  const last = game.progress.days[key];
+  if (last !== undefined && game.clock.day - last < WILD_COOLDOWN) {
+    sfx.blip();
+    game.openOverlay(new Dialog([`You already framed this one. Whatever passed through has not been back: the sign here is two days stale. Give it ${WILD_COOLDOWN - (game.clock.day - last)} more day${WILD_COOLDOWN - (game.clock.day - last) === 1 ? '' : 's'}.`]));
+    return;
+  }
   if (game.inv.count('film_roll') <= 0) {
     sfx.error();
     game.openOverlay(new Dialog([
@@ -85,13 +99,14 @@ export function wildShot(game: Game, x: number, y: number): void {
     ]));
     return;
   }
-  const subject = WILD_SUBJECTS[Math.floor(hash2(x, y, 41) * WILD_SUBJECTS.length) % WILD_SUBJECTS.length];
+  const variant = wildVariant(x, y);
+  const subject = WILD_SUBJECTS[variant];
   sfx.blip();
   game.openOverlay(new Dialog([
     `You crouch over ${subject}. Whatever made it is not here now, but the shape of it is.`,
     'Frame it? (One roll. Dr. Okafor develops film overnight at the diner.)',
   ], [
-    { label: 'Shoot the frame', fn: () => { exposeWild(game, subject); sfx.shutter(); game.openOverlay(new Dialog([
+    { label: 'Shoot the frame', fn: () => { game.progress.days[key] = game.clock.day; exposeWild(game, subject, variant); sfx.shutter(); game.openOverlay(new Dialog([
       `Click. The shutter sounds very loud out here. You have ${subject} on one frame, and no name to write under it.`,
       'That is what the darkroom is for. Dr. Okafor reads the background of a frame better than you can by eye.',
     ])); } },
@@ -114,6 +129,8 @@ export function dropFilm(game: Game): number {
 /** Overnight: the fixer bath does its work. Returns how many strips are now waiting. */
 export function developFilm(game: Game): number {
   const f = game.progress.film;
+  // Hunches nobody answered fade after a month; answered ones are kept for the Record page.
+  f.hunches = f.hunches.filter((h) => h.resolved || game.clock.day - h.day <= HUNCH_DAYS);
   if (f.dropRolls <= 0 || f.readyDay > game.clock.day) return 0;
   f.strips += f.dropRolls;
   f.developed += f.dropRolls;
@@ -170,11 +187,19 @@ const WILD_OPENERS: readonly string[] = [
  * and no Dex entry. It is a hunch you can act on, and the only way to turn it
  * into a species is to get the animal itself in a frame.
  */
-function readWild(game: Game, map: string, seed: number, taken: Set<string>): { lines: string[] } | null {
-  const pool = candidates(game, map).filter((c) => !taken.has(c.id));
-  const list = pool.length ? pool : candidates(game, map);
-  if (!list.length) return null;
-  const c = list[Math.floor(hash2(seed, list.length, 23) * list.length) % list.length];
+function readWild(game: Game, frame: FilmFrame, seed: number, taken: Set<string>): { lines: string[] } | null {
+  const map = frame.map;
+  let c: CryptidDef | undefined = frame.hint ? CRYPTID_BY_ID[frame.hint] : undefined;
+  if (!c) {
+    // A frame shot before hunches were remembered: settle one now, and keep it.
+    const pool = candidates(game, map).filter((x) => !taken.has(x.id));
+    const list = pool.length ? pool : candidates(game, map);
+    if (!list.length) return null;
+    c = list[Math.floor(hash2(seed, list.length, 23) * list.length) % list.length];
+    frame.hint = c.id;
+    game.progress.film.hunches.push({ map, variant: 0, hint: c.id, day: game.clock.day, resolved: false });
+    while (game.progress.film.hunches.length > HUNCH_MEMORY) game.progress.film.hunches.shift();
+  }
   taken.add(c.id);
   const zone = c.zones?.[0] ?? PLACE[map] ?? 'the tree line';
   const lure = ITEMS[c.lures[0]]?.name ?? c.lures[0];
@@ -209,7 +234,7 @@ export function collectFilm(game: Game): string[] {
     // Read the most recent frames first, so the negatives are about the ground you were just on.
     const frame = maps[(maps.length - 1 - (i % maps.length) + maps.length) % maps.length];
     if (!frame.wild) named++;
-    const read = frame.wild ? readWild(game, frame.map, day + i * 13, taken) : readNegative(game, frame.map, day + i * 13, taken);
+    const read = frame.wild ? readWild(game, frame, day + i * 13, taken) : readNegative(game, frame.map, day + i * 13, taken);
     if (read) pages.push(...read.lines);
   }
   const rest = strips - reads;
@@ -219,7 +244,7 @@ export function collectFilm(game: Game): string[] {
     for (let i = 0; i < rest; i++) {
       const frame = maps[(maps.length - 1 - ((reads + i) % maps.length) + maps.length) % maps.length];
       if (!frame.wild) named++;
-      if (frame.wild) readWild(game, frame.map, day + (reads + i) * 13, taken);
+      if (frame.wild) readWild(game, frame, day + (reads + i) * 13, taken);
       else readNegative(game, frame.map, day + (reads + i) * 13, taken);
     }
   }
@@ -228,4 +253,33 @@ export function collectFilm(game: Game): string[] {
     : '(Wild frames never name an animal. They narrow the hunt: ' + DARKROOM_HINT + ')');
   f.frames = [];
   return pages;
+}
+
+
+/** A species that could have left a wild frame on this map: unlogged first, never a summoned mythic, never one already hinted. */
+function pickHint(game: Game, map: string, variant: number): string {
+  const open = new Set(game.progress.film.hunches.filter((h) => !h.resolved).map((h) => h.hint));
+  const base = candidates(game, map).filter((c) => c.tier < 4);
+  const pool = base.filter((c) => !open.has(c.id));
+  const list = pool.length ? pool : base.length ? base : CRYPTIDS.filter((c) => c.tier < 4);
+  return list[Math.floor(hash2(game.clock.day, variant + 7, map.length) * list.length) % list.length].id;
+}
+
+/** The species is in the album now: close any hunches that were about it. Returns a toast, or null. */
+export function resolveHunches(game: Game, def: CryptidDef): string | null {
+  const open = game.progress.film.hunches.filter((h) => !h.resolved && h.hint === def.id);
+  if (!open.length) return null;
+  for (const h of open) h.resolved = true;
+  const h = open[0];
+  const left = game.inv.add('film_roll', 1);
+  if (left > 0) game.storage.add('film_roll', 1);
+  return `The ${WILD_NAMES[h.variant]} you framed on ${PLACE[h.map] ?? 'the trail'} was a ${def.name} after all. Clara sends a roll of film for the good guess.`;
+}
+
+/** NEXT STEPS: the newest open hunch, as far as it can be said without naming the animal. */
+export function hunchLead(game: Game): string | null {
+  const h = [...game.progress.film.hunches].reverse().find((x) => !x.resolved);
+  const c = h ? CRYPTID_BY_ID[h.hint] : null;
+  if (!h || !c) return null;
+  return `HUNCH: the ${WILD_NAMES[h.variant]} on ${PLACE[h.map] ?? 'the trail'} keeps to ${vagueHour(c)}. Watch for a clue then.`;
 }

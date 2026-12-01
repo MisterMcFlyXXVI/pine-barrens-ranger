@@ -6,7 +6,7 @@ import { CHAPEL_SIGN_ROOF } from '../data/church';
 import type { Project, ProjectId } from '../data/restoration';
 import { ITEMS } from '../data/items';
 import { O } from '../data/tiles';
-import { haveCount } from './materials';
+import { addProjectNeed, haveCount, PROJ_PREFIX, removeNeed } from './materials';
 import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
 
@@ -18,7 +18,7 @@ export function projectGold(game: Game, p: Project): number {
 }
 
 /** Why a project can't be started yet (null = it can). */
-function lockedWhy(game: Game, p: Project): string | null {
+export function lockedWhy(game: Game, p: Project): string | null {
   if (p.id !== 'mine') return null;
   if (!game.progress.flags.has('finale')) return 'Agnes: "Not yet, dear. Not until Elias is home. It\'s his brother down there."';
   if (!game.keepsake('lamphouse_key')) return 'The lamp house is padlocked, and nobody in town has the key. (Gideon might, if you\'re close enough to him.)';
@@ -42,12 +42,26 @@ function showProject(game: Game, p: Project, where: 'museum' | 'bench'): void {
   const back = { label: 'Back', fn: () => openLedger(game, where) };
   if (funded(game, p.id)) { game.openOverlay(new Dialog([`${p.num} ${p.title.toUpperCase()}: FUNDED.`, p.done[p.done.length - 1]], [back])); return; }
   const gold = projectGold(game, p);
-  const mats = p.mats.map(([it, n]) => `${n} ${ITEMS[it].name} (have ${haveCount(game, it)})`).join(', ');
+  const mats = p.mats.map(([it, n]) => `${n} ${ITEMS[it].name} (bag ${game.inv.count(it)}, crate ${game.storage.count(it)})`).join(', ');
   const locked = lockedWhy(game, p);
-  const can = !locked && p.mats.every(([it, n]) => haveCount(game, it) >= n) && game.gold >= gold;
+  const short = p.mats.filter(([it, n]) => haveCount(game, it) < n).map(([it, n]) => `${n - haveCount(game, it)} ${ITEMS[it].name}`);
+  const can = !locked && short.length === 0 && game.gold >= gold;
   const pages = [`${p.num} ${p.title.toUpperCase()}. ${p.pitch}`, `Needs: ${mats}, and ${gold}g (you have ${game.gold}g). Materials in your Storage Crate count.`];
+  if (!locked) {
+    const need = [...short, ...(game.gold < gold ? [`${gold - game.gold}g more`] : [])];
+    pages.push(need.length ? `Still missing: ${need.join(', ')}.` : 'You have everything. Fund it!');
+  }
   if (locked) pages.push(locked);
-  game.openOverlay(new Dialog(pages, can ? [{ label: 'Fund it', fn: () => fund(game, p) }, back] : [back]));
+  const key = PROJ_PREFIX + p.id;
+  const listed = game.needs.some((n) => n.recipe === key);
+  const choices = [
+    ...(can ? [{ label: 'Fund it', fn: () => fund(game, p) }] : []),
+    ...(!locked && short.length ? [listed
+      ? { label: 'Take off my list', fn: () => { removeNeed(game, key); sfx.cancel(); game.toast(`${p.title} is off your materials list.`); } }
+      : { label: '+LIST', fn: () => { addProjectNeed(game, p.id); sfx.confirm(); game.toast(`${p.title}: the materials are on your list (Journal, or the workbench LIST tab).`); } }] : []),
+    back,
+  ];
+  game.openOverlay(new Dialog(pages, choices));
 }
 
 function fund(game: Game, p: Project): void {
@@ -57,6 +71,7 @@ function fund(game: Game, p: Project): void {
     if (n - fromBag) game.storage.remove(it, n - fromBag);
   }
   game.gold -= projectGold(game, p);
+  removeNeed(game, PROJ_PREFIX + p.id);
   game.progress.flags.add(p.flag);
   markMilestone(game, p.flag);
   applyRestoration(game);

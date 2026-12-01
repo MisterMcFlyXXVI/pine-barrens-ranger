@@ -30,7 +30,7 @@ const HOP_SECONDS = 4;
 /** Give up on a blocked path after this long and just slip past. */
 const STUCK_SECONDS = 6;
 /** Maps nobody passes through on the way somewhere else. */
-const NO_THROUGH = new Set<MapId>(['CABIN_INTERIOR', 'MUSEUM_BASEMENT']);
+const NO_THROUGH = new Set<MapId>(['CABIN_INTERIOR', 'MUSEUM_BASEMENT', 'CHAPEL_INT']);
 
 export class NpcRT {
   map: MapId | null = null;
@@ -240,6 +240,7 @@ export class Townsfolk {
       wet: w === 'RAIN' || w === 'STORM',
       day: c.day,
       flag: (f) => game.progress.flags.has(f),
+      mark: (k) => game.progress.days[k],
       mailDay: (id) => game.progress.mail[id] ?? 0,
       questStage: (id) => game.progress.stage(id),
       questDone: (id) => game.progress.done(id),

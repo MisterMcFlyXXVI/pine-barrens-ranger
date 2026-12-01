@@ -260,6 +260,7 @@ export class CraftMenu extends ListMenu {
       dim: !st.ready,
       desc: st.parts.map((p) => `${p.name}: ${p.have >= p.need ? 'got' : 'need'} ${p.need} (bag ${p.bag}, crate ${p.crate})`).join('. ') + '.',
       act: () => {
+        if (st.project) { sfx.blip(); game.toast('Fund it from the Restoration Ledger: the Historical Society lectern, or the copy over the Porch Workbench.'); return; }
         if ((st.recipe.station ?? 'workbench') !== this.station) { sfx.error(); game.toast(st.recipe.station === 'stove' ? 'Cook this at the cabin stove.' : 'Craft this at the Porch Workbench.'); return; }
         game.craft(st.recipe);
       },

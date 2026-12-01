@@ -6,11 +6,16 @@ import type { Game } from './game';
 import { RECIPES, Recipe } from '../data/economy';
 import { ITEMS } from '../data/items';
 import { sfx } from '../audio/sfx';
+import { PROJECT_BY_ID } from '../data/restoration';
+import type { ProjectId } from '../data/restoration';
+
+/** A Ledger project on the list is stored as a need whose recipe id is "proj:<id>". */
+export const PROJ_PREFIX = 'proj:';
 
 export interface Need { recipe: string; qty: number }
 
 export interface NeedPart { id: string; name: string; need: number; bag: number; crate: number; have: number }
-export interface NeedStatus { need: Need; recipe: Recipe; name: string; parts: NeedPart[]; ready: boolean; missing: number }
+export interface NeedStatus { need: Need; recipe: Recipe; name: string; parts: NeedPart[]; ready: boolean; missing: number; project?: ProjectId }
 
 export const RECIPE_BY_ID: Record<string, Recipe> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
@@ -20,6 +25,17 @@ export function haveCount(game: Game, id: string): number {
 }
 
 export function needStatus(game: Game, need: Need): NeedStatus | null {
+  if (need.recipe.startsWith(PROJ_PREFIX)) {
+    const pr = PROJECT_BY_ID[need.recipe.slice(PROJ_PREFIX.length) as ProjectId];
+    if (!pr || game.progress.flags.has(pr.flag)) return null;
+    const parts = pr.mats.map(([id, n]) => {
+      const bag = game.inv.count(id), crate = game.storage.count(id);
+      return { id, name: ITEMS[id]?.name ?? id, need: n, bag, crate, have: bag + crate };
+    });
+    const missing = parts.reduce((a, p) => a + Math.max(0, p.need - p.have), 0);
+    const recipe: Recipe = { id: need.recipe, out: '', qty: 1, inputs: pr.mats };
+    return { need, recipe, name: `${pr.num} ${pr.title}`, parts, ready: missing === 0, missing, project: pr.id };
+  }
   const recipe = RECIPE_BY_ID[need.recipe];
   if (!recipe) return null;
   const parts = recipe.inputs.map(([id, n]) => {
@@ -41,6 +57,15 @@ export function addNeed(game: Game, recipeId: string): number {
   else game.needs.push({ recipe: recipeId, qty: 1 });
   needsWatch.reset(game);
   return game.needs.find((n) => n.recipe === recipeId)!.qty;
+}
+
+/** Put a Ledger project's missing materials on the list (once). Returns false if it was already there. */
+export function addProjectNeed(game: Game, id: ProjectId): boolean {
+  const key = PROJ_PREFIX + id;
+  if (game.needs.some((n) => n.recipe === key)) return false;
+  game.needs.push({ recipe: key, qty: 1 });
+  needsWatch.reset(game);
+  return true;
 }
 
 export function removeNeed(game: Game, recipeId: string): void {

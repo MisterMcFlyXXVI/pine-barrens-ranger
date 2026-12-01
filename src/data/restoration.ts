@@ -58,17 +58,17 @@ export const PROJECTS: readonly Project[] = [
     done: [
       'Gideon turns the old key. The lamp-house door groans open on rows of brass checks, still hanging where the men left them. One by one they take them down. Opa Walter, who has not been up this hill since \'78, reaches for 312, his own, and holds it a long time. Agnes takes Danny\'s, 118.',
       'The lamps come on. Then the boards come off the gate, and cool air breathes out of the hill, and somewhere far down in the dark, very faintly, something hums.',
-      '(The mine gate is open. The tunnels are still being shored up: the underground expansion opens in a future update.)',
+      '(The Lamp House is open: step inside for a kit, then take the adit down into the Deep Seam.)',
     ],
   },
   {
     id: 'chapel', flag: 'proj_chapel', num: 'P5', title: 'Chapel Roof & Bell',
     mats: [['timber', 8], ['iron_nail', 6], ['crushed_quartz', 2]], gold: 400,
-    pitch: 'New tin on the old chapel roof, the boards off the windows, and the bell rope back in its ring. Reverend Garrett would hold the service indoors when it rains, and he would ring the bell at the close of every service.',
+    pitch: 'New tin on the old chapel roof, the boards off the windows, and the bell rope back in its ring. The service moves into the chapel every Sunday, in any weather, and the reverend rings the bell at the close. The pews stay open all week.',
     done: [
       'It takes a week: Gideon on the ridgepole, Toby passing up shingles, Barney hauling tin up from the station on the handcar, and the reverend himself up the tower stairs with a lantern, refusing to come down until the bell yoke turns free.',
-      'On the first Sunday the rain comes early. The door stands open anyway. REVEREND GARRETT: "Come in out of it." He waits until the last wet coat is hung on the pew rail, then climbs to the rope.',
-      '(The service is indoors now and rain no longer calls it off. The bell rings at the close of every service.)',
+      'On the first Sunday the chapel door stands open before the first hymn. REVEREND GARRETT: "Come in. Hang your coat on the pew rail." He waits until the last of them is seated, then climbs to the rope.',
+      '(The service is held in the chapel every Sunday now, in any weather, and the bell rings at the close. Step in any day to sit, read the stone, or pull the rope yourself.)',
     ],
   },
 ];

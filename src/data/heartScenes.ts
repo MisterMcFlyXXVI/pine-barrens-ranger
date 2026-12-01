@@ -88,7 +88,7 @@ export const HEART_SCENES: readonly HeartScene[] = [
       'Agnes is standing at the Miners\' Memorial, a hand on the cold bronze. She doesn\'t look round.',
       'AGNES: "Daniel. Danny. Our little brother. He went down No. 3 the morning of the collapse, March of \'78. They brought up fourteen men. They never brought up Danny."',
       'AGNES: "Elias was out walking track that morning. He\'s never forgiven himself for being somewhere else. I think that\'s why he needed so badly to save something. The town. Anything."',
-      'She touches a name on the newer bronze strip below the 1927 names: D. VANCE, 1978. "Somebody keeps putting ramps here. I think it\'s Ruth. I\'ve never asked."',
+      'She touches a name on the newer bronze strip below the 1914 names: D. VANCE, 1978. "Somebody keeps putting ramps here. I think it\'s Ruth. I\'ve never asked."',
     ],
   },
   {

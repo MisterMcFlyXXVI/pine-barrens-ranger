@@ -302,6 +302,13 @@ export const O = {
   // ---- Wild photography ----
   /** Something passed here: tracks, a rubbed tree, a flattened nest. Shoot it for a wild frame. */
   WILD_FRAME: 180,
+  // ---- The chapel nave ----
+  PEW: 181,
+  LECTERN: 182,
+  BELL_ROPE: 183,
+  HYMN_BOARD: 184,
+  CHAPEL_PLAQUE: 185,
+  MEMORIAL_STONE: 186,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -320,7 +327,8 @@ export type Interact =
   | 'snare' | 'handcar' | 'rocker' | 'radio' | 'cat' | 'dog' | 'gumball' | 'sign' | 'mailbox' | 'bookshelf' | 'stove' | 'crate' | 'lamp' | 'table' | 'woodpile' | 'plant'
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
-  | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot';
+  | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot'
+  | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern';
 
 export interface Drop {
   item: string;
@@ -525,6 +533,12 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.COAL_BIN]: { name: 'Coal Bin', solid: true },
   [O.GRAVESTONE]: { name: 'Headstone', solid: true, interact: 'sign' },
   [O.WILD_FRAME]: { name: 'Something Passed Here', solid: false, interact: 'shoot' },
+  [O.PEW]: { name: 'Pew', solid: false, interact: 'pew' },
+  [O.LECTERN]: { name: 'Lectern', solid: true, interact: 'lectern' },
+  [O.BELL_ROPE]: { name: 'Bell Rope', solid: true, interact: 'bellrope' },
+  [O.HYMN_BOARD]: { name: 'Hymn Board', solid: true, interact: 'hymnboard' },
+  [O.CHAPEL_PLAQUE]: { name: 'Brass Plaque', solid: true, interact: 'plaque' },
+  [O.MEMORIAL_STONE]: { name: 'Memorial Stone', solid: true, interact: 'memorial' },
 };
 
 export function objProps(o: number): ObjProps {

@@ -123,3 +123,69 @@ export const CHAPEL_DOOR_ROOF = 'The chapel door is unlatched. New tin on the ro
 
 /** The old sign by the walk, rewritten on the morning after the roof goes on. */
 export const CHAPEL_SIGN_ROOF = 'REV. D. GARRETT -- ELK CIRCUIT. Sunday service at eleven, inside the chapel now, rain or shine. (The trustees saw to the roof. The yard is still the church; the building is simply dry.) A hand-lettered line beneath, in the reverend\'s own careful capitals: "ALL WELCOME. NO COLLECTION PLATE. BELL RUNG AT THE CLOSE."';
+
+/* ------------------------------------------------------------------ */
+/* Where the service is held                                           */
+/* ------------------------------------------------------------------ */
+
+export type OutdoorReason = 'graveside' | 'decoration' | 'homecoming';
+export interface Venue { where: 'yard' | 'chapel'; reason?: OutdoorReason }
+export interface VenueCtx {
+  roofed: boolean;
+  wet: boolean;
+  day: number;
+  /** The day the Deep Seam was sealed, if it has been. */
+  sealedDay: number | undefined;
+  gravesideDone: boolean;
+}
+
+/**
+ * Before the roof the service is in the churchyard, in dry weather. After it,
+ * the service is in the chapel every Sunday, in any weather, unless there is a
+ * reason to be outdoors: a graveside service for the twelve (the first Sunday
+ * after the Deep Seam is sealed; rain does not move it), Decoration Day (Spring
+ * 21) and Homecoming (Summer 14), both only in fair weather.
+ */
+export function serviceVenue(c: VenueCtx): Venue {
+  if (!c.roofed) return { where: 'yard' };
+  if (c.sealedDay !== undefined && !c.gravesideDone && c.day > c.sealedDay && c.day - c.sealedDay <= 14) return { where: 'yard', reason: 'graveside' };
+  const dos = ((c.day - 1) % 28) + 1, season = Math.floor((c.day - 1) / 28) % 4;
+  if (!c.wet && season === 0 && dos === 21) return { where: 'yard', reason: 'decoration' };
+  if (!c.wet && season === 1 && dos === 14) return { where: 'yard', reason: 'homecoming' };
+  return { where: 'chapel' };
+}
+
+/** The opening for a service held outdoors for a reason. */
+export const OUTDOOR_OPEN: Record<OutdoorReason, readonly string[]> = {
+  graveside: [
+    'The chapel stands open behind you, and nobody has gone in. The whole town is out among the stones in their good clothes, because today the yard is where the church needs to be.',
+    'Twelve brass checks hang from a wire along the front of the fieldstone marker. Somebody has set a candle at the foot of it. Ruth has her arm through Walter\'s.',
+  ],
+  decoration: [
+    'Decoration Day. The roof is on and the chapel is dry, but the service is out in the yard today, the way it has always been: every grave swept, every jar filled with peonies and mountain laurel, dinner on the grounds afterward.',
+    'Somebody has laid a plank table across two sawhorses by the gate. It is already holding more pies than the town has people.',
+  ],
+  homecoming: [
+    'Homecoming. Folks who moved off the hill have driven back for the day, and the chapel would not hold them, so the service is outdoors under the oaks, with every window of the nave propped open to let the hymns out.',
+    'There are card tables, folding chairs, a washtub of lemonade, and a great many people who are all, somehow, Ruth\'s cousins.',
+  ],
+};
+
+/** Later services in the roofed chapel get a shorter opening than the first. */
+export const SERVICE_OPEN_NAVE: readonly string[] = [
+  'The pews are full. The bell has gone quiet in the tower, and the stove ticks as the room warms. Garrett is already at the lectern, turning pages.',
+];
+
+/** For the graveside service, in place of the week's sermon. */
+export const GRAVESIDE_SERMON: Sermon = {
+  title: 'The Ones Brought Up',
+  lines: [
+    'REVEREND GARRETT: "I have read the names on that stone more Sundays than I can count. This week you are holding a different kind of list: twelve brass checks, and every one of them hung where it belongs."',
+    'REVEREND GARRETT: "A hundred and ten years is a long time to wait for a roll call. I will not tell you where they have been. I will tell you where they are now, which is in the memory of everyone standing in this yard, and I have rarely seen a better-attended congregation."',
+    'REVEREND GARRETT: "The Shepherd counts by ones. Today you have done the counting for him. Say the names, if you can bear to. Say them out loud and let the hill hear."',
+  ],
+};
+export const GRAVESIDE_BLESSING: readonly string[] = [
+  'The reverend reads the twelve names, slowly, and after each one the yard answers him: here. When he comes to the end, nobody moves for a long time.',
+  'Then he goes up the walk, takes the bell rope in both hands, and rings it twelve times. The town stands and counts every one.',
+];

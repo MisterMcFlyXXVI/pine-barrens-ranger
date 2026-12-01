@@ -10,7 +10,7 @@ import { Builder } from './mapgen';
 import type { MapDef, MapId, PlotDef } from './mapgen';
 import { P } from '../graphics/palette';
 import { buildPineTrail, buildCranberryBog, buildOldGrowth, buildRadioRidge } from './wilds';
-import { buildTown, buildDiner, buildStore, buildMuseum, buildBasement } from './town';
+import { buildTown, buildDiner, buildStore, buildMuseum, buildBasement, buildChapel } from './town';
 import { placeStop } from './handcar';
 import { decorate } from './decor';
 import { buildLampHouse, buildMineL1, buildMineL2, buildMineL3, buildMineL4 } from './mine';
@@ -21,7 +21,7 @@ export type { MapDef, MapId, Portal, Structure, PlotDef, ZoneRect, ForageGroup }
 /** Regions that are fully built in this version. Others are portal stubs. */
 export const BUILT_MAPS: ReadonlySet<MapId> = new Set<MapId>([
   'CABIN_YARD', 'CABIN_INTERIOR', 'PINE_TRAIL_AND_ORCHARD', 'CRANBERRY_BOG_AND_SPRINGS', 'OLD_GROWTH_AND_SAWMILL', 'RADIO_RIDGE_AND_CROSSROADS',
-  'PINE_HOLLOW_TOWN', 'DINER_INT', 'STORE_INT', 'MUSEUM_INT', 'MUSEUM_BASEMENT',
+  'PINE_HOLLOW_TOWN', 'DINER_INT', 'STORE_INT', 'MUSEUM_INT', 'MUSEUM_BASEMENT', 'CHAPEL_INT',
   'HOUSE_VANCE', 'HOUSE_FINCH', 'HOUSE_MILLER', 'HOUSE_CALLOWAY', 'HOUSE_RUTH', 'STORE_LOFT', 'DINER_ROOM', 'HOUSE_MEISSGEIER',
   'LAMP_HOUSE', 'MINE_L1', 'MINE_L2', 'MINE_L3', 'MINE_L4',
 ]);
@@ -38,6 +38,7 @@ export const MAP_NAMES: Record<MapId, string> = {
   DINER_INT: 'Whistle-Stop Diner',
   STORE_INT: 'General Store & Outfitter',
   MUSEUM_INT: 'Pine Hollow Historical Society',
+  CHAPEL_INT: 'Pine Hollow Methodist Chapel',
   MUSEUM_BASEMENT: 'Archive Basement',
   HOUSE_VANCE: "Agnes Vance's Cottage",
   HOUSE_FINCH: "Barney Finch's House",
@@ -301,6 +302,7 @@ export function getMapDef(id: MapId): MapDef {
     else if (id === 'DINER_INT') m = buildDiner();
     else if (id === 'STORE_INT') m = buildStore();
     else if (id === 'MUSEUM_INT') m = buildMuseum();
+    else if (id === 'CHAPEL_INT') m = buildChapel();
     else if (id === 'MUSEUM_BASEMENT') m = buildBasement();
     else if (id === 'HOUSE_VANCE') m = buildVance();
     else if (id === 'HOUSE_FINCH') m = buildFinch();

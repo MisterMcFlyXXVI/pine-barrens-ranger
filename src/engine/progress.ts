@@ -47,6 +47,7 @@ export interface ProgressSave {
   days?: Record<string, number>;
   // Pass C
   album?: Print[];
+  sermons?: string[];
   barks?: Record<string, number>;
   pet?: PetState | null;
   mine?: MineSave;
@@ -101,6 +102,8 @@ export class Progress {
   days: Record<string, number> = {};
   /** Field Photo Album prints. */
   album: Print[] = [];
+  /** Sermon titles heard, in order (the Ranger's Record reads this). */
+  sermons: string[] = [];
   /** Reaction lines already said: "npc:bark" -> day. */
   barks: Record<string, number> = {};
   /** Your cabin companion (null = none yet). */
@@ -125,9 +128,9 @@ export class Progress {
       act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], friends: JSON.parse(JSON.stringify(this.friends)),
       reason: this.reason ?? undefined, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
-      album: this.album.map((p) => ({ ...p })), barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
+      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
-      film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })) },
+      film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })) },
     };
   }
 
@@ -155,6 +158,7 @@ export class Progress {
     p.firstFest = d.firstFest ?? 0;
     p.days = { ...(d.days ?? {}) };
     p.album = (d.album ?? []).map((x) => ({ ...x }));
+    p.sermons = Array.isArray(d.sermons) ? d.sermons.filter((s) => typeof s === 'string').slice(-200) : [];
     p.barks = { ...(d.barks ?? {}) };
     p.pet = d.pet && PET_KINDS.includes(d.pet.kind) ? { ...d.pet } : null;
     p.mine = loadMine(d.mine);
