@@ -67,8 +67,10 @@ function rng(seed: number): () => number {
 }
 
 const WATERY = new Set<number>([T.WATER, T.SHALLOW, T.SPRING]);
+/** Rock faces, steps and ledges: the old line only climbs a face through a graded cut. */
+const ELEVATION = new Set<number>([T.CLIFF, T.STEPS, T.LEDGE]);
 const TRAILISH = new Set<number>([T.PATH, T.BOARDWALK, T.BRIDGE]);
-const NO_GO_GROUND = new Set<number>([T.VOID, T.CLIFF, T.WALL_TOP, T.WALL_FACE, T.WALL_BASE, T.WALL_SIDE, T.SOIL, T.PLAZA, T.MARBLE, T.RAIL, T.PLATFORM, T.PORCH]);
+const NO_GO_GROUND = new Set<number>([T.VOID, T.CLIFF, T.STEPS, T.LEDGE, T.WALL_TOP, T.WALL_FACE, T.WALL_BASE, T.WALL_SIDE, T.SOIL, T.PLAZA, T.MARBLE, T.RAIL, T.PLATFORM, T.PORCH]);
 const NO_GO_OBJ = new Set<number>([O.BLOCK, O.SIGN, O.FENCE, O.STONE_WALL, O.RUIN_WALL, O.HEDGE, O.HANDCAR, O.STOP_SIGN, O.MAILBOX, O.WORKBENCH, O.SHIP_BIN, O.RAIN_BARREL, O.LAMP]);
 
 /** Tiny binary heap for the route search. */
@@ -103,7 +105,7 @@ function traceLine(def: MapDef, stop: StopDef, seed: number): void {
   const plots = new Set(def.plots.map((p) => i(p.x, p.y)));
   const noise = (x: number, y: number) => { let h = (x * 374761393 + y * 668265263 + seed * 2654435761) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const blocked = (x: number, y: number): boolean => {
-    if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return x < 0 || y < 0 || x >= W || y >= H;
+    if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return x < 0 || y < 0 || x >= W || y >= H || ELEVATION.has(def.ground[i(x, y)]);
     const t = i(x, y), gr = def.ground[t];
     // Solid things a repair crew wouldn't clear (lumber piles, slag, hollow logs, apple trees...) are routed around.
     if (objProps(def.objects[t]).solid && !LINE_CLEARABLE.has(def.objects[t])) return true;

@@ -9,7 +9,7 @@
  *   OLD_GROWTH  W ↔ RADIO_RIDGE N         OLD_GROWTH E ↔ CRANBERRY_BOG N
  */
 import { T, O } from './tiles';
-import { Builder, MapDef } from './mapgen';
+import { Builder, MapDef, type Climb } from './mapgen';
 import { hash2, mulberry32, valueNoise } from '../util';
 import { P } from '../graphics/palette';
 
@@ -364,24 +364,34 @@ export function buildRadioRidge(): MapDef {
   const exit = (x: number, y: number) => (x > 71 && y >= 38 && y <= 47) || (y < 8 && x >= 58 && x <= 67);
   b.border(6, 3, T.ROCKY, (x, y) => (hash2(x, y, 8) < 0.75 ? O.PINE : O.DEAD_TREE), exit, (x, y) => valueNoise(x, y, 62));
 
-  // Cliff bands with scree below
-  const bands: Array<[number, number, number, number]> = [[17, 2, 0.17, 1], [32, 3, 0.11, 2], [58, 3, 0.13, 3]];
-  for (const [by, amp, f, ph] of bands) {
+  // Four terraces, lowest in the south: the Crossroads (0), the middle bench with the Pine Trail road (1),
+  // the upper bench (2) and the summit with the tower and the High Bald (3). Each step up is a three-tile
+  // rock face with scree below it. The top face bulges south under the bald so the bald sits on the summit.
+  const faceA = (x: number) => Math.round(17 + 2 * Math.sin(x * 0.17 + 1) + 6 * Math.exp(-(((x - 31) / 9) ** 2)));
+  const faceB = (x: number) => Math.round(32 + 3 * Math.sin(x * 0.11 + 2));
+  const faceC = (x: number) => Math.round(58 + 3 * Math.sin(x * 0.13 + 3));
+  const rock = (x: number, y: number) => { b.setG(x, y, T.CLIFF); b.setO(x, y, O.NONE); };
+  for (const f of [faceA, faceB, faceC]) {
     for (let x = 0; x < W; x++) {
-      const yy = Math.round(by + amp * Math.sin(x * f + ph));
-      for (const y of [yy, yy + 1]) { b.setG(x, y, T.CLIFF); b.setO(x, y, O.NONE); }
-      for (let k = 2; k < 6; k++) {
-        if (valueNoise(x / 4, (yy + k) / 4, 67) > 0.55 - k * 0.02) { b.setG(x, yy + k, T.SLOPE); b.setO(x, yy + k, O.NONE); }
+      const yy = f(x);
+      for (let k = 0; k < 3; k++) rock(x, yy + k);
+      for (let k = 3; k < 7; k++) {
+        if (b.g(x, yy + k) !== T.CLIFF && valueNoise(x / 4, (yy + k) / 4, 67) > 0.5 - k * 0.03) { b.setG(x, yy + k, T.SLOPE); b.setO(x, yy + k, O.NONE); }
       }
     }
   }
-  // High Cliffs (west edge)
-  for (let y = 19; y < 56; y++) for (let x = 2; x < 14; x++) {
-    const n = valueNoise(x / 3, y / 3, 63);
-    if (n > 0.64) { b.setG(x, y, T.CLIFF); b.setO(x, y, O.NONE); }
-    else if (n > 0.46) { b.setG(x, y, T.SLOPE); b.setO(x, y, O.NONE); }
-  }
+  // The High Cliffs: Eagle Rock (a mesa with a rope pitch up its south face) and a few bare fins.
+  for (let y = 44; y <= 52; y++) for (let x = 3; x <= 10; x++) rock(x, y);
+  for (let y = 45; y <= 49; y++) for (let x = 4; x <= 9; x++) { b.setG(x, y, T.ROCKY); b.setO(x, y, O.NONE); }
+  // Its north and side edges are seen from above (the face is on the south): draw them as the plateau's rim.
+  const rims = new Map<number, number>();
+  for (let x = 3; x <= 10; x++) rims.set(b.i(x, 44), 1 | (x === 3 ? 4 : 0) | (x === 10 ? 2 : 0));
+  for (let y = 45; y <= 49; y++) { rims.set(b.i(3, y), 4); rims.set(b.i(10, y), 2); }
+  for (const [x0, y0, w, h] of [[13, 47, 2, 6], [2, 37, 2, 4], [12, 38, 1, 3]]) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) rock(x, y);
   b.zone('cliffs', 1, 18, 15, 40);
+  // Hawk's Shelf: a ledge of rock halfway up the middle face, east, with a rope pitch above and below.
+  for (let x = 62; x <= 68; x++) for (let y = faceB(x); y <= 39; y++) rock(x, y);
+  for (let x = 63; x <= 67; x++) for (const y of [35, 36]) { b.setG(x, y, T.ROCKY); b.setO(x, y, O.NONE); }
 
   // Radio Tower summit compound
   for (let y = 3; y <= 12; y++) for (let x = 8; x <= 24; x++) { b.setG(x, y, T.ROCKY); b.setO(x, y, O.NONE); }
@@ -412,6 +422,13 @@ export function buildRadioRidge(): MapDef {
   b.sign(38, 70, 'THE CROSSROADS. All four roads lead back here. Do not wait at 3 AM. Do not answer the man in green.');
   b.zone('crossroads', 30, 63, 21, 19);
 
+  // The old C&O grade: a cut blasted through the two upper faces so the Spruce Knob branch could climb to the summit.
+  for (const f of [faceB, faceA]) for (const x of [45, 46]) {
+    const yy = f(x);
+    for (let y = yy - 1; y <= yy + 3; y++) { b.setG(x, y, T.SLOPE); b.setO(x, y, O.NONE); }
+  }
+  b.sign(47, faceB(47) + 4, 'THE GRADE CUT. The C&O blasted this notch in 1906 for the Spruce Knob branch. A gentle climb, if a long one: the trains never liked steps.');
+
   // Clutter & meadows
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const g = b.g(x, y);
@@ -424,6 +441,35 @@ export function buildRadioRidge(): MapDef {
     else if (roll < 0.13) b.setO(x, y, O.DEAD_TREE);
     else if (roll < 0.15) b.setO(x, y, O.BRUSH);
   }
+  // Scree chutes: quick one-way runs down a face (never back up).
+  const chute = (x: number, f: (x: number) => number) => {
+    const yy = f(x);
+    for (let k = 0; k < 3; k++) { b.setG(x, yy + k, T.LEDGE); b.setO(x, yy + k, O.NONE); }
+    for (const y of [yy - 1, yy + 3]) { if (b.g(x, y) === T.CLIFF || b.g(x, y) === T.LEDGE) b.setG(x, y, T.ROCKY); b.setO(x, y, O.NONE); }
+  };
+  for (const x of [68, 69]) chute(x, faceA);
+  for (const x of [22, 23]) chute(x, faceB);
+  for (const x of [30, 31]) chute(x, faceC);
+  // Little rock ledges across the benches: hop down for a shortcut, walk round the ends to come back.
+  const ledgeRow = (y: number, x0: number, x1: number) => {
+    for (let x = x0 - 1; x <= x1 + 1; x++) for (let dy = -1; dy <= 1; dy++) if (b.o(x, y + dy) !== O.BLOCK) b.setO(x, y + dy, O.NONE);
+    for (let x = x0; x <= x1; x++) if (b.g(x, y) !== T.PATH && b.g(x, y) !== T.CLIFF) b.setG(x, y, T.LEDGE);
+    for (const x of [x0 - 1, x1 + 1]) for (let dy = -1; dy <= 1; dy++) if (b.g(x, y + dy) === T.CLIFF) b.setG(x, y + dy, T.ROCKY);
+  };
+  ledgeRow(26, 54, 63); ledgeRow(50, 46, 56); ledgeRow(68, 52, 60); ledgeRow(77, 22, 29);
+  // Rope pitches (engine/climb.ts): Eagle Rock, Hawk's Shelf (two pitches), the summit face and a shortcut up from the Crossroads.
+  const climbs: Climb[] = [
+    { x: 6, top: 49, bottom: 53, name: 'the top of Eagle Rock', reveal: 60 },
+    { x: 65, top: 36, bottom: 40, name: 'Hawk\'s Shelf' },
+    { x: 64, top: faceB(64) - 1, bottom: 35, name: 'the upper bench' },
+    { x: 52, top: faceA(52) - 1, bottom: faceA(52) + 3, name: 'the summit' },
+    { x: 60, top: faceC(60) - 1, bottom: faceC(60) + 3, name: 'the middle bench' },
+  ];
+  for (const c of climbs) for (const y of [c.top, c.bottom]) { b.setO(c.x, y, O.NONE); if (b.g(c.x, y) === T.CLIFF || b.g(c.x, y) === T.LEDGE) b.setG(c.x, y, T.ROCKY); }
+  for (let y = 45; y <= 49; y++) for (let x = 4; x <= 9; x++) b.setO(x, y, (x === 4 && y === 45) || (x === 9 && y === 46) ? O.PINE : O.NONE);
+  b.sign(8, 46, 'EAGLE ROCK. A brass survey disc is set in the stone: "U.S. COAST & GEODETIC SURVEY -- DO NOT DISTURB." The whole ridge is laid out below you, terrace by terrace, down to the Crossroads.');
+  b.sign(67, 35, 'HAWK\'S SHELF. A rusted coffee can is wired to the rock: a hawk-watcher\'s tally sheet, the pencil marks faded. "Broad-wings, Sept. -- 212." Somebody sat up here a long time.');
+
   // Keep the bald open: no trees or rubble, a few lichen boulders, and the old grade marker.
   for (let y = 12; y <= 22; y++) for (let x = 24; x <= 40; x++) if (inBald(x, y) && b.g(x, y) !== T.PATH) b.setO(x, y, O.NONE);
   for (const [x, y] of [[27, 15], [37, 19], [33, 21]]) if (inBald(x, y) && b.g(x, y) !== T.PATH) b.setO(x, y, O.BOULDER);
@@ -434,8 +480,10 @@ export function buildRadioRidge(): MapDef {
   const general = b.collect((x, y) => (b.g(x, y) === T.ROCKY || b.g(x, y) === T.GRASS) && b.free(x, y) && nearTree(b, x, y));
   const summit = b.collect((x, y) => x > 8 && x < 24 && y > 3 && y < 12 && b.free(x, y) && b.g(x, y) === T.ROCKY);
   const bald = b.collect((x, y) => inBald(x, y) && b.free(x, y) && b.g(x, y) === T.GRASS);
+  const eagle = b.collect((x, y) => x >= 4 && x <= 9 && y >= 45 && y <= 49 && b.free(x, y) && b.g(x, y) === T.ROCKY);
+  const shelf = b.collect((x, y) => x >= 63 && x <= 67 && (y === 35 || y === 36) && b.free(x, y) && b.g(x, y) === T.ROCKY);
   return finish(b, {
-    id: 'RADIO_RIDGE_AND_CROSSROADS', name: 'Radio Ridge & Crossroads',
+    id: 'RADIO_RIDGE_AND_CROSSROADS', name: 'Radio Ridge & Crossroads', climbs, rims,
     portals: [
       { x: 79, y: 38, w: 1, h: 10, to: 'PINE_TRAIL_AND_ORCHARD', tx: 1, ty: 41, dir: 'right', closedMsg: '' },
       { x: 58, y: 0, w: 10, h: 1, to: 'OLD_GROWTH_AND_SAWMILL', tx: 1, ty: 22, dir: 'right', closedMsg: '' },
@@ -446,6 +494,9 @@ export function buildRadioRidge(): MapDef {
       // High-country herbs and flowers on the bald (Opa Walter's satchel finds two more).
       { spots: bald, count: 3, table: ['mountain_mint', 'mountain_mint', 'mountain_mint', 'bee_balm', 'bee_balm', 'turks_cap'], boost: 'herb_satchel' },
       { spots: general, count: 1, table: ['wild_ginseng', 'wild_onion', 'wild_onion', 'wild_acorn', 'mineral_salt', 'mineral_salt'] },
+      // Rope-only nooks: what nobody else climbs up for.
+      { spots: eagle, count: 2, table: ['wild_ginseng', 'smoky_quartz', 'crushed_quartz', 'crushed_quartz', 'jay_feather'] },
+      { spots: shelf, count: 1, table: ['foraged_egg', 'jay_feather', 'crushed_quartz', 'banded_agate'] },
     ],
     battleColors: [P.MOON, P.RUST],
   });

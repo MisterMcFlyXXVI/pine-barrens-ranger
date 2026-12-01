@@ -15,12 +15,13 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-back-drift',
-  kicker: 'THE BACK DRIFT · DEC 2026',
+  id: '2026-12-ridge-climb',
+  kicker: 'RADIO RIDGE RISES · DEC 2026',
   notes: [
-    'The rusted gate at the old No. 3 entrance in the Old Growth finally means something. It\'s still caved in, and nobody gets down that way.',
-    'But once the Deep Seam is open, there\'s a way UP: on Level 1, west of the first room off the north heading, an old manway climbs to daylight and lets you squeeze out past the fallen gate into the hemlocks.',
-    'It only goes one way. The way in is always the Lamp House above town, and the In-and-Out Board is still there for any checks in your pocket.',
+    'Radio Ridge is a real mountain now: four terraces, from the Crossroads at the bottom up past two rock faces to the tower and the High Bald on the summit.',
+    'Stone steps on the switchbacks and the old C&O grade cut go both ways. LEDGES and SCREE CHUTES only go down: walk off one and you hop, but there\'s no climbing back.',
+    'New: the CLIMBING ROPE (Outfitter, or braid one on the Workbench). Clip it to the old pitons on the cliffs to climb up or rappel down: up Eagle Rock in the High Cliffs, to Hawk\'s Shelf, and between the terraces.',
+    'Everything you need for the story is still on the trail. The ropes lead to the quiet places nobody else climbs to.',
   ],
 };
 

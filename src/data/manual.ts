@@ -118,6 +118,14 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'climbing', title: 'CLIFFS, LEDGES & ROPES',
+    body: [
+      'Radio Ridge climbs in four terraces: the Crossroads at the bottom, the middle bench where the Pine Trail road comes in, the upper bench, and the summit with the tower and the High Bald. Rock faces split them. Stone steps on the switchback trail, and the old C&O grade cut, go both ways.',
+      'LEDGES and SCREE CHUTES only go one way: walk south onto one and you hop down. You can\'t climb back up, so it\'s a quick way down and the long way back.',
+      'ROPE PITCHES: an old iron piton with a rotten rope hanging from it. Carry a Climbing Rope (Outfitter, 180g, or Workbench: 8 Plant Fiber + an Iron Nail), face the rope from below and press A to climb up, or stand on the piton facing the drop to rappel down. Climbing costs energy, twice as much on wet rock. Ropes lead to Eagle Rock in the High Cliffs (the whole ridge from above), Hawk\'s Shelf halfway up the middle face, and shortcuts between the terraces.',
+    ],
+  },
+  {
     id: 'danger', title: 'DANGER IN THE WOODS',
     show: (game) => game.progress.flags.has('tut_danger') || game.progress.days.stalked !== undefined || game.progress.spill !== null,
     announce: true,

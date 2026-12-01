@@ -50,6 +50,11 @@ export const T = {
   LAMP_FLOOR: 38,
   /** A low crawlway: only passable with your cap lamp shuttered, and too low for the Foreman. */
   CRAWL: 39,
+  // ---- Elevation (Radio Ridge first) ----
+  /** Stone steps cut through a cliff face: the two-way way between terraces. */
+  STEPS: 40,
+  /** A one-way rock ledge: hop down it (south), never back up. Stacked ledges are a scree chute. */
+  LEDGE: 41,
 } as const;
 
 /** Wadeable water: blocked unless the player owns Bog Waders. */
@@ -67,10 +72,11 @@ export const SLOW_GROUND: Readonly<Record<number, number>> = {
   [T.SPRING]: 1.4,
   [T.BOG]: 1.15,
   [T.CRAWL]: 1.8,
+  [T.STEPS]: 1.3,
 };
 
 export const SOLID_GROUND: ReadonlySet<number> = new Set<number>([
-  T.VOID, T.WATER, T.WALL_TOP, T.WALL_FACE, T.WALL_BASE, T.WALL_SIDE, T.CLIFF, T.COAL_RIB, T.GOB,
+  T.VOID, T.WATER, T.WALL_TOP, T.WALL_FACE, T.WALL_BASE, T.WALL_SIDE, T.CLIFF, T.COAL_RIB, T.GOB, T.LEDGE,
 ]);
 
 export const O = {

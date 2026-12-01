@@ -44,14 +44,85 @@ function ledgeTile(seed: number): Canv {
   return c;
 }
 
+/** A cliff face: wavering columns of rock, lit on the left, shadowed on the right, with a few cross-cracks (rim, base, sides and cast shadow are overlays). */
 function cliffTile(seed: number): Canv {
-  const { c, p, r } = tile(P.CRAN, [[P.RUST, 0.1], [P.SHADOW, 0.05]], seed);
-  for (let i = 0; i < 4; i++) {
-    let x = 1 + Math.floor(r() * 14);
-    for (let y = 0; y < 16; y++) { p.px(x, y, P.SHADOW); if (r() < 0.25) x += r() < 0.5 ? -1 : 1; }
+  const { c, p, r } = tile(P.RUST, [[P.CRAN, 0.07], [P.AMBER, 0.03]], seed);
+  const bases = [0, 5 + Math.floor(r() * 2), 10 + Math.floor(r() * 3)];
+  const ph = bases.map(() => r() * 16), amp = bases.map(() => 0.6 + r() * 0.9);
+  const edge = (k: number, y: number) => bases[k] + Math.round(amp[k] * Math.sin(((y + ph[k]) / 16) * Math.PI * 2));
+  for (let y = 0; y < 16; y++) {
+    for (let k = 0; k < bases.length; k++) {
+      const x = edge(k, y);
+      p.px((x + 16) % 16, y, P.SHADOW);
+      p.px((x + 15) % 16, y, P.CRAN);
+      p.px((x + 1) % 16, y, P.AMBER);
+      if ((y + k) % 5 === 0) p.px((x + 2) % 16, y, P.LANTERN);
+    }
   }
-  for (let i = 0; i < 6; i++) p.px(r() * 16, r() * 16, P.AMBER);
-  p.hline(0, 15, 15, P.VOID);
+  for (let i = 0; i < 3; i++) {
+    const k = Math.floor(r() * bases.length), y = 2 + Math.floor(r() * 12);
+    const x0 = edge(k, y) + 2, x1 = (k + 1 < bases.length ? edge(k + 1, y) : 16 + edge(0, y)) - 2;
+    for (let x = x0; x <= x1; x++) { p.px(x % 16, y, P.SHADOW); p.px(x % 16, y + 1, P.AMBER); }
+  }
+  return c;
+}
+
+/** Stone steps cut through a cliff: treads with lit noses and shadowed risers. */
+function stepsTile(seed: number): Canv {
+  const { c, p, r } = tile(P.RUST, [[P.CRAN, 0.05]], seed);
+  for (let y0 = 0; y0 < 16; y0 += 4) {
+    p.hline(0, 15, y0, P.LANTERN);
+    p.hline(0, 15, y0 + 1, P.AMBER);
+    p.hline(0, 15, y0 + 2, P.RUST);
+    p.hline(0, 15, y0 + 3, P.SHADOW);
+    for (let k = 0; k < 3; k++) p.px(r() * 16, y0 + 1, P.RUST);
+    const seam = 3 + Math.floor(r() * 10);
+    p.vline(seam, y0, y0 + 2, P.CRAN);
+  }
+  return c;
+}
+
+/** A Pokémon-style rock ledge over open ground: hop down it, never back up. */
+function ledgeLip(seed: number): Canv {
+  const { c, g } = makeCanvas(16, 16);
+  const p = new Pen(g);
+  const r = mulberry32(seed);
+  for (let x = 0; x < 16; x++) {
+    const d = Math.round(Math.sin((x + seed) * 0.7) * 0.6);
+    p.px(x, 8 + d, P.LANTERN);
+    p.px(x, 9 + d, P.AMBER);
+    p.px(x, 10 + d, P.RUST);
+    p.px(x, 11 + d, r() < 0.5 ? P.RUST : P.CRAN);
+    p.px(x, 12 + d, P.CRAN);
+    p.px(x, 13 + d, P.SHADOW);
+    if (r() < 0.6) p.px(x, 14 + d, P.SHADOW);
+  }
+  return c;
+}
+
+/** A scree chute down a face: loose gravel streaming downhill. */
+function chuteTile(seed: number): Canv {
+  const { c, p, r } = tile(P.RUST, [[P.AMBER, 0.08], [P.CRAN, 0.08]], seed);
+  for (let i = 0; i < 5; i++) { const x = 1 + r() * 13, y = r() * 12; p.vline(x, y, y + 3, P.CRAN); p.px(x, y + 4, P.SHADOW); }
+  for (let i = 0; i < 4; i++) { const x = r() * 14, y = r() * 14; p.px(x, y, P.MIST); p.px(x + 1, y, P.TWILIGHT); p.px(x, y - 1, P.FOG); }
+  p.vline(0, 0, 15, P.CRAN); p.vline(15, 0, 15, P.SHADOW);
+  return c;
+}
+
+/** Rope down a face (knotted every few hand-holds), and the iron piton it hangs from. */
+function ropeOverlay(): Canv {
+  const { c, g } = makeCanvas(16, 16);
+  const p = new Pen(g);
+  for (let y = 0; y < 16; y++) { const x = 7 + (Math.floor(y / 3) % 2); p.px(x, y, (y % 2) ? P.AMBER : P.LANTERN); p.px(x + 1, y, P.RUST); }
+  for (const y of [4, 12]) { p.hline(6, 9, y, P.LANTERN); p.hline(6, 9, y + 1, P.RUST); }
+  return c;
+}
+function pitonOverlay(): Canv {
+  const { c, g } = makeCanvas(16, 16);
+  const p = new Pen(g);
+  p.rect(7, 9, 2, 5, P.SHADOW); p.px(7, 9, P.MIST);
+  p.hline(6, 9, 10, P.MIST); p.px(6, 11, P.MIST); p.px(9, 11, P.MIST); p.hline(6, 9, 12, P.TWILIGHT);
+  for (let y = 12; y < 16; y++) { p.px(8, y, (y % 2) ? P.AMBER : P.LANTERN); p.px(9, y, P.RUST); }
   return c;
 }
 
@@ -392,6 +463,20 @@ export function bakeWild(): void {
   GROUND.clover = [cloverTile(1070), cloverTile(1071), cloverTile(1072)];
   OVER.cliffLip = edgeOverlay('N', [{ c: [P.MOSS], p: 1 }, { c: [P.MOSS, P.FOREST], p: 0.8 }, { c: [P.FOREST], p: 0.4 }], 1080);
   OVER.cliffEdgeS = edgeOverlay('S', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 0.8 }], 1081);
+  GROUND.steps = [stepsTile(1090), stepsTile(1091)];
+  GROUND.chute = [chuteTile(1092), chuteTile(1093)];
+  OVER.ledgeLip = ledgeLip(1094);
+  OVER.ledgeLip2 = ledgeLip(1097);
+  OVER.cliffRim = edgeOverlay('N', [{ c: [P.LANTERN, P.FERN], p: 1 }, { c: [P.MOSS], p: 1 }, { c: [P.MOSS, P.FOREST], p: 0.9 }, { c: [P.FOREST], p: 0.55 }, { c: [P.SHADOW], p: 0.25 }], 1095);
+  OVER.cliffShadow = edgeOverlay('N', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 0.9 }, { c: [P.SHADOW], p: 0.5 }, { c: [P.SHADOW], p: 0.2 }], 1096);
+  OVER.cliffSideW = edgeOverlay('W', [{ c: [P.SHADOW], p: 1 }, { c: [P.CRAN], p: 0.7 }], 1098);
+  OVER.cliffBase = edgeOverlay('S', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 1 }, { c: [P.SHADOW, P.CRAN], p: 0.7 }, { c: [P.SHADOW], p: 0.35 }, { c: [P.SHADOW], p: 0.15 }], 1100);
+  OVER.cliffSideE = edgeOverlay('E', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 0.8 }], 1099);
+  OVER.plateauN = edgeOverlay('N', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 1 }, { c: [P.CRAN], p: 1 }, { c: [P.AMBER, P.LANTERN], p: 1 }, { c: [P.AMBER], p: 0.5 }], 1101);
+  OVER.plateauE = edgeOverlay('E', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 1 }, { c: [P.CRAN], p: 1 }, { c: [P.CRAN, P.RUST], p: 0.6 }], 1102);
+  OVER.plateauW = edgeOverlay('W', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 1 }, { c: [P.AMBER], p: 1 }, { c: [P.LANTERN, P.AMBER], p: 0.6 }], 1103);
+  OVER.rope = ropeOverlay();
+  OVER.piton = pitonOverlay();
   OVER.shallowN = edgeOverlay('N', [{ c: [P.TWILIGHT], p: 1 }, { c: [P.FOG], p: 0.3 }], 1082);
   OVER.shallowS = edgeOverlay('S', [{ c: [P.TWILIGHT], p: 0.8 }], 1083);
   OVER.shallowW = edgeOverlay('W', [{ c: [P.TWILIGHT], p: 0.8 }], 1084);

@@ -53,6 +53,7 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'r_tap', out: 'tree_tap', qty: 2, inputs: [['scrap_copper', 1], ['iron_nail', 1]] },
   // ---- Homestead expansion: fertilizer and egg dishes ----
   { id: 'r_spinner', out: 'cranberry_spinner', qty: 3, inputs: [['cranberries', 2], ['scrap_copper', 1]] },
+  { id: 'r_rope', out: 'climbing_rope', qty: 1, inputs: [['plant_fiber', 8], ['iron_nail', 1]] },
   { id: 'r_compost', out: 'compost', qty: 2, inputs: [['plant_fiber', 3], ['wild_clover', 1]] },
   { id: 'r_ash', out: 'wood_ash', qty: 3, inputs: [['charred_wood', 2]] },
   { id: 'c_fried_eggs', out: 'fried_eggs', qty: 1, station: 'stove', inputs: [['foraged_egg', 2]] },
@@ -197,7 +198,7 @@ export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'fishing_rod', cost: 250 }, { id: 'hunting_bow', cost: 700 }, { id: 'arrow', cost: 30, qty: 5 },
   { id: 'deer_rifle', cost: 1400 }, { id: 'rifle_cartridge', cost: 40, qty: 5 },
   { id: 'film_roll', cost: 40, qty: 6 },
-  { id: 'bog_iron', cost: 80 }, { id: 'coal_lump', cost: 12 }, { id: 'plant_fiber', cost: 15, qty: 5 },
+  { id: 'bog_iron', cost: 80 }, { id: 'coal_lump', cost: 12 }, { id: 'plant_fiber', cost: 15, qty: 5 }, { id: 'climbing_rope', cost: 180 },
   ...FARM_STORE_STOCK,
 ];
 

@@ -96,6 +96,8 @@ function bakeMinimap(m: MapRuntime): Canv {
       else if (gr === T.BOG) col = odd ? P.MOSS : P.VIOLET;
       else if (gr === T.ROCKY) col = odd ? P.AMBER : P.LANTERN;
       else if (gr === T.SLOPE) col = (X + Y * 2) % 4 === 0 ? P.RUST : P.AMBER;
+      else if (gr === T.STEPS) col = (Y % 2) ? P.LANTERN : P.SHADOW;
+      else if (gr === T.LEDGE) col = P.CRAN;
       else if (gr === T.CLIFF) col = (X - Y) % 3 === 0 ? P.SHADOW : P.RUST;
       else if (gr === T.PLAZA || gr === T.MARBLE || gr === T.PLATFORM || gr === T.PORCH) col = P.FOG;
       else if (gr === T.RAIL) col = px === 0 ? P.SHADOW : P.MIST;

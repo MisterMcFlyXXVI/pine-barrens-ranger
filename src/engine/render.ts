@@ -43,7 +43,7 @@ import { STOPS } from '../data/handcar';
 import { NPCS_BY_ID } from '../data/npcs';
 import { DECOR, PROP, DECAL } from '../graphics/decorSprites';
 import { TOWN_ART } from '../graphics/townSprites';
-import type { MapId, Structure } from '../data/mapgen';
+import type { MapDef, MapId, Structure } from '../data/mapgen';
 import { drawAmbient, drawFireflies } from '../graphics/ambient';
 import type { View } from '../graphics/ambient';
 import { SEASONS } from './clock';
@@ -65,6 +65,21 @@ function soilKey(st: PlotState): string {
   const bog = !!st.bog;
   if (!st.tilled) return bog ? 'bog' : 'soil';
   return bog ? (st.watered ? 'bogWet' : 'bogTilled') : st.watered ? 'tilledWet' : 'tilled';
+}
+
+/** Rope pitches by tile: the face tiles the rope hangs over, and the rim tile with the piton. */
+const CLIMB_MARKS = new WeakMap<MapDef, Map<number, 'top' | 'face'>>();
+function climbMarks(def: MapDef): Map<number, 'top' | 'face'> {
+  let out = CLIMB_MARKS.get(def);
+  if (!out) {
+    out = new Map();
+    for (const c of def.climbs ?? []) {
+      out.set(c.top * def.w + c.x, 'top');
+      for (let y = c.top + 1; y < c.bottom; y++) out.set(y * def.w + c.x, 'face');
+    }
+    CLIMB_MARKS.set(def, out);
+  }
+  return out;
 }
 
 function drawGround(g: CanvasRenderingContext2D, m: MapRuntime, x: number, y: number, sx: number, sy: number, time: number): void {
@@ -121,11 +136,36 @@ function drawGround(g: CanvasRenderingContext2D, m: MapRuntime, x: number, y: nu
     case T.HEMLOCK: g.drawImage(pick(GROUND.hemlock, h), sx, sy); return;
     case T.ROCKY: g.drawImage(pick(GROUND.rocky, h), sx, sy); return;
     case T.SLOPE: g.drawImage(pick(GROUND.slope, h), sx, sy); return;
-    case T.CLIFF:
+    case T.CLIFF: {
+      const rim = m.def.rims?.get(m.idx(x, y));
+      if (rim !== undefined) {
+        g.drawImage(pick(GROUND.rocky, h), sx, sy);
+        if (rim & 1) g.drawImage(OVER.plateauN, sx, sy);
+        if (rim & 2) g.drawImage(OVER.plateauE, sx, sy);
+        if (rim & 4) g.drawImage(OVER.plateauW, sx, sy);
+        return;
+      }
       g.drawImage(pick(GROUND.cliff, h), sx, sy);
-      if (m.ground(x, y - 1) !== T.CLIFF) g.drawImage(OVER.cliffLip, sx, sy);
-      if (m.ground(x, y + 1) !== T.CLIFF) g.drawImage(OVER.cliffEdgeS, sx, sy);
+      const up = m.ground(x, y - 1);
+      if (up !== T.CLIFF && up !== T.STEPS) g.drawImage(OVER.cliffRim, sx, sy);
+      if (m.ground(x, y + 1) !== T.CLIFF) g.drawImage(OVER.cliffBase, sx, sy);
+      if (m.inBounds(x - 1, y) && m.ground(x - 1, y) !== T.CLIFF) g.drawImage(OVER.cliffSideW, sx, sy);
+      if (m.inBounds(x + 1, y) && m.ground(x + 1, y) !== T.CLIFF) g.drawImage(OVER.cliffSideE, sx, sy);
+      if (climbMarks(m.def).get(m.idx(x, y)) === 'face') g.drawImage(OVER.rope, sx, sy + Math.round(Math.sin(time * 1.3 + x) * 0.6));
       return;
+    }
+    case T.STEPS:
+      g.drawImage(pick(GROUND.steps, h), sx, sy);
+      if (m.ground(x - 1, y) === T.CLIFF) g.drawImage(OVER.cliffSideW, sx, sy);
+      if (m.ground(x + 1, y) === T.CLIFF) g.drawImage(OVER.cliffSideE, sx, sy);
+      return;
+    case T.LEDGE: {
+      const above = m.ground(x, y - 1);
+      if (above === T.LEDGE) g.drawImage(pick(GROUND.chute, h), sx, sy);
+      else g.drawImage(above === T.GRASS ? pick(GROUND.grass, h) : pick(GROUND.rocky, h), sx, sy);
+      g.drawImage(h < 0.5 ? OVER.ledgeLip : OVER.ledgeLip2, sx, sy);
+      return;
+    }
     case T.RUIN_FLOOR: g.drawImage(pick(GROUND.ruin, h), sx, sy); return;
     case T.CLOVER: g.drawImage(pick(GROUND.clover, h), sx, sy); return;
     case T.PLAZA: g.drawImage(pick(GROUND.plaza, h), sx, sy); return;
@@ -466,7 +506,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
 }
 
 /** Flat decals drawn with the ground layer (never occlude actors). */
-const SNOW_GROUND: ReadonlySet<number> = new Set<number>([T.GRASS, T.FOREST, T.CLOVER, T.HEMLOCK, T.ROCKY, T.SLOPE, T.PATH, T.BOG, T.RUIN_FLOOR, T.PLAZA, T.SOIL]);
+const SNOW_GROUND: ReadonlySet<number> = new Set<number>([T.GRASS, T.FOREST, T.CLOVER, T.HEMLOCK, T.ROCKY, T.SLOPE, T.PATH, T.BOG, T.RUIN_FLOOR, T.PLAZA, T.SOIL, T.STEPS]);
 /** How deep the winter snow lies on a tile (0..1): open ground deepest, trails and gardens trampled. */
 function snowDepth(m: MapRuntime, x: number, y: number): number {
   const gt = m.ground(x, y);
@@ -575,6 +615,8 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     for (let x = x0; x <= x1; x++) {
       const sx = x * 16 - cx, sy = y * 16 - cy;
       drawGround(g, m, x, y, sx, sy, time);
+      if (m.ground(x, y - 1) === T.CLIFF && m.ground(x, y) !== T.CLIFF) g.drawImage(OVER.cliffShadow, sx, sy);
+      if (m.def.climbs && climbMarks(m.def).get(m.idx(x, y)) === 'top') g.drawImage(OVER.piton, sx, sy);
       if (!m.def.indoor) {
         const gt = m.ground(x, y);
         if (winter && SNOW_GROUND.has(gt)) {
@@ -972,7 +1014,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       const [hx, hy] = handPivot(p.dir);
       const behind = act && (p.dir === 'up' || (af === 0 && act.tool !== 'can'));
       if (act && behind) drawTool(g, act.tool, p.dir, af, px + hx, py + hy);
-      g.drawImage(game.wetT > 0 ? wetBoots(img) : img, px, py);
+      g.drawImage(game.wetT > 0 ? wetBoots(img) : img, px, py - p.lift);
       if (act && !behind) drawTool(g, act.tool, p.dir, af, px + hx, py + hy);
       // Tall grass hides the boots (Pokémon-style)
       const ftx = Math.floor((p.x + 8) / 16), fty = Math.floor((p.y + 8) / 16);

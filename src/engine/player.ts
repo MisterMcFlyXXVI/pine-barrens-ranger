@@ -40,6 +40,11 @@ export class Player {
   action: ToolAction | null = null;
   /** Small "bump into wall" cooldown. */
   bumpCd = 0;
+  /** Pixels above the ground while hopping a ledge (the shadow stays put). */
+  lift = 0;
+  private hopH = 0;
+  /** Going hand over hand up or down a rope (no walk cycle, no tool swings). */
+  climbing = false;
 
   place(tx: number, ty: number, dir: Dir): void {
     this.tx = tx; this.ty = ty;
@@ -48,6 +53,19 @@ export class Player {
     this.moving = false;
     this.action = null;
     this.chain = false;
+    this.lift = 0; this.hopH = 0; this.climbing = false;
+  }
+
+  /** A one-way hop down a ledge: an arc `tiles` long, `height` px high. */
+  beginHop(nx: number, ny: number, tiles: number): void {
+    this.beginStep(nx, ny, false, 1.1 + tiles * 0.55);
+    this.hopH = 5 + tiles * 3;
+  }
+
+  /** Hand over hand along a rope pitch (slow, facing the rock). */
+  beginClimb(nx: number, ny: number, tiles: number): void {
+    this.beginStep(nx, ny, false, tiles * 2.4);
+    this.climbing = true;
   }
 
   beginStep(nx: number, ny: number, run: boolean, terrain = 1): void {
@@ -69,16 +87,20 @@ export class Player {
       this.t = 1;
       this.x = this.toX; this.y = this.toY;
       this.moving = false;
+      this.lift = 0; this.hopH = 0; this.climbing = false;
       return true;
     }
     this.x = this.fromX + (this.toX - this.fromX) * this.t;
     this.y = this.fromY + (this.toY - this.fromY) * this.t;
+    this.lift = this.hopH ? Math.round(4 * this.hopH * this.t * (1 - this.t)) : 0;
     return false;
   }
 
   /** 3-frame walk cycle: 0 stand, 1 left-step, 2 right-step. */
   get frame(): number {
     if (!this.moving) return 0;
+    if (this.hopH) return 1;
+    if (this.climbing) return Math.floor(this.t * 8) % 2 ? 1 : 2;
     return this.t < 0.55 ? (this.stepParity ? 1 : 2) : 0;
   }
 

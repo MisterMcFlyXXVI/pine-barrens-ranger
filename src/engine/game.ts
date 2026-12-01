@@ -101,6 +101,7 @@ import { areaTiles, chargedHoe, choppableTree, treeHp, tierShort, swingDamage, f
 import { CHARGE_STEP } from '../data/gear';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
+import { ledgeStep, landed, climbInteract, climbPrompt } from './climb';
 import { mineTick, mineArrive, mineInteract, placeHemlock, placeTorch, mineBusy, crawlBlocked, mineStep, throwCoal, mineEmptyA, banked, carried } from './mine';
 import { MineMap } from '../ui/mineMap';
 import { isDeepSeam, isMineMap, MINE_LEVELS, MINERS } from '../data/mine';
@@ -561,7 +562,7 @@ export class Game {
     let m = SLOW_GROUND[ground] ?? 1;
     // Boots: slopes and rock slow you less, and every trail is a little quicker.
     const boots = this.progress.tools.boots ?? 0;
-    if (m > 1 && (ground === T.SLOPE || ground === T.ROCKY)) m = 1 + (m - 1) * [1, 0.6, 0.3][boots];
+    if (m > 1 && (ground === T.SLOPE || ground === T.ROCKY || ground === T.STEPS)) m = 1 + (m - 1) * [1, 0.6, 0.3][boots];
     if (!this.cur.def.indoor) m *= [1, 0.93, 0.86][boots];
     const wet = ground === T.BOG || ground === T.SHALLOW || ground === T.SPRING;
     if (wet && (this.look.outfit === 'frog_slicker' || this.progress.tools.waders >= 2)) m = 1;
@@ -1245,6 +1246,7 @@ export class Game {
 
     if (p.moving) {
       if (p.advance(dt)) {
+        landed(this);
         this.cur.reveal(p.tx, p.ty, 7);
         this.onArrive(p.tx, p.ty);
         if (this.fadeDir !== 0) return;
@@ -1313,12 +1315,13 @@ export class Game {
       return;
     }
     if (this.townsfolk.at(this.cur.id, nx, ny)) { p.chain = false; return; }
+    if (ledgeStep(this, d, nx, ny)) return;
     if (crawlBlocked(this, nx, ny)) { if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.45; } p.chain = false; return; }
     if (this.stallAt(nx, ny)) { if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.45; } p.chain = false; return; }
     if (this.cur.blocked(nx, ny, this.hasWaders())) {
       if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.45; }
       if (WADE_GROUND.has(this.cur.ground(nx, ny))) this.notice('The water is deep, cold muck. You need Bog Waders to wade through (Gideon\'s Outfitter in town).');
-      else if (this.cur.ground(nx, ny) === T.CLIFF) this.notice('A sheer rock face. Look for a switchback trail.');
+      else if (this.cur.ground(nx, ny) === T.CLIFF) this.notice((this.cur.def.climbs ?? []).some((c) => c.x === nx && ny < c.bottom && ny > c.top) ? 'A sheer rock face with an old rope pitch. Face it and press A.' : 'A sheer rock face. Look for stone steps or a switchback trail.');
       p.chain = false;
       return;
     }
@@ -1352,7 +1355,7 @@ export class Game {
   private surfaceAt(x: number, y: number): Surface {
     const t = this.cur.ground(x, y);
     if (t === T.PORCH || t === T.FLOOR || t === T.BRIDGE || t === T.RUG || t === T.DOORMAT || t === T.BOARDWALK || t === T.RUIN_FLOOR) return 'wood';
-    if (t === T.PATH || t === T.ROCKY || t === T.SLOPE) return 'sand';
+    if (t === T.PATH || t === T.ROCKY || t === T.SLOPE || t === T.STEPS) return 'sand';
     if (t === T.BOG || t === T.SHALLOW || t === T.SPRING) return 'bog';
     if (t === T.SOIL) {
       const pi = this.cur.plotIndex(x, y);
@@ -2008,6 +2011,7 @@ export class Game {
     if (npc) { talkTo(this, npc); return true; }
     if (travelerAt(this, tx, ty)) { travelerTalk(this); return true; }
     if (mineInteract(this, tx, ty)) return true;
+    if (climbInteract(this, tx, ty)) return true;
     if (farmInteract(this, tx, ty)) return true;
     if (tapInteract(this, tx, ty)) return true;
     if (this.cur.id === 'CABIN_INTERIOR' && this.cur.obj(tx, ty - 1) === O.STAR_PLAQUE && this.cur.ground(tx, ty) === T.WALL_BASE) { plaqueRead(this); return true; }
@@ -2505,6 +2509,8 @@ export class Game {
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', dig: 'DIG', artcase: 'LOOK', mineralcase: 'LOOK', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
+    const climbLabel = climbPrompt(this, tx, ty);
+    if (climbLabel) return climbLabel;
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';
     if (kind === 'pethouse') return this.progress.pet ? (this.progress.pet.along ? 'SEND HOME' : 'TAKE ALONG') : 'LOOK';
     if (kind === 'deco') { const dd = DECO_BY_OBJ[this.cur.obj(tx, ty)]; return dd?.item === 'deco_coop' ? 'COOP' : dd?.item === 'deco_fire_pit' ? 'FIRE PIT' : 'LOOK'; }

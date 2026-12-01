@@ -115,7 +115,13 @@ export interface MapDef {
   sealed?: Set<number>;
   /** Someone's home: every object with text in `signs` reads it when inspected. */
   home?: boolean;
+  /** Rope pitches up a cliff face (engine/climb.ts): `top` is the rim tile, `bottom` the ground below the face. */
+  climbs?: Climb[];
+  /** Solid rim tiles around a raised plateau, drawn as the plateau's edge seen from above: tile -> outer sides (1 N, 2 E, 4 W). */
+  rims?: Map<number, number>;
 }
+
+export interface Climb { x: number; top: number; bottom: number; name: string; /** Reveal the pocket map this far around the top (a lookout). */ reveal?: number }
 
 export class Builder {
   ground: Uint8Array;
@@ -208,7 +214,8 @@ export class Builder {
             if (!this.in(tx, ty) || this.structAt.has(this.i(tx, ty))) continue;
             const cur = this.g(tx, ty);
             if (cur === T.WATER || cur === T.BRIDGE || cur === T.SHALLOW || cur === T.SPRING) this.setG(tx, ty, waterTile);
-            else if (cur === T.CLIFF || cur === T.SLOPE) this.setG(tx, ty, T.SLOPE);
+            else if (cur === T.CLIFF || cur === T.STEPS) this.setG(tx, ty, T.STEPS);
+            else if (cur === T.SLOPE || cur === T.LEDGE) this.setG(tx, ty, T.SLOPE);
             else if (cur !== T.PORCH && cur !== T.RUIN_FLOOR && cur !== T.BOARDWALK) this.setG(tx, ty, tile);
             const o = this.o(tx, ty);
             if (o !== O.BLOCK) this.setO(tx, ty, O.NONE);
