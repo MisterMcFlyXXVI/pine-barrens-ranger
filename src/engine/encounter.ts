@@ -635,6 +635,7 @@ export class Encounter implements Overlay {
     g.onLogged(this.def, v, before, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
     if (this.outcome === 'forced' && !charges(g, this.def)) g.stamina = Math.max(0, g.stamina - 15);
     afterEncounter(g, this.def, this.startled);
+    if (this.outcome === 'logged' && this.def.id === 'sheepsquatch') g.progress.days.sheep_met = g.clock.day;
     if (this.outcome === 'bolted') conduct(g, 'scared');
     if (this.outcome === 'forced') conduct(g, 'forced');
     if (this.outcome === 'logged' && this.startle < 40) conduct(g, 'gentle');

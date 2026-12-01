@@ -22,6 +22,8 @@ import { dexTotals } from './dex';
 import { ActCard } from '../ui/intro';
 import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
+import { showIrons } from './storyElias';
+import { giveCheck } from './storyTown';
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
 const YEAR = DAYS_PER_SEASON * 4;
@@ -505,6 +507,8 @@ export function deerFollowed(g: Game, shoot: () => void): boolean {
 
 /** Story NPCs (and story moments with old ones). True if handled. */
 export function storyTalk(g: Game, id: string): boolean {
+  if (g.selected?.id === 'rusted_irons' && showIrons(g, id)) return true;
+  if (g.selected?.id === 'check_312' && giveCheck(g, id)) return true;
   if (id === 'carver') { carverTalk(g); return true; }
   if (id === 'voss') { vossTalk(g); return true; }
   if (id === 'inspector') return pruittTalk(g);

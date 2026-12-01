@@ -777,6 +777,7 @@ export class Game {
     else if (p.act >= 3) pages = d % 2 ? [`The faint voice again, clearer: "${pastLine(this, (x) => PASTS[x].radio, '...whoever you are down there... they\'ve taken to you. I can tell by how many porch lights stay on. Don\'t waste it. Goodnight, fire-watch.')}"`] : RADIO_STATIC[d % RADIO_STATIC.length];
     else if (p.donations >= 12) pages = d % 3 === 0 ? RADIO_STATIC[d % RADIO_STATIC.length] : RADIO_EARLY[d % RADIO_EARLY.length];
     else pages = RADIO_EARLY[d % RADIO_EARLY.length];
+    if (RADIO_STATIC.includes(pages) && p.days.heard_voice === undefined) p.days.heard_voice = d;
     // Weekends have their own programming on the same dial.
     const call = !unaired.length && d % 3 === 1 ? listenerCall(this) : null;
     if (call) pages = [call, ...pages];
@@ -874,6 +875,7 @@ export class Game {
   private finishCampaign(): void {
     const p = this.progress;
     p.flags.add('finale');
+    p.days.finale = this.clock.day;
     p.act = 5;
     for (const id of ['indrid_cold', 'weaver']) {
       const e = this.dex[id];

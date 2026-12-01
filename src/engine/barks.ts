@@ -132,7 +132,7 @@ const PROJECT: Record<string, Lines> = {
     _: 'The lamp house is lit. First time since \'78. People keep walking up the hill just to look at it.',
     gideon: 'I put my hand on the boards last night. The hum\'s still there. But it doesn\'t sound lonely anymore.',
     ruth: 'Walter Meissgeier walked up that hill and took his own check down off the board. First time since \'78. Earl would\'ve been so proud of him.',
-    walter: 'I took my check down. 312. It hung there since the morning I walked out and Danny did not. When they go down to shore the tunnels, I will stand at the gate. Not in. At the gate. For Danny.',
+    walter: 'They opened the lamp house. I stood at the bottom of the hill and could not climb it. 312 is still up there. Since the morning I walked out and Danny did not. Not yet. Soon, maybe.',
     liesl: 'Walter came home from the lamp house and sat in his chair with the check in his hand till the fire went out. Then he said, "So. Tomorrow is a picking day." Nineteen years I waited to hear him say it like that.',
     agnes: 'Danny\'s check came down off the lamp-house board. Elias held it all night. Thank you, dear.',
   },

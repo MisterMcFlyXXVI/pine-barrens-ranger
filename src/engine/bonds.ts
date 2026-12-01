@@ -16,6 +16,7 @@
  * at the start of its encounter).
  */
 import type { Game } from './game';
+import { lastIrons } from './storyElias';
 import type { MapId } from '../data/mapgen';
 import { O } from '../data/tiles';
 import { CROP_BY_ID } from '../data/items';
@@ -228,10 +229,10 @@ export function dismantleTrap(game: Game, i: number): void {
   game.give('iron_nail', 1, x * 16 + 8, y * 16 + 8);
   const left = trapsLeft(game);
   if (left === 0) {
-    finishArc(game, 'sasquatch', [
+    lastIrons(game, () => finishArc(game, 'sasquatch', [
       'You pry the last trap open and drag its chain out of the roots. Somewhere deep in the hemlocks, something very large exhales.',
       'For a long moment the whole Old Growth is quiet. Then the birds start up again, all at once, as if somebody had given them permission.',
-    ]);
+    ]));
     return;
   }
   game.openOverlay(new Dialog(first ? [

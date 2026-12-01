@@ -17,6 +17,7 @@ import { ActCard } from '../ui/intro';
 import { sfx } from '../audio/sfx';
 import { bonfireToast } from './storyPast';
 import { boardLeft } from './storyMain';
+import { decodeEcho } from './storyTown';
 
 export interface Objective {
   text: string;
@@ -131,7 +132,7 @@ export function agnesStory(game: Game): boolean {
   // First the town asks you for a toast; then Agnes takes you aside with the map.
   bonfireToast(game, () => {
     game.openOverlay(new ActCard(...ACT_TITLES[3]));
-    game.openOverlay(new Dialog([...DECODE_SCENE, 'Agnes presses Elias\'s Ridge Survey Map into your hands. (It\'s copied into your journal.) ACT III: earn the four Wardens\' trust.']));
+    game.openOverlay(new Dialog([...DECODE_SCENE, ...decodeEcho(game), 'Agnes presses Elias\'s Ridge Survey Map into your hands. (It\'s copied into your journal.) ACT III: earn the four Wardens\' trust.']));
   });
   return true;
 }

@@ -635,6 +635,9 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       if (!c.campaignDone) return null;
       const m = c.minutes;
+      // A season back up at the warden cabin, earning it (down on Sundays).
+      const ridge = c.mark('elias_ridge');
+      if (ridge !== undefined && c.day - ridge < 28 && c.weekday !== 'Sun') return at('RADIO_RIDGE_AND_CROSSROADS', 20, 10, 'left', m >= H(7) && m < H(21) ? 2 : 0, 'ridge');
       if (c.festival && m >= H(18)) return town(38, 31, 'down');
       if (atService(c)) return churchStop('vance', c);
       if (m < H(7)) return asleep('vance');

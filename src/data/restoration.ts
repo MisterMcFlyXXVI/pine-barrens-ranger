@@ -56,7 +56,7 @@ export const PROJECTS: readonly Project[] = [
     mats: [['iron_nail', 5]], gold: 500,
     pitch: 'Re-light the No. 3 lamp house and take the boards off the mine gate, so the town can finally go and bring its people\'s names back up. Needs Gideon\'s Lamp-House Key, and the story\'s end.',
     done: [
-      'Gideon turns the old key. The lamp-house door groans open on rows of brass checks, still hanging where the men left them. One by one they take them down. Opa Walter, who has not been up this hill since \'78, reaches for 312, his own, and holds it a long time. Agnes takes Danny\'s, 118.',
+      'Gideon turns the old key. The lamp-house door groans open on rows of brass checks, still hanging where the men left them. One by one the families take them down. Agnes takes Danny\'s, 118, and holds it a long time. Opa Walter stays at the bottom of the hill, leaning on his stick. His own check, 312, still hangs on the board.',
       'The lamps come on. Then the boards come off the gate, and cool air breathes out of the hill, and somewhere far down in the dark, very faintly, something hums.',
       '(The Lamp House is open: step inside for a kit, then take the adit down into the Deep Seam.)',
     ],
