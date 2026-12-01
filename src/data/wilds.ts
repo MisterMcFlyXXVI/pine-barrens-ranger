@@ -235,7 +235,7 @@ export function buildCranberryBog(): MapDef {
     ],
     forage: [
       { spots: cran, count: 6, table: ['cranberries', 'cranberries', 'cranberries', 'cranberries', 'foraged_egg'] },
-      { spots: glade, count: 3, table: ['wild_onion', 'wild_onion', 'foraged_egg'] },
+      { spots: glade, count: 3, table: ['wild_onion', 'wild_onion', 'foraged_egg', 'bog_slime'] },
       { spots: springs, count: 4, table: ['sulfur_crust', 'sulfur_crust', 'mineral_salt', 'crushed_quartz'] },
       { spots: general, count: 3, table: ['foraged_egg', 'pine_resin', 'wild_honeycomb'] },
     ],

@@ -18,18 +18,38 @@ export interface DayWeather {
  * Deterministic daily weather. Spring/Summer/Fall share one table; Winter is
  * mostly snow, with some cold rain and thundersnow. Evenings often roll fog in off the bog.
  */
-export function rollWeather(day: number, seasonIdx: number): DayWeather {
-  const w = rollBase(day, seasonIdx);
-  // No long droughts of thunder: if the last 9 days had no storm, this evening brings one
-  // (so the Thunderbird, and anything else that rides a storm, is never more than ~10 days away).
-  if (day > 10 && w.morning !== 'STORM' && w.evening !== 'STORM') {
-    let quiet = true;
-    for (let d = day - 9; d < day && quiet; d++) {
-      const b = rollBase(d, Math.floor((d - 1) / 28) % 4);
-      if (b.morning === 'STORM' || b.evening === 'STORM') quiet = false;
-    }
-    if (quiet) return { morning: w.morning, evening: 'STORM' };
-  }
+export function rollWeather(day: number, seasonIdx: number = seasonOf(day)): DayWeather {
+  if (day < 1) return rollBase(day, seasonIdx);
+  // Built day by day (and remembered), so each guarantee looks back at the weather that really happened.
+  while (FINAL.length < day - 1) FINAL.push(guarantee(FINAL.length + 1, seasonOf(FINAL.length + 1)));
+  // A different season's table (winter beaten early at Fasnacht) is worked out fresh, not remembered.
+  if (seasonIdx !== seasonOf(day)) return guarantee(day, seasonIdx);
+  if (FINAL.length < day) FINAL.push(guarantee(day, seasonIdx));
+  return { ...FINAL[day - 1] };
+}
+
+/** The weather each day actually had, from day 1 (index = day - 1). */
+const FINAL: DayWeather[] = [];
+const seasonOf = (d: number) => Math.floor((d - 1) / 28) % 4;
+
+/**
+ * Nothing weather-bound is ever far away:
+ *  - a storm at least every 10 days (the Thunderbird, the Awful, anything that rides a storm);
+ *  - a clear morning at least every 6 days (the Hoop Snake, Bessie);
+ *  - a foggy morning at least every 7 days (Chessie, the Grafton Monster);
+ *  - a foggy (or snowy) evening at least every 7 days (the Flatwoods Monster, the Wendigo).
+ */
+function guarantee(day: number, season: number): DayWeather {
+  const w = rollBase(day, season);
+  if (day <= 3) return w;
+  const back = (n: number, test: (x: DayWeather) => boolean) => {
+    for (let d = Math.max(1, day - n); d < day; d++) if (test(FINAL[d - 1])) return true;
+    return false;
+  };
+  if (!back(9, (x) => x.morning === 'STORM' || x.evening === 'STORM') && w.morning !== 'STORM') w.evening = 'STORM';
+  if (!back(5, (x) => x.morning === 'CLEAR') && w.morning !== 'STORM') w.morning = 'CLEAR';
+  else if (!back(6, (x) => x.morning === 'FOG') && w.morning !== 'STORM') w.morning = 'FOG';
+  if (!back(6, (x) => x.evening === 'FOG' || x.evening === 'SNOW') && w.evening !== 'STORM') w.evening = 'FOG';
   return w;
 }
 
