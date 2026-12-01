@@ -76,6 +76,21 @@ function canner(s: number): Canv {
   }, 16, 24);
 }
 
+/** A beehive coke oven: a brick dome, the arched mouth dark, glowing while it bakes. */
+function cokeOven(s: number): Canv {
+  return art((p) => {
+    p.ellipse(8, 21, 7, 1.5, SHADOW);
+    p.ellipse(8, 15, 7, 7, RUST); p.rect(1, 15, 14, 6, RUST);
+    for (let y = 10; y < 21; y += 3) p.hline(2, 13, y, CRAN);
+    for (const [x, y] of [[4, 12], [9, 13], [6, 16], [11, 17], [3, 19], [8, 19]]) p.px(x, y, AMBER);
+    p.rect(6, 15, 4, 6, s === 1 ? RED : VOID); p.rect(7, 14, 2, 1, s === 1 ? RED : VOID);
+    if (s === 1) { p.px(7, 18, LANTERN); p.px(8, 17, AMBER); }
+    if (s === 2) { p.rect(6, 19, 4, 2, MIST); p.px(7, 19, FOG); }
+    p.rect(7, 7, 2, 2, SHADOW);
+    state(p, s, 8, 5);
+  }, 16, 24);
+}
+
 function still(s: number): Canv {
   return art((p) => {
     p.ellipse(6, 15, 5, 6, AMBER); p.ellipse(5, 13, 3, 3, LANTERN); p.rect(4, 6, 3, 4, AMBER); // the pot and cap
@@ -175,14 +190,15 @@ function jug(fill: number): Canv {
 
 export function bakeArtisan(): void {
   AS.kettle = [0, 1, 2].map(kettle); AS.press = [0, 1, 2].map(press); AS.mill = [0, 1, 2].map(mill);
-  AS.canner = [0, 1, 2].map(canner); AS.still = [0, 1, 2].map(still);
+  AS.canner = [0, 1, 2].map(canner); AS.still = [0, 1, 2].map(still); AS.coke = [0, 1, 2].map(cokeOven);
   AS.rack = [rack(false), rack(true)];
   AS.darkroom = [darkroom()]; AS.pantry = [pantry()]; AS.bigstove = [bigStove()]; AS.keepsakes = [keepsakes()];
   // [summer, fall] x [no pail, pail]
   AS.maple = [tree('maple', false, false), tree('maple', true, false), tree('maple', false, true), tree('maple', true, true)];
   AS.birch = [tree('birch', false, false), tree('birch', true, false), tree('birch', false, true), tree('birch', true, true)];
   const icons: Record<string, Canv> = {
-    deco_kettle: shrink(AS.kettle[0]), deco_press: shrink(AS.press[0]), deco_mill: shrink(AS.mill[0]), deco_canner: shrink(AS.canner[0]), deco_still: shrink(AS.still[0]),
+    deco_kettle: shrink(AS.kettle[0]), deco_press: shrink(AS.press[0]), deco_mill: shrink(AS.mill[0]), deco_canner: shrink(AS.canner[0]), deco_still: shrink(AS.still[0]), deco_coke_oven: shrink(AS.coke[0]),
+    calcined_coal: art((p) => { p.ellipse(6, 10, 4, 3, MIST); p.ellipse(11, 9, 3, 2.5, FOG); p.ellipse(8, 12, 3.5, 2, MIST); p.px(5, 9, FOG); p.px(11, 8, MOON); }),
     tree_tap: art((p) => { p.rect(3, 6, 8, 8, MIST); p.hline(3, 10, 6, FOG); p.line(2, 6, 7, 2, SHADOW); p.rect(10, 3, 4, 2, AMBER); }),
     maple_sap: jar(FOG, AMBER), birch_water: jar(MIST, MOSS),
     sorghum_cane: art((p) => { for (const x of [5, 8, 11]) { p.vline(x, 5, 14, MOSS); p.rect(x - 1, 1, 3, 4, CRAN); p.px(x, 2, RUST); } }),

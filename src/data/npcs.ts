@@ -276,6 +276,7 @@ export const NPCS: readonly NpcDef[] = [
     chat: [
       'I worked that coal mine nineteen years. Sealed it myself after the cave-in. Something down there hums.',
       'A Machete\'s only as good as the steel. Bring me Iron Nails and I\'ll make it sing.',
+      'Charcoal won\'t get steel hot enough for the good work. You want coke. Build yourself a little beehive oven, feed it coal, and bring me what comes out. My granddad tended a row of sixty of them down in McDowell County.',
       'Bog Waders. Don\'t go into that marsh without them. Ask Toby.',
       'The Hopkinsville Goblins came up out of the mine the year it closed. Silver, like they were made of it.',
       'Clara develops film over the diner. Chemicals smell like a struck match. She will not let me within ten feet of them, which is fair.',

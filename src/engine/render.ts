@@ -321,6 +321,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.SORGHUM_MILL: return AS.mill[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
     case O.CANNING_RACK: return AS.canner[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
     case O.STILL: return AS.still[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.COKE_OVEN: return AS.coke[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
     case O.AGING_RACK: return AS.rack[artGame && `${m.id}:${m.idx(x, y)}` in artGame.progress.artisan.racks ? 1 : 0];
     case O.DARKROOM: return AS.darkroom[0];
     case O.PANTRY: return AS.pantry[0];

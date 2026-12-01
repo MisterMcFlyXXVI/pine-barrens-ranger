@@ -41,7 +41,7 @@ export const SORGHUM_CROP = { id: 'sorghum', name: 'Sorghum', seed: 'seed_sorghu
 /* Machines                                                            */
 /* ------------------------------------------------------------------ */
 
-export type MachineId = 'kettle' | 'press' | 'mill' | 'canner' | 'still' | 'churn' | 'cheese';
+export type MachineId = 'kettle' | 'press' | 'mill' | 'canner' | 'still' | 'churn' | 'cheese' | 'coke';
 
 export interface Process { inputs: Array<[string, number]>; out: string; n: number; days: number }
 
@@ -67,6 +67,9 @@ export const MACHINES: Record<MachineId, { name: string; item: string; verb: str
     { inputs: [['sweet_corn', 4]], out: 'lantern_fuel', n: 1, days: 3 },
     { inputs: [['wild_apple', 5]], out: 'lantern_fuel', n: 1, days: 3 },
     { inputs: [['cranberries', 6]], out: 'lantern_fuel', n: 1, days: 3 },
+  ] },
+  coke: { name: 'Beehive Coke Oven', item: 'deco_coke_oven', verb: 'baking down', recipes: [
+    { inputs: [['coal_lump', 3]], out: 'calcined_coal', n: 2, days: 1 },
   ] },
   churn: { name: 'Butter Churn', item: 'deco_churn', verb: 'churning', recipes: [
     { inputs: [['cow_milk', 2]], out: 'butter', n: 1, days: 1 },

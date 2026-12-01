@@ -346,6 +346,8 @@ export const O = {
   RANGER_CAMP: 216,
   TOAST_BOARD: 217,
   KEEPSAKE_DRAWER: 218,
+  // ---- The forge's coke ----
+  COKE_OVEN: 219,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -442,7 +444,7 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.RUIN_WALL]: { name: 'Sawmill Ruin', solid: true },
   [O.LUMBER]: { name: 'Rotting Lumber', solid: true, tool: 'axe', hp: 3, drops: [{ item: 'timber', chance: 0.5, min: 1, max: 2 }, { item: 'iron_nail', chance: 0.6, min: 1, max: 2 }, { item: 'charred_wood', chance: 0.3, min: 1, max: 1 }] },
   [O.SAW_BLADE]: { name: 'Rusted Saw Blade', solid: true, interact: 'sawblade' },
-  [O.SLAG]: { name: 'Slag Heap', solid: true, tool: 'pick', hp: 4, drops: [{ item: 'scrap_copper', chance: 0.7, min: 1, max: 2 }, { item: 'crushed_quartz', chance: 0.3, min: 1, max: 1 }] },
+  [O.SLAG]: { name: 'Slag Heap', solid: true, tool: 'pick', hp: 4, drops: [{ item: 'scrap_copper', chance: 0.7, min: 1, max: 2 }, { item: 'coal_lump', chance: 0.6, min: 1, max: 2 }, { item: 'crushed_quartz', chance: 0.3, min: 1, max: 1 }] },
   [O.DEAD_TREE]: { name: 'Lightning-Struck Snag', solid: true },
   [O.CRAN_BUSH]: { name: 'Wild Cranberry', solid: false },
   [O.RED_SPRUCE]: { name: 'Red Spruce', solid: true },
@@ -585,6 +587,7 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.SORGHUM_MILL]: { name: 'Sorghum Mill', solid: true, interact: 'machine' },
   [O.CANNING_RACK]: { name: 'Canning Rack', solid: true, interact: 'machine' },
   [O.STILL]: { name: 'Mountain Still', solid: true, interact: 'machine' },
+  [O.COKE_OVEN]: { name: 'Beehive Coke Oven', solid: true, interact: 'machine' },
   [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
   [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },
   [O.PANTRY]: { name: 'Pantry', solid: true, interact: 'pantry' },

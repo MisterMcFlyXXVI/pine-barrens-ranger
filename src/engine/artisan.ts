@@ -33,7 +33,7 @@ const key = (map: MapId, i: number) => `${map}:${i}`;
 
 export const MACHINE_OF: Record<number, MachineId> = {
   [O.KETTLE]: 'kettle', [O.CIDER_PRESS]: 'press', [O.SORGHUM_MILL]: 'mill', [O.CANNING_RACK]: 'canner', [O.STILL]: 'still',
-  [O.BUTTER_CHURN]: 'churn', [O.CHEESE_PRESS]: 'cheese',
+  [O.BUTTER_CHURN]: 'churn', [O.CHEESE_PRESS]: 'cheese', [O.COKE_OVEN]: 'coke',
 };
 
 /** Consume ingredients: bag first, then the crate, then the pantry. */

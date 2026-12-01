@@ -11,14 +11,14 @@ export const FORGE_LINES: readonly ForgeLine[] = ['hoe', 'can', 'axe', 'pick', '
 
 export const FORGE_ITEM: Record<ForgeLine, string> = { hoe: 'hoe', can: 'watering_can', axe: 'felling_axe', pick: 'pickaxe', machete: 'machete' };
 
-export const TIER_METAL = ['Tin', 'Wrought Iron', 'Tempered Steel', 'Masterwork Blue-Steel'] as const;
+export const TIER_METAL = ['Tin', 'Wrought Iron', 'Coke-Fired Steel', 'Masterwork Blue-Steel'] as const;
 
 export const FORGE_NAMES: Record<ForgeLine, readonly string[]> = {
-  hoe: ['Tin Hoe', 'Wrought-Iron Hoe', 'Tempered Steel Mattock', 'Blue-Steel Mattock'],
-  can: ['Tin Watering Can', 'Copper Watering Can', 'Brass Watering Can', 'Blue-Steel Watering Can'],
-  axe: ['Rusted Felling Axe', 'Wrought-Iron Axe', 'Tempered Steel Axe', 'Blue-Steel Felling Axe'],
-  pick: ['Rusted Pickaxe', 'Wrought-Iron Pickaxe', 'Tempered Steel Pick', 'Blue-Steel Pickaxe'],
-  machete: ['Rusty Scythe', 'Wrought-Iron Scythe', 'Tempered Brush Hook', 'Blue-Steel Brush Hook'],
+  hoe: ['Tin Hoe', 'Wrought-Iron Hoe', 'Coke-Fired Mattock', 'Blue-Steel Mattock'],
+  can: ['Tin Watering Can', 'Copper Watering Can', 'Coke-Fired Watering Can', 'Blue-Steel Watering Can'],
+  axe: ['Rusted Felling Axe', 'Wrought-Iron Axe', 'Coke-Fired Axe', 'Blue-Steel Felling Axe'],
+  pick: ['Rusted Pickaxe', 'Wrought-Iron Pickaxe', 'Coke-Fired Pick', 'Blue-Steel Pickaxe'],
+  machete: ['Rusty Scythe', 'Wrought-Iron Scythe', 'Coke-Fired Brush Hook', 'Blue-Steel Brush Hook'],
 };
 
 /** What each tier does (shown at the forge). */
@@ -34,8 +34,8 @@ export const FORGE_DESC: Record<ForgeLine, readonly string[]> = {
 export const FORGE_COST: ReadonlyArray<{ gold: number; mats: Array<[string, number]> }> = [
   { gold: 0, mats: [] },
   { gold: 250, mats: [['bog_iron', 1], ['charred_wood', 2]] },
-  { gold: 650, mats: [['smoky_quartz', 1], ['scrap_copper', 2]] },
-  { gold: 1500, mats: [['banded_agate', 1]] },
+  { gold: 650, mats: [['smoky_quartz', 1], ['scrap_copper', 2], ['calcined_coal', 2]] },
+  { gold: 1500, mats: [['banded_agate', 1], ['calcined_coal', 4]] },
 ];
 
 export const CAN_CAP = [20, 40, 70, 120];

@@ -95,6 +95,9 @@ export const DECOS: readonly DecoDef[] = [
   { item: 'deco_still', obj: O.STILL, name: 'Copper Mountain Still', where: 'yard', machine: true,
     inputs: [['scrap_copper', 8], ['iron_nail', 3], ['field_stone', 4]],
     desc: 'A copper pot, a worm and a thump keg, all for lantern fuel. Corn, apples or cranberries make High-Proof Lantern Fuel (3 days).', look: '' },
+  { item: 'deco_coke_oven', obj: O.COKE_OVEN, name: 'Beehive Coke Oven', where: 'yard', machine: true,
+    inputs: [['field_stone', 12], ['iron_nail', 2], ['crushed_quartz', 1]],
+    desc: 'A little brick-and-fieldstone dome like the ones that lined the coal hollows. Three lumps of coal in, two of Calcined Coal out by morning: the hot, clean fuel Gideon\'s forge needs for Coke-Fired Steel and Blue-Steel.', look: '' },
   // ---- Garden & barn ----
   { item: 'deco_sprinkler', obj: O.SPRINKLER, name: 'Basic Sprinkler', where: 'yard', stack: 20,
     inputs: [['scrap_copper', 2], ['iron_nail', 2], ['field_stone', 1]],

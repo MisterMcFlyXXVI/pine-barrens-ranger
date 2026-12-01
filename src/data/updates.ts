@@ -15,13 +15,13 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-loose-ends',
-  kicker: 'LOOSE ENDS · DEC 2026',
+  id: '2026-12-coke-fired',
+  kicker: 'COKE-FIRED STEEL · DEC 2026',
   notes: [
-    'Your QUEST LOG now has STORY THREADS: who is waiting for you and until when, an omen for tomorrow, a keepsake in your pack someone should see. NEXT STEPS points at them too.',
-    'If you miss a visitor or a date, the story moves on without you, and the town notices. Nothing quietly vanishes anymore.',
-    'Things people talk about are really there now: Elias\'s station clock, two brooms on the platform, Rowan\'s camp, your toast painted by the diner, and Agnes\'s drawer in the Archive.',
-    'Gideon lends you a hoe or watering can while yours is at the forge. Catnip, Sweet Corn and Moonberries pay a little better. Three new Encyclopedia entries.',
+    'Gideon\'s forge runs hotter now. The middle tier is COKE-FIRED STEEL, and it and Blue-Steel both need Calcined Coal.',
+    'Build a BEEHIVE COKE OVEN on the Workbench HOME tab, like the brick ovens that lined the coal hollows. Three lumps of coal in, two of Calcined Coal out by morning.',
+    'Coal comes from Gideon\'s counter and the slag heaps by the old mine. Once the Deep Seam is open, there\'s plenty more underground.',
+    'Tools you\'ve already upgraded keep their tier. New Encyclopedia entry: Beehive Coke Ovens.',
   ],
 };
 

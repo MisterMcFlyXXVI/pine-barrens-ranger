@@ -75,7 +75,7 @@ function pickUp(game: Game): void {
   const lv = tier(game, f.line);
   game.openOverlay(new Dialog([
     `Gideon hands it over still warm from the quench: your ${FORGE_NAMES[f.line][lv].toUpperCase()}.`,
-    `GIDEON: "${['', 'Good honest iron. It\'ll outlast the handle.', 'Tempered right. Listen to it ring.', 'Blue-steel. I made two of these in my life, and the other one is mine.'][lv]}"`,
+    `GIDEON: "${['', 'Good honest iron. It\'ll outlast the handle.', 'Coke-fired. Charcoal never got iron this hot. Listen to it ring.', 'Blue-steel. I made two of these in my life, and the other one is mine.'][lv]}"`,
     ...(left ? ['(Your bag was full, so it went to the Storage Crate.)'] : []),
     ...(f.line === 'hoe' || f.line === 'can' ? ['(Hold A to charge it, then let go: the highlighted tiles all get worked at once.)'] : []),
   ]));
