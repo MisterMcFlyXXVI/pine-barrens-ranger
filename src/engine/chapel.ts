@@ -50,7 +50,6 @@ export function ringRope(game: Game): void {
   p.days.bell = day;
   p.days.bellN = n + 1;
   sfx.churchBell();
-  if (game.keepsake('pewter_bell') && p.buffs.calm !== day) { p.buffs.calm = day; game.toast('The pewter bell in your pocket hums along. A calm settles on you for the day.'); }
   if (!p.flags.has('bell_first')) {
     p.flags.add('bell_first');
     game.openOverlay(new Dialog(['You take the red-and-white wool in both hands and pull. The bell speaks once, deep and a little cracked, and the sound rolls out over the hollow and does not come back.', 'Somewhere down the hill, a dog answers it.']));

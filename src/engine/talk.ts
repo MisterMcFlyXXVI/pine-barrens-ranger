@@ -25,7 +25,6 @@ import { agnesStory } from './campaign';
 import { INSPECTOR_OPEN, INSPECTOR_CHOICES, INSPECTOR_CLOSE, INSPECTOR_FESTIVAL } from '../data/campaign';
 import { dailyChat, giftable, giftedToday, giveGift, hearts } from './friends';
 import { isFriend } from '../data/friends';
-import { TrackQuiz, startGame } from '../ui/festivalGames';
 import { ruthFarmChoices } from './farm';
 
 /** Quest givers (Sam shares Pippa's club quests). */
@@ -196,8 +195,6 @@ export function talkTo(game: Game, npc: NpcRT): void {
     }
     if (q.after && !p.done(q.after)) continue;
     if (q.minAct && p.act < q.minAct) continue;
-    // Festival night: Clara is running her quiz; new asks can wait until it's played.
-    if (d.id === 'clara' && game.isFestival() && p.days.mg_quiz !== game.clock.day) continue;
     // Don't stack offers while another quest from this giver is active.
     if (QUESTS.some((o) => giverMatches(o, d.id) && p.active(o.id))) continue;
     const pages = [...(OFFER[q.id] ?? [`${d.name} needs your help.`])];
@@ -338,14 +335,6 @@ export function talkTo(game: Game, npc: NpcRT): void {
             'DR. OKAFOR: "And you do not need the animal in the frame. Tracks in soft ground, a rubbed tree, a nest of flattened grass: shoot those and I will tell you what kind of thing walks there, and when."',
             `(${WILD_HINT})`,
           ]));
-        } });
-      }
-      if (game.isFestival() && p.days.mg_quiz !== game.clock.day) {
-        choices.unshift({ label: 'Track & Call Quiz', fn: () => {
-          startGame(game, [
-            'DR. OKAFOR: "Festival quiz! Five mystery cards: a silhouette, a set of signs, or a call off my field tapes. Name the creature."',
-            'DR. OKAFOR: "Three right wins a Rare Variant Lure. All five wins two." (UP/DOWN + A, or tap an answer. On a call, B plays it again.)',
-          ], () => { p.days.mg_quiz = game.clock.day; return new TrackQuiz(game); });
         } });
       }
       break;

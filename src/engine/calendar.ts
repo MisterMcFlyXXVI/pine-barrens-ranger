@@ -11,9 +11,6 @@ import { sfx } from '../audio/sfx';
 import type { Look } from '../graphics/playerSprite';
 import { befriend } from './friends';
 import { isFriend } from '../data/friends';
-import { RampHunt, KettleRhythm, GrangeDisplay, FishingDerby, BellCarols, startGame } from '../ui/festivalGames';
-import { funded } from './restoration';
-import type { Overlay } from '../ui/overlay';
 
 export function seasonIndex(day: number): number { return Math.floor((day - 1) / DAYS_PER_SEASON) % 4; }
 export function dayOfSeason(day: number): number { return ((day - 1) % DAYS_PER_SEASON) + 1; }
@@ -86,10 +83,8 @@ export function eventStallAt(game: Game, x: number, y: number): boolean {
   // The egg basket takes eggs all day; everything else is once a day.
   const done = e.effect !== 'eggs' && game.progress.days[key] === game.clock.day;
   sfx.open();
-  const games = festivalGames(game, e.id);
   game.openOverlay(new Dialog([`${e.name.toUpperCase()}. ${e.blurb}`], [
-    ...games,
-    ...(done || games.length ? [] : [{ label: e.activity.label, fn: () => {
+    ...(done ? [] : [{ label: e.activity.label, fn: () => {
       if (e.effect === 'eggs') { turnInEggs(game); return; }
       game.progress.days[key] = game.clock.day;
       eventEffect(game, e);
@@ -104,41 +99,6 @@ export function eventStallAt(game: Game, x: number, y: number): boolean {
     { label: 'Leave', fn: () => undefined },
   ]));
   return true;
-}
-
-/** The festival contests at a stall, each once per festival day (`days.mg_<game>`, set when play starts). */
-function festivalGames(game: Game, id: string): Array<{ label: string; fn: () => void }> {
-  const d = game.progress.days, day = game.clock.day;
-  const once = (key: string, label: string, intro: string[], make: () => Overlay, before?: (go: () => void) => void) => d[`mg_${key}`] === day ? [] : [{ label, fn: () => {
-    const go = () => startGame(game, intro, () => { d[`mg_${key}`] = day; d[`event_${id}`] = day; return make(); });
-    if (before) before(go); else go();
-  } }];
-  if (id === 'ramp_feed') return once('ramp', 'Wild Ramp Hunt', [
-    'RUTH: "Sixty seconds in the roped-off woods. Dig every ramp you see. A golden-leaf ramp counts five."',
-    'RUTH: "And mind the leaves of three. Poison ivy costs you points and a good long scratch." (Arrows + A, or tap a patch to dig.)',
-  ], () => new RampHunt());
-  if (id === 'apple_butter') return once('kettle', 'Kettle Rhythm', [
-    'MABEL: "Forty-five seconds on the paddle. Stir when the mark hits the line. Miss the beat and it catches."',
-    'RUTH: "And keep the fire in the green. Too cold and it won\'t set, too hot and it scorches." (A / STIR on the beat; UP or B / KINDLING feeds the fire.)',
-  ], () => new KettleRhythm());
-  if (id === 'buckwheat') return [
-    ...once('grange', 'Grange Display', [
-      'AGNES: "The Grange table! Choose up to six things from your bag. We judge on quality, on variety, and on what they\'d fetch."',
-      'GIDEON: "Nothing leaves your hands but for a look. You take it all home after." (UP/DOWN + A to pick, or tap; SUBMIT when ready.)',
-    ], () => new GrangeDisplay()),
-    ...once('derby', 'Fishing Derby', [
-      'BARNEY: "Three casts at the buoy. The meter swings; let fly when it\'s on the red line. Closest wins."',
-      'BARNEY: "Field to beat: Toby, Gideon, and yours truly, reigning since 1987." (A or tap to cast.)',
-    ], () => new FishingDerby()),
-  ];
-  if (id === 'old_christmas') return once('bells', 'Chapel Bell Carols', [
-    'REVEREND GARRETT: "Four bells, four ringers short. Listen to the change, then ring it back to me. Three rounds, and the last one you\'ll know."',
-    '(Ring with UP / LEFT / RIGHT / DOWN, or tap a bell.)',
-  ], () => new BellCarols(), (go) => {
-    if (funded(game, 'chapel')) game.transition(() => { game.enterMap('CHAPEL_INT', 7, 11, 'up'); go(); });
-    else { game.toast('The chapel is still unroofed, so the hand bells come out on the gazebo steps.'); go(); }
-  });
-  return [];
 }
 
 /** What an activity does beyond its gift. */

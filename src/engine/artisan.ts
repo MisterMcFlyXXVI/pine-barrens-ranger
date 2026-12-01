@@ -87,10 +87,9 @@ export function machineInteract(game: Game, x: number, y: number, pickUp: () => 
     fn: () => {
       take(game, r.inputs);
       const days = daysFor(game, r.days);
-      const n = r.n + (r.out === 'apple_butter' && game.keepsake('copper_ladle') ? 1 : 0);
-      game.progress.artisan.machines[k] = { out: r.out, n, ready: game.clock.day + days };
+      game.progress.artisan.machines[k] = { out: r.out, n: r.n, ready: game.clock.day + days };
       sfx.plant();
-      game.toast(`The ${def.name.toLowerCase()} is ${def.verb}. ${n} ${ITEMS[r.out].name} in ${days} day${days > 1 ? 's' : ''}.`);
+      game.toast(`The ${def.name.toLowerCase()} is ${def.verb}. ${r.n} ${ITEMS[r.out].name} in ${days} day${days > 1 ? 's' : ''}.`);
     },
   }));
   choices.push({ label: 'Pick it up', fn: pickUp });

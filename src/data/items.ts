@@ -3,7 +3,6 @@ import { CRYPTIDS } from './cryptids';
 import { DECO_ITEMS } from './homestead';
 import { ARTISAN_ITEMS, SORGHUM_CROP } from './artisan';
 import { DIG_ITEMS } from './digs';
-import { FESTIVAL_ITEMS } from './festivalGames';
 import { FARM_ITEMS, CROP_SEASONS, seasonsLabel } from './farm';
 
 export type ItemKind = 'tool' | 'seed' | 'crop' | 'forage' | 'material' | 'bait' | 'gear' | 'placeable' | 'specimen' | 'food' | 'keepsake';
@@ -222,7 +221,7 @@ for (const c of CROPS) {
   });
 }
 
-base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FESTIVAL_ITEMS, ...FARM_ITEMS);
+base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS);
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(base.map((i) => [i.id, i]));
 
