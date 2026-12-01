@@ -392,7 +392,8 @@ const OMEN_BEAT: Beat = {
   req: (g) => g.progress.act >= 3 && !st(g, 'omen') && (g.progress.days.omen === undefined || g.clock.day - g.progress.days.omen >= 6)
     && (['fire', 'buster', 'kids'] as Omen[]).some((o) => !st(g, `omen_${o}`)),
   run: (g) => {
-    const o = (['fire', 'buster', 'kids'] as Omen[]).find((x) => !st(g, `omen_${x}`))!;
+    const o = (['fire', 'buster', 'kids'] as Omen[]).find((x) => !st(g, `omen_${x}`));
+    if (!o) return;
     setSt(g, 'omen', o);
     g.progress.days.omen = g.clock.day + 1;
     sfx.summon();

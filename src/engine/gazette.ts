@@ -9,6 +9,7 @@ import { WEATHER_LABEL } from '../data/weather';
 import { PRESENCE } from '../data/presence';
 import { CRYPTIDS } from '../data/cryptids';
 import { hash2 } from '../util';
+import { storyHeadlines } from './storyBarks';
 
 const CLASSIFIEDS: readonly string[] = [
   'LOST: one orange cat, answers to "Biscuit," does not answer to anything else. Last seen judging the Haddix chickens.',
@@ -38,6 +39,9 @@ export function gazettePages(game: Game): string[] {
     `THE PINE HOLLOW GAZETTE. ${season.toUpperCase()} ${dos}. ONE CENT, OR WHATEVER IS IN YOUR POCKET. WEATHER: ${brag}`,
     `CLASSIFIEDS. ${CLASSIFIEDS[day % CLASSIFIEDS.length]} ${CLASSIFIEDS[(day + 3) % CLASSIFIEDS.length]}`,
   ];
+  // The front page keeps up with the town's story (and yours).
+  const heads = storyHeadlines(game);
+  if (heads.length) out.splice(1, 0, `FRONT PAGE. ${heads[Math.floor(hash2(day, 17, 5) * heads.length)]}`);
   // What's on.
   const season0 = Math.floor((day - 1) / 28) % 4;
   const next = EVENTS.filter((e) => e.season === season0 && e.days[0] >= dos).sort((a, b) => a.days[0] - b.days[0])[0];
@@ -63,7 +67,7 @@ const NOTES: readonly [string, string][] = [
   ['TYPED CARD', 'PIANO LESSONS. Patient teacher. Will not tell your mother. Inquire at the Meissgeier house, ask for Liesl.'],
   ['NOTE ON A NAPKIN', 'Lost: one glove, left, brown. If found please return to the diner. It has been with me for 30 years. -- B.F.'],
   ['INDEX CARD', 'Junior Cryptid Club meets Saturdays. New members welcome. You do NOT have to be a kid. (Please do not bring the Ranger\'s camera without asking.)'],
-  ['SCRAP OF GRAPH PAPER', 'Has anyone else heard the humming on 66.1 after midnight? Asking for a research grant. -- C.O.'],
+  ['SCRAP OF GRAPH PAPER', 'Has anyone else heard the humming down by the springs, on the old dial, after midnight? Asking for a research grant. -- C.O.'],
 ];
 
 export function boardNote(game: Game): [string, string] {

@@ -37,3 +37,30 @@ export function storyBark(game: Game, id: string, said: (key: string) => boolean
 export function storyLog(game: Game): LogEntry[] {
   return MEMORIES.filter((m) => m.log && holds(game, m)).map((m) => m.log!);
 }
+
+/** Gazette front-page lines for the story so far (the editor has opinions). */
+const HEADLINES: Array<[string, string | undefined, string]> = [
+  ['iron', 'took', 'MONSTER ON TV! "Mountain State Monsters" airs footage of white beast in the Glades. Board votes KEEP. Editor declines to comment, then comments: "It looked frightened."'],
+  ['iron', 'town', 'PINE HOLLOW ON TELEVISION! Christmas special features festival, fiddles, Mrs. Agnes Vance. Network reports record ratings and "unprecedented pepperoni roll inquiries."'],
+  ['iron', 'refused', 'TV PRODUCER LEAVES EMPTY-HANDED. Ranger reportedly said "not any of them." Diner patrons approve, 14 to 2.'],
+  ['board', 'cut', 'COUNTY CUTS SCHOOL BUS. Mrs. Ruth Haddix to drive the children to Elkins. "Twenty miles an hour," she confirms. "Singing."'],
+  ['board', 'kept', 'COUNTY VOTES KEEP! Branch line, bus, post office all funded. Harlan Pruitt seen eating a second slice of pie.'],
+  ['bus', 'restored', 'THE BUS IS BACK. Sam Haddix claims the back seat in perpetuity. Under appeal.'],
+  ['broadcast', 'all', 'SNARES FOUND IN OLD GROWTH after WKPB cryptid hour goes out in four states. Gideon Thorne "had a word" with visitors.'],
+  ['broadcast', 'safe', 'TOURISTS! A busload of Ohio retirees cleans out the Whistle-Stop. Mabel Miller: "Send more."'],
+  ['voss', 'museum', 'RARE PRINT "NOT FOR SALE," says new Historical Society placard. Collector seen reading it twice.'],
+  ['sheep', 'healed', 'WHITE ONE WALKS STRAIGHT. Listeners report the Glades creature no longer limps. Opa Meissgeier declines to name his third ingredient.'],
+  ['meeting', undefined, 'TOWN MEETING ON THE VANCE MATTER. Ranger speaks. Station clock now keeps correct time, first since 1979.'],
+  ['seam', 'rest', 'THIRTEEN CHECKS OUT. The lamp-house board now reads all OUT, including the Foreman\'s. "Nothing blown, nothing fallen," says G. Thorne.'],
+  ['seam', 'blast', 'DEEP SEAM SEALED. Residents report a "throat-clearing" sound from the hill, followed by silence.'],
+  ['tower', 'built', 'TOWER LIGHT BLINKS ON THE RIDGE. Phones work at the diner. Dr. Okafor reports "thinner static."'],
+  ['tower', 'quiet', 'QUIET ZONE HOLDS BY FOUR VOTES. Emergency box installed at station. Mr. Finch and Mrs. Vance seen on chapel steps until midnight.'],
+  ['tower', 'line', 'TOWER GOES UP AT COUNTY LINE. Signal reaches the school "on a good day." Ridge remains dark. Everybody sort of wins.'],
+  ['rowan', 'rival', 'RANGER RIVALRY! Diner corkboard betting pool now exceeds forty dollars. Proprietor denies all knowledge.'],
+  ['omen_fire', 'met', 'GRASS FIRE ON HIGH BALD PUT OUT BY RANGER. "A fire-watch ranger who watches for fire," says Opa Meissgeier. "What a novelty."'],
+];
+
+export function storyHeadlines(game: Game): string[] {
+  const s = game.progress.story;
+  return HEADLINES.filter(([k, v]) => s[k] !== undefined && (v === undefined || s[k] === v)).map(([, , t]) => t);
+}

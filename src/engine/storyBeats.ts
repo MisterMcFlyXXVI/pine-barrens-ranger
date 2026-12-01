@@ -172,3 +172,20 @@ export function storyOvernight(game: Game): string[] {
 const OVERNIGHT: Array<(game: Game) => string[]> = [];
 /** Story modules add their own overnight steps. */
 export function onOvernight(f: (game: Game) => string[]): void { OVERNIGHT.push(f); }
+
+/**
+ * Act II letters can come from what you did, not only from donation counts:
+ * the story moves when something happens. (Letters still arrive at their count if not.)
+ */
+export function earlyLetter(game: Game, id: string): boolean {
+  const p = game.progress, f = p.flags;
+  switch (id) {
+    case 'clara3': return p.album.some((x) => x.variant === 'normal');
+    case 'agnes6': return [...p.pages].filter((n) => n > 0).length >= 3;
+    case 'kids9': return f.has('heart_kids1');
+    case 'gideon15': return p.visited.has('OLD_GROWTH_AND_SAWMILL') && p.donations >= 10;
+    case 'mabel18': return f.has('inspector_done') && p.donations >= 15;
+    case 'ruth21': return f.has('heart_ruth2');
+    default: return false;
+  }
+}

@@ -15,13 +15,12 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-hollow-encyclopedia',
-  kicker: 'THE HOLLOW ENCYCLOPEDIA · DEC 2026',
+  id: '2026-12-choices-and-consequences',
+  kicker: 'CHOICES & CONSEQUENCES · DEC 2026',
   notes: [
-    'A new page in your Journal: the HOLLOW ENCYCLOPEDIA, 107 entries on the real history and culture behind the game.',
-    'Where every legend comes from (from the Herrick brothers\' jackalope to Point Pleasant\'s Mothman), the foods (pepperoni rolls, ramps, stack cake, springerle), the old feast days, the Quiet Zone and the Cranberry Glades, the artifacts and minerals you dig up, and the plants, fish and hymns of the hollow.',
-    'Every entry starts locked and opens the first time you meet it: spot the creature, eat or cook the dish, go to the gathering, catch the fish. Anything you have already found is unlocked for you.',
-    'Playing sideways on a phone or tablet? The touch controls now sit in grips on either side of the screen, so the D-pad, buttons and page pills never cover a menu, a conversation or the viewfinder.',
+    'Why did you come to Pine Holler? Barney asks again, and this time there\'s more to say: someone you lost, mistakes you made, or a world you had to get away from. Each story is your own, and it follows you through the whole year.',
+    'Real choices, with real costs: a TV producer wants the white one on camera, the county board has a deadline, a collector wants your rarest photograph, and a man in green offers you the short way. The town remembers what you chose.',
+    'The finale listens to everything you did. Learn the frequencies yourself, say what you mean, and see which dawn you get. Then: a town meeting, an apology, a tower vote, and a new ranger who answered the same ad you did.',
   ],
 };
 

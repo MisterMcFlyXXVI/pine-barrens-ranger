@@ -61,7 +61,7 @@ import { Progress } from './progress';
 import { Townsfolk, NpcRT } from './townsfolk';
 import { talkTo } from './talk';
 import { pastLine } from './story';
-import { beatTick, readStoryMail, storyMail, storyOvernight } from './storyBeats';
+import { beatTick, readStoryMail, storyMail, storyOvernight, earlyLetter } from './storyBeats';
 import { storyRare, deerFollowed } from './storyMain';
 import { finaleBeats, decideEnding, closingLine, listen, epilogueCards } from './storyFinale';
 import { pastEpilogue } from './storyPast';
@@ -387,6 +387,8 @@ export class Game {
     applyUpgrades(this);
     ensureTools(this);
     backfillAlbum(this);
+    // Saves that finished the story before its aftermath existed: let it unfold from today.
+    if (this.progress.flags.has('finale') && this.progress.days.finale === undefined) this.progress.days.finale = this.clock.day - 3;
     // Saves already past Act I skip the orientation errands.
     if (this.progress.act >= 2) this.progress.flags.add('ori_done');
     // Story letters for milestones reached before letters existed: past Act II they're filed away, otherwise delivered now.
@@ -709,7 +711,7 @@ export class Game {
 
   /** Story letters go out the morning after a donation milestone. */
   private queueLetters(): void {
-    for (const l of LETTERS) if (this.progress.donations >= l.donations && !(l.id in this.progress.mail)) this.progress.mail[l.id] = this.clock.day + 1;
+    for (const l of LETTERS) if ((this.progress.donations >= l.donations || earlyLetter(this, l.id)) && !(l.id in this.progress.mail)) this.progress.mail[l.id] = this.clock.day + 1;
   }
 
   /** Story letters waiting in the cabin mailbox. */
@@ -2626,6 +2628,7 @@ export class Game {
     const kids = rescueOvernight(this);
     if (kids) lines.push(kids);
     lines.push(...storyOvernight(this));
+    this.queueLetters();
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
     if (this.progress.days.memorial === this.clock.day) lines.push('Tonight: Memorial Night in the Town Park, 7 to 11 PM. Twelve lanterns for the men of the 1914 shift.');
     if (this.unreadLetters().length || storyMail(this)) lines.push('There\'s a letter waiting in your mailbox.');
