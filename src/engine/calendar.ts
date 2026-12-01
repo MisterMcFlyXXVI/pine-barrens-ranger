@@ -11,6 +11,7 @@ import { sfx } from '../audio/sfx';
 import type { Look } from '../graphics/playerSprite';
 import { befriend } from './friends';
 import { isFriend } from '../data/friends';
+import { prizeChoices } from './townPrizes';
 
 export function seasonIndex(day: number): number { return Math.floor((day - 1) / DAYS_PER_SEASON) % 4; }
 export function dayOfSeason(day: number): number { return ((day - 1) % DAYS_PER_SEASON) + 1; }
@@ -84,6 +85,7 @@ export function eventStallAt(game: Game, x: number, y: number): boolean {
   const done = e.effect !== 'eggs' && game.progress.days[key] === game.clock.day;
   sfx.open();
   game.openOverlay(new Dialog([`${e.name.toUpperCase()}. ${e.blurb}`], [
+    ...prizeChoices(game, e.id),
     ...(done ? [] : [{ label: e.activity.label, fn: () => {
       if (e.effect === 'eggs') { turnInEggs(game); return; }
       game.progress.days[key] = game.clock.day;

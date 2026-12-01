@@ -23,6 +23,7 @@ export const UPDATE: GameUpdate = {
     'SPRINKLERS & FERTILIZER: craft a Basic or Rotary Sprinkler on the Workbench HOME tab to water beds every morning. Work in Rich Compost or Barn Manure for Silver and Gold odds, or Wood Ash to grow faster.',
     'FRUIT TREES & BERRIES: Golden Delicious, Pear and Peach saplings at the Outfitter, Pawpaw and American Persimmon from Opa Walter (wait for the first frost!). Blackberry and wild raspberry canes fruit every summer and slowly spread. Put a bench in a tree\'s shade.',
     'EGGS & ANIMALS: eggs are real food now, with four new stove recipes, and Ruth\'s hens all have names. Build a Small Barn from the HOME tab, then ask Ruth about a goat, and later a cow. Fork in hay, give them a scratch every day, and churn butter and press cheese from their milk.',
+    'TOWN KEEPSAKES: bring Ruth five Gold ramps at the Ramp Feed, let Mabel taste a jar of Gold apple butter at the Stir-Off, and keep eight Sundays before Old Christmas. Each earns a keepsake that does something.',
   ],
 };
 

@@ -1894,7 +1894,7 @@ export class Game {
         m.forage.delete(i);
         this.stats.foraged++;
         sfx.harvest();
-        const two = prof(this, 'forager') && Math.random() < 0.25;
+        const two = (prof(this, 'forager') && Math.random() < 0.25) || (id === 'wild_onion' && this.keepsake('golden_trowel'));
         this.give(id, two ? 2 : 1, cx, cy, fq);
         gainXp(this, 'fieldcraft', 3);
         if (skillLevel(this, 'fieldcraft') >= 2) this.stamina = Math.min(this.maxStamina, this.stamina + 1);
