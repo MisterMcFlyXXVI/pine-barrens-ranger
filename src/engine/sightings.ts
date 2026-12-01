@@ -125,7 +125,7 @@ export class Sightings {
       const x = Math.round(p.tx + Math.cos(a) * r), y = Math.round(p.ty + Math.sin(a) * r);
       if (!m.inBounds(x, y) || m.portalAt(x, y) || m.blocked(x, y, true) || m.ground(x, y) === T.PATH) continue;
       this.signs.push({ x, y, kind: 'rustle', def, variant: 'normal', age: 0, ttl: 1e9, live: true, fade: 0, prints: [], seed: Math.random() * 100, pinned: true, guide: true });
-      game.toast('Something is rustling in the grass nearby. Walk up slowly (don\'t run), face it from a few tiles away and press A to raise the camcorder.');
+      game.toast('Something is rustling in the grass nearby. Walk up slowly (don\'t run), face it from a couple of tiles away and press A to raise the camcorder.');
       return;
     }
   }
@@ -203,8 +203,8 @@ export class Sightings {
     return out;
   }
 
-  /** A live clue straight ahead of the player, up to `range` tiles away (the camcorder reaches a few tiles). */
-  ahead(game: Game, range = 3): Sign | null {
+  /** A live clue straight ahead of the player, up to `range` tiles away (the camcorder reaches 2 tiles). */
+  ahead(game: Game, range = 2): Sign | null {
     const p = game.player;
     const [dx, dy] = DIR_VEC[p.dir];
     for (let k = 1; k <= range; k++) {
