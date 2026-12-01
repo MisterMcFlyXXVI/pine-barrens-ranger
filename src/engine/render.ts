@@ -1,4 +1,6 @@
 /** World renderer: ground autotiles → y-sorted objects/actors → particles → lighting. */
+import { AS, withPail } from '../graphics/artisanSprites';
+import { machineState, isTapped } from './artisan';
 import { eventNow, eventSpot, eventLook } from './calendar';
 import { CANDLE_TREES, candleSeason } from '../data/calendar';
 import { MG, MO } from '../graphics/mineSprites';
@@ -183,7 +185,7 @@ let mineGame: Game | null = null;
 let radioCalling = false;
 
 /** Things that wear a cap of snow in winter. */
-const SNOWCAP: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.ROCK, O.BOULDER, O.STUMP, O.LOG, O.HEMLOCK_TREE, O.RED_SPRUCE, O.DEAD_TREE,
+const SNOWCAP: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.MAPLE, O.BIRCH, O.ROCK, O.BOULDER, O.STUMP, O.LOG, O.HEMLOCK_TREE, O.RED_SPRUCE, O.DEAD_TREE,
   O.WILLOW, O.APPLE_TREE, O.RHODODENDRON, O.BRUSH, O.FENCE, O.STONE_WALL, O.SLAG, O.HOLLOW_LOG, O.LUMBER, O.MAILBOX, O.WOODPILE, O.SHIP_BIN,
   O.STOP_SIGN, O.HANDCAR, O.CROSSBUCK, O.TRAILHEAD, O.HEDGE, O.BENCH, O.TRASH_CAN, O.NEWS_BOX, O.MILK_CANS, O.FLOWERBED, O.FOUNTAIN, O.STATUE, O.WATER_TOWER, O.TIPPLE, O.MINE_CART, O.LAMP_HOUSE, O.GUMBALL,
   O.UTILITY_POLE, O.HYDRANT, O.COAL_BIN, O.GRAVESTONE]);
@@ -257,6 +259,8 @@ function wetBoots(img: Canv): Canv {
 
 /** Set each frame: is there a letter in the mailbox (flag up)? */
 let mailUp = true;
+/** The game being drawn (machine states, taps and racks live in its save). */
+let artGame: Game | null = null;
 /** The bed is unmade until noon after a night in it; the barrel shows how much rain it holds. */
 let bedSlept = false;
 let barrelLevel = 2;
@@ -294,12 +298,24 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.WILD_FRAME: return HS.wild[wildVariant(x, y)];
     case O.PEW: return HS.pew[0];
     case O.SPILLED_PACK: return HS.pack[0];
+    case O.KETTLE: return AS.kettle[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.CIDER_PRESS: return AS.press[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.SORGHUM_MILL: return AS.mill[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.CANNING_RACK: return AS.canner[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.STILL: return AS.still[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.AGING_RACK: return AS.rack[artGame && `${m.id}:${m.idx(x, y)}` in artGame.progress.artisan.racks ? 1 : 0];
+    case O.DARKROOM: return AS.darkroom[0];
+    case O.PANTRY: return AS.pantry[0];
+    case O.BIG_STOVE: return AS.bigstove[0];
+    case O.KEEPSAKE_SHELF: return AS.keepsakes[0];
+    case O.MAPLE: return AS.maple[(season === 2 ? 1 : 0) + (artGame && isTapped(artGame, m.id, m.idx(x, y)) ? 2 : 0)];
+    case O.BIRCH: return AS.birch[(season === 2 ? 1 : 0) + (artGame && isTapped(artGame, m.id, m.idx(x, y)) ? 2 : 0)];
     case O.LECTERN: return HS.lectern[0];
     case O.BELL_ROPE: return HS.bellrope[0];
     case O.HYMN_BOARD: return HS.hymnboard[0];
     case O.CHAPEL_PLAQUE: return HS.plaque[0];
     case O.MEMORIAL_STONE: return HS.memorial[0];
-    case O.PINE: return pick(OBJ.pine, h);
+    case O.PINE: return artGame && isTapped(artGame, m.id, m.idx(x, y)) ? withPail(pick(OBJ.pine, h)) : pick(OBJ.pine, h);
     case O.OAK: return pick(OBJ.oak, h);
     case O.BRUSH: return pick(OBJ.brush, h);
     case O.ROCK: return pick(OBJ.rock, h);
@@ -495,6 +511,7 @@ function drawTool(g: CanvasRenderingContext2D, tool: ToolKind, dir: Dir, f: numb
 
 export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   mailUp = game.hasMail();
+  artGame = game;
   bedSlept = game.progress.days.slept === game.clock.day && game.clock.minutes < 12 * 60;
   barrelLevel = game.progress.days.barrel ?? 2;
   const m = game.cur;

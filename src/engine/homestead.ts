@@ -4,6 +4,7 @@
  * pit's rest, the hens and their eggs, the cuckoo clock, and the bits the
  * renderer needs (sprites, lights, the hens wandering by the coop).
  */
+import { machineInteract } from './artisan';
 import { rollQuality, gainXp, prof } from './skills';
 import { voice } from '../data/voice';
 import type { Game } from './game';
@@ -26,6 +27,8 @@ import { sfx } from '../audio/sfx';
 import { DAY_END } from './clock';
 
 const YARD = 'CABIN_YARD', CABIN = 'CABIN_INTERIOR';
+/** Rooms of the cabin where floor and wall decorations can go. */
+const HOME_ROOMS: ReadonlySet<string> = new Set([CABIN, 'CABIN_KITCHEN', 'CABIN_STUDY']);
 
 /** Is this tile a fire pit's neighbour (for the bench bonus)? */
 function besideFire(m: MapRuntime, x: number, y: number): boolean {
@@ -45,13 +48,17 @@ function spotFor(game: Game, d: DecoDef, tx: number, ty: number): [number, numbe
     const ok = !!cab && tx >= cab.x && tx < cab.x + cab.w && ty >= cab.y && ty < cab.y + cab.h;
     return ok ? [tx, ty] : 'Face the cabin to hang the lights along the eaves.';
   }
+  if (d.machine && m.id === 'ARTISAN_SHED') {
+    const ok = m.inBounds(tx, ty) && m.obj(tx, ty) === O.NONE && !m.blocked(tx, ty) && m.ground(tx, ty) !== T.DOORMAT && !m.portalAt(tx, ty);
+    return ok ? [tx, ty] : 'Set it on open floor in the shed (not in the doorway).';
+  }
   if (d.where === 'yard') {
-    if (m.id !== YARD) return 'That goes outside, in your cabin yard.';
+    if (m.id !== YARD) return d.machine ? 'That goes in your cabin yard or the Artisan Shed.' : 'That goes outside, in your cabin yard.';
     const ok = m.inBounds(tx, ty) && m.obj(tx, ty) === O.NONE && !m.blocked(tx, ty) && !m.portalAt(tx, ty) && m.plotIndex(tx, ty) < 0
       && (d.flat || m.ground(tx, ty) !== T.PATH) && !m.forage.has(m.idx(tx, ty));
     return ok ? [tx, ty] : 'Set it on open ground in the yard (off the path and the garden).';
   }
-  if (m.id !== CABIN) return d.where === 'wall' ? 'That hangs on your cabin wall.' : 'That goes inside your cabin.';
+  if (!HOME_ROOMS.has(m.id)) return d.where === 'wall' ? 'That hangs on your cabin wall.' : 'That goes inside your cabin.';
   if (d.where === 'wall') {
     // Facing the back wall from the floor: hang it on the wall face above the baseboard.
     const wy = m.ground(tx, ty) === T.WALL_BASE ? ty - 1 : ty;
@@ -125,7 +132,7 @@ let swungAt = -99;
 export function decoInteract(game: Game, tx: number, ty: number): boolean {
   const m = game.cur;
   let x = tx, y = ty, d = DECO_BY_OBJ[m.obj(x, y)];
-  if (!d && m.id === CABIN && m.ground(tx, ty) === T.WALL_BASE && WALL_DECOS.has(m.obj(tx, ty - 1))) { y = ty - 1; d = DECO_BY_OBJ[m.obj(x, y)]; }
+  if (!d && HOME_ROOMS.has(m.id) && m.ground(tx, ty) === T.WALL_BASE && WALL_DECOS.has(m.obj(tx, ty - 1))) { y = ty - 1; d = DECO_BY_OBJ[m.obj(x, y)]; }
   if (!d || !m.placed.has(m.idx(x, y))) return false;
   const day = game.clock.day, days = game.progress.days;
   const pick = { label: d.where === 'wall' ? 'Take it down' : 'Pick it up', fn: () => {
@@ -135,6 +142,10 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
     m.removeObject(m.idx(x, y)); game.inv.add(d.item, 1); sfx.confirm();
     game.toast(`${d.name} back in your bag.`);
   } };
+  if (d.machine) {
+    const st = game.progress.artisan.machines[`${m.id}:${m.idx(x, y)}`];
+    return machineInteract(game, x, y, () => { if (st) { sfx.error(); game.notice('Wait for the batch to finish before you move it.'); return; } pick.fn(); });
+  }
   const leave = { label: 'Leave it', fn: () => undefined };
   const lines: string[] = [];
   const opts: Array<{ label: string; fn: () => void }> = [];

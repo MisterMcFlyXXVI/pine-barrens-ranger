@@ -22,6 +22,8 @@ export interface Recipe {
   dex?: string;
   /** Unlocked by a skill level (Ranger Skills). */
   skill?: [string, number];
+  /** Only on the big range in the Full Kitchen. */
+  kitchen?: boolean;
 }
 
 /** Standard Porch Workbench recipes (CLAUDE.md §6) + a couple of quality-of-life extras. */
@@ -42,6 +44,11 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'c_pawpaw', out: 'pawpaw_bread', qty: 1, station: 'stove', inputs: [['pawpaw', 2], ['foraged_egg', 1]] },
   { id: 'c_fishfry_chub', out: 'fried_trout', qty: 1, station: 'stove', inputs: [['creek_chub', 2], ['sweet_corn', 1]], skill: ['fishing', 8] },
   { id: 'c_fishfry_bass', out: 'fried_trout', qty: 1, station: 'stove', inputs: [['smallmouth_bass', 1], ['sweet_corn', 1]], skill: ['fishing', 8] },
+  { id: 'k_supper', out: 'sunday_supper', qty: 1, station: 'stove', kitchen: true, inputs: [['raw_venison', 1], ['wild_onion', 1], ['sweet_corn', 1], ['foraged_egg', 1]] },
+  { id: 'k_stackcake', out: 'stack_cake', qty: 1, station: 'stove', kitchen: true, inputs: [['apple_butter', 1], ['foraged_egg', 2], ['sweet_corn', 1]] },
+  { id: 'k_biscuits', out: 'biscuits_sorghum', qty: 2, station: 'stove', kitchen: true, inputs: [['sorghum_syrup', 1], ['foraged_egg', 1], ['sweet_corn', 1]] },
+  { id: 'k_scramble', out: 'ramp_scramble', qty: 1, station: 'stove', kitchen: true, inputs: [['wild_onion', 2], ['foraged_egg', 2]] },
+  { id: 'r_tap', out: 'tree_tap', qty: 2, inputs: [['scrap_copper', 1], ['iron_nail', 1]] },
   { id: 'c_smoke_venison', out: 'smoked_venison', qty: 2, station: 'stove', inputs: [['raw_venison', 1], ['pine_resin', 1], ['mineral_salt', 1]] },
   { id: 'c_haunch', out: 'rabbit_haunch', qty: 2, station: 'stove', inputs: [['cottontail', 1], ['pine_resin', 1]] },
   { id: 'c_smoke_fish', out: 'smoked_fish', qty: 2, station: 'stove', inputs: [['creek_chub', 2], ['pine_resin', 1]] },
@@ -158,7 +165,7 @@ export interface ShopEntry {
 /** General Store counter (Gideon). */
 export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'seed_clover', cost: 15 }, { id: 'seed_catnip', cost: 25 }, { id: 'seed_moss', cost: 30 }, { id: 'seed_corn', cost: 35 },
-  { id: 'seed_pepper', cost: 55 }, { id: 'seed_cranberry', cost: 40 },
+  { id: 'seed_pepper', cost: 55 }, { id: 'seed_cranberry', cost: 40 }, { id: 'seed_sorghum', cost: 40 }, { id: 'darkroom_chems', cost: 12 }, { id: 'tree_tap', cost: 60 },
   { id: 'mineral_salt', cost: 45 }, { id: 'bird_seed', cost: 10, qty: 5 }, { id: 'iron_nail', cost: 18 }, { id: 'timber', cost: 25 }, { id: 'field_stone', cost: 12 }, { id: 'field_pumpkin', cost: 40 }, { id: 'pine_resin', cost: 40 }, { id: 'smoked_fish', cost: 70 },
   { id: 'fishing_rod', cost: 250 }, { id: 'hunting_bow', cost: 700 }, { id: 'arrow', cost: 30, qty: 5 },
   { id: 'deer_rifle', cost: 1400 }, { id: 'rifle_cartridge', cost: 40, qty: 5 },

@@ -3,6 +3,8 @@
  * shops, Outfitter upgrades, Workbench crafting, merchants, donations,
  * the Bulletin Board and cabin display pedestals.
  */
+import { CABIN_UPGRADES } from '../data/artisan';
+import { upgradeBlocked, upgradeBuilt, upgradePending, orderUpgrade } from '../engine/artisan';
 import { skillLevel } from '../engine/skills';
 import { SKILL_NAME, type SkillId } from '../data/skills';
 import { boardNote } from '../engine/gazette';
@@ -226,7 +228,7 @@ export class StoreMenu extends ListMenu {
 
 /** Porch Workbench (crafting + mail-order seeds) or, with station 'stove', the cabin stove (cooking). */
 export class CraftMenu extends ListMenu {
-  constructor(private readonly station: 'workbench' | 'stove' = 'workbench') { super(); }
+  constructor(private readonly station: 'workbench' | 'stove' = 'workbench', private readonly kitchen = false) { super(); }
   override tabs(): string[] { return this.station === 'stove' ? ['COOK', 'LIST'] : ['CRAFT', 'HOME', 'BLUEPRINTS', 'SEEDS', 'LIST']; }
   title(): string { return this.station === 'stove' ? 'CABIN STOVE' : 'PORCH WORKBENCH'; }
   private tabName(): string { return this.tabs()[this.tab] ?? ''; }
@@ -277,16 +279,22 @@ export class CraftMenu extends ListMenu {
       : { icon: r.out, label: `??? ${ITEMS[r.out].name}`, sub: `TAUGHT BY ${r.taught!.by}`, right: 'LOCKED', dim: true, desc: `A folk recipe. Get to know ${r.taught!.by.split(' ').map((w) => w[0] + w.slice(1).toLowerCase()).join(' ')} and you might be shown how.` };
     const skillRow = (r: Recipe): Row => skillLevel(game, r.skill![0] as SkillId) >= r.skill![1] ? this.recipeRow(game, r)
       : { icon: r.out, label: `??? ${ITEMS[r.out].name}`, sub: `${SKILL_NAME[r.skill![0] as SkillId]} LEVEL ${r.skill![1]}`, right: 'LOCKED', dim: true, desc: 'A recipe that comes with experience. Keep at it.' };
-    if (this.station === 'stove') return RECIPES.filter((r) => r.station === 'stove').map((r) => r.taught ? taughtRow(r) : r.skill ? skillRow(r) : this.recipeRow(game, r));
+    const kitchenRow = (r: Recipe): Row => this.kitchen ? this.recipeRow(game, r)
+      : { icon: r.out, label: `??? ${ITEMS[r.out].name}`, sub: 'NEEDS THE FULL KITCHEN', right: 'LOCKED', dim: true, desc: 'A long recipe for the big six-lid range. Build the Full Kitchen from the Workbench HOME tab.' };
+    if (this.station === 'stove') return RECIPES.filter((r) => r.station === 'stove').map((r) => r.taught ? taughtRow(r) : r.skill ? skillRow(r) : r.kitchen ? kitchenRow(r) : this.recipeRow(game, r));
     const tab = this.tabName();
     if (tab === 'CRAFT') return RECIPES.filter((r) => !r.blueprint && !r.station && !r.taught && !r.homestead).map((r) => r.skill ? skillRow(r) : this.recipeRow(game, r));
-    if (tab === 'HOME') return RECIPES.filter((r) => r.homestead).map((r) => {
+    if (tab === 'HOME') return [...CABIN_UPGRADES.map((u): Row => {
+      const why = upgradeBlocked(game, u.id);
+      return { icon: 'timber', label: `BUILD: ${u.name.toUpperCase()}`, sub: why ?? `${u.gold}G + ${u.mats.map(([iid, n]) => `${n} ${ITEMS[iid].name}`).join(', ')}`.slice(0, 44),
+        right: upgradeBuilt(game, u.id) ? 'BUILT' : upgradePending(game, u.id) ? 'TOMORROW' : `${u.gold}G`, dim: !!why, desc: u.desc, act: why ? undefined : () => orderUpgrade(game, u.id) };
+    }), ...RECIPES.filter((r) => r.homestead).map((r) => {
       if (r.dex && !(game.dex[r.dex] && stars(game.dex[r.dex]) >= 3)) {
         const who = CRYPTID_BY_ID[r.dex]?.name ?? r.dex;
         return { icon: r.out, label: `??? ${ITEMS[r.out].name}`, sub: `NEEDS 3-STAR ${who.toUpperCase()}`, right: 'LOCKED', dim: true, desc: `A chainsaw carving. Get a 3-star ${who} entry in your Cryptid-Dex (Gold Photo and specimen) and you'll know it well enough to carve it.` };
       }
       return this.recipeRow(game, r);
-    });
+    })];
     if (tab === 'BLUEPRINTS') {
       return [...RECIPES.filter((r) => r.taught && !r.station).map(taughtRow), ...RECIPES.filter((r) => r.blueprint).map((r) => {
         if (game.progress.blueprints.has(r.blueprint!)) return this.recipeRow(game, r);

@@ -36,6 +36,8 @@ export interface DecoDef {
   qty?: number;
   /** Stack size in the bag (default 9). */
   stack?: number;
+  /** An artisan machine: goes in the yard or the Artisan Shed. */
+  machine?: boolean;
 }
 
 export const DECOS: readonly DecoDef[] = [
@@ -77,6 +79,22 @@ export const DECOS: readonly DecoDef[] = [
     inputs: [['timber', 1], ['plant_fiber', 2], ['cranberries', 1], ['pine_resin', 1]],
     desc: 'Hang it on the cabin wall: a little oil painting of the high Barrens at sunset.',
     look: 'The high Barrens at sunset, red spruce black against the sky. Not bad, for cranberry and pine pitch.' },
+  // ---- Artisan machines (yard or Artisan Shed) ----
+  { item: 'deco_kettle', obj: O.KETTLE, name: 'Copper Apple Butter Kettle', where: 'yard', machine: true,
+    inputs: [['scrap_copper', 4], ['iron_nail', 2], ['timber', 2]],
+    desc: 'A big copper kettle on an iron tripod. Apples and sweet sap in, apple butter out (2 days). Boils maple sap down to syrup, too.', look: '' },
+  { item: 'deco_press', obj: O.CIDER_PRESS, name: 'Timber Cider Press', where: 'yard', machine: true,
+    inputs: [['timber', 6], ['iron_nail', 3], ['field_stone', 2]],
+    desc: 'An oak screw press with a slatted tub. Apples make sweet cider, cranberries make cordial (1 day).', look: '' },
+  { item: 'deco_mill', obj: O.SORGHUM_MILL, name: 'Cast-Iron Sorghum Mill', where: 'yard', machine: true,
+    inputs: [['iron_nail', 6], ['scrap_copper', 2], ['timber', 3], ['field_stone', 4]],
+    desc: 'Iron rollers and a long sweep, and a pan to boil the juice down. Sorghum cane makes golden syrup (2 days).', look: '' },
+  { item: 'deco_canner', obj: O.CANNING_RACK, name: 'Canning Rack & Mason Jars', where: 'yard', machine: true,
+    inputs: [['timber', 3], ['crushed_quartz', 2], ['iron_nail', 2]],
+    desc: 'A water-bath canner and a rack of blue mason jars. Ramps, corn and peppers, mushrooms: put them up (2 days).', look: '' },
+  { item: 'deco_still', obj: O.STILL, name: 'Copper Mountain Still', where: 'yard', machine: true,
+    inputs: [['scrap_copper', 8], ['iron_nail', 3], ['field_stone', 4]],
+    desc: 'A copper pot, a worm and a thump keg, all for lantern fuel. Corn, apples or cranberries make High-Proof Lantern Fuel (3 days).', look: '' },
   { item: 'deco_framed_print', obj: O.WALL_PRINT, name: 'Framed Print', where: 'wall',
     inputs: [['timber', 1], ['crushed_quartz', 1], ['plant_fiber', 2]],
     desc: 'Hang it on the cabin wall: one of the Gold prints from your Photo Album, framed. Each frame you hang shows a different print.',

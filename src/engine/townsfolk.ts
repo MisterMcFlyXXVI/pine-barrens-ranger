@@ -30,7 +30,7 @@ const HOP_SECONDS = 4;
 /** Give up on a blocked path after this long and just slip past. */
 const STUCK_SECONDS = 6;
 /** Maps nobody passes through on the way somewhere else. */
-const NO_THROUGH = new Set<MapId>(['CABIN_INTERIOR', 'MUSEUM_BASEMENT', 'CHAPEL_INT']);
+const NO_THROUGH = new Set<MapId>(['CABIN_INTERIOR', 'MUSEUM_BASEMENT', 'CHAPEL_INT', 'CABIN_KITCHEN', 'CABIN_STUDY', 'CABIN_CELLAR', 'ARTISAN_SHED']);
 
 export class NpcRT {
   map: MapId | null = null;

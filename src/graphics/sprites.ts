@@ -2,6 +2,7 @@
  * Procedural sprite baker. Every pixel in the game is generated here at boot
  * from the 16-colour palette — no external image files.
  */
+import { bakeArtisan } from './artisanSprites';
 import { makeCanvas, Pen, fromArt, flipH, outline, Canv } from './canvas';
 import { P } from './palette';
 import { mulberry32 } from '../util';
@@ -1147,7 +1148,7 @@ const SEED_ART = [
 
 const SEED_COLORS: Record<string, [number, number]> = {
   clover: [P.FERN, P.MOSS], catnip: [P.VIOLET, P.MOSS], moss: [P.FOREST, P.TWILIGHT], corn: [P.LANTERN, P.AMBER],
-  shroom: [P.MOON, P.MIST], pepper: [P.RED, P.CRAN], cranberry: [P.CRAN, P.RED], moonberry: [P.MOON, P.VIOLET],
+  shroom: [P.MOON, P.MIST], pepper: [P.RED, P.CRAN], cranberry: [P.CRAN, P.RED], moonberry: [P.MOON, P.VIOLET], sorghum: [P.CRAN, P.RUST],
 };
 
 function bakeIcons(): void {
@@ -1172,6 +1173,12 @@ function bakeIcons(): void {
 /* ------------------------------------------------------------------ */
 
 const CROP_ART: Record<string, string[]> = {
+  sorghum: [
+    '.....9a....a9...', '....9aa9..9aa9..', '....a99a..a99a..', '.....aa....aa...',
+    '......4....4....', '....4.4..4.4....', '...45.4.45.4....', '..4.5.4.4..4.5..',
+    '.....44.4..44...', '....4.4.4.4.4...', '...4..4.4.4..4..', '......4.4.4.....',
+    '......4.4.4.....', '.....3434343....', '......33433.....', '................',
+  ],
   clover: [
     '................', '................', '................', '.....5.....f....',
     '....545...fef...', '..55.4.55..f....', '.5445.54455.4...', '.54445.4445.4...',
@@ -1231,6 +1238,7 @@ const CROP_COLORS: Record<string, { leaf: number; dark: number; fruit: number; t
   pepper: { leaf: P.MOSS, dark: P.FOREST, fruit: P.RED },
   cranberry: { leaf: P.MOSS, dark: P.FOREST, fruit: P.CRAN },
   moonberry: { leaf: P.FERN, dark: P.FOREST, fruit: P.MOON },
+  sorghum: { leaf: P.MOSS, dark: P.FOREST, fruit: P.CRAN, tall: true },
 };
 
 function cropStage(id: string, stage: number): Canv {
@@ -1324,5 +1332,6 @@ export function bakeAll(): void {
   bakeDecor();
   bakeMine();
   bakeHomestead();
+  bakeArtisan();
   bakeCryptids();
 }

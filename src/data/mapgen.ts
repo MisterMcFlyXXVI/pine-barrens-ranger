@@ -30,7 +30,11 @@ export type MapId =
   | 'MINE_L2'
   | 'MINE_L3'
   | 'MINE_L4'
-  | 'EXPANSION_RAIL';
+  | 'EXPANSION_RAIL'
+  | 'CABIN_KITCHEN'
+  | 'CABIN_STUDY'
+  | 'CABIN_CELLAR'
+  | 'ARTISAN_SHED';
 
 export interface Portal {
   x: number; y: number; w: number; h: number;

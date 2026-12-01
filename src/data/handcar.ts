@@ -29,7 +29,7 @@ export interface StopDef {
 export const LINK = { N: 1, E: 2, S: 4, W: 8 } as const;
 
 /** Growth that sits on the old line until its stop is repaired (then cleared off the rails). */
-export const LINE_CLEARABLE: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.BRUSH, O.ROCK, O.STUMP, O.LOG, O.BOULDER, O.TALLGRASS,
+export const LINE_CLEARABLE: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.MAPLE, O.BIRCH, O.BRUSH, O.ROCK, O.STUMP, O.LOG, O.BOULDER, O.TALLGRASS,
   O.FERN, O.FLOWERS, O.MUSHROOMS, O.RED_SPRUCE, O.SKUNK_CABBAGE, O.DEAD_TREE, O.HEMLOCK_TREE, O.REEDS, O.CRAN_BUSH, O.WILLOW, O.BRIAR,
   O.FORGET_ME_NOT, O.THISTLE, O.RHODODENDRON, O.TRILLIUM, O.MAYAPPLE, O.INDIAN_PIPE, O.PITCHER_PLANT, O.CHICORY, O.QUEEN_ANNE, O.RAMP_PATCH, O.ASTER]);
 
@@ -274,7 +274,7 @@ export const stopFlag = (id: MapId) => `stop_${id}`;
 
 const OPEN = new Set<number>([T.GRASS, T.FOREST, T.CLOVER, T.HEMLOCK, T.ROCKY, T.BOG]);
 /** Plain vegetation/rocks that may be cleared to make room. */
-const CLEARABLE = new Set<number>([O.NONE, O.PINE, O.OAK, O.BRUSH, O.ROCK, O.STUMP, O.LOG, O.TALLGRASS, O.FERN, O.FLOWERS, O.MUSHROOMS,
+const CLEARABLE = new Set<number>([O.NONE, O.PINE, O.OAK, O.MAPLE, O.BIRCH, O.BRUSH, O.ROCK, O.STUMP, O.LOG, O.TALLGRASS, O.FERN, O.FLOWERS, O.MUSHROOMS,
   O.RED_SPRUCE, O.SKUNK_CABBAGE, O.DEAD_TREE, O.HEMLOCK_TREE, O.REEDS, O.CRAN_BUSH,
   O.FORGET_ME_NOT, O.THISTLE, O.RHODODENDRON, O.TRILLIUM, O.MAYAPPLE, O.INDIAN_PIPE, O.PITCHER_PLANT, O.CHICORY, O.QUEEN_ANNE, O.RAMP_PATCH, O.ASTER]);
 

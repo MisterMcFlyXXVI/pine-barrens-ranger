@@ -58,7 +58,7 @@ export function handcarUnlocked(game: Game): boolean {
 
 const rgb = (i: number): [number, number, number] => { const h = hex(i); return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; };
 
-const TREES = new Set<number>([O.PINE, O.OAK, O.HEMLOCK_TREE, O.RED_SPRUCE, O.WILLOW, O.APPLE_TREE, O.DEAD_TREE]);
+const TREES = new Set<number>([O.PINE, O.OAK, O.MAPLE, O.BIRCH, O.HEMLOCK_TREE, O.RED_SPRUCE, O.WILLOW, O.APPLE_TREE, O.DEAD_TREE]);
 const TRAILS = new Set<number>([T.PATH, T.BOARDWALK, T.BRIDGE]);
 const PX = 2; // baked pixels per tile
 

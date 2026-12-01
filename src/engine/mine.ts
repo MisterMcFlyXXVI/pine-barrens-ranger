@@ -384,7 +384,7 @@ export function mineTick(game: Game, dt: number): void {
   // Carbide.
   if (s.kit && s.fuel > 0) {
     const before = s.fuel;
-    s.fuel = Math.max(0, s.fuel - (s.shut ? FUEL_SHUT : FUEL_OPEN) * tn.fuel * dt);
+    s.fuel = Math.max(0, s.fuel - (s.shut ? FUEL_SHUT : FUEL_OPEN) * tn.fuel * dt * (game.progress.days.fuel_slow === game.clock.day ? 0.5 : 1));
     if (before > 20 && s.fuel <= 20) game.toast('Your headlamp is sputtering. Refill it: Carbide Pellets + Drip-Seep Water (R).');
     if (before > 0 && s.fuel === 0) { sfx.cancel(); game.toast('The carbide is spent. Your headlamp gutters out.'); }
     rt.hissT -= dt;
@@ -589,6 +589,14 @@ export function refill(game: Game): void {
   const s = game.progress.mine;
   if (!s.kit) return;
   if (s.fuel >= 95) { game.toast('Your headlamp is full.'); return; }
+  // High-Proof Lantern Fuel: one splash, a full lamp, and it burns half as fast for the rest of the day.
+  if (game.inv.count('lantern_fuel') > 0) {
+    game.inv.remove('lantern_fuel', 1);
+    s.fuel = 100; game.progress.days.fuel_slow = game.clock.day;
+    sfx.refill();
+    game.toast('One splash of high-proof in the reservoir. The flame goes tall and blue, and steady as a church candle. (Burns half as fast today.)');
+    return;
+  }
   if (game.inv.count('carbide_pellets') < 1 || game.inv.count('seep_water') < 1) { sfx.error(); game.toast('Refilling needs 1 Carbide Pellets and 1 Drip-Seep Water.'); return; }
   game.inv.remove('carbide_pellets', 1); game.inv.remove('seep_water', 1);
   s.fuel = 100;

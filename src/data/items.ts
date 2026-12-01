@@ -1,6 +1,7 @@
 /** Items, lure crops and economy data. */
 import { CRYPTIDS } from './cryptids';
 import { DECO_ITEMS } from './homestead';
+import { ARTISAN_ITEMS, SORGHUM_CROP } from './artisan';
 
 export type ItemKind = 'tool' | 'seed' | 'crop' | 'forage' | 'material' | 'bait' | 'gear' | 'placeable' | 'specimen' | 'food' | 'keepsake';
 export type Buff = 'stealth' | 'calm' | 'haul' | 'lucky';
@@ -46,6 +47,7 @@ export const CROPS: readonly CropDef[] = [
   { id: 'shroom', name: 'Glow-Shroom', seed: 'seed_shroom', produce: 'glow_shroom', days: 4, seedPrice: 45, sellPrice: 80, yield: [1, 2], lore: 'Glows faintly. The Dover Demon stares at it.' },
   { id: 'pepper', name: 'Ghost Pepper', seed: 'seed_pepper', produce: 'ghost_pepper', days: 5, seedPrice: 55, sellPrice: 98, yield: [1, 2], lore: 'Mothman is drawn to the heat.' },
   { id: 'cranberry', name: 'Cranberry Bush', seed: 'seed_cranberry', produce: 'cranberries', days: 5, seedPrice: 40, sellPrice: 26, regrow: 3, yield: [2, 4], lore: 'Regrows every 3 days.' },
+  SORGHUM_CROP,
   { id: 'moonberry', name: 'Moonberry', seed: 'seed_moonberry', produce: 'moonberry', days: 6, seedPrice: 80, sellPrice: 150, yield: [1, 1], lore: 'Ripens silver. Beloved by Nightcrawlers.' },
 ];
 
@@ -217,7 +219,7 @@ for (const c of CROPS) {
   });
 }
 
-base.push(...DECO_ITEMS);
+base.push(...DECO_ITEMS, ...ARTISAN_ITEMS);
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(base.map((i) => [i.id, i]));
 

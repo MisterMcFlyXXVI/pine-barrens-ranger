@@ -2,6 +2,7 @@
  * Game orchestrator: owns world state, runs the update loop, resolves tool
  * use / interaction, and drives the sleep → grow → ship → save day cycle.
  */
+import { tapTree, tapInteract, rackInteract, darkroomInteract, keepsakeShelf, upgradesOvernight, applyUpgrades } from './artisan';
 import { ProfessionChoice } from '../ui/skillsMenu';
 import { gainXp, skillLevel, prof, rollQuality, sellPrice, QMULT, QNAME, skillsTick, dowsingTick, pendingChoice } from './skills';
 import { voice } from '../data/voice';
@@ -126,6 +127,8 @@ export class Game {
   storage = Game.newStorage();
   /** The Root Cellar out in the yard (18 slots). */
   cellar = Game.newCellar();
+  /** The Full Kitchen's pantry (18 slots). */
+  pantry = Game.newCellar();
   /** Materials list: recipes the player wants to craft. */
   needs: Need[] = [];
   /** Deer roaming the current map (hunting). */
@@ -234,6 +237,7 @@ export class Game {
     for (const [id, n] of STARTING_ITEMS) this.inv.add(id, n);
     this.storage = Game.newStorage();
     this.cellar = Game.newCellar();
+    this.pantry = Game.newCellar();
     this.needs = [];
     needsWatch.clear();
     this.gold = START_GOLD;
@@ -265,6 +269,7 @@ export class Game {
       this.inv.resize(this.bagCapacity());
       for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !this.inv.count(it.id)) this.inv.add(it.id, 1);
     }
+    applyUpgrades(this);
     seedManual(this);
     // Start on the cabin porch (Act I), after the Firewatch-style intro.
     this.enterMap('CABIN_YARD', 29, 19, 'down');
@@ -294,6 +299,8 @@ export class Game {
     this.cellar = Game.newCellar();
     (d.storage ?? []).forEach((s, i) => { if (i < this.storage.slots.length && s && ITEMS[s.id]) this.storage.slots[i] = qs(s); });
     (d.cellar ?? []).forEach((s, i) => { if (i < this.cellar.slots.length && s && ITEMS[s.id]) this.cellar.slots[i] = qs(s); });
+    this.pantry = Game.newCellar();
+    (d.pantry ?? []).forEach((s, i) => { if (i < this.pantry.slots.length && s && ITEMS[s.id]) this.pantry.slots[i] = qs(s); });
     this.needs = (d.needs ?? []).filter((n) => n && typeof n.recipe === 'string' && n.qty > 0).map((n) => ({ recipe: n.recipe, qty: n.qty }));
     needsWatch.clear();
     this.gold = d.gold;
@@ -356,6 +363,7 @@ export class Game {
     // The Grant used to repair the station: keep it repaired for those saves (now a Ledger project).
     if (this.progress.has('grant')) this.progress.flags.add('proj_station');
     applyRestoration(this);
+    applyUpgrades(this);
     backfillAlbum(this);
     // Saves already past Act I skip the orientation errands.
     if (this.progress.act >= 2) this.progress.flags.add('ori_done');
@@ -401,6 +409,7 @@ export class Game {
       inv: this.inv.slots.map((s) => (s ? { ...s } : null)),
       storage: this.storage.slots.map((s) => (s ? { ...s } : null)),
       cellar: this.cellar.slots.map((s) => (s ? { ...s } : null)),
+      pantry: this.pantry.slots.map((s) => (s ? { ...s } : null)),
       needs: this.needs.map((n) => ({ ...n })),
       sel: this.sel,
       look: { ...this.look },
@@ -598,7 +607,9 @@ export class Game {
       const n = !r.station && prof(this, 'tinker') && Math.random() < 0.25 ? (saved++, n0 - 1) : n0;
       const fromBag = Math.min(n, this.inv.count(id));
       if (fromBag) this.inv.remove(id, fromBag);
-      if (n - fromBag) this.storage.remove(id, n - fromBag);
+      const fromCrate = Math.min(n - fromBag, this.storage.count(id));
+      if (fromCrate) this.storage.remove(id, fromCrate);
+      if (n - fromBag - fromCrate) this.pantry.remove(id, n - fromBag - fromCrate);
     }
     if (saved) this.toast(`Tinker & Trapper: you saved ${saved} material${saved > 1 ? 's' : ''}.`);
     gainXp(this, r.station === 'stove' ? 'homestead' : 'fieldcraft', r.station === 'stove' ? 3 : 5);
@@ -1397,6 +1408,7 @@ export class Game {
     if (repeat) return;
     if (def.kind === 'seed') { this.plant(tx, ty); return; }
     if (st.id === 'snare') { this.placeSnare(tx, ty); return; }
+    if (st.id === 'tree_tap') { tapTree(this, tx, ty); return; }
     if (def.kind === 'placeable') { this.placeMount(st.id, tx, ty); return; }
     if (def.edible) { this.eat(); return; }
     if (st.id === 'static_radio' && this.tryFinale()) return;
@@ -1834,6 +1846,7 @@ export class Game {
     if (npc) { talkTo(this, npc); return true; }
     if (travelerAt(this, tx, ty)) { travelerTalk(this); return true; }
     if (mineInteract(this, tx, ty)) return true;
+    if (tapInteract(this, tx, ty)) return true;
     if (decoInteract(this, tx, ty)) return true;
     if (visitorAt(this, tx, ty)) return true;
     if (this.progress.pet && this.companion.at(this, tx, ty)) { petPet(this); return true; }
@@ -1924,6 +1937,11 @@ export class Game {
       case 'plaque': chapelPlaque(this); return true;
       case 'memorial': memorialStone(this); return true;
       case 'lectern': lecternLook(this); return true;
+      case 'machine': return true;
+      case 'rack': rackInteract(this, tx, ty); return true;
+      case 'darkroom': darkroomInteract(this); return true;
+      case 'pantry': sfx.open(); this.openOverlay(new StorageMenu('pantry')); return true;
+      case 'keepsakes': keepsakeShelf(this); return true;
       case 'barnstar':
         sfx.blip();
         this.openOverlay(new Dialog(['Your painted barn star: eight points, red and gold, in a ring of tulips. The Snallygaster gives a yard with a star a wide berth, Omi says. (Snallygaster encounters start calmer while it stands.)'], [
@@ -1999,7 +2017,7 @@ export class Game {
         return true;
       case 'stove':
         this.particles.sparks(cx, cy - 6); sfx.crackle();
-        if (m.id === 'CABIN_INTERIOR') { sfx.open(); this.openOverlay(new CraftMenu('stove')); return true; }
+        if (m.id === 'CABIN_INTERIOR' || m.id === 'CABIN_KITCHEN') { sfx.open(); this.openOverlay(new CraftMenu('stove', m.id === 'CABIN_KITCHEN')); return true; }
         sfx.blip();
         this.openOverlay(new Dialog(['A cast-iron stove, still warm. A kettle hums quietly.']));
         return true;
@@ -2309,7 +2327,7 @@ export class Game {
       forage: 'PICK UP', harvest: 'HARVEST', bed: 'SLEEP', desk: 'SAVE', dresser: 'WARDROBE', workbench: 'WORKBENCH', trap: 'DISMANTLE', gazebo: 'SIT', ledger: 'LEDGER',
       ship: 'SHIP', barrel: 'REFILL', sign: 'READ', rocker: 'SIT', radio: 'RADIO', cat: 'PET', dog: 'PET', gumball: 'GUMBALL 1G', mailbox: 'MAIL', fireplace: 'LOOK',
       bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
-      board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
+      board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';
@@ -2357,6 +2375,7 @@ export class Game {
     }
     if (def.tool === 'machete') return props.tool === 'machete' ? 'CUT' : '';
     if (def.kind === 'seed' && pi >= 0 && m.plots[pi].tilled && !m.plots[pi].crop && o === O.NONE) return 'PLANT';
+    if (st.id === 'tree_tap' && (o === O.MAPLE || o === O.BIRCH || o === O.PINE)) return 'TAP TREE';
     if (def.kind === 'placeable' && this.cur.def.wild && o === O.NONE && !this.cur.blocked(tx, ty)) return 'PLACE';
     if (def.kind === 'placeable' && canPlaceDeco(this, st.id, tx, ty)) return this.cur.ground(tx, ty) === T.WALL_BASE ? 'HANG' : 'PLACE';
     if (def.edible && kind === null && o === O.NONE) return 'EAT';
@@ -2456,6 +2475,7 @@ export class Game {
     this.lowStaminaWarned = false;
     this.stats.daysPlayed++;
     lines.push(...returnsOvernight(this));
+    lines.push(...upgradesOvernight(this));
     lines.push(...porchOvernight(this));
     lines.push(...odditiesOvernight(this, stormy));
     const kids = rescueOvernight(this);

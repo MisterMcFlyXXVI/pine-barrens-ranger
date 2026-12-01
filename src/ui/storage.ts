@@ -28,8 +28,8 @@ export class StorageMenu implements Overlay {
   private mores: Array<More | null> = [];
 
   /** cellar: the yard's Root Cellar instead of the cabin's Storage Crate. */
-  constructor(private readonly cellar = false) {}
-  private box(game: Game): Inventory { return this.cellar ? game.cellar : game.storage; }
+  constructor(private readonly cellar: boolean | 'pantry' = false) {}
+  private box(game: Game): Inventory { return this.cellar === 'pantry' ? game.pantry : this.cellar ? game.cellar : game.storage; }
 
   private layout(game: Game): Rect & { grids: Grid[]; cells: Rect[][] } {
     const w = COLS * (S + GAP) - GAP + 10;
@@ -48,7 +48,7 @@ export class StorageMenu implements Overlay {
     let gy = y + 12;
     invs.forEach((inv, k) => {
       const top = gy + 9;
-      grids.push({ inv, label: k === 0 ? (this.cellar ? 'ROOT CELLAR' : 'STORAGE CRATE') : 'YOUR BAG', rows: rows[k], scroll: this.scrolls[k], top });
+      grids.push({ inv, label: k === 0 ? (this.cellar === 'pantry' ? 'PANTRY' : this.cellar ? 'ROOT CELLAR' : 'STORAGE CRATE') : 'YOUR BAG', rows: rows[k], scroll: this.scrolls[k], top });
       const cs: Rect[] = [];
       for (let i = 0; i < rows[k] * COLS; i++) {
         cs.push({ x: x + 5 + (i % COLS) * (S + GAP), y: top + Math.floor(i / COLS) * (S + GAP), w: S, h: S });
@@ -154,7 +154,7 @@ export class StorageMenu implements Overlay {
     if (st) {
       const def = ITEMS[st.id];
       drawText(g, `${def.name}${st.n > 1 ? ` x${st.n}` : ''}`, L.x + 5, iy + 1, P.LANTERN);
-      drawTextRight(g, `BAG ${game.inv.count(st.id)}  ${this.cellar ? 'CELLAR' : 'CRATE'} ${this.box(game).count(st.id)}`, L.x + L.w - 5, iy + 1, P.AMBER);
+      drawTextRight(g, `BAG ${game.inv.count(st.id)}  ${this.cellar === 'pantry' ? 'PANTRY' : this.cellar ? 'CELLAR' : 'CRATE'} ${this.box(game).count(st.id)}`, L.x + L.w - 5, iy + 1, P.AMBER);
       this.mores = [drawClipped(g, def.desc, L.x + 5, iy + 9, L.w - 10, 2, 7, P.MIST, def.name, [P.FOREST, P.LANTERN])];
     } else {
       this.mores = [];

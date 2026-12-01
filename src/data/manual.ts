@@ -40,6 +40,17 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'artisan', title: 'MACHINES, TAPS & THE CABIN',
+    announce: true,
+    body: [
+      'The Workbench HOME tab now builds five machines: the copper APPLE BUTTER KETTLE, the TIMBER CIDER PRESS, the CAST-IRON SORGHUM MILL, the CANNING RACK and the COPPER MOUNTAIN STILL (strictly for lantern fuel). Set them in the yard or the Artisan Shed, press A with the ingredients on you (or in the crate or pantry), and come back in 1 to 3 days. Steam means working; a glint means ready.',
+      'TREE TAPS (Workbench CRAFT tab, or the Outfitter): face a sugar maple, a sweet birch or a pitch pine with a tap selected and press A. Maple gives sap (every day in late winter and spring), birch gives birch water, pine gives resin. Maples and birches grow around the cabin, on the Pine Trail and in the Old Growth.',
+      'The HOME tab also builds rooms. Gideon works overnight. ARTISAN SHED: the old padlocked shed, opened for machines. FULL KITCHEN: a six-lid range for the long four-ingredient recipes, and a pantry. SIDE STUDY: wall space for prints, a keepsake shelf, and a darkroom bench. ROOT CELLAR (after the kitchen): aging racks that take apple butter, cider, syrup and lantern fuel from plain to Silver to Gold, a week at a time.',
+      'THE HOME DARKROOM: once Clara has shown you how (3 hearts with her), the study bench develops your exposed rolls overnight, one packet of Developer & Fixer a roll (Gideon stocks them). Reading the negatives is still Clara\'s gift; at Folklore 6 you can read them yourself.',
+      'High-Proof Lantern Fuel is worth a lot at the Shipping Bin. Down in the Deep Seam, one splash refills your headlamp and makes it burn half as fast for the day.',
+    ],
+  },
+  {
     id: 'skills', title: 'RANGER SKILLS & QUALITY',
     announce: true,
     body: [

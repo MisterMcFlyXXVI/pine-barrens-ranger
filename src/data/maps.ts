@@ -21,7 +21,7 @@ export type { MapDef, MapId, Portal, Structure, PlotDef, ZoneRect, ForageGroup }
 /** Regions that are fully built in this version. Others are portal stubs. */
 export const BUILT_MAPS: ReadonlySet<MapId> = new Set<MapId>([
   'CABIN_YARD', 'CABIN_INTERIOR', 'PINE_TRAIL_AND_ORCHARD', 'CRANBERRY_BOG_AND_SPRINGS', 'OLD_GROWTH_AND_SAWMILL', 'RADIO_RIDGE_AND_CROSSROADS',
-  'PINE_HOLLOW_TOWN', 'DINER_INT', 'STORE_INT', 'MUSEUM_INT', 'MUSEUM_BASEMENT', 'CHAPEL_INT',
+  'PINE_HOLLOW_TOWN', 'DINER_INT', 'STORE_INT', 'MUSEUM_INT', 'MUSEUM_BASEMENT', 'CHAPEL_INT', 'CABIN_KITCHEN', 'CABIN_STUDY', 'CABIN_CELLAR', 'ARTISAN_SHED',
   'HOUSE_VANCE', 'HOUSE_FINCH', 'HOUSE_MILLER', 'HOUSE_CALLOWAY', 'HOUSE_RUTH', 'STORE_LOFT', 'DINER_ROOM', 'HOUSE_MEISSGEIER',
   'LAMP_HOUSE', 'MINE_L1', 'MINE_L2', 'MINE_L3', 'MINE_L4',
 ]);
@@ -29,6 +29,10 @@ export const BUILT_MAPS: ReadonlySet<MapId> = new Set<MapId>([
 export const MAP_NAMES: Record<MapId, string> = {
   CABIN_YARD: 'Cabin Yard',
   CABIN_INTERIOR: 'Ranger Cabin',
+  CABIN_KITCHEN: 'Cabin Kitchen',
+  CABIN_STUDY: 'Side Study',
+  CABIN_CELLAR: 'Root Cellar',
+  ARTISAN_SHED: 'Artisan Shed',
   PINE_TRAIL_AND_ORCHARD: 'Pine Trail & Orchard',
   PINE_HOLLOW_TOWN: 'Pine Hollow Town',
   CRANBERRY_BOG_AND_SPRINGS: 'Cranberry Glades',
@@ -280,6 +284,70 @@ function buildCabinInterior(): MapDef {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* The cabin's new rooms and the Artisan Shed (built through the HOME tab)  */
+/* ------------------------------------------------------------------ */
+
+/** A small room: back wall, side walls, floor, and one door (side wall or bottom). */
+function room(W: number, H: number, floor: number, door: { x: number; y: number }): Builder {
+  const b = new Builder(W, H, T.VOID);
+  for (let x = 0; x < W; x++) { b.setG(x, 0, T.WALL_TOP); b.setG(x, 1, T.WALL_FACE); b.setG(x, 2, T.WALL_BASE); }
+  for (let y = 0; y < H; y++) { b.setG(0, y, T.WALL_SIDE); b.setG(W - 1, y, T.WALL_SIDE); }
+  for (let x = 0; x < W; x++) b.setG(x, H - 1, T.WALL_SIDE);
+  b.rectG(1, 3, W - 2, H - 4, floor);
+  b.setG(door.x, door.y, T.DOOR);
+  return b;
+}
+
+function buildCabinRoom(id: 'CABIN_KITCHEN' | 'CABIN_STUDY' | 'CABIN_CELLAR' | 'ARTISAN_SHED'): MapDef {
+  let b: Builder, portals: MapDef['portals'];
+  if (id === 'CABIN_KITCHEN') {
+    // West of the main room: the door is in this room's east wall.
+    b = room(9, 8, T.FLOOR, { x: 8, y: 5 });
+    b.place(2, 3, O.BIG_STOVE, 2, 1);
+    b.setO(5, 3, O.PANTRY); b.setO(6, 3, O.PANTRY);
+    b.setO(4, 1, O.WINDOW);
+    b.setO(3, 5, O.TABLE); b.setO(2, 5, O.CHAIR); b.setO(4, 5, O.CHAIR);
+    b.rectG(2, 4, 4, 3, T.RUG);
+    portals = [{ x: 8, y: 5, w: 1, h: 1, to: 'CABIN_INTERIOR', tx: 1, ty: 5, dir: 'right', closedMsg: '' }];
+  } else if (id === 'CABIN_STUDY') {
+    // East of the main room: the door is in this room's west wall.
+    b = room(9, 8, T.FLOOR, { x: 0, y: 4 });
+    b.setO(6, 3, O.DARKROOM);
+    b.setO(3, 3, O.KEEPSAKE_SHELF);
+    b.setO(7, 6, O.PLANT);
+    b.rectG(2, 5, 4, 2, T.RUG);
+    portals = [{ x: 0, y: 4, w: 1, h: 1, to: 'CABIN_INTERIOR', tx: 11, ty: 4, dir: 'left', closedMsg: '' }];
+  } else if (id === 'CABIN_CELLAR') {
+    b = room(10, 7, T.FLOOR, { x: 8, y: 3 });
+    b.setG(8, 3, T.STAIRS);
+    for (const x of [1, 2, 3, 4, 5, 6]) b.setO(x, 3, O.AGING_RACK);
+    portals = [{ x: 8, y: 3, w: 1, h: 1, to: 'CABIN_INTERIOR', tx: 3, ty: 9, dir: 'right', closedMsg: '' }];
+  } else {
+    b = room(10, 8, T.FLOOR, { x: 5, y: 7 });
+    b.setG(5, 6, T.DOORMAT);
+    b.setO(2, 1, O.WINDOW); b.setO(7, 1, O.WINDOW);
+    b.setO(1, 3, O.WOODPILE);
+    portals = [{ x: 5, y: 7, w: 1, h: 1, to: 'CABIN_YARD', tx: 38, ty: 18, dir: 'down', closedMsg: '' }];
+  }
+  return {
+    id, name: MAP_NAMES[id], w: b.w, h: b.h, indoor: true, wild: false,
+    ground: b.ground, objects: b.objects, anchors: b.anchors, structAt: b.structAt, structures: [],
+    portals, plots: [], signs: b.signs, forage: [], zones: [], battleColors: [P.AMBER, P.RUST],
+  };
+}
+
+/** Some of the oaks around the cabin, the trail and the old growth are sugar maples and sweet birches (tappable). */
+function plantMaples(m: MapDef): void {
+  if (m.id !== 'CABIN_YARD' && m.id !== 'PINE_TRAIL_AND_ORCHARD' && m.id !== 'OLD_GROWTH_AND_SAWMILL') return;
+  for (let i = 0; i < m.objects.length; i++) {
+    if (m.objects[i] !== O.OAK) continue;
+    const r = hash2(i % m.w, Math.floor(i / m.w), 97);
+    if (r < 0.4) m.objects[i] = O.MAPLE;
+    else if (r < 0.6) m.objects[i] = O.BIRCH;
+  }
+}
+
 const cache = new Map<MapId, MapDef>();
 
 /** The town tile in front of the No. 3 Lamp House (its spot depends on the town layout). */
@@ -317,9 +385,11 @@ export function getMapDef(id: MapId): MapDef {
     else if (id === 'MINE_L2') m = buildMineL2();
     else if (id === 'MINE_L3') m = buildMineL3();
     else if (id === 'MINE_L4') m = buildMineL4();
+    else if (id === 'CABIN_KITCHEN' || id === 'CABIN_STUDY' || id === 'CABIN_CELLAR' || id === 'ARTISAN_SHED') m = buildCabinRoom(id);
     else throw new Error(`Region ${id} is not built yet`);
     decorate(m);
     placeStop(m);
+    plantMaples(m);
     cache.set(id, m);
   }
   return m;

@@ -311,6 +311,19 @@ export const O = {
   MEMORIAL_STONE: 186,
   WALL_PRINT: 187,
   SPILLED_PACK: 188,
+  // ---- Artisan machines, the cabin's new rooms, tapping ----
+  KETTLE: 189,
+  CIDER_PRESS: 190,
+  SORGHUM_MILL: 191,
+  CANNING_RACK: 192,
+  STILL: 193,
+  AGING_RACK: 194,
+  DARKROOM: 195,
+  PANTRY: 196,
+  BIG_STOVE: 197,
+  KEEPSAKE_SHELF: 198,
+  MAPLE: 199,
+  BIRCH: 200,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -330,7 +343,7 @@ export type Interact =
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
   | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot'
-  | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern';
+  | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern';
 
 export interface Drop {
   item: string;
@@ -536,6 +549,18 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.COAL_BIN]: { name: 'Coal Bin', solid: true },
   [O.GRAVESTONE]: { name: 'Headstone', solid: true, interact: 'sign' },
   [O.WILD_FRAME]: { name: 'Something Passed Here', solid: false, interact: 'shoot' },
+  [O.KETTLE]: { name: 'Apple Butter Kettle', solid: true, interact: 'machine' },
+  [O.CIDER_PRESS]: { name: 'Cider Press', solid: true, interact: 'machine' },
+  [O.SORGHUM_MILL]: { name: 'Sorghum Mill', solid: true, interact: 'machine' },
+  [O.CANNING_RACK]: { name: 'Canning Rack', solid: true, interact: 'machine' },
+  [O.STILL]: { name: 'Mountain Still', solid: true, interact: 'machine' },
+  [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
+  [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },
+  [O.PANTRY]: { name: 'Pantry', solid: true, interact: 'pantry' },
+  [O.BIG_STOVE]: { name: 'Six-Lid Range', solid: true, interact: 'stove' },
+  [O.KEEPSAKE_SHELF]: { name: 'Keepsake Shelf', solid: true, interact: 'keepsakes' },
+  [O.MAPLE]: { name: 'Sugar Maple', solid: true },
+  [O.BIRCH]: { name: 'Sweet Birch', solid: true },
   [O.SPILLED_PACK]: { name: 'Your Spilled Pack', solid: false, interact: 'spill' },
   [O.PEW]: { name: 'Pew', solid: false, interact: 'pew' },
   [O.LECTERN]: { name: 'Lectern', solid: true, interact: 'lectern' },

@@ -21,7 +21,7 @@ export const RECIPE_BY_ID: Record<string, Recipe> = Object.fromEntries(RECIPES.m
 
 /** Total of an item the workbench can use: bag + Storage Crate. */
 export function haveCount(game: Game, id: string): number {
-  return game.inv.count(id) + game.storage.count(id);
+  return game.inv.count(id) + game.storage.count(id) + game.pantry.count(id);
 }
 
 export function needStatus(game: Game, need: Need): NeedStatus | null {
