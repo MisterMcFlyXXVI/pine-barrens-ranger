@@ -1,4 +1,5 @@
 /** The Sunday service in the old churchyard: a sermon, a hymn, and a steadier nerve. */
+import { skillLevel, gainXp } from './skills';
 import type { Game } from './game';
 import { Dialog, Choice } from '../ui/menus';
 import { sfx } from '../audio/sfx';
@@ -28,7 +29,8 @@ function closeService(game: Game, hymn: Hymn | null, venue: Venue, sermonTitle: 
   delete p.days.shaken;
   p.buffs.calm = day;
   game.spendMinutes(35);
-  game.stamina = Math.min(game.maxStamina, game.stamina + 25);
+  game.stamina = Math.min(game.maxStamina, game.stamina + 25 + (skillLevel(game, 'folklore') >= 4 ? 10 : 0));
+  gainXp(game, 'folklore', 15);
   const first = !p.flags.has('church_first');
   if (first) {
     p.flags.add('church_first');

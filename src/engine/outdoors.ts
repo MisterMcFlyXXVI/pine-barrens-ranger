@@ -1,6 +1,7 @@
 /**
  * Fishing, trapping & hunting rules (the mini-game overlays live in src/ui/outdoors.ts).
  */
+import { FISH_IDS } from './skills';
 import type { MapRuntime } from './world';
 import type { MapId } from '../data/maps';
 import { O, T } from '../data/tiles';
@@ -63,6 +64,9 @@ export function waterAt(m: MapRuntime, x: number, y: number): Water | null {
   if (m.id === 'CRANBERRY_BOG_AND_SPRINGS') return g === T.WATER ? 'lake' : 'creek';
   return 'creek';
 }
+
+/** Every fish id (for profession bonuses). */
+for (const list of Object.values(FISH)) for (const f of list) FISH_IDS.add(f.id);
 
 export function pickFish(water: Water, night: boolean): FishDef {
   const pool = FISH[water].filter((f) => !f.night || night);

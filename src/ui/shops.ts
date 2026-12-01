@@ -3,6 +3,8 @@
  * shops, Outfitter upgrades, Workbench crafting, merchants, donations,
  * the Bulletin Board and cabin display pedestals.
  */
+import { skillLevel } from '../engine/skills';
+import { SKILL_NAME, type SkillId } from '../data/skills';
 import { boardNote } from '../engine/gazette';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
@@ -273,9 +275,11 @@ export class CraftMenu extends ListMenu {
     if (this.tabName() === 'LIST') return this.listRows(game);
     const taughtRow = (r: Recipe): Row => game.progress.flags.has(r.taught!.flag) ? this.recipeRow(game, r)
       : { icon: r.out, label: `??? ${ITEMS[r.out].name}`, sub: `TAUGHT BY ${r.taught!.by}`, right: 'LOCKED', dim: true, desc: `A folk recipe. Get to know ${r.taught!.by.split(' ').map((w) => w[0] + w.slice(1).toLowerCase()).join(' ')} and you might be shown how.` };
-    if (this.station === 'stove') return RECIPES.filter((r) => r.station === 'stove').map((r) => r.taught ? taughtRow(r) : this.recipeRow(game, r));
+    const skillRow = (r: Recipe): Row => skillLevel(game, r.skill![0] as SkillId) >= r.skill![1] ? this.recipeRow(game, r)
+      : { icon: r.out, label: `??? ${ITEMS[r.out].name}`, sub: `${SKILL_NAME[r.skill![0] as SkillId]} LEVEL ${r.skill![1]}`, right: 'LOCKED', dim: true, desc: 'A recipe that comes with experience. Keep at it.' };
+    if (this.station === 'stove') return RECIPES.filter((r) => r.station === 'stove').map((r) => r.taught ? taughtRow(r) : r.skill ? skillRow(r) : this.recipeRow(game, r));
     const tab = this.tabName();
-    if (tab === 'CRAFT') return RECIPES.filter((r) => !r.blueprint && !r.station && !r.taught && !r.homestead).map((r) => this.recipeRow(game, r));
+    if (tab === 'CRAFT') return RECIPES.filter((r) => !r.blueprint && !r.station && !r.taught && !r.homestead).map((r) => r.skill ? skillRow(r) : this.recipeRow(game, r));
     if (tab === 'HOME') return RECIPES.filter((r) => r.homestead).map((r) => {
       if (r.dex && !(game.dex[r.dex] && stars(game.dex[r.dex]) >= 3)) {
         const who = CRYPTID_BY_ID[r.dex]?.name ?? r.dex;

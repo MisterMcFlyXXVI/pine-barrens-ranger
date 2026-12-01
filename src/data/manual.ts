@@ -40,6 +40,16 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'skills', title: 'RANGER SKILLS & QUALITY',
+    announce: true,
+    body: [
+      'Five skills grow with what you do: TRACKING (clues, wild frames, logging cryptids), FIELD CRAFT (foraging, clearing, snares, the Workbench), FISHING, HOMESTEADING (tilling, watering, harvests, hens, skeps, the smokehouse, the stove) and FOLKLORE (donations, Field Manual and Almanac pages, the Sunday service, heart scenes).',
+      'Each has ten levels. Levels 2, 3, 4, 6, 7, 8 and 9 give a perk or a recipe. At levels 5 and 10 you choose a profession: one of two paths, for good. The choice comes up at bedtime, or from the SKILLS page of your Journal.',
+      'Crops, fish, forage, eggs and honey now come in three grades: plain, SILVER (one star) and GOLD (two stars). Higher skill means better odds. Silver sells and feeds for 35% more, Gold for 75% more, and a Silver or Gold gift means more to a friend.',
+      'Stacks keep their grades apart. When a recipe or a request uses something up, it takes the plainest first, so your Gold stays put.',
+    ],
+  },
+  {
     id: 'danger', title: 'DANGER IN THE WOODS',
     show: (game) => game.progress.flags.has('tut_danger') || game.progress.days.stalked !== undefined || game.progress.spill !== null,
     announce: true,

@@ -20,6 +20,8 @@ export interface Recipe {
   homestead?: boolean;
   /** Locked until this cryptid has a 3-star Dex entry. */
   dex?: string;
+  /** Unlocked by a skill level (Ranger Skills). */
+  skill?: [string, number];
 }
 
 /** Standard Porch Workbench recipes (CLAUDE.md §6) + a couple of quality-of-life extras. */
@@ -27,6 +29,9 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'r_venison', out: 'smoked_venison', qty: 1, inputs: [['foraged_meat', 1], ['pine_resin', 1], ['mineral_salt', 1]] },
   { id: 'r_snare', out: 'snare', qty: 2, inputs: [['plant_fiber', 3], ['iron_nail', 1]] },
   { id: 'r_arrows', out: 'arrow', qty: 5, inputs: [['plant_fiber', 2], ['iron_nail', 1], ['charred_wood', 1]] },
+  // ---- Unlocked by Ranger Skills ----
+  { id: 'r_quick_arrows', out: 'arrow', qty: 5, inputs: [['plant_fiber', 3], ['charred_wood', 1]], skill: ['fieldcraft', 3] },
+  { id: 'r_trail_snares', out: 'snare', qty: 4, inputs: [['plant_fiber', 3], ['iron_nail', 1]], skill: ['fieldcraft', 7] },
   // ---- Cabin stove ----
   { id: 'c_stew', out: 'venison_stew', qty: 1, station: 'stove', inputs: [['raw_venison', 1], ['wild_onion', 1], ['sweet_corn', 1]] },
   { id: 'c_trout', out: 'fried_trout', qty: 1, station: 'stove', inputs: [['brook_trout', 1], ['sweet_corn', 1]] },
@@ -35,6 +40,8 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'c_catfish', out: 'catfish_hushpuppies', qty: 1, station: 'stove', inputs: [['channel_catfish', 1], ['sweet_corn', 1], ['foraged_egg', 1]] },
   { id: 'c_grouse', out: 'grouse_apples', qty: 1, station: 'stove', inputs: [['grouse', 1], ['wild_apple', 2]] },
   { id: 'c_pawpaw', out: 'pawpaw_bread', qty: 1, station: 'stove', inputs: [['pawpaw', 2], ['foraged_egg', 1]] },
+  { id: 'c_fishfry_chub', out: 'fried_trout', qty: 1, station: 'stove', inputs: [['creek_chub', 2], ['sweet_corn', 1]], skill: ['fishing', 8] },
+  { id: 'c_fishfry_bass', out: 'fried_trout', qty: 1, station: 'stove', inputs: [['smallmouth_bass', 1], ['sweet_corn', 1]], skill: ['fishing', 8] },
   { id: 'c_smoke_venison', out: 'smoked_venison', qty: 2, station: 'stove', inputs: [['raw_venison', 1], ['pine_resin', 1], ['mineral_salt', 1]] },
   { id: 'c_haunch', out: 'rabbit_haunch', qty: 2, station: 'stove', inputs: [['cottontail', 1], ['pine_resin', 1]] },
   { id: 'c_smoke_fish', out: 'smoked_fish', qty: 2, station: 'stove', inputs: [['creek_chub', 2], ['pine_resin', 1]] },

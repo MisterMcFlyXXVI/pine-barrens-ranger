@@ -10,6 +10,7 @@
  * signs both mention the darkroom, Clara always has a FILM line, and the first
  * frame you ever expose says so in the viewfinder.
  */
+import { skillLevel, prof, gainXp } from './skills';
 import type { Game } from './game';
 import { CRYPTIDS, CRYPTID_BY_ID, CryptidDef } from '../data/cryptids';
 import { ITEMS } from '../data/items';
@@ -85,9 +86,10 @@ export function wildShot(game: Game, x: number, y: number): void {
   // A spot you just shot has no fresh sign for a few days.
   const key = `wf_${game.cur.id}_${x}_${y}`;
   const last = game.progress.days[key];
-  if (last !== undefined && game.clock.day - last < WILD_COOLDOWN) {
+  const cool = WILD_COOLDOWN - (skillLevel(game, 'tracking') >= 8 ? 1 : 0);
+  if (last !== undefined && game.clock.day - last < cool) {
     sfx.blip();
-    game.openOverlay(new Dialog([`You already framed this one. Whatever passed through has not been back: the sign here is two days stale. Give it ${WILD_COOLDOWN - (game.clock.day - last)} more day${WILD_COOLDOWN - (game.clock.day - last) === 1 ? '' : 's'}.`]));
+    game.openOverlay(new Dialog([`You already framed this one. Whatever passed through has not been back: the sign here is stale. Give it ${cool - (game.clock.day - last)} more day${cool - (game.clock.day - last) === 1 ? '' : 's'}.`]));
     return;
   }
   if (game.inv.count('film_roll') <= 0) {
@@ -106,10 +108,16 @@ export function wildShot(game: Game, x: number, y: number): void {
     `You crouch over ${subject}. Whatever made it is not here now, but the shape of it is.`,
     'Frame it? (One roll. Dr. Okafor develops film overnight at the diner.)',
   ], [
-    { label: 'Shoot the frame', fn: () => { game.progress.days[key] = game.clock.day; exposeWild(game, subject, variant); sfx.shutter(); game.openOverlay(new Dialog([
-      `Click. The shutter sounds very loud out here. You have ${subject} on one frame, and no name to write under it.`,
-      'That is what the darkroom is for. Dr. Okafor reads the background of a frame better than you can by eye.',
-    ])); } },
+    { label: 'Shoot the frame', fn: () => {
+      game.progress.days[key] = game.clock.day; exposeWild(game, subject, variant); sfx.shutter(); gainXp(game, 'tracking', 8);
+      // Folklorist's Intuition: the hours and the ground, right away.
+      const h = prof(game, 'intuition') ? game.progress.film.hunches.at(-1) : undefined;
+      const hc = h ? CRYPTID_BY_ID[h.hint] : undefined;
+      game.openOverlay(new Dialog([
+        `Click. The shutter sounds very loud out here. You have ${subject} on one frame, and no name to write under it.`,
+        hc ? `Your gut reads it before any darkroom could: whatever left this keeps to ${vagueHour(hc)}, and walks ${PLACE[hc.maps[0]] ?? 'these woods'}. (Folklorist's Intuition)` : 'That is what the darkroom is for. Dr. Okafor reads the background of a frame better than you can by eye.',
+      ]));
+    } },
     { label: 'Leave it alone', fn: () => undefined },
   ]));
 }
@@ -228,7 +236,7 @@ export function collectFilm(game: Game): string[] {
   const pages: string[] = [
     `Clara clips ${strips === 1 ? 'a strip' : `${strips} strips`} of negatives to a wire over the counter. They are still faintly cool.`,
   ];
-  const reads = Math.min(strips, READS_PER_BATCH);
+  const reads = Math.min(strips, READS_PER_BATCH + (skillLevel(game, 'folklore') >= 7 ? 1 : 0));
   let named = 0;
   for (let i = 0; i < reads; i++) {
     // Read the most recent frames first, so the negatives are about the ground you were just on.

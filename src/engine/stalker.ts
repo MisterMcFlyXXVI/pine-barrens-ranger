@@ -8,6 +8,7 @@
  * A brighter lantern slows it. Gentle risk turns it off; Wild makes it quicker.
  * It hunts once a night at most.
  */
+import { prof, skillLevel } from './skills';
 import type { Game } from './game';
 import { O } from '../data/tiles';
 import { sfx } from '../audio/sfx';
@@ -55,7 +56,7 @@ export class Stalker {
     const wild = settings().risk === 'wild';
     const lantern = game.progress.tools.lantern;
     const witching = game.clock.phase() === 'witching';
-    const rate = (wild ? 1 / 75 : 1 / 120) * Math.max(0.45, 1 - 0.18 * lantern) * (witching ? 1.3 : 1) * (game.player.moving ? 1 : 0.7);
+    const rate = (wild ? 1 / 75 : 1 / 120) * Math.max(0.45, 1 - 0.18 * lantern) * (witching ? 1.3 : 1) * (game.player.moving ? 1 : 0.7) * (prof(game, 'nightwalker') ? 0.65 : 1) * (skillLevel(game, 'tracking') >= 7 ? 0.9 : 1);
     this.dread = Math.min(1, this.dread + dt * rate);
 
     // Footsteps: keeping pace, then stopping a beat after you stop.

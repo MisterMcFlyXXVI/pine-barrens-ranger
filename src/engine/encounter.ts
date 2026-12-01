@@ -7,6 +7,7 @@
  * the cryptid (specimen + Dex) / Startle 100% ends it → the camcorder powers off.
  * The rules are unchanged from the GBC split-screen original; only the framing is new.
  */
+import { skillLevel, prof, calmActive } from './skills';
 import { afterEncounter, charges, noteStolen, shaken } from './risk';
 import { textRate, settings } from './settings';
 import { arcBonus } from './bonds';
@@ -228,7 +229,7 @@ export class Encounter implements Overlay {
     if (game.look.hat === 'ranger_mask' && this.def.temperament === 'skittish') this.startle = Math.max(0, this.startle - 5);
     // A painted barn star in your yard: the Snallygaster already knows you're under its protection.
     if (this.def.id === 'snallygaster' && game.getMap('CABIN_YARD').countPlaced(O.BARN_STAR) > 0) this.startle = Math.max(0, this.startle - 15);
-    if (setup.approach === 'quiet') this.startle = Math.max(0, this.startle - 12);
+    if (setup.approach === 'quiet') this.startle = Math.max(0, this.startle - 12 - (skillLevel(game, 'tracking') >= 2 ? 4 : 0));
     if (setup.approach === 'bumped') this.startle = Math.min(60, this.startle + 12);
     this.wary = game.progress.waryUntil(this.def.id) > game.clock.day;
     if (this.wary) this.startle = Math.min(70, this.startle + 15);
@@ -261,7 +262,8 @@ export class Encounter implements Overlay {
 
   private addTrust(n: number): void {
     if (n > 0) {
-      if (this.game.progress.buffs.calm === this.game.clock.day) n = Math.round(n * 1.2);
+      if (calmActive(this.game)) n = Math.round(n * (skillLevel(this.game, 'folklore') >= 8 ? 1.3 : 1.2));
+      if ((this.curCat === 'document' || this.curCat === 'stealth') && prof(this.game, 'patient')) n = Math.round(n * 1.2);
       if (this.has('mistShield') && !this.gear('thermal_lens') && this.game.look.hat !== 'mothman_goggles') n = Math.round(n / 2);
       this.gainThisTurn += n;
       if (this.has('crouch3') && this.crouchCount < 3) { this.trust = Math.min(this.trust + n, Math.max(this.trust, 60)); return; }
@@ -302,6 +304,11 @@ export class Encounter implements Overlay {
     if (this.setup.variant !== 'normal') this.say('A Rare Variant! Log it for a separate Dex entry.');
     const peace = arcBonus(this.game, d.id);
     if (peace) { this.trust = Math.min(99, this.trust + peace); this.say(`It remembers what you did for it. It isn't afraid of you. (+${peace} Trust)`); }
+    {
+      const tl = skillLevel(this.game, 'tracking');
+      const bonus = (tl >= 9 ? 10 : tl >= 6 ? 5 : 0) + (this.setup.variant !== 'normal' && prof(this.game, 'quiet') ? 15 : 0);
+      if (bonus) { this.trust = Math.min(99, this.trust + bonus); this.say(`Years of tracking show in how you hold still. (+${bonus} Trust)`); }
+    }
     if (firstTime) this.say(`New Cryptid-Dex sighting: No.${String(d.num).padStart(2, '0')} ${d.name}.`);
     if (this.has('squonk')) this.say('It is already weeping and half-startled...');
     if (this.has('odor') && !this.gear('scent_mask')) this.say('A wall of stench rolls over you.');
@@ -325,6 +332,7 @@ export class Encounter implements Overlay {
   private doMove(cat: Category, id: string): void {
     this.turn++;
     this.gainThisTurn = 0;
+    this.curCat = cat;
     const breathPrev = this.breathLast;
     this.breathLast = false;
     let used = true;
@@ -348,8 +356,8 @@ export class Encounter implements Overlay {
     const n = this.def.name;
     const it = ITEMS[id];
     if (!it || this.game.inv.count(id) <= 0) { this.say(`You're out of ${it?.name ?? 'bait'}! Pick another with KIT.`); return false; }
-    this.game.inv.remove(id, 1);
-    this.say(`You toss the ${it.name}.`);
+    if (prof(this.game, 'outfitter') && this.rnd() < 0.5) this.say(`You toss the ${it.name}, and get it back after. (Master Outfitter)`);
+    else { this.game.inv.remove(id, 1); this.say(`You toss the ${it.name}.`); }
     if (id === 'brimstone_incense') {
       this.incenseTurns = 5;
       this.say('Cedar smoke curls around you. Predator Startle spikes are halved for 5 turns.');
@@ -453,7 +461,7 @@ export class Encounter implements Overlay {
     if (this.has('flashLove')) { this.addTrust(25); this.obs.photo = true; this.say(`The ${n} basks in the flash! GOLD PHOTO captured!`); return; }
     if (!this.focusSharp) { this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
     const camLv = this.game.progress.tools.camera;
-    const need = [75, 65, 55][camLv] ?? 75;
+    const need = ([75, 65, 55][camLv] ?? 75) - (prof(this.game, 'naturalist') ? 10 : 0);
     if (chronos || this.trust >= need) {
       this.obs.photo = true; this.addStartle(chronos ? 0 : 5);
       this.say('Click! A crisp, perfectly lit GOLD PHOTO!');
@@ -541,6 +549,9 @@ export class Encounter implements Overlay {
     if (!this.stanceKnown) { this.stanceKnown = true; this.say(`You read its body language: ${this.stance}.`); }
     this.rollIntent();
   }
+
+  /** The kind of move being resolved this turn (for profession bonuses). */
+  private curCat: Category | null = null;
 
   /** Startle reached 100 (the hard ending, as opposed to backing off or running out of shots). */
   private startled = false;

@@ -13,6 +13,7 @@
  * odds, time/weather/zone rules and telegraph boosts all come from spawn.ts,
  * unchanged.
  */
+import { skillLevel, prof, gainXp } from './skills';
 import type { Game } from './game';
 import type { CryptidDef, Variant } from '../data/cryptids';
 import type { MapId } from '../data/mapgen';
@@ -228,6 +229,7 @@ export class Sightings {
       const d = Math.max(Math.abs(s.x - nx), Math.abs(s.y - ny));
       const t = s.def.temperament;
       const cap = game.look.hat === 'jackalope_cap' && t === 'skittish' ? 0.5 : 1;
+      if (prof(game, 'shadow')) continue; // Shadow Step: your feet never alarm a clue
       if (running && d <= 4) {
         if (t === 'predator' || t === 'territorial') { if (d <= 2 && game.look.outfit !== 'wendigo_mantle') { this.engage(game, s, 'bumped'); return; } continue; }
         const chance = (t === 'skittish' ? 0.8 : t === 'spectral' ? 0.6 : 0.45) * cap;
@@ -238,7 +240,7 @@ export class Sightings {
         if (s.wary === 2) {
           game.particles.leaves(s.x * 16 + 8, s.y * 16 + 10); sfx.rustle();
           game.toast(`The ${s.def.name} has noticed you. Stop and stand still, or ease in slowly.`);
-        } else if (s.wary > 4 + (cap < 1 ? 2 : 0)) this.spook(game, s);
+        } else if (s.wary > 4 + (cap < 1 ? 2 : 0) + (skillLevel(game, 'tracking') >= 4 ? 1 : 0) + (prof(game, 'nightwalker') && game.clock.phase() !== 'day' ? 2 : 0)) this.spook(game, s);
       }
     }
   }
@@ -256,6 +258,7 @@ export class Sightings {
     this.signs = this.signs.filter((o) => o !== s);
     this.cool = 10;
     game.progress.flags.add('tut_clue_done');
+    gainXp(game, 'tracking', approach === 'quiet' ? 5 : 2);
     game.startEncounter(s.def, s.variant, game.cur.ground(s.x, s.y) === T.SLOPE, false, approach);
   }
 

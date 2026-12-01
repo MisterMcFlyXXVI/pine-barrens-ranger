@@ -1,4 +1,5 @@
 /** Overworld HUD: hotbar, clock/gold panel, energy bar, prompts, toasts, banners. */
+import { calmActive } from '../engine/skills';
 import type { Game } from '../engine/game';
 import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
@@ -46,6 +47,17 @@ export function hotbarHit(game: Game, x: number, y: number): number {
   return -1;
 }
 
+/** A tiny star (Silver) or two (Gold) in the slot's corner. */
+export function qualityBadge(g: CanvasRenderingContext2D, x: number, y: number, q: number): void {
+  const c = hex(q === 2 ? P.LANTERN : P.FOG);
+  for (let k = 0; k < q; k++) {
+    const sx = x + k * 4;
+    g.fillStyle = hex(P.VOID); g.fillRect(sx - 1, y - 1, 5, 5);
+    g.fillStyle = c; g.fillRect(sx + 1, y, 1, 3); g.fillRect(sx, y + 1, 3, 1);
+    if (q === 2) { g.fillStyle = hex(P.AMBER); g.fillRect(sx + 1, y + 1, 1, 1); }
+  }
+}
+
 export function drawItemSlot(game: Game, g: CanvasRenderingContext2D, r: Rect, idx: number, selected: boolean, label?: string): void {
   slotBox(g, r.x, r.y, r.w, selected, game.time);
   const st = game.inv.slots[idx];
@@ -54,6 +66,7 @@ export function drawItemSlot(game: Game, g: CanvasRenderingContext2D, r: Rect, i
     const bob = selected ? Math.round(Math.sin(game.time * 6) * 0.6) : 0;
     if (icon) g.drawImage(icon, r.x + 1, r.y + 1 + bob);
     if (st.n > 1) drawTextRight(g, String(st.n), r.x + r.w - 1, r.y + r.h - 6, P.FOG, P.VOID);
+    if (st.q) qualityBadge(g, r.x + 1, r.y + r.h - 5, st.q);
     if (ITEMS[st.id].tool === 'can') bar(g, r.x + 2, r.y + r.h - 4, r.w - 4, 3, game.water / game.maxWater, P.MIST);
   }
   if (label) drawText(g, label, r.x + 1, r.y + 1, P.MIST);
@@ -97,7 +110,7 @@ export function drawHud(game: Game, g: CanvasRenderingContext2D): void {
   const extras: Array<[string, number]> = [];
   if (game.isFestival()) extras.push(['FESTIVAL!', P.AMBER]);
   if (game.progress.buffs.stealth === c.day) extras.push(['STEALTH', P.FERN]);
-  if (game.progress.buffs.calm === c.day) extras.push(['NERVES', P.LANTERN]);
+  if (calmActive(game)) extras.push(['NERVES', P.LANTERN]);
   extras.forEach(([t, col], k) => drawText(g, t, px, ey + 21 + k * 7, col, P.VOID));
 
   // ---- Location banner ----

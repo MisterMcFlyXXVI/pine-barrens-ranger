@@ -1,4 +1,5 @@
 /** Townsfolk friendship rules: daily chat, one gift a day, heart rewards. */
+import { prof, skillLevel, QGIFT, QNAME } from './skills';
 import type { Game } from './game';
 import { FRIENDS, FriendId, MAX_HEARTS, POINTS_PER_HEART, isFriend } from '../data/friends';
 import { ITEMS } from '../data/items';
@@ -66,7 +67,7 @@ export function dailyChat(game: Game, npcId: string): string[][] {
   const st = friendState(game, npcId);
   if (st.talk === game.clock.day) return [];
   st.talk = game.clock.day;
-  return addPoints(game, npcId, DAILY_CHAT * friendMult(game));
+  return addPoints(game, npcId, DAILY_CHAT * friendMult(game) * (prof(game, 'chronicler') ? 1.2 : 1) * (skillLevel(game, 'folklore') >= 2 ? 1.5 : 1));
 }
 
 const REACT: Record<Taste, string[]> = {
@@ -77,7 +78,7 @@ const REACT: Record<Taste, string[]> = {
 };
 
 /** Give the held item. Returns the reaction dialog pages and any heart scenes. */
-export function giveGift(game: Game, npcId: FriendId, npcName: string, item: string): { pages: string[]; scenes: string[][] } {
+export function giveGift(game: Game, npcId: FriendId, npcName: string, item: string, q: 0 | 1 | 2 = 0): { pages: string[]; scenes: string[][] } {
   const st = friendState(game, npcId);
   const t = taste(npcId, item);
   st.gift = game.clock.day;
@@ -85,10 +86,13 @@ export function giveGift(game: Game, npcId: FriendId, npcName: string, item: str
   const before = hearts(game, npcId);
   // Birthdays: any gift counts two and a half times (even one they wouldn't normally pick).
   const bday = isBirthday(game, npcId);
-  const gain = bday ? Math.round(Math.max(GAIN[t], GAIN.neutral) * 2.5) : GAIN[t] > 0 ? GAIN[t] * friendMult(game) : GAIN[t];
+  const fl = skillLevel(game, 'folklore');
+  const boost = QGIFT[q] * (prof(game, 'chronicler') ? 1.2 : 1) * (t === 'love' && fl >= 6 ? 1.25 : 1);
+  const gain = bday ? Math.round(Math.max(GAIN[t], GAIN.neutral) * (fl >= 9 ? 3 : 2.5) * boost) : GAIN[t] > 0 ? Math.round(GAIN[t] * friendMult(game) * boost) : GAIN[t];
   const scenes = addPoints(game, npcId, gain);
   const line = bday ? `"${birthdayLine(npcId)}"` : REACT[t][game.clock.day % REACT[t].length].replace('{item}', ITEMS[item].name);
   const after = hearts(game, npcId);
+  const qline = q && GAIN[t] > 0 ? ` A ${QNAME[q]} one, too.` : '';
   const meter = bday ? `(Birthday gift! Friendship x2.5: ${after}/${MAX_HEARTS} hearts.)` : after > before ? `(Friendship grew: ${after}/${MAX_HEARTS} hearts!)` : t === 'dislike' ? '(They didn\'t care for that.)' : `(Friendship: ${after}/${MAX_HEARTS} hearts)`;
-  return { pages: [`${npcName.split(' ')[0].replace(/"/g, '')}: ${line}`, meter], scenes };
+  return { pages: [`${npcName.split(' ')[0].replace(/"/g, '')}: ${line}`, meter + qline], scenes };
 }

@@ -2,6 +2,8 @@
  * Game orchestrator: owns world state, runs the update loop, resolves tool
  * use / interaction, and drives the sleep → grow → ship → save day cycle.
  */
+import { ProfessionChoice } from '../ui/skillsMenu';
+import { gainXp, skillLevel, prof, rollQuality, sellPrice, QMULT, QNAME, skillsTick, dowsingTick, pendingChoice } from './skills';
 import { voice } from '../data/voice';
 import { oriTick } from './orientation';
 import { recordPrints, goldCount, backfillAlbum } from './album';
@@ -107,6 +109,9 @@ interface Toast {
 }
 
 const freshStats = (): Stats => ({ harvested: 0, shippedGold: 0, tilled: 0, cleared: 0, foraged: 0, daysPlayed: 0 });
+
+/** Salvage the Salvager profession can double up on. */
+const SCRAP = new Set(['scrap_copper', 'crushed_quartz', 'iron_nail', 'coal_lump', 'field_stone', 'charred_wood']);
 
 export class Game {
   w = 240;
@@ -283,11 +288,12 @@ export class Game {
     this.clock.minutes = d.minutes;
     this.inv = new Inventory();
     this.inv.resize(Math.min(54, d.inv.length));
-    d.inv.forEach((s, i) => { if (i < this.inv.slots.length && s && ITEMS[s.id]) this.inv.slots[i] = { id: s.id, n: s.n }; });
+    const qs = (s: { id: string; n: number; q?: number }) => (s.q === 1 || s.q === 2 ? { id: s.id, n: s.n, q: s.q as 1 | 2 } : { id: s.id, n: s.n });
+    d.inv.forEach((s, i) => { if (i < this.inv.slots.length && s && ITEMS[s.id]) this.inv.slots[i] = qs(s); });
     this.storage = Game.newStorage();
     this.cellar = Game.newCellar();
-    (d.storage ?? []).forEach((s, i) => { if (i < this.storage.slots.length && s && ITEMS[s.id]) this.storage.slots[i] = { id: s.id, n: s.n }; });
-    (d.cellar ?? []).forEach((s, i) => { if (i < this.cellar.slots.length && s && ITEMS[s.id]) this.cellar.slots[i] = { id: s.id, n: s.n }; });
+    (d.storage ?? []).forEach((s, i) => { if (i < this.storage.slots.length && s && ITEMS[s.id]) this.storage.slots[i] = qs(s); });
+    (d.cellar ?? []).forEach((s, i) => { if (i < this.cellar.slots.length && s && ITEMS[s.id]) this.cellar.slots[i] = qs(s); });
     this.needs = (d.needs ?? []).filter((n) => n && typeof n.recipe === 'string' && n.qty > 0).map((n) => ({ recipe: n.recipe, qty: n.qty }));
     needsWatch.clear();
     this.gold = d.gold;
@@ -522,6 +528,7 @@ export class Game {
     const wet = ground === T.BOG || ground === T.SHALLOW || ground === T.SPRING;
     if (wet && (this.look.outfit === 'frog_slicker' || this.progress.tools.waders >= 2)) m = 1;
     if (this.look.hat === 'jackalope_cap' && !this.cur.def.indoor) m *= 0.87;
+    if (prof(this, 'ridge') && !this.cur.def.indoor && this.clock.phase() !== 'day') m *= 0.87;
     return m;
   }
 
@@ -585,11 +592,16 @@ export class Game {
     if (wear && this.wardrobe.has(r.out)) { sfx.error(); this.toast(`You already carved a ${out.name}.`); return; }
     if (!wear && !this.inv.canFit(r.out)) { sfx.error(); this.toast(voice('bag')); return; }
     // The Porch Workbench uses your bag first, then the cabin Storage Crate.
-    for (const [id, n] of r.inputs) {
+    let saved = 0;
+    for (const [id, n0] of r.inputs) {
+      // Tinker & Trapper: each material at the Workbench has a 25% chance to be saved.
+      const n = !r.station && prof(this, 'tinker') && Math.random() < 0.25 ? (saved++, n0 - 1) : n0;
       const fromBag = Math.min(n, this.inv.count(id));
       if (fromBag) this.inv.remove(id, fromBag);
       if (n - fromBag) this.storage.remove(id, n - fromBag);
     }
+    if (saved) this.toast(`Tinker & Trapper: you saved ${saved} material${saved > 1 ? 's' : ''}.`);
+    gainXp(this, r.station === 'stove' ? 'homestead' : 'fieldcraft', r.station === 'stove' ? 3 : 5);
     // Mabel's skillet (2 hearts): stove meals make two servings.
     const qty = r.station === 'stove' && out.kind === 'food' && this.progress.flags.has('skillet') ? r.qty * 2 : r.qty;
     if (wear) this.wardrobe.add(r.out);
@@ -639,6 +651,9 @@ export class Game {
     this.progress.donated.add(cid);
     sfx.trustChime();
     this.toast(`Donated ${c.drop.name}! (${this.progress.donations}/${CRYPTIDS.length})`);
+    gainXp(this, 'folklore', 20 + c.tier * 5);
+    const stipend = (skillLevel(this, 'folklore') >= 3 ? 10 : 0) + (prof(this, 'scholar') ? 25 * c.tier : 0);
+    if (stipend) { this.gold += stipend; this.toast(`Agnes presses an envelope on you: a research stipend. +${stipend}g`); }
     this.queueLetters();
     const reached = this.progress.newlyReached();
     if (!reached.length) return;
@@ -889,7 +904,7 @@ export class Game {
   }
 
   pendingPayout(): number {
-    return this.shipped.reduce((a, s) => a + (ITEMS[s.id]?.price ?? 0) * s.n, 0);
+    return this.shipped.reduce((a, s) => a + sellPrice(this, s.id, ITEMS[s.id]?.price ?? 0, s.q ?? 0, ITEMS[s.id]?.kind ?? '') * s.n, 0);
   }
 
   /** Apply character-creator choices to the player sprite and dialogue. */
@@ -975,6 +990,7 @@ export class Game {
       this.wetT = Math.max(0, this.wetT - dt * (this.cur.def.indoor ? 3 : 1));
       this.hawk = this.hawk && this.hawk.t < 6 ? { ...this.hawk, t: this.hawk.t + dt } : null;
       wispTick(this, dt);
+      dowsingTick(this, dt);
       for (const pr of this.prints) pr.t += dt;
       this.prints = this.prints.filter((pr) => pr.t < 7);
       this.breathT -= dt;
@@ -984,7 +1000,7 @@ export class Game {
         if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
       }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); }
       this.updatePlayer(dt);
       mineTick(this, dt);
       homesteadTick(this);
@@ -1329,6 +1345,9 @@ export class Game {
     if (firstLog && def.id === 'mothman') markMilestone(this, 'mothman');
     if (firstLog && ['sasquatch', 'wendigo', 'thunderbird', 'awful'].includes(def.id)) markMilestone(this, `warden_${def.id}`);
     if (rareNew && variant !== 'normal') markMilestone(this, `rare_${def.id}:${variant}`);
+    if (firstLog) gainXp(this, 'tracking', 25 + def.tier * 10);
+    else gainXp(this, 'tracking', 6);
+    if (firstLog && skillLevel(this, 'tracking') >= 3 && Math.random() < 0.4) { this.inv.add('film_roll', 1); this.toast('You find a spare roll of film in your jacket. (Tracking)'); }
     const explained = firstLog ? evidenceSolved(this, def) : null;
     if (explained) this.toast(explained);
     const solved = resolveHunches(this, def);
@@ -1504,6 +1523,7 @@ export class Game {
       m.snares.set(i, '');
       sfx.harvest();
       this.give(caught, 1, cx, cy);
+      gainXp(this, 'fieldcraft', 3);
       this.toast(`Caught a ${ITEMS[caught].name.replace(/^Raw /, '')}! The snare is reset.`);
       return;
     }
@@ -1557,7 +1577,7 @@ export class Game {
   }
 
   private startTool(tool: ToolKind, tx: number, ty: number): void {
-    const cost = tool === 'can' || this.progress.buffs.haul === this.clock.day ? 1 : 2;
+    const cost = tool === 'can' || this.progress.buffs.haul === this.clock.day || ((tool === 'hoe' || tool === 'machete') && skillLevel(this, 'homestead') >= 8) ? 1 : 2;
     if (this.stamina < cost) { sfx.error(); this.notice("You're too exhausted to work. Eat something or get some sleep."); return; }
     this.stamina -= cost;
     if (!this.lowStaminaWarned && this.stamina < 20) { this.lowStaminaWarned = true; this.toast(voice('tired')); }
@@ -1581,6 +1601,7 @@ export class Game {
       sfx.water();
       this.particles.droplets(cx, cy);
       if (pi >= 0 && m.plots[pi].tilled && o === O.NONE) {
+        if (!m.plots[pi].watered && m.plots[pi].crop) gainXp(this, 'homestead', 1);
         m.plots[pi].watered = true;
       }
       return;
@@ -1597,6 +1618,7 @@ export class Game {
         if (!plot.tilled) {
           plot.tilled = true;
           this.stats.tilled++;
+          gainXp(this, 'homestead', 1);
           sfx.till();
           this.particles.clods(cx, cy, m.def.plots[pi].bog ? [3, 2, 1] : undefined);
         } else {
@@ -1636,8 +1658,10 @@ export class Game {
     this.stats.cleared++;
     if (rocky || woody) sfx.crumble(); else sfx.rustle();
     this.particles.leaves(cx, cy, rocky ? [13, 6, 12] : woody ? [8, 9, 7] : undefined);
+    gainXp(this, 'fieldcraft', 1);
+    const salvage = (prof(this, 'salvager') ? 0.3 : 0) + (skillLevel(this, 'fieldcraft') >= 9 ? 0.1 : 0);
     for (const d of props.drops ?? []) {
-      if (Math.random() < d.chance) this.give(d.item, randInt(Math.random, d.min, d.max), cx, cy);
+      if (Math.random() < d.chance) this.give(d.item, randInt(Math.random, d.min, d.max) + (SCRAP.has(d.item) && Math.random() < salvage ? 1 : 0), cx, cy);
     }
     const pi = m.plotIndex(tx, ty);
     if (pi >= 0) {
@@ -1647,9 +1671,9 @@ export class Game {
   }
 
   /** Add to inventory with a pop particle; overflow is reported. */
-  give(id: string, n: number, cx: number, cy: number): void {
+  give(id: string, n: number, cx: number, cy: number, q: 0 | 1 | 2 = 0): void {
     if (n <= 0) return;
-    const left = this.inv.add(id, n);
+    const left = this.inv.add(id, n, q);
     const icon = ICON[id];
     if (icon) this.particles.pop(cx, cy, icon);
     if (left > 0) this.toast(`Bag full! ${left} ${ITEMS[id].name} left behind.`);
@@ -1696,7 +1720,9 @@ export class Game {
     const def = ITEMS[st.id];
     if (!def.edible) return;
     if (this.stamina >= this.maxStamina && !def.buff) { this.notice(voice('full')); return; }
-    this.stamina = Math.min(this.maxStamina, this.stamina + def.edible);
+    const eq = st.q ?? 0;
+    const gain = Math.round(def.edible * QMULT[eq]);
+    this.stamina = Math.min(this.maxStamina, this.stamina + gain);
     this.inv.removeAt(this.sel, 1);
     sfx.eat();
     this.progress.flags.add('did_eat');
@@ -1704,7 +1730,7 @@ export class Game {
     const wasShaken = shaken(this);
     if (def.kind === 'food') steady(this);
     const buffTxt = def.buff === 'stealth' ? ' STEALTH buff today!' : def.buff === 'calm' ? ' STEADY NERVES buff today!' : def.buff === 'haul' ? ' LONG HAUL buff today!' : def.buff === 'lucky' ? ' LUCKY buff today!' : '';
-    this.toast(st.id === 'ghost_pepper' ? 'HOT! HOT! +2 energy... and tears.' : `Ate ${def.name}. +${def.edible} energy.${buffTxt}${wasShaken && def.kind === 'food' ? ' Your hands stop shaking.' : ''}`);
+    this.toast(st.id === 'ghost_pepper' ? 'HOT! HOT! +2 energy... and tears.' : `Ate ${eq ? `${QNAME[eq]} ` : ''}${def.name}. +${gain} energy.${buffTxt}${wasShaken && def.kind === 'food' ? ' Your hands stop shaking.' : ''}`);
     if (this.stamina >= 20) this.lowStaminaWarned = false;
   }
 
@@ -1828,12 +1854,16 @@ export class Game {
     switch (kind) {
       case 'forage': {
         const id = m.forage.get(i)!;
-        if (!this.inv.canFit(id)) { this.notice('Your bag is full. Store things in the cabin crate, or get a bigger bag at the Outfitter.'); sfx.error(); return true; }
+        const fq = rollQuality(this, 'forage');
+        if (!this.inv.canFit(id, fq)) { this.notice('Your bag is full. Store things in the cabin crate, or get a bigger bag at the Outfitter.'); sfx.error(); return true; }
         m.forage.delete(i);
         this.stats.foraged++;
         sfx.harvest();
-        this.give(id, 1, cx, cy);
-        this.toast(`Found ${ITEMS[id].name}!`);
+        const two = prof(this, 'forager') && Math.random() < 0.25;
+        this.give(id, two ? 2 : 1, cx, cy, fq);
+        gainXp(this, 'fieldcraft', 3);
+        if (skillLevel(this, 'fieldcraft') >= 2) this.stamina = Math.min(this.maxStamina, this.stamina + 1);
+        this.toast(`Found ${two ? '2 ' : ''}${fq ? `${QNAME[fq]} ` : ''}${ITEMS[id].name}!${two ? ' (Woods-Wise)' : ''}`);
         return true;
       }
       case 'harvest':
@@ -2014,20 +2044,23 @@ export class Game {
         if (m.shaken.has(ai)) { this.notice('No more ripe apples on this tree today.'); return true; }
         if (!this.inv.canFit('wild_apple')) { this.notice('Your bag is full. Store things in the cabin crate, or get a bigger bag at the Outfitter.'); sfx.error(); return true; }
         m.shaken.add(ai);
-        this.give('wild_apple', 1 + (Math.random() < 0.4 ? 1 : 0), cx, cy - 4);
-        this.toast('A Golden Delicious drops!');
+        const aq = rollQuality(this, 'orchard');
+        this.give('wild_apple', 1 + (Math.random() < 0.4 ? 1 : 0), cx, cy - 4, aq);
+        gainXp(this, 'fieldcraft', 1);
+        this.toast(`A ${aq ? `${QNAME[aq]} ` : ''}Golden Delicious drops!`);
         return true;
       }
       case 'hollow': {
         if (rLetter(this, i)) return true;
         sfx.blip();
         const day = this.clock.day;
-        const lucky = (i * 31 + day * 17) % 5 === 0;
+        const lucky = (i * 31 + day * 17) % 5 === 0 || (skillLevel(this, 'fieldcraft') >= 6 && (i * 13 + day * 7) % 4 === 0);
         const pick = ['wild_honeycomb', 'foraged_egg', 'charred_wood', 'scrap_copper'][(i + day) % 4];
         if (lucky && !m.shaken.has(i) && !this.inv.canFit(pick)) { this.notice('Your bag is full. Store things in the cabin crate, or get a bigger bag at the Outfitter.'); sfx.error(); return true; }
         if (lucky && !m.shaken.has(i)) {
           m.shaken.add(i);
           this.give(pick, 1, cx, cy);
+          gainXp(this, 'fieldcraft', 2);
           this.toast(`Something was tucked inside: ${ITEMS[pick].name}!`);
         } else this.openOverlay(new Dialog(['You peer into the hollow log. Musty darkness... and a few long, coarse hairs.']));
         return true;
@@ -2201,10 +2234,15 @@ export class Game {
     const plot = m.plots[pi];
     const crop = plot.crop ? CROP_BY_ID[plot.crop] : null;
     if (!crop) return;
-    const n = randInt(Math.random, crop.yield[0], crop.yield[1]);
-    if (!this.inv.canFit(crop.produce)) { sfx.error(); this.notice(voice('bag')); return; }
+    const hl = skillLevel(this, 'homestead');
+    const n = randInt(Math.random, crop.yield[0], crop.yield[1]) + (hl >= 6 && Math.random() < 0.2 ? 1 : 0);
+    const hq = rollQuality(this, 'crop');
+    if (!this.inv.canFit(crop.produce, hq)) { sfx.error(); this.notice(voice('bag')); return; }
     sfx.harvest();
-    this.give(crop.produce, n, tx * 16 + 8, ty * 16 + 8);
+    this.give(crop.produce, n, tx * 16 + 8, ty * 16 + 8, hq);
+    gainXp(this, 'homestead', 4 + crop.days);
+    if (hl >= 2) this.stamina = Math.min(this.maxStamina, this.stamina + 1);
+    if (hq) this.toast(`${QNAME[hq]} ${ITEMS[crop.produce].name}!`);
     this.stats.harvested += n;
     if (crop.regrow) plot.days = crop.days - crop.regrow;
     else { plot.crop = null; plot.days = 0; }
@@ -2220,12 +2258,13 @@ export class Game {
       return;
     }
     const def = ITEMS[st.id];
-    const existing = this.shipped.find((s) => s.id === st.id);
-    if (existing) existing.n += st.n; else this.shipped.push({ id: st.id, n: st.n });
+    const sq = st.q ?? 0;
+    const existing = this.shipped.find((s) => s.id === st.id && (s.q ?? 0) === sq);
+    if (existing) existing.n += st.n; else this.shipped.push(sq ? { id: st.id, n: st.n, q: sq } : { id: st.id, n: st.n });
     this.inv.slots[this.sel] = null;
     sfx.coin();
     this.progress.flags.add('did_ship');
-    this.toast(`Shipped ${st.n} ${def.name} (+${def.price * st.n}g at dawn)`);
+    this.toast(`Shipped ${st.n} ${sq ? `${QNAME[sq]} ` : ''}${def.name} (+${sellPrice(this, st.id, def.price, sq, def.kind) * st.n}g at dawn)`);
   }
 
   private readMail(): void {
@@ -2337,6 +2376,9 @@ export class Game {
       this.banner.t = 0;
       this.openOverlay(new SleepSummary(summary.title, summary.lines));
       sfx.morning();
+      // A profession earned yesterday: choose it over breakfast (or later, from the Journal).
+      const pc = pendingChoice(this);
+      if (pc) this.afterOverlays(() => this.openOverlay(new ProfessionChoice(pc.skill, pc.tier, pc.options)));
     });
   }
 
@@ -2370,7 +2412,7 @@ export class Game {
       for (const plot of m.plots) {
         const crop = plot.crop ? CROP_BY_ID[plot.crop] : null;
         if (crop) {
-          if (plot.watered && plot.days < crop.days) { plot.days++; grew++; }
+          if (plot.watered && plot.days < crop.days) { plot.days++; grew++; if (plot.days < crop.days && prof(this, 'greenthumb') && Math.random() < 0.2) plot.days++; }
           else if (!plot.watered && plot.days < crop.days) thirsty++;
           if (plot.days >= crop.days) ready++;
         }

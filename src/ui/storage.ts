@@ -3,6 +3,7 @@
  * (or press A) to move that whole stack to the other side. Each grid scrolls
  * on its own when the screen is short.
  */
+import { qualityBadge } from './hud';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import type { Inventory } from '../engine/inventory';
@@ -69,7 +70,7 @@ export class StorageMenu implements Overlay {
   private moveStack(game: Game, from: Inventory, to: Inventory, i: number): void {
     const st = from.slots[i];
     if (!st) { sfx.error(); return; }
-    const left = to.add(st.id, st.n);
+    const left = to.add(st.id, st.n, st.q ?? 0);
     const moved = st.n - left;
     if (!moved) { sfx.error(); game.toast(to === game.inv ? 'Your bag is full.' : 'The crate is full.'); return; }
     from.removeAt(i, moved);
@@ -143,6 +144,7 @@ export class StorageMenu implements Overlay {
           const icon = ICON[st.id];
           if (icon) g.drawImage(icon, r.x + 1, r.y + 1);
           if (st.n > 1) drawTextRight(g, String(st.n), r.x + r.w - 1, r.y + r.h - 6, P.FOG, P.VOID);
+          if (st.q) qualityBadge(g, r.x + 1, r.y + r.h - 5, st.q);
         }
       });
     });

@@ -50,6 +50,8 @@ export interface ProgressSave {
   album?: Print[];
   sermons?: string[];
   spill?: Spill | null;
+  skills?: Record<string, number>;
+  profs?: Record<string, string>;
   stolen?: Stolen[];
   barks?: Record<string, number>;
   pet?: PetState | null;
@@ -111,6 +113,10 @@ export class Progress {
   spill: Spill | null = null;
   /** Things a trickster took, and the day they turn up again. */
   stolen: Stolen[] = [];
+  /** Skill XP by skill id (data/skills.ts). */
+  skills: Record<string, number> = {};
+  /** Professions taken: '<skill>5' / '<skill>10' -> profession id. */
+  profs: Record<string, string> = {};
   /** Reaction lines already said: "npc:bark" -> day. */
   barks: Record<string, number> = {};
   /** Your cabin companion (null = none yet). */
@@ -135,7 +141,7 @@ export class Progress {
       act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], friends: JSON.parse(JSON.stringify(this.friends)),
       reason: this.reason ?? undefined, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
-      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
+      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
       film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })) },
     };
@@ -166,6 +172,8 @@ export class Progress {
     p.days = { ...(d.days ?? {}) };
     p.album = (d.album ?? []).map((x) => ({ ...x }));
     p.spill = d.spill && Array.isArray(d.spill.items) ? { ...d.spill, items: d.spill.items.map((i) => [i[0], i[1]] as [string, number]) } : null;
+    p.skills = {}; for (const [k, v] of Object.entries(d.skills ?? {})) if (typeof v === 'number' && isFinite(v)) p.skills[k] = Math.max(0, v);
+    p.profs = {}; for (const [k, v] of Object.entries(d.profs ?? {})) if (typeof v === 'string') p.profs[k] = v;
     p.stolen = Array.isArray(d.stolen) ? d.stolen.map((x) => ({ ...x })) : [];
     p.sermons = Array.isArray(d.sermons) ? d.sermons.filter((s) => typeof s === 'string').slice(-200) : [];
     p.barks = { ...(d.barks ?? {}) };

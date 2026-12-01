@@ -2,6 +2,7 @@
  * Fishing and hunting mini-games. Both are a GBC-style timing bar:
  * press A (or tap) while the marker is inside the sweet spot.
  */
+import { prof, skillLevel, rollQuality, gainXp, QNAME } from '../engine/skills';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import type { Deer } from '../engine/wildlife';
@@ -40,6 +41,7 @@ export class FishingGame implements Overlay {
   private waitFor: number;
   private fish: FishDef;
   private center = 0.5;
+  private maxMiss = 3;
   private hits = 0;
   private misses = 0;
   private msg = 'Casting...';
@@ -47,9 +49,13 @@ export class FishingGame implements Overlay {
 
   constructor(game: Game, private readonly water: Water, private readonly bx: number, private readonly by: number) {
     const tags = timeTags(game.clock.minutes);
-    this.fish = pickFish(water, tags.includes('NIGHT') || tags.includes('DUSK'));
-    // Barney's fishing secrets (4 hearts): bites come twice as fast.
-    this.waitFor = (1.5 + Math.random() * 3) * (game.progress.flags.has('barney_fishing') ? 0.5 : 1);
+    const f = pickFish(water, tags.includes('NIGHT') || tags.includes('DUSK'));
+    // Stillwater Caster: a wider green zone.
+    this.fish = prof(game, 'stillwater') ? { ...f, zone: Math.min(0.6, f.zone * 1.35) } : f;
+    const lv = skillLevel(game, 'fishing');
+    // Barney's fishing secrets (4 hearts): bites come twice as fast. Fishing levels 2 and 6 speed them too.
+    this.waitFor = (1.5 + Math.random() * 3) * (game.progress.flags.has('barney_fishing') ? 0.5 : 1) * (lv >= 6 ? 0.7 : lv >= 2 ? 0.85 : 1);
+    this.maxMiss = lv >= 4 ? 4 : 3;
     sfx.swing();
   }
 
@@ -81,16 +87,25 @@ export class FishingGame implements Overlay {
           this.center = 0.2 + Math.random() * 0.6;
           if (this.hits >= this.fish.hits) {
             const name = ITEMS[this.fish.id].name;
-            if (!game.inv.canFit(this.fish.id)) { sfx.error(); this.end(`A ${name}! But your bag is full, so you let it go.`); return; }
-            game.inv.add(this.fish.id, 1);
+            const q = rollQuality(game, 'fish');
+            if (!game.inv.canFit(this.fish.id, q)) { sfx.error(); this.end(`A ${name}! But your bag is full, so you let it go.`); return; }
+            game.inv.add(this.fish.id, 1, q);
+            gainXp(game, 'fishing', 8 + this.fish.hits * 4);
+            if (skillLevel(game, 'fishing') >= 9) game.stamina = Math.min(game.maxStamina, game.stamina + 3);
+            const tag = q ? ` (${QNAME[q]})` : '';
+            if (prof(game, 'bogfisher') && Math.random() < 0.15) {
+              const loot = ['crushed_quartz', 'scrap_copper', 'iron_nail'][Math.floor(Math.random() * 3)];
+              if (Math.random() < 0.35) { const c = 15 + Math.floor(Math.random() * 40); game.gold += c; game.toast(`Something else came up on the hook: a tin of old coins. +${c}g (Bog Fisher)`); }
+              else { const left = game.inv.add(loot, 1); if (left) game.storage.add(loot, 1); game.toast(`Something else came up on the hook: ${ITEMS[loot].name}. (Bog Fisher)`); }
+            }
             game.progress.flags.add('did_fish');
             sfx.harvest();
             game.stats.foraged++;
-            this.end(this.fish.id === 'muskie' ? `A MUSKIE! The fish of ten thousand casts!` : `Caught a ${name}!`);
+            this.end(this.fish.id === 'muskie' ? `A MUSKIE! The fish of ten thousand casts!${tag}` : `Caught a ${name}!${tag}`);
           }
         } else {
           this.misses++; sfx.error();
-          if (this.misses >= 3) this.end('The line goes slack. It got away.');
+          if (this.misses >= this.maxMiss) this.end('The line goes slack. It got away.');
         }
       }
     }

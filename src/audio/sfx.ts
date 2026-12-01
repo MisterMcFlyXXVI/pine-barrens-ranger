@@ -251,6 +251,9 @@ class Sfx {
   blip(): void { this.tone('square', 880, 880, 0.03, 0.05); }
   type(): void { this.tone('square', 1200 + Math.random() * 120, 1200, 0.015, 0.025); }
   /** The hound pup: two little yips. */
+  /** A skill level-up: a soft rising arpeggio (low, warm). */
+  levelUp(): void { [196, 247, 294, 392].forEach((f, i) => this.tone('triangle', f, f, 0.22, 0.06, i * 0.09)); }
+
   /** A low growl from the dark (or from your own dog, at the treeline). */
   growl(): void { this.noise(0.7, 0.07, 'lowpass', 260, 140, 4); this.tone('sawtooth', 70, 62, 0.7, 0.03); }
   /** Something heavy stepping behind you, a beat out of time with your own. */

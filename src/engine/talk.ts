@@ -351,7 +351,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
       const cur = game.selected;
       if (!cur || cur.id !== held.id) return;
       game.inv.removeAt(game.sel, 1);
-      const r = giveGift(game, fid, d.name, held.id);
+      const r = giveGift(game, fid, d.name, held.id, held.q ?? 0);
       const thanks = badDayThanks(game, fid);
       if (thanks) r.pages.push(thanks);
       sfx.confirm();

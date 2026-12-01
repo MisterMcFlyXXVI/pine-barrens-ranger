@@ -1,4 +1,7 @@
 /** Modal menus: dialog boxes, bag, seed catalog, wardrobe, journal/dex, sleep summary. */
+import { allSkills, xpProgress, profName, pendingChoice, QNAME, sellPrice } from '../engine/skills';
+import { SKILL_NAME } from '../data/skills';
+import { SkillsMenu } from './skillsMenu';
 import { unexplained } from '../engine/presence';
 import { voice } from '../data/voice';
 import { oriSummary } from '../engine/orientation';
@@ -301,8 +304,9 @@ export class BagMenu implements Overlay {
     const st = game.inv.slots[this.cursor];
     if (st) {
       const def = ITEMS[st.id];
-      drawText(g, def.name, L.x + 5, iy, P.LANTERN);
-      if (def.price > 0 && def.kind !== 'tool') drawTextRight(g, `SELLS ${def.price}G`, L.x + L.w - 5, iy, P.AMBER);
+      const q = st.q ?? 0;
+      drawText(g, `${q ? `${QNAME[q].toUpperCase()} ` : ''}${def.name}`, L.x + 5, iy, q === 2 ? P.AMBER : P.LANTERN);
+      if (def.price > 0 && def.kind !== 'tool') drawTextRight(g, `SELLS ${sellPrice(game, st.id, def.price, q, def.kind)}G`, L.x + L.w - 5, iy, P.AMBER);
       this.mores = [drawClipped(g, def.desc, L.x + 5, iy + 8, L.w - 10, 3, 7, P.MIST, def.name, [P.FOREST, P.LANTERN])];
     } else {
       this.mores = [];
@@ -488,7 +492,7 @@ export class JournalMenu implements Overlay {
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'next', 'manual', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'next', 'manual', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
     return JournalMenu.IDS.filter((id) => (id !== 'mineledger' && id !== 'minealmanac') || game.progress.mine.kit);
@@ -545,7 +549,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -555,6 +559,22 @@ export class JournalMenu implements Overlay {
     const line = (s: string, c: number = P.RUST) => { drawText(g, s, lx, ly, c); ly += 8; };
     const id = ids[this.page];
     if (id === 'calendar') { this.drawCalendar(game, g, x, y, w, h); return; }
+    if (id === 'skills') {
+      for (const [s, lv] of allSkills(game)) {
+        const [have, need] = xpProgress(game, s);
+        drawText(g, SKILL_NAME[s], lx, ly, P.RUST);
+        drawTextRight(g, `LV ${lv}`, x + w - 70, ly, P.CRAN);
+        g.fillStyle = hex(P.MIST); g.fillRect(x + w - 64, ly + 1, 56, 4);
+        g.fillStyle = hex(P.FOREST); g.fillRect(x + w - 64, ly + 1, Math.round(56 * (need ? have / need : 1)), 4);
+        ly += 8;
+        const p5 = profName(game, s, 5), p10 = profName(game, s, 10);
+        drawText(g, p5 ? `  ${p5.toUpperCase()}${p10 ? ` / ${p10.toUpperCase()}` : ''}` : '  NO PROFESSION YET', lx, ly, P.SHADOW);
+        ly += 11;
+      }
+      const pc = pendingChoice(game);
+      this.button(g, pc ? `CHOOSE ${SKILL_NAME[pc.skill]} PROFESSION` : 'SKILL DETAILS', x, y + h - 14, w, () => game.openOverlay(new SkillsMenu()));
+      return;
+    }
     if (id === 'record') {
       const p = game.progress;
       const all = Object.values(game.dex);

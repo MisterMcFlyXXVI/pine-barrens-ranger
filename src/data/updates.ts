@@ -15,18 +15,13 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-danger-and-the-hollow',
-  kicker: 'DANGER IN THE WOODS & A HOLLOW THAT TALKS BACK · DEC 2026',
+  id: '2026-12-ranger-skills',
+  kicker: 'RANGER SKILLS, PROFESSIONS & GOLD STARS · DEC 2026',
   notes: [
-    'Some cryptids are dangerous now. Red eyes in the dark mean one of them, the woods go quiet around it, and your dog growls instead of barking. If its Startle fills, it charges: you wake somewhere safe, found by a neighbor, a little poorer (never more than a quarter of your coin), with part of your pack spilled where you fell. Go back for it.',
-    'You wake SHAKEN: Startle builds faster for the day. A warm meal, a seat in the chapel or a night\'s sleep settles it. Town and the cabin yard are always safe.',
-    'Out in the wilds after dark, away from light, something may follow you. Footsteps that stop a beat after you stop. Get to a lantern post, a fire, a handcar stop, or home. A better lantern buys you time.',
-    'Tricksters steal now and then, and the things they take usually turn up again a few days later. The Wendigo, Indrid Cold and the Mothman each have their own way of making a night strange.',
-    'FIELD RISK in Settings: GENTLE turns all of this off, WILD makes it harsher.',
-    'The hollow between encounters: sounds at night from the cabin, things left on your porch by morning (explained once you log what left them), listener calls on Clara\'s show, and radio rumors in the Dex.',
-    'Rare small things: a raccoon in your crate, a ghost-light that leads somewhere, letters from a ranger who was here before you, a neighbor having a bad day, a traveler on the station bench, first frost, first fireflies, a rainbow after a storm.',
-    'The Pine Hollow Gazette on the diner counter, handwritten notes on the Bulletin Board, footprints in snow and mud, cold breath, creaking boardwalks, doors that sound like themselves, a mailbox flag that goes up for mail, and each region with its own sounds. The title screen follows your season.',
-    'And the small stuff: deer that freeze and stare before they bolt, boots that stay dark after the creek, a rain barrel that fills in storms and runs dry in a drought, an unmade bed in the morning, a porch swing that keeps swaying after you get up, a hawk\'s shadow over the yard, a wisp drifting over the Glades that is only a wisp, and a traveler you can walk up to on the station platform.',
+    'FIVE RANGER SKILLS: Tracking, Field Craft, Fishing, Homesteading and Folklore. Each levels from 1 to 10 as you work, with a perk or a new recipe along the way. See them on the new SKILLS page of your Journal.',
+    'PROFESSIONS at levels 5 and 10: two paths per skill, chosen for good. Patient Observer or Night Walker, Woods-Wise Forager or Tinker & Trapper, Creek Angler or Stillwater Caster, and more. The choice comes up at bedtime, or from the Journal.',
+    'SILVER AND GOLD: crops, fish, forage, eggs and honey now come in three grades. Silver sells and feeds for 35% more, Gold for 75% more, and friends notice a Gold gift. Your existing saves keep everything as plain grade, and skills are credited from what you have already done.',
+    'Also new since the last update: dangerous cryptids that can knock you down (and the FIELD RISK setting), something that follows you at night, porch visitors and night sounds, the Pine Hollow Gazette, letters from a ranger named R., a ghost-light, a traveler at the station, and a lot of small touches around the hollow.',
   ],
 };
 
