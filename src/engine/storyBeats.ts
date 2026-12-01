@@ -19,7 +19,8 @@ import { PAST_BEATS, PAST_LETTERS } from './storyPast';
 import { MAIN_BEATS, MAIN_LETTERS, mainOvernight } from './storyMain';
 import { ELIAS_BEATS } from './storyElias';
 import { TOWN_BEATS, TOWN_LETTERS } from './storyTown';
-import { YEAR2_BEATS } from './storyYear2';
+import { YEAR2_BEATS, YEAR2_LETTERS } from './storyYear2';
+import { MINE_BEATS } from './storyMine';
 
 export interface Beat {
   id: string;
@@ -50,8 +51,8 @@ let wired = false;
 function wire(): void {
   if (wired) return;
   wired = true;
-  BEATS.push(...PAST_BEATS, ...MAIN_BEATS, ...ELIAS_BEATS, ...TOWN_BEATS, ...YEAR2_BEATS);
-  LETTERS.push(...PAST_LETTERS, ...MAIN_LETTERS, ...TOWN_LETTERS);
+  BEATS.push(...PAST_BEATS, ...MAIN_BEATS, ...ELIAS_BEATS, ...TOWN_BEATS, ...MINE_BEATS, ...YEAR2_BEATS);
+  LETTERS.push(...PAST_LETTERS, ...MAIN_LETTERS, ...TOWN_LETTERS, ...YEAR2_LETTERS);
 }
 
 export const done = (game: Game, id: string) => game.progress.flags.has(`beat_${id}`);

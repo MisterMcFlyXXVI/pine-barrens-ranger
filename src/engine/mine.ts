@@ -10,6 +10,7 @@
 import type { Game } from './game';
 import type { MapId } from '../data/mapgen';
 import type { MineSave, MinerId, MineLevel, Pt, Crosscut } from '../data/mine';
+import { kinNews, josefTruth, REST_LINES, REST_AFTER } from './storyMine';
 import { MINERS, MINER_BY_ID, MINE_LEVELS, LEDGER, LAMP_HOUSE, ALMANAC, isMineMap, isDeepSeam } from '../data/mine';
 import { settings } from './settings';
 import { NamePrompt } from '../ui/namePrompt';
@@ -985,9 +986,10 @@ function board(game: Game): void {
   markMilestone(game, 'mine_tags');
   // The ceremony: each check slides across to OUT, one at a time, and his memory plays.
   game.openOverlay(new BankingScene(mine, notes));
+  game.afterOverlays(() => kinNews(game, mine));
 }
 
-function lift(game: Game): void {
+function lift(game: Game, plain = false): void {
   const s = game.progress.mine, here = game.cur.id;
   if (!s.kit) { sfx.error(); game.openOverlay(new Dialog(['The lift cage. A sign on the gate: "NO MAN GOES DOWN WITHOUT HIS KIT." (Open the locker first.)'])); return; }
   const go = (map: MapId) => () => {
@@ -998,9 +1000,17 @@ function lift(game: Game): void {
     });
   };
   // The finale: everything wired, crank it here.
+  if (!plain && here === 'MINE_L3' && banked(game) === 12 && s.wired.length < 4 && !s.sealed) {
+    game.openOverlay(new Dialog(['The C&O ore-cart lift. All twelve checks hang OUT on the board above you. Down here, the Foreman still walks his rounds. Gideon\'s blasting box is in your pack for Josef\'s four cribs. Or you could just... wait for him.'], [
+      { label: 'Put out every light and wait for him (until dawn)', fn: () => finale(game, 'rest') },
+      { label: 'Ride the lift', fn: () => game.afterOverlays(() => lift(game, true)) },
+    ]));
+    return;
+  }
   if (here === 'MINE_L3' && s.wired.length === 4 && !s.sealed) {
     game.openOverlay(new Dialog(['The C&O ore-cart lift, the wires from all four cribs run to the box in your hands. The Foreman is coming. You can hear the chain.'], [
       { label: 'Crank the blasting box', fn: () => finale(game) },
+      ...(banked(game) === 12 ? [{ label: 'Put out every light and wait for him instead (until dawn)', fn: () => finale(game, 'rest') }] : []),
       { label: 'Not yet', fn: () => undefined },
     ]));
     return;
@@ -1013,7 +1023,7 @@ function lift(game: Game): void {
   if (here !== 'MINE_L4' && s.sealed) choices.push({ label: 'The Old Works (1888)', fn: go('MINE_L4') });
   choices.push({ label: 'Stay', fn: () => undefined });
   sfx.blip();
-  game.openOverlay(new Dialog([here === 'LAMP_HOUSE' ? 'The lift cage, iron and oak, hanging over the dark. Ring the bell for a level.' : `The lift cage. ${s.sealed ? 'Level 3\'s gate is chained: below it, solid rock.' : 'The bell rope is wet.'}`], choices));
+  game.openOverlay(new Dialog([here === 'LAMP_HOUSE' ? 'The lift cage, iron and oak, hanging over the dark. Ring the bell for a level.' : `The lift cage. ${s.sealed ? (game.progress.story.seam === 'rest' ? 'Level 3\'s gate is chained shut, and a sprig of mint is tied to it. The men are owed their quiet.' : 'Level 3\'s gate is chained: below it, solid rock.') : 'The bell rope is wet.'}`], choices));
 }
 
 function calcified(game: Game, x: number, y: number): void {
@@ -1128,18 +1138,21 @@ function offerChewer(game: Game, e: Ent): void {
 /* The finale                                                          */
 /* ------------------------------------------------------------------ */
 
-function finale(game: Game): void {
+function finale(game: Game, how: 'blast' | 'rest' = 'blast'): void {
   const s = game.progress.mine;
-  sfx.crank();
-  game.shake(1.5);
-  setTimeout(() => { sfx.caveIn(); sfx.whistle(); }, 600);
+  game.progress.story.seam = how;
+  if (how === 'blast') {
+    sfx.crank();
+    game.shake(1.5);
+    setTimeout(() => { sfx.caveIn(); sfx.whistle(); }, 600);
+  } else sfx.whistle();
   s.sealed = true;
   s.wired = [];
   game.progress.flags.add('seam_sealed');
   markMilestone(game, 'seam_sealed');
   for (const id of ['blasting_box', 'black_powder']) { const n = game.inv.count(id); if (n) game.inv.remove(id, n); }
   rt.ents = [];
-  game.openOverlay(new Dialog([
+  game.openOverlay(new Dialog(how === 'rest' ? [...REST_LINES] : [
     'You crank the handle round, once, twice, three times, and slam it home.',
     'The four cribs go one after another, WHUMP WHUMP WHUMP WHUMP, Josef\'s logs flying apart like matchsticks, and the roof of the Tally Chamber comes down with a sound like the whole mountain clearing its throat.',
     'Somewhere in the dust the Foreman\'s whistle blows, and blows, and is cut off in the middle of a note.',
@@ -1147,6 +1160,7 @@ function finale(game: Game): void {
   ]));
   game.progress.days.memorial = game.clock.day + 1;
   game.afterOverlays(() => game.transition(() => {
+    if (how === 'rest') { game.clock.minutes = Math.max(game.clock.minutes, 6 * 60); game.stamina = Math.max(0, game.stamina - 30); }
     game.enterMap('LAMP_HOUSE', LAMP_HOUSE.wake[0], LAMP_HOUSE.wake[1], 'down');
     holdNpc(game, 'walter', 4, 6, 90); holdNpc(game, 'gideon', 8, 5, 90); holdNpc(game, 'vance', 7, 7, 90);
     game.wardrobe.add('lapel_tag');
@@ -1155,10 +1169,12 @@ function finale(game: Game): void {
     if (!cab.countPlaced(O.CANARY_CAGE)) cab.placeObject(cab.idx(3, 8), O.CANARY_CAGE);
     sfx.fanfare();
     game.openOverlay(new Dialog([
-      'Dust is still sifting from the lamp-house rafters. Opa Walter is there, and Gideon with his hand on the lift rope, and behind them, in the doorway, Elias Vance with his hat in his hands.',
-      'OPA WALTER: "Gut. Gut gemacht. Josef wrote it, the last page: when the debt is paid, close the hand. You closed it."',
-      'GIDEON: "The hum\'s stopped. I put my hand on the boards out there. Nothing. Just a hill."',
-      'ELIAS: "Clement Vance was my great-uncle. My mother used to say he went back in for his men. Thank you for bringing him out."',
+      ...(how === 'rest' ? REST_AFTER : [
+        'Dust is still sifting from the lamp-house rafters. Opa Walter is there, and Gideon with his hand on the lift rope, and behind them, in the doorway, Elias Vance with his hat in his hands.',
+        'OPA WALTER: "Gut. Gut gemacht. Josef wrote it, the last page: when the debt is paid, close the hand. You closed it."',
+        'GIDEON: "The hum\'s stopped. I put my hand on the boards out there. Nothing. Just a hill."',
+        'ELIAS: "Clement Vance was my great-uncle. My mother used to say he went back in for his men. Thank you for bringing him out."',
+      ]),
       'Opa Walter pins something to your collar: his own brass check, 312, polished bright and soldered onto a lapel pin. "I turned this in a long time ago. Now I give it to somebody who came out. Wear it. Breathe slow."',
       `GIDEON: "And that bird of yours has earned its rest. I'll hang ${canaryName(game) === 'The canary' ? 'it' : canaryName(game)} in your cabin window. It can sing at the jays."`,
       'OPA WALTER: "Tomorrow night, the town walks up with lanterns. Twelve of them. Come."',
@@ -1203,4 +1219,5 @@ export function translatePages(game: Game): void {
     : 'OPA WALTER: "Bring me the rest when you find them. Josef wrote small. He always did."');
   sfx.trustChime();
   game.openOverlay(new Dialog(pages));
+  game.afterOverlays(() => josefTruth(game, ns));
 }

@@ -24,6 +24,7 @@ import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
 import { showIrons } from './storyElias';
 import { giveCheck } from './storyTown';
+import { year2Talk, towerHides } from './storyYear2';
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
 const YEAR = DAYS_PER_SEASON * 4;
@@ -509,6 +510,7 @@ export function deerFollowed(g: Game, shoot: () => void): boolean {
 export function storyTalk(g: Game, id: string): boolean {
   if (g.selected?.id === 'rusted_irons' && showIrons(g, id)) return true;
   if (g.selected?.id === 'check_312' && giveCheck(g, id)) return true;
+  if (year2Talk(g, id)) return true;
   if (id === 'carver') { carverTalk(g); return true; }
   if (id === 'voss') { vossTalk(g); return true; }
   if (id === 'inspector') return pruittTalk(g);
@@ -518,6 +520,7 @@ export function storyTalk(g: Game, id: string): boolean {
 /** A cryptid stays out of sight (it's gone deep into the hills for now). */
 export function storyHides(g: Game, cid: string): boolean {
   if (cid === 'sheepsquatch' && since(g, 'sheep_hidden') >= 0 && since(g, 'sheep_hidden') < 28) return true;
+  if (towerHides(g, cid)) return true;
   return false;
 }
 
