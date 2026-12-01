@@ -19,6 +19,7 @@ import type { MapId } from '../data/mapgen';
 import { T } from '../data/tiles';
 import { pickCryptid, rollVariant, encounterChance, eligible } from './spawn';
 import { sfx } from '../audio/sfx';
+import { DIR_VEC } from '../util';
 import { CRYPTID_BY_ID } from '../data/cryptids';
 
 export type SignKind = 'eyes' | 'rustle' | 'ripple' | 'tracks';
@@ -124,7 +125,7 @@ export class Sightings {
       const x = Math.round(p.tx + Math.cos(a) * r), y = Math.round(p.ty + Math.sin(a) * r);
       if (!m.inBounds(x, y) || m.portalAt(x, y) || m.blocked(x, y, true) || m.ground(x, y) === T.PATH) continue;
       this.signs.push({ x, y, kind: 'rustle', def, variant: 'normal', age: 0, ttl: 1e9, live: true, fade: 0, prints: [], seed: Math.random() * 100, pinned: true, guide: true });
-      game.toast('Something is rustling in the grass nearby. Walk up slowly (don\'t run), face it and press A to raise the camcorder.');
+      game.toast('Something is rustling in the grass nearby. Walk up slowly (don\'t run), face it from a few tiles away and press A to raise the camcorder.');
       return;
     }
   }
@@ -200,6 +201,17 @@ export class Sightings {
       out.push([cx, cy]);
     }
     return out;
+  }
+
+  /** A live clue straight ahead of the player, up to `range` tiles away (the camcorder reaches a few tiles). */
+  ahead(game: Game, range = 3): Sign | null {
+    const p = game.player;
+    const [dx, dy] = DIR_VEC[p.dir];
+    for (let k = 1; k <= range; k++) {
+      const s = this.at(p.tx + dx * k, p.ty + dy * k);
+      if (s) return s;
+    }
+    return null;
   }
 
   /** The live clue on (or, for water, facing) this tile. */

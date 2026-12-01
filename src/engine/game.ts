@@ -1732,7 +1732,7 @@ export class Game {
     if (eventStallAt(this, tx, ty)) return true;
     const track = this.trackAt(tx, ty);
     if (track) { this.inspectTrack(track); return true; }
-    const sign = this.sightings.at(tx, ty);
+    const sign = this.sightings.ahead(this);
     if (sign) { this.sightings.engage(this, sign, 'quiet'); return true; }
     const homeNote = this.homeNote(tx, ty);
     if (homeNote) { sfx.blip(); this.openOverlay(new Dialog([homeNote])); return true; }
@@ -2183,7 +2183,7 @@ export class Game {
     const npc = this.npcFacing(tx, ty);
     if (npc) return npc.inBed ? 'SHH...' : `TALK: ${npc.def.name.split(' ')[0].replace(/"/g, '').toUpperCase()}`;
     if (this.homeNote(tx, ty)) return 'LOOK';
-    if (this.sightings.at(tx, ty)) return 'RAISE CAMCORDER';
+    if (this.sightings.ahead(this)) return 'RAISE CAMCORDER';
     if (this.cur.id === 'PINE_HOLLOW_TOWN' && this.isFestival() && tx === FESTIVAL_SPOTS.bonfire[0] && ty === FESTIVAL_SPOTS.bonfire[1]) return 'PEPPERONI ROLL';
     if (this.stallAt(tx, ty)) return 'LOOK';
     const tr = this.trackAt(tx, ty);
