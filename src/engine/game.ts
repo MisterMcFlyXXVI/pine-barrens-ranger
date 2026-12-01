@@ -905,7 +905,7 @@ export class Game {
     this.transition(() => {
       this.overnight(false);
       this.clock.minutes = 6 * 60;
-      if (ending === 'ridge') this.enterMap('RADIO_RIDGE_AND_CROSSROADS', 21, 12, 'up');
+      if (ending === 'ridge') this.enterMap('RADIO_RIDGE_AND_CROSSROADS', 21, 10, 'left');
       else this.enterMap('PINE_HOLLOW_TOWN', 66, 36, 'right');
       this.banner.t = 0;
       this.saveGame();
