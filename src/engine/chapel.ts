@@ -6,6 +6,7 @@ import { HYMNS, serviceHour } from '../data/church';
 import { MINERS } from '../data/mine';
 import { nameOrRanger } from '../data/appearance';
 import { churchService, venueNow } from './church';
+import { shaken, steady } from './risk';
 
 const ascii = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const wetNow = (g: Game) => g.weatherNow() === 'RAIN' || g.weatherNow() === 'STORM';
@@ -20,6 +21,7 @@ export function pewSit(game: Game): void {
   if (p.days.rest_chapel !== day) {
     choices.push({ label: 'Sit a while', fn: () => {
       p.days.rest_chapel = day;
+      if (shaken(game)) { steady(game); game.toast('The quiet settles your nerves.'); }
       game.spendMinutes(30);
       game.stamina = Math.min(game.maxStamina, game.stamina + 10);
       sfx.trustChime();

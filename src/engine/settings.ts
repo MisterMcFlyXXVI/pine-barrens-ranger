@@ -18,10 +18,14 @@ export interface Settings {
   mineMode: MineMode;
   /** Dialogue text: normal, or large (double size, more pages). */
   textSize: 'normal' | 'large';
+  /** How much the dangerous cryptids can do to you. */
+  risk: Risk;
 }
+export type Risk = 'gentle' | 'standard' | 'wild';
+export const RISKS: readonly Risk[] = ['gentle', 'standard', 'wild'];
 
 const KEY = 'pbr_settings';
-export const DEFAULT_SETTINGS: Settings = { textSpeed: 'normal', music: 80, sfx: 80, shake: true, mineMode: 'standard', textSize: 'normal' };
+export const DEFAULT_SETTINGS: Settings = { textSpeed: 'normal', music: 80, sfx: 80, shake: true, mineMode: 'standard', textSize: 'normal', risk: 'standard' };
 export const TEXT_SPEEDS: readonly TextSpeed[] = ['slow', 'normal', 'fast', 'instant'];
 
 let current: Settings = load();
@@ -41,6 +45,7 @@ function sanitize(s: Partial<Settings> | null | undefined): Settings {
     shake: typeof s?.shake === 'boolean' ? s.shake : d.shake,
     mineMode: MINE_MODES.includes(s?.mineMode as MineMode) ? (s!.mineMode as MineMode) : d.mineMode,
     textSize: s?.textSize === 'large' ? 'large' : 'normal',
+    risk: RISKS.includes(s?.risk as Risk) ? (s!.risk as Risk) : d.risk,
   };
 }
 

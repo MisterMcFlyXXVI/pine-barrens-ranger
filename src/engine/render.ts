@@ -9,6 +9,7 @@ import { settings } from './settings';
 import { decoSprite, decoLight, henDrawables, eaveLights, eaveLightSources } from './homestead';
 import { FLAT_DECOS } from '../data/homestead';
 import { wildVariant } from '../data/film';
+import { isDangerous } from './risk';
 import { HS } from '../graphics/homeSprites';
 import { rescueTracks } from './heartScenes';
 import { visitorHere, visitorPos } from './bonds';
@@ -266,6 +267,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.GRAVESTONE: return pick(OBJ.gravestone, h);
     case O.WILD_FRAME: return HS.wild[wildVariant(x, y)];
     case O.PEW: return HS.pew[0];
+    case O.SPILLED_PACK: return HS.pack[0];
     case O.LECTERN: return HS.lectern[0];
     case O.BELL_ROPE: return HS.bellrope[0];
     case O.HYMN_BOARD: return HS.hymnboard[0];
@@ -928,6 +930,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   if (m.id === 'PINE_HOLLOW_TOWN' && night) drawTownShadows(game, g, cx, cy, time);
   drawFireflies(game, g, view);
   drawSignsGlow(game, g, cx, cy, time);
+  drawStalkerEyes(game, g, cx, cy, time);
   if (visitor && ph !== 'day') {
     // Their eyes catch the light after dark.
     const [vx, vy] = visitorPos(game, visitor);
@@ -1029,6 +1032,16 @@ function eyesOf(id: string, f: number): HTMLCanvasElement {
   return c;
 }
 
+/** Something keeping pace at the edge of your lantern. */
+function drawStalkerEyes(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, time: number): void {
+  const e = game.stalker.eyesNow();
+  if (!e || (time * 0.7) % 2.6 < 0.1) return;
+  const ex = Math.round(game.player.x + 8 + e.dx - cx), ey = Math.round(game.player.y + 4 + e.dy - cy);
+  g.fillStyle = hex(P.RED);
+  g.globalAlpha = 0.2; g.fillRect(ex - 3, ey - 2, 13, 5);
+  g.globalAlpha = 1; g.fillRect(ex, ey, 2, 1); g.fillRect(ex + 5, ey, 2, 1);
+}
+
 function drawSignsGlow(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, time: number): void {
   const wisp = game.wispNight === game.clock.day;
   for (const sg of game.sightings.signs) {
@@ -1042,7 +1055,7 @@ function drawSignsGlow(game: Game, g: CanvasRenderingContext2D, cx: number, cy: 
     if (sg.kind !== 'eyes') continue;
     const blink = (time * 0.6 + sg.seed) % 3 < 0.12;
     if (blink) continue;
-    const col = sg.variant === 'albino' ? P.MOON : sg.variant === 'static' ? P.LANTERN : (Math.floor(sg.seed) % 3 === 0 ? P.LANTERN : P.RED);
+    const col = sg.variant === 'albino' ? P.MOON : sg.variant === 'static' ? P.LANTERN : isDangerous(sg.def.id) ? P.RED : (Math.floor(sg.seed) % 3 === 0 ? P.LANTERN : P.FERN);
     const look = Math.round(Math.sin(time * 0.5 + sg.seed) * 1.5);
     const ex = bx + 3 + look, ey = by + 7;
     g.globalAlpha = 0.18 * k; g.fillStyle = hex(col);

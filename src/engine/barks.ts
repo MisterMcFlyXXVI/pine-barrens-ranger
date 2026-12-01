@@ -232,6 +232,22 @@ function latest(game: Game, prefix: string): [string, number] | null {
  * The line a townsperson opens with, or null for their usual greeting.
  * Marks it said, so it doesn't come round again.
  */
+/** The morning after they found you knocked flat out in the woods. */
+const RESCUED: Record<string, string> = {
+  gideon: 'GIDEON: "You\'re walking. Good. I\'ll say it once: when the woods go quiet, you turn around. Quiet\'s the only warning you get."',
+  ruth: 'RUTH: "There\'s my patient. You ate? Don\'t lie to me, I can tell."',
+  clara: 'CLARA: "I logged the hum on 66.1 last night. You\'re in my notes now, as \'Ranger, flattened.\' Sorry. Science."',
+  barnaby: 'BARNEY: "Buster\'s been sitting by the door all morning waiting for you to come by. Go on, he wants to check you over."',
+};
+/** Everyone else heard about it by breakfast. */
+const HEARD: Lines = {
+  mabel: 'MABEL: "Heard you had a night of it. Sit. The first plate\'s free and the second one\'s mandatory."',
+  agnes: 'AGNES: "Elias came home like that once. Muddy to the knees and not saying what he saw. Please be more careful than he was."',
+  pippa: 'PIPPA: "Is it true something knocked you over?! Was it big? Was it BIGGER than Buster?"',
+  sam: 'SAM: "Grandma says you got knocked down by something in the woods. I made you a get-well rock."',
+  _: '"Heard you got knocked flat out there. Glad you\'re in one piece."',
+};
+
 export function barkFor(game: Game, id: string): string | null {
   const day = game.clock.day, p = game.progress;
   const said = (key: string) => p.barks[`${id}:${key}`] !== undefined;
@@ -254,6 +270,12 @@ export function barkFor(game: Game, id: string): string | null {
   if (r && recent(r[1], 3) && !said(`rare_${r[0]}`)) {
     const [cid, variant] = r[0].split(':');
     return say(`rare_${r[0]}`, pick(RARE, id).replace(/\{cryptid\}/g, CRYPTID_BY_ID[cid]?.name ?? 'cryptid').replace(/\{variant\}/g, variant === 'albino' ? 'Albino' : 'Static-Charged'));
+  }
+  // They found you out there.
+  if (recent(p.days[`rescued_${id}`], 2) && !saidToday('rescued')) { const line = RESCUED[id]; if (line && !said(`rescued_${p.days[`rescued_${id}`]}`)) { say(`rescued_${p.days[`rescued_${id}`]}`, ''); return say('rescued', line); } }
+  if (Object.keys(p.days).some((k) => k.startsWith('rescued_') && recent(p.days[k], 1)) && !said(`heard_${day}`) && id !== 'buster') {
+    const k = Object.keys(p.days).find((kk) => kk.startsWith('rescued_') && recent(p.days[kk], 1))!;
+    if (k !== `rescued_${id}` && Math.random() < 0.5) return say(`heard_${day}`, pick(HEARD, id));
   }
   // The day after a restoration (and a couple of days on).
   for (const [flag, lines] of Object.entries(PROJECT)) {

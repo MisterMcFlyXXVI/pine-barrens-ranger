@@ -142,6 +142,15 @@ function photo(): Canv {
   }, 16, 16, false);
 }
 
+/** Your pack, split open on the ground, with a few things spilled out of it. */
+function spilledPack(): Canv {
+  return art((p) => {
+    p.ellipse(8, 12, 6, 2.5, SHADOW);
+    p.rect(3, 7, 8, 6, RUST); p.hline(3, 10, 7, AMBER); p.rect(4, 9, 2, 2, CRAN);
+    p.px(12, 11, RED); p.px(13, 12, FERN); p.px(11, 13, LANTERN); p.px(14, 10, MOSS);
+  }, 16, 16);
+}
+
 /** A framed Gold print: a mat, a dark frame, and a pale shape in the lens-glow. */
 function framedPrint(): Canv {
   return art((p) => {
@@ -585,7 +594,7 @@ export function bakeHomestead(): void {
   HS.pethouse_cat = [catTower()];
   HS.pethouse_raven = [ravenPerch()];
   HS.wild = [0, 1, 2, 3].map(wildFrame);
-  HS.print = [framedPrint()];
+  HS.print = [framedPrint()]; HS.pack = [spilledPack()];
   HS.pew = [pewTile()]; HS.lectern = [lectern()]; HS.bellrope = [bellRope()]; HS.hymnboard = [hymnBoard()];
   HS.plaque = [chapelPlaque()]; HS.memorial = [memorialStone()];
   HS.porchswing = [porchSwing(0), porchSwing(1)];

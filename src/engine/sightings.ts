@@ -21,6 +21,7 @@ import { pickCryptid, rollVariant, encounterChance, eligible } from './spawn';
 import { sfx } from '../audio/sfx';
 import { DIR_VEC } from '../util';
 import { CRYPTID_BY_ID } from '../data/cryptids';
+import { isDangerous } from './risk';
 
 export type SignKind = 'eyes' | 'rustle' | 'ripple' | 'tracks';
 export type Approach = 'quiet' | 'bumped';
@@ -171,7 +172,7 @@ export class Sightings {
         [sx, sy] = best;
       }
       const wet = WATERY.has(m.ground(sx, sy));
-      let kind: SignKind = wet ? 'ripple' : dark ? (Math.random() < 0.7 ? 'eyes' : 'rustle') : 'rustle';
+      let kind: SignKind = wet ? 'ripple' : dark ? (isDangerous(def.id) || Math.random() < 0.7 ? 'eyes' : 'rustle') : 'rustle';
       if (!wet && (g === T.PATH || g === T.GRASS || g === T.CLOVER || g === T.ROCKY || g === T.FOREST) && Math.random() < 0.35) kind = 'tracks';
       const prints = kind === 'tracks' ? this.layPrints(game, sx, sy) : [];
       if (kind === 'tracks' && prints.length < 2) kind = dark ? 'eyes' : 'rustle';

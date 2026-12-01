@@ -25,6 +25,7 @@ function closeService(game: Game, hymn: Hymn | null, venue: Venue, sermonTitle: 
   if (venue.reason === 'graveside') p.flags.add('graveside_done');
   const day = game.clock.day;
   p.days.service = day;
+  delete p.days.shaken;
   p.buffs.calm = day;
   game.spendMinutes(35);
   game.stamina = Math.min(game.maxStamina, game.stamina + 25);

@@ -12,6 +12,7 @@ import { haveCount } from './materials';
 import { oriSummary } from './orientation';
 import { hunchLead } from './film';
 import { venueNow } from './church';
+import { MAP_NAMES } from '../data/maps';
 import { MANUAL } from '../data/manual';
 
 export interface Lead {
@@ -55,6 +56,9 @@ export function leads(game: Game): Lead[] {
   } else if (f.exposed > 0) {
     out.push({ text: `FILM: ${frames(f.exposed)} exposed on you. Dr. Okafor develops them overnight at the diner.` });
   }
+
+  if (p.spill) out.push({ hot: true, text: `YOUR PACK: still lying where you fell on the ${MAP_NAMES[p.spill.map]}. Go back for it.` });
+  if (p.days.shaken === c.day) out.push({ text: 'SHAKEN: eat something warm or sit in the chapel to steady your hands.' });
 
   const hunch = hunchLead(game);
   if (hunch) out.push({ text: hunch });

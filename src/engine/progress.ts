@@ -1,6 +1,7 @@
 /** Phase 3 progression state: quests, donations & milestones, blueprints, tool levels, buffs, displays, board. */
 import type { Print } from './album';
 import type { PetState } from '../data/pets';
+import type { Spill, Stolen } from './risk';
 import { PET_KINDS } from '../data/pets';
 import { MILESTONES, Milestone, ToolLine, TOOL_LINES } from '../data/economy';
 import { QUESTS, TRAILS, TrailSpec } from '../data/quests';
@@ -48,6 +49,8 @@ export interface ProgressSave {
   // Pass C
   album?: Print[];
   sermons?: string[];
+  spill?: Spill | null;
+  stolen?: Stolen[];
   barks?: Record<string, number>;
   pet?: PetState | null;
   mine?: MineSave;
@@ -104,6 +107,10 @@ export class Progress {
   album: Print[] = [];
   /** Sermon titles heard, in order (the Ranger's Record reads this). */
   sermons: string[] = [];
+  /** Your pack, spilled where a cryptid knocked you down (one at a time). */
+  spill: Spill | null = null;
+  /** Things a trickster took, and the day they turn up again. */
+  stolen: Stolen[] = [];
   /** Reaction lines already said: "npc:bark" -> day. */
   barks: Record<string, number> = {};
   /** Your cabin companion (null = none yet). */
@@ -128,7 +135,7 @@ export class Progress {
       act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], friends: JSON.parse(JSON.stringify(this.friends)),
       reason: this.reason ?? undefined, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
-      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
+      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
       film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })) },
     };
@@ -158,6 +165,8 @@ export class Progress {
     p.firstFest = d.firstFest ?? 0;
     p.days = { ...(d.days ?? {}) };
     p.album = (d.album ?? []).map((x) => ({ ...x }));
+    p.spill = d.spill && Array.isArray(d.spill.items) ? { ...d.spill, items: d.spill.items.map((i) => [i[0], i[1]] as [string, number]) } : null;
+    p.stolen = Array.isArray(d.stolen) ? d.stolen.map((x) => ({ ...x })) : [];
     p.sermons = Array.isArray(d.sermons) ? d.sermons.filter((s) => typeof s === 'string').slice(-200) : [];
     p.barks = { ...(d.barks ?? {}) };
     p.pet = d.pet && PET_KINDS.includes(d.pet.kind) ? { ...d.pet } : null;

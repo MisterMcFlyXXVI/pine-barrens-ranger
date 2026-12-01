@@ -7,6 +7,8 @@ import { recordPrints, goldCount, backfillAlbum } from './album';
 import { markMilestone } from './barks';
 import { developFilm, wildShot, resolveHunches } from './film';
 import { manualTick, seedManual } from './hints';
+import { takeSpill, returnsOvernight, isDangerous, shaken, steady } from './risk';
+import { Stalker } from './stalker';
 import { pewSit, ringRope, hymnBoard, chapelPlaque, memorialStone, lecternLook } from './chapel';
 import { morningNews, eveningEventToday, eventNow, eventStallAt, winterBeaten, eventOn } from './calendar';
 import { Companion, petPet, petOvernight, adoptionTick , petHouseInteract } from './pet';
@@ -176,6 +178,7 @@ export class Game {
   enteredAt = 0;
   /** Your cabin companion (pup, cat or raven). */
   readonly companion = new Companion();
+  readonly stalker = new Stalker();
   private talks = new Map<string, number>();
   /** The porch radio has crackled to let you know someone's calling (once a night). */
   private radioHintDay = 0;
@@ -949,6 +952,7 @@ export class Game {
       this.townsfolk.update(this, dt);
       this.companion.update(this, dt);
       this.sightings.update(this, dt);
+      this.stalker.update(this, dt);
       this.campaignT -= dt;
       if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); needsWatch.tick(this); }
       this.updatePlayer(dt);
@@ -1648,8 +1652,10 @@ export class Game {
     sfx.eat();
     this.progress.flags.add('did_eat');
     if (def.buff) this.progress.buffs[def.buff] = this.clock.day;
+    const wasShaken = shaken(this);
+    if (def.kind === 'food') steady(this);
     const buffTxt = def.buff === 'stealth' ? ' STEALTH buff today!' : def.buff === 'calm' ? ' STEADY NERVES buff today!' : def.buff === 'haul' ? ' LONG HAUL buff today!' : def.buff === 'lucky' ? ' LUCKY buff today!' : '';
-    this.toast(st.id === 'ghost_pepper' ? 'HOT! HOT! +2 energy... and tears.' : `Ate ${def.name}. +${def.edible} energy.${buffTxt}`);
+    this.toast(st.id === 'ghost_pepper' ? 'HOT! HOT! +2 energy... and tears.' : `Ate ${def.name}. +${def.edible} energy.${buffTxt}${wasShaken && def.kind === 'food' ? ' Your hands stop shaking.' : ''}`);
     if (this.stamina >= 20) this.lowStaminaWarned = false;
   }
 
@@ -1831,6 +1837,7 @@ export class Game {
       case 'pethouse':
         petHouseInteract(this);
         return true;
+      case 'spill': takeSpill(this, tx, ty); return true;
       case 'pew': pewSit(this); return true;
       case 'bellrope': ringRope(this); return true;
       case 'hymnboard': hymnBoard(this); return true;
@@ -2204,7 +2211,7 @@ export class Game {
       forage: 'PICK UP', harvest: 'HARVEST', bed: 'SLEEP', desk: 'SAVE', dresser: 'WARDROBE', workbench: 'WORKBENCH', trap: 'DISMANTLE', gazebo: 'SIT', ledger: 'LEDGER',
       ship: 'SHIP', barrel: 'REFILL', sign: 'READ', rocker: 'SIT', radio: 'RADIO', cat: 'PET', dog: 'PET', gumball: 'GUMBALL 1G', mailbox: 'MAIL', fireplace: 'LOOK',
       bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
-      board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
+      board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';
@@ -2272,6 +2279,15 @@ export class Game {
     });
   }
 
+  /** Knocked out at night: the night passes, and you wake late in your own bed. */
+  wakeAfterKnockout(): void {
+    const summary = this.overnight(false);
+    this.enterMap(BED_SPAWN.map, BED_SPAWN.x, BED_SPAWN.y, BED_SPAWN.dir);
+    this.clock.minutes = DAY_START + 150;
+    this.banner.t = 0;
+    this.openOverlay(new SleepSummary(summary.title, summary.lines));
+  }
+
   private passOut(): void {
     this.sleep(true);
   }
@@ -2330,6 +2346,7 @@ export class Game {
     this.stamina = passOut ? Math.floor(this.maxStamina * 0.6) : this.maxStamina;
     this.lowStaminaWarned = false;
     this.stats.daysPlayed++;
+    lines.push(...returnsOvernight(this));
     const kids = rescueOvernight(this);
     if (kids) lines.push(kids);
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
@@ -2383,6 +2400,8 @@ export class Game {
         const ph = this.clock.phase();
         const w = this.weatherNow();
         if (w === 'STORM' || w === 'RAIN' || w === 'SNOW' || w === 'FOG') { this.ambientT = 3 + Math.random() * 4; return; }
+        // Something dangerous nearby: the woods go quiet.
+        if (this.sightings.signs.some((s) => s.live && isDangerous(s.def.id))) return;
         if (ph === 'night' || ph === 'witching') sfx.cricket();
         else if (ph === 'day' && Math.random() < 0.6) sfx.bird();
       }

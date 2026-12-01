@@ -6,11 +6,11 @@ import type { Rect } from './panel';
 import { drawText, drawTextCentered, drawTextRight } from '../graphics/font';
 import { P, hex } from '../graphics/palette';
 import { sfx } from '../audio/sfx';
-import { settings, setSettings, TEXT_SPEEDS, MINE_MODES } from '../engine/settings';
+import { settings, setSettings, TEXT_SPEEDS, MINE_MODES, RISKS } from '../engine/settings';
 
-type Row = 'text' | 'size' | 'music' | 'sfx' | 'shake' | 'mine' | 'done';
-const ROWS: Row[] = ['text', 'size', 'music', 'sfx', 'shake', 'mine', 'done'];
-const LABEL: Record<Row, string> = { text: 'TEXT SPEED', size: 'TEXT SIZE', music: 'MUSIC', sfx: 'SOUND FX', shake: 'SCREEN SHAKE', mine: 'THE MINE', done: 'DONE' };
+type Row = 'text' | 'size' | 'music' | 'sfx' | 'shake' | 'risk' | 'mine' | 'done';
+const ROWS: Row[] = ['text', 'size', 'music', 'sfx', 'shake', 'risk', 'mine', 'done'];
+const LABEL: Record<Row, string> = { text: 'TEXT SPEED', size: 'TEXT SIZE', risk: 'FIELD RISK', music: 'MUSIC', sfx: 'SOUND FX', shake: 'SCREEN SHAKE', mine: 'THE MINE', done: 'DONE' };
 const MINE_LABEL: Record<string, string> = { lantern: 'LANTERN-LIT', standard: 'STANDARD', night: 'NIGHT SHIFT' };
 const ROW_H = 14;
 
@@ -27,6 +27,7 @@ export class SettingsMenu implements Overlay {
       const i = TEXT_SPEEDS.indexOf(s.textSpeed);
       setSettings({ textSpeed: TEXT_SPEEDS[Math.max(0, Math.min(TEXT_SPEEDS.length - 1, i + d))] });
     } else if (row === 'size') setSettings({ textSize: s.textSize === 'large' ? 'normal' : 'large' });
+    else if (row === 'risk') { const i = RISKS.indexOf(s.risk); setSettings({ risk: RISKS[(i + d + RISKS.length) % RISKS.length] }); }
     else if (row === 'music') setSettings({ music: s.music + d * 10 });
     else if (row === 'sfx') setSettings({ sfx: s.sfx + d * 10 });
     else if (row === 'shake') setSettings({ shake: !s.shake });
@@ -88,7 +89,7 @@ export class SettingsMenu implements Overlay {
         this.rects.push({ row, r, track });
         return;
       }
-      const val = row === 'text' ? s.textSpeed.toUpperCase() : row === 'size' ? s.textSize.toUpperCase() : row === 'mine' ? MINE_LABEL[s.mineMode] : s.shake ? 'ON' : 'OFF';
+      const val = row === 'text' ? s.textSpeed.toUpperCase() : row === 'size' ? s.textSize.toUpperCase() : row === 'risk' ? s.risk.toUpperCase() : row === 'mine' ? MINE_LABEL[s.mineMode] : s.shake ? 'ON' : 'OFF';
       drawText(g, '<', vx, ry, sel ? P.AMBER : P.SHADOW);
       drawTextCentered(g, val, vx + vw / 2, ry, sel ? P.LANTERN : P.FOG);
       drawTextRight(g, '>', x + w - 8, ry, sel ? P.AMBER : P.SHADOW);

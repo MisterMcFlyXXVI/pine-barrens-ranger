@@ -7,6 +7,7 @@
  * the cryptid (specimen + Dex) / Startle 100% ends it → the camcorder powers off.
  * The rules are unchanged from the GBC split-screen original; only the framing is new.
  */
+import { afterEncounter, charges, noteStolen, shaken } from './risk';
 import { textRate, settings } from './settings';
 import { arcBonus } from './bonds';
 import type { Game } from './game';
@@ -296,6 +297,8 @@ export class Encounter implements Overlay {
     if (this.setup.approach === 'quiet') this.say('You crept close without a sound. It hasn\'t noticed the camera yet.');
     if (this.setup.approach === 'bumped') this.say('You stumbled right into it! It\'s rattled.');
     if (this.wary) this.say('It remembers you. It keeps its distance and watches every move.');
+    if (shaken(this.game)) this.say('Your hands are still unsteady from earlier. It can tell. (SHAKEN: Startle builds faster.)');
+    if (charges(this.game, this.def) && !this.game.progress.flags.has('tut_danger')) { this.game.progress.flags.add('tut_danger'); this.say('Careful: this one is dangerous. If its STARTLE fills, it will charge, and you will wake up somewhere else. Choose RUN to back away if it goes wrong.'); }
     if (this.setup.variant !== 'normal') this.say('A Rare Variant! Log it for a separate Dex entry.');
     const peace = arcBonus(this.game, d.id);
     if (peace) { this.trust = Math.min(99, this.trust + peace); this.say(`It remembers what you did for it. It isn't afraid of you. (+${peace} Trust)`); }
@@ -492,16 +495,18 @@ export class Encounter implements Overlay {
     const d = this.def, n = d.name, inv = this.game.inv;
     if (this.has('pukwudgie') && this.turn === 1 && !this.honeyFed) {
       const idx = inv.slots.findIndex((s) => s && !['tool', 'gear'].includes(ITEMS[s.id].kind));
-      if (idx >= 0) { const nm = ITEMS[inv.slots[idx]!.id].name; inv.removeAt(idx, 1); this.say(`The Pukwudgie snatches your ${nm}! (Honeycomb on Turn 1 prevents this.)`); }
+      if (idx >= 0) { const sid = inv.slots[idx]!.id, nm = ITEMS[sid].name; noteStolen(this.game, sid, 1, 'pukwudgie'); inv.removeAt(idx, 1); this.say(`The Pukwudgie snatches your ${nm}! (Honeycomb on Turn 1 prevents this.)`); }
     }
     if (this.has('thief') && this.gainThisTurn < 10 && this.rnd() < 0.6) {
       const bait = this.game.kit.bait;
-      if (inv.count(bait) > 0) { inv.remove(bait, 1); this.say(`The ${n} snatches a ${ITEMS[bait].name} and scampers back!`); }
+      if (inv.count(bait) > 0) { if (this.rnd() < 0.5) noteStolen(this.game, bait, 1, d.id); inv.remove(bait, 1); this.say(`The ${n} snatches a ${ITEMS[bait].name} and scampers back!`); }
     }
     let passive = this.has('squonk') ? 4 : PASSIVE[d.temperament] ?? 3;
     const meadow = ['PINE_TRAIL_AND_ORCHARD', 'RADIO_RIDGE_AND_CROSSROADS', 'CABIN_YARD'].includes(this.game.cur.id);
     if (this.game.look.hat === 'jackalope_cap' && d.temperament === 'skittish' && meadow) passive = Math.max(0, passive - 2);
     if (this.nightCloak && this.turn <= 2) passive = 0;
+    // Knocked down earlier today: your hands still aren't steady.
+    if (shaken(this.game)) passive += 2;
     // The closer you get, the more it notices: the last stretch is the dangerous one.
     if (this.trust >= 50) passive += Math.max(0, Math.floor(this.trust / 25) - 1);
     this.addStartle(passive);
@@ -537,6 +542,9 @@ export class Encounter implements Overlay {
     this.rollIntent();
   }
 
+  /** Startle reached 100 (the hard ending, as opposed to backing off or running out of shots). */
+  private startled = false;
+
   private checkEnd(): boolean {
     if (this.outcome) return true;
     const n = this.def.name;
@@ -547,6 +555,12 @@ export class Encounter implements Overlay {
       return true;
     }
     if (this.startle >= 100) {
+      this.startled = true;
+      if (charges(this.game, this.def)) {
+        this.outcome = 'forced';
+        this.say(this.def.id === 'wendigo' ? 'The eyes flare red. The cold comes all at once, and then nothing.' : `The ${n} charges straight at you!`, () => { this.shake = 1.4; sfx.thunder(); });
+        return true;
+      }
       const apex = this.game.look.outfit === 'wendigo_mantle' || this.game.look.hat === 'antler_crown';
       if (this.def.temperament === 'predator' && !apex) {
         this.outcome = 'forced';
@@ -598,7 +612,8 @@ export class Encounter implements Overlay {
       if (this.setup.variant === 'static') e.static = true;
     }
     g.onLogged(this.def, v, before, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
-    if (this.outcome === 'forced') g.stamina = Math.max(0, g.stamina - 15);
+    if (this.outcome === 'forced' && !charges(g, this.def)) g.stamina = Math.max(0, g.stamina - 15);
+    afterEncounter(g, this.def, this.startled);
     if (this.outcome === 'bolted' || this.outcome === 'forced') g.progress.markWary(this.def.id, g.clock.day + 3);
     else if (this.outcome === 'logged') delete g.progress.wary[this.def.id];
     g.encounterEnded();

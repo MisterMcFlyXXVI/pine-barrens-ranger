@@ -40,6 +40,18 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'danger', title: 'DANGER IN THE WOODS',
+    show: (game) => game.progress.flags.has('tut_danger') || game.progress.days.stalked !== undefined || game.progress.spill !== null,
+    announce: true,
+    body: [
+      'Most cryptids just bolt. A few will not. RED EYES in the dark mean one of the dangerous ones (the Snarly Yow, the Dwayyo, the Howler and their kind). The woods go quiet around them, and a dog will growl instead of barking.',
+      'If a dangerous cryptid\'s Startle fills, it charges. You wake somewhere safe: a neighbor found you. Some of the loose things in your pack (bait, forage, food) spill where you fell, and a little coin goes missing, never more than a quarter of it. Go back for the pack: it waits for you.',
+      'You wake SHAKEN: Startle builds faster for the day. A warm meal, a seat in the chapel, the Sunday service or a night\'s sleep settles it. RUN backs you out of an encounter before it goes wrong.',
+      'Out in the wilds after dark, away from light, something may follow you. Footsteps that stop a beat after you do. Get to a light: a lantern post, a fire, a torch, a handcar stop, the cabin yard or town. A better lantern buys you time.',
+      'Tricksters steal instead: one thing, now and then. It usually turns up again a few days later. Town and the cabin yard are always safe. FIELD RISK in Settings: GENTLE turns all of this off, WILD makes it harsher.',
+    ],
+  },
+  {
     id: 'wild', title: 'WILD FRAMES',
     show: (game) => game.progress.flags.has('film_hint') || owns(game, 'film_roll'),
     announce: true,

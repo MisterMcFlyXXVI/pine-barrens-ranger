@@ -310,6 +310,7 @@ export const O = {
   CHAPEL_PLAQUE: 185,
   MEMORIAL_STONE: 186,
   WALL_PRINT: 187,
+  SPILLED_PACK: 188,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -329,7 +330,7 @@ export type Interact =
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
   | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot'
-  | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern';
+  | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern';
 
 export interface Drop {
   item: string;
@@ -535,6 +536,7 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.COAL_BIN]: { name: 'Coal Bin', solid: true },
   [O.GRAVESTONE]: { name: 'Headstone', solid: true, interact: 'sign' },
   [O.WILD_FRAME]: { name: 'Something Passed Here', solid: false, interact: 'shoot' },
+  [O.SPILLED_PACK]: { name: 'Your Spilled Pack', solid: false, interact: 'spill' },
   [O.PEW]: { name: 'Pew', solid: false, interact: 'pew' },
   [O.LECTERN]: { name: 'Lectern', solid: true, interact: 'lectern' },
   [O.BELL_ROPE]: { name: 'Bell Rope', solid: true, interact: 'bellrope' },

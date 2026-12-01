@@ -250,6 +250,13 @@ class Sfx {
   blip(): void { this.tone('square', 880, 880, 0.03, 0.05); }
   type(): void { this.tone('square', 1200 + Math.random() * 120, 1200, 0.015, 0.025); }
   /** The hound pup: two little yips. */
+  /** A low growl from the dark (or from your own dog, at the treeline). */
+  growl(): void { this.noise(0.7, 0.07, 'lowpass', 260, 140, 4); this.tone('sawtooth', 70, 62, 0.7, 0.03); }
+  /** Something heavy stepping behind you, a beat out of time with your own. */
+  stalkStep(): void { this.noise(0.09, 0.09, 'lowpass', 380, 160, 2); this.tone('sine', 82, 60, 0.08, 0.04); }
+  /** Something heavy pushing through brush just off-screen. */
+  brush(): void { this.noise(0.35, 0.05, 'bandpass', 900, 500, 1.5); }
+
   bark(): void { this.tone('square', 700, 520, 0.07, 0.05); this.tone('square', 760, 560, 0.07, 0.05, 0.12); }
   /** The raven: a soft, gravelly caw. */
   caw(): void { this.noise(0.22, 0.05, 'bandpass', 900, 700, 3); this.tone('sawtooth', 330, 260, 0.2, 0.025); }

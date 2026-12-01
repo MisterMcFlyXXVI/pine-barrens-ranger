@@ -7,6 +7,7 @@
  * wilds too; cats don't hike), and wait outside doors. Each morning they start
  * at home again. Pet them once a day for a little stamina and bond.
  */
+import { isDangerous } from './risk';
 import type { Game } from './game';
 import type { MapId } from '../data/mapgen';
 import { PETS, CAT_GIFTS } from '../data/pets';
@@ -203,7 +204,17 @@ export class Companion {
         this.barkT = 5 + Math.random() * 3;
         const sign = game.sightings.signs.filter((s) => s.live && Math.abs(s.x - this.tx) + Math.abs(s.y - this.ty) <= 10)
           .sort((a, b) => (Math.abs(a.x - this.tx) + Math.abs(a.y - this.ty)) - (Math.abs(b.x - this.tx) + Math.abs(b.y - this.ty)))[0];
-        if (sign) {
+        if (sign && isDangerous(sign.def.id)) {
+          // Not a bark: a low growl, hackles up, pressed to your leg.
+          this.barkDir = [Math.sign(sign.x - this.tx), Math.sign(sign.y - this.ty)];
+          this.emote = { kind: 'bark', t: 2.2 };
+          sfx.growl();
+          const key = `growl:${game.cur.id}:${game.clock.day}`;
+          if (this.cawToastMap !== key) { this.cawToastMap = key; game.toast(`${name} growls low at the treeline and won't go any closer.`); }
+        } else if (game.stalker.dread > 0.4) {
+          this.emote = { kind: 'bark', t: 2 };
+          sfx.growl();
+        } else if (sign) {
           this.barkDir = [Math.sign(sign.x - this.tx), Math.sign(sign.y - this.ty)];
           this.right = sign.x > this.tx;
           this.emote = { kind: 'bark', t: 1.6 };
