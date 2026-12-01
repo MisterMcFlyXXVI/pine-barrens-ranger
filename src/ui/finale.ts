@@ -9,9 +9,7 @@ import type { SpeakerId } from './speaker';
 import { fillName } from '../data/appearance';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
-import { finaleBeats } from '../data/campaign';
 import type { FinaleBeat } from '../data/campaign';
-import type { Past } from '../data/backstory';
 import { cryptidFrame } from '../graphics/cryptidSprites';
 import { playerFrame } from '../graphics/playerSprite';
 import { drawText, drawTextCentered, wrapText } from '../graphics/font';
@@ -34,10 +32,19 @@ export class FinaleScene implements Overlay {
   /** The reply on screen answers a conversation choice (always moves on). */
   private talked = false;
 
-  private readonly beats: FinaleBeat[];
+  /** How much what you said reached him (each answer counts). */
+  private score = 0;
+  /** Wrong turns of the dial: three and the fog closes for tonight. */
+  private wrong = 0;
+  private closing = false;
 
-  constructor(p: Past | null, private readonly onDone: () => void) {
-    this.beats = finaleBeats(p);
+  constructor(
+    private readonly beats: FinaleBeat[],
+    /** Called after the last answer with the talk score; returns his closing line. */
+    private readonly decide: (score: number) => string,
+    private readonly onDone: () => void,
+    private readonly onFail: () => void,
+  ) {
     sfx.summon();
   }
 
@@ -83,6 +90,7 @@ export class FinaleScene implements Overlay {
       sfx.confirm();
       this.signal = clamp(this.signal + 8, 0, 100);
       this.reply = b.talk.replies[pick];
+      this.score += b.talk.scores?.[pick] ?? 0;
       this.talked = true;
       this.shown = 0;
       return;
@@ -98,7 +106,11 @@ export class FinaleScene implements Overlay {
         this.reply = b.tune.ok;
       } else {
         sfx.error();
-        this.reply = 'Only static hisses back. The Weaver waits, patient. (Vance\'s journal pages hold the frequencies.)';
+        this.wrong++;
+        this.signal = clamp(this.signal - 15, 0, 100);
+        this.reply = this.wrong >= 3
+          ? 'The static roars up like a wave. The fog closes over the Crossroads, and the ribbons are gone. (Not tonight. Listen at the springs and the tower summit with the Static Radio, then come back in another Witching Hour.)'
+          : 'Only static hisses back. The Weaver waits, patient. (Elias\'s pages: the numbers are where you stand. Have you listened at each place?)';
       }
       this.shown = 0;
       return;
@@ -108,9 +120,14 @@ export class FinaleScene implements Overlay {
       if (this.reply !== null) {
         const ok = (b.tune && this.reply === b.tune.ok) || this.talked;
         this.reply = null; this.shown = 0; this.talked = false;
+        if (!ok && this.wrong >= 3) { this.closed = true; sfx.cancel(); this.onFail(); return; }
         if (!ok) return; // retry the same tuning
       }
-      if (this.beat >= this.beats.length - 1) { this.closed = true; sfx.fanfare(); this.onDone(); return; }
+      if (this.beat >= this.beats.length - 1 && !this.closing) {
+        // His answer, decided by everything that came before.
+        this.closing = true;
+        this.beats.push({ speaker: 'vance', text: this.decide(this.score) });
+      } else if (this.beat >= this.beats.length - 1) { this.closed = true; sfx.fanfare(); this.onDone(); return; }
       this.beat++; this.shown = 0; this.choice = 0;
       const sp = this.beats[this.beat].speaker;
       if (sp === 'vance') { this.signal = 100; sfx.morning(); }

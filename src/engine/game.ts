@@ -60,9 +60,11 @@ import { WeatherFx } from '../graphics/weatherFx';
 import { Progress } from './progress';
 import { Townsfolk, NpcRT } from './townsfolk';
 import { talkTo } from './talk';
-import { past, pastLine } from './story';
+import { pastLine } from './story';
 import { beatTick, readStoryMail, storyMail, storyOvernight } from './storyBeats';
 import { storyRare, deerFollowed } from './storyMain';
+import { finaleBeats, decideEnding, closingLine, listen, epilogueCards } from './storyFinale';
+import { pastEpilogue } from './storyPast';
 import { PASTS } from '../data/backstory';
 import { HOMES, isHome } from '../data/homes';
 import { FESTIVAL_SPOTS, FESTIVAL_STALLS } from '../data/town';
@@ -857,6 +859,8 @@ export class Game {
   /** Act IV: Static Radio at the Crossroads in the Witching Hour. */
   private tryFinale(): boolean {
     const p = this.progress;
+    // Anywhere Elias wrote about, the radio can be listened to: the needle settles on a number.
+    if (listen(this)) return true;
     if (p.act !== 4) return false;
     const atCrossroads = this.cur.id === 'RADIO_RIDGE_AND_CROSSROADS' && this.cur.zonesAt(this.player.tx, this.player.ty).includes('crossroads');
     if (!atCrossroads || this.clock.phase() !== 'witching') {
@@ -866,13 +870,17 @@ export class Game {
     }
     sfx.alert();
     this.openOverlay(new Dialog(['You switch on the Static Radio. The needle swings on its own, and the dead tree at the Crossroads begins to hum...'], [
-      { label: 'Listen', fn: () => this.openOverlay(new FinaleScene(past(this), () => this.finishCampaign())) },
+      { label: 'Listen', fn: () => {
+        let ending: 'platform' | 'ridge' = 'platform';
+        this.openOverlay(new FinaleScene(finaleBeats(this), (score) => { ending = decideEnding(this, score); return closingLine(ending); },
+          () => this.finishCampaign(ending), () => this.toast('The fog closed. Try another Witching Hour.')));
+      } },
       { label: 'Not yet', fn: () => undefined },
     ]));
     return true;
   }
 
-  private finishCampaign(): void {
+  private finishCampaign(ending: 'platform' | 'ridge' = 'platform'): void {
     const p = this.progress;
     p.flags.add('finale');
     p.days.finale = this.clock.day;
@@ -886,21 +894,28 @@ export class Game {
     // Elias carves a Sheepsquatch for the museum's centerpiece and signs the cabin over to you.
     p.flags.add('carving');
     p.flags.add('cabin_deed');
-    // The night passes (crops grow, the journal saves), and you wake on the station platform at dawn.
+    if (ending === 'ridge') p.days.elias_ridge = this.clock.day;
+    // The night passes (crops grow, the journal saves), and you wake at dawn: on the station
+    // platform, or on the ridge beside Agnes, if he couldn't come down and she went up.
     sfx.sleep();
     this.transition(() => {
       this.overnight(false);
       this.clock.minutes = 6 * 60;
-      this.enterMap('PINE_HOLLOW_TOWN', 66, 36, 'right');
+      if (ending === 'ridge') this.enterMap('RADIO_RIDGE_AND_CROSSROADS', 21, 12, 'up');
+      else this.enterMap('PINE_HOLLOW_TOWN', 66, 36, 'right');
       this.banner.t = 0;
       this.saveGame();
       sfx.morning();
-      playEpilogue(this, () => {
-        this.openOverlay(new Dialog([
+      playEpilogue(this, ending, () => {
+        this.openOverlay(new Dialog(['PINE HOLLOW, AFTERWARD.', ...epilogueCards(this, pastEpilogue(this))]));
+        this.openOverlay(new Dialog(ending === 'ridge' ? [
+          'Elias Vance: "One month, Aggie. I gave you my word." He looks at you. "Thursdays I\'ll still bring the white one its supper. Come sit with me, if you like."',
+          '(The fire-watch cabin is yours for good. Elias comes down from the ridge in a month, with the carving for the museum.)',
+        ] : [
           'Elias Vance: "Agnes says I\'m sleeping in my old room and I\'m not to argue. Sundays I\'m at the diner with her and Barney. Come find us."',
           '(The hand-carved Sheepsquatch now stands in the Historical Society\'s centerpiece case, and the fire-watch cabin is yours for good.)',
         ]));
-        this.toast('CAMPAIGN COMPLETE! The valley stays open. Elias Vance has come home.');
+        this.toast(ending === 'ridge' ? 'CAMPAIGN COMPLETE! Agnes climbed the mountain. Elias will come down.' : 'CAMPAIGN COMPLETE! The valley stays open. Elias Vance has come home.');
       });
     });
   }

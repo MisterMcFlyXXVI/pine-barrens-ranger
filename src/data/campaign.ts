@@ -63,6 +63,14 @@ export const EPILOGUE_TEXT: readonly string[] = [
   'Barney blows the station whistle, once, for the first time since \'79. And under the north-east foothills, where Danny Vance went down and didn\'t come up, the old coal mine hums a little louder...',
 ];
 
+/** The other dawn: he couldn't come down, so Agnes went up. */
+export const EPILOGUE_RIDGE: readonly string[] = [
+  'First light on Radio Ridge. Frost on the switchbacks. Agnes Vance climbs the last mile on your arm in her church shoes, and does not once ask to stop.',
+  'The warden cabin door is shut. Agnes knocks. Nothing. She knocks again, harder. AGNES: "Elias Vance, I have walked up a mountain. Open this door or I will open it for you." The bolt slides back.',
+  'He is thinner, grayer, a wooden carving of a Sheepsquatch half-finished on the table behind him. He can\'t look at her. She doesn\'t let that matter. She just walks in and holds on. Over her shoulder he looks at you, and you understand: he couldn\'t come down. So she came up.',
+  'Later, on the step, he presses a brass key into your hand. "The fire-watch cabin\'s yours, {name}. For good." Then, to his sister: "Give me a month, Aggie. One month. Then I\'ll come down and carry that carving to your museum myself." She holds him to it. Far below, under the north-east foothills, the old coal mine hums a little louder...',
+];
+
 /* ------------------------------------------------------------------ */
 /* Elias's journal                                                     */
 /* ------------------------------------------------------------------ */
@@ -92,7 +100,7 @@ export const JOURNAL_PAGES: readonly JournalPage[] = [
   },
   {
     id: 3, title: 'Torn Page: The Bog Hum', map: 'CRANBERRY_BOG_AND_SPRINGS', x: 15, y: 15,
-    text: '"The springs HUM. Low, under everything, like a radio between stations. I tuned the field set to match it: 66.1. The wisps came out to listen. I sat in the cold till my boots froze and never once thought about the county."',
+    text: '"The springs HUM. Low, under everything, like a radio between stations. I tuned the field set to match it, standing right at the springs, and wrote the number on my hand. The wisps came out to listen. I sat in the cold till my boots froze and never once thought about the county."',
   },
   {
     id: 4, title: 'Torn Page: The White One', map: 'OLD_GROWTH_AND_SAWMILL', x: 40, y: 38,
@@ -108,7 +116,7 @@ export const JOURNAL_PAGES: readonly JournalPage[] = [
   },
   {
     id: 7, title: 'Torn Page: The Warden Cabin', map: 'RADIO_RIDGE_AND_CROSSROADS', x: 18, y: 10,
-    text: '"Couldn\'t go home. Couldn\'t face Agnes, or the town I was supposed to be saving. Holed up in the old fire-warden cabin above the Quiet Zone and got the warden transmitter running. The wind through the tower girders whistles at 101.3. I talk to the static at night. Sometimes it seems to listen."',
+    text: '"Couldn\'t go home. Couldn\'t face Agnes, or the town I was supposed to be saving. Holed up in the old fire-warden cabin above the Quiet Zone and got the warden transmitter running. The wind through the tower girders whistles on the dial if you stand up at the summit and listen. I talk to the static at night. Sometimes it seems to listen."',
   },
   {
     id: 8, title: 'Torn Page: The Man in Green', map: 'RADIO_RIDGE_AND_CROSSROADS', x: 36, y: 66,
@@ -116,7 +124,7 @@ export const JOURNAL_PAGES: readonly JournalPage[] = [
   },
   {
     id: 9, title: 'Torn Page: The Last Entry', map: 'PINE_HOLLOW_TOWN', x: 33, y: 23,
-    text: '"Agnes, if this reaches you: I am not lost. I am ashamed, which is worse. Tell the next ranger to earn the Wardens\' trust, bring a Static Radio to the Crossroads in the Witching Hour, and tune it the way I learned: start where the bog hums, climb to the ridge\'s whistle, and finish in the silence between: 0.0. I\'ll be listening. I don\'t know if I\'ll have the nerve to answer. -E.V."',
+    text: '"Agnes, if this reaches you: I am not lost. I am ashamed, which is worse. Tell the next ranger to earn the Wardens\' trust, bring a Static Radio to the Crossroads in the Witching Hour, and tune it the way I learned: start where the bog hums, climb to the ridge\'s whistle, and finish in the silence between, where there is nothing on the dial at all. Listen at each place first. The numbers are where you stand. I\'ll be listening. I don\'t know if I\'ll have the nerve to answer. -E.V."',
   },
 ];
 
@@ -275,7 +283,7 @@ export const DECODE_SCENE: readonly string[] = [
 
 export const ACT4_CALL: readonly string[] = [
   'Every radio in the valley crackles at once, the porch set included. Dr. Clara Okafor, breathless: "Ranger! All four Wardens are logged, and the warden cabin transmitter just switched itself on."',
-  'CLARA: "The Crossroads on Radio Ridge. Witching Hour, midnight to 2 AM. Select the Static Radio and use it there. His pages: bog hum, ridge whistle, the silence between."',
+  'CLARA: "The Crossroads on Radio Ridge. Witching Hour, midnight to 2 AM. Select the Static Radio and use it there. His pages say: bog hum, ridge whistle, the silence between. If you haven\'t yet, take the radio to the Sulphur Springs and up to the tower summit and LISTEN. Write down where the needle settles."',
 ];
 
 /* ------------------------------------------------------------------ */
@@ -287,37 +295,8 @@ export interface FinaleBeat {
   text: string;
   /** A radio-tuning choice: options, correct index, and the line on success. */
   tune?: { options: [string, string, string]; correct: number; ok: string };
-  /** A conversation choice: every answer moves on, each with its own reply. */
-  talk?: { options: [string, string, string]; replies: [string, string, string] };
-}
-
-export function finaleBeats(past: Past | null): FinaleBeat[] {
-  const heart = past ? PASTS[past].finale : { option: 'They made room for me down there. They\'ll make room for you.', reply: '"They do that," he says softly. "I forgot. Up here, you forget."' };
-  return [
-    { text: 'The needle drifts on its own. Fog pours across the Crossroads, and the four roads vanish one by one.' },
-    { speaker: 'indrid', text: 'INDRID COLD: "Good evening, {name}. He is listening. He has listened every night since the storm. I can carry your voice up to his transmitter, if you can find his frequency."' },
-    { text: 'Silk ribbons unspool from the fog. Behind Indrid rises THE WEAVER, taller than the dead tree, the ribbons humming like wire in wind.' },
-    { text: 'Tune the dial. Elias\'s last page: "Start where the bog hums..."', tune: { options: ['66.1  BOG HUM', '88.7  STATIC', '104.5  TRAIN'], correct: 0, ok: 'A low hum fills the Crossroads. The ribbons sway toward the ridge.' } },
-    { text: '"...climb to the ridge\'s whistle..."', tune: { options: ['13.0  CRICKETS', '77.7  STATIC', '101.3  RIDGE WHISTLE'], correct: 2, ok: 'Up on the ridge, a lit window in the old warden cabin flickers, once, in answer.' } },
-    { text: '"...and finish in the silence between."', tune: { options: ['50.0  STATIC', '0.0  THE SILENCE', '120.9  HOWLING'], correct: 1, ok: 'Every sound in the Barrens stops at once.' } },
-    { speaker: 'vance', text: 'A MAN\'S VOICE: "...who is this? You\'re -- you\'re the one at my cabin. The new fire-watch." A shaky breath. "You shouldn\'t be at the Crossroads this late."' },
-    {
-      speaker: 'vance', text: 'ELIAS: "Did Agnes send you? Tell her I\'m fine. Tell her I\'m -- I can\'t come down. You don\'t know what I did to that animal."',
-      talk: {
-        options: ['The white one is healing. Indrid told me.', 'I read your pages. All nine.', 'The Wardens trust me now. I asked them.'],
-        replies: ['"Healing." He says the word like he hasn\'t let himself think it. "Its leg... I still hear the chain."', '"Then you know I put it in irons to save a town that the county was going to cut loose anyway."', '"They let you close?" Static. "They stood between me and it like a wall. They let YOU close."'],
-      },
-    },
-    {
-      speaker: 'vance', text: 'ELIAS: "I lost Danny in that mine, and I lost my head over a ledger, and I hurt something that never did a thing to me. Agnes shouldn\'t have to look at that."',
-      talk: {
-        options: ['She sets a teacup out for you every day.', 'The town is funded. The festival saved it.', heart.option],
-        replies: ['A sound that might be a laugh or might be crying. "Still? The blue one with the chip?"', '"Funded." He breathes out. "Without a single chain. Huh."', heart.reply],
-      },
-    },
-    { speaker: 'weaver', text: 'THE WEAVER: "The Wardens remember the storm. They also remember the ranger who came after, with bait instead of iron. They forgive. Come down from the ridge, trackman."' },
-    { speaker: 'vance', text: 'ELIAS: "...Dawn, {name}. The C&O station. If the mist lifts, I\'ll be on the platform." The fog parts, and far up the ridge the warden cabin\'s window goes dark.' },
-  ];
+  /** A conversation choice: every answer moves on, each with its own reply (and how much it reaches him). */
+  talk?: { options: [string, string, string]; replies: [string, string, string]; scores?: [number, number, number] };
 }
 
 export const MINE_TEASE: readonly string[] = [

@@ -12,7 +12,7 @@ import { STRUCT } from '../graphics/sprites';
 import { cryptidFrame } from '../graphics/cryptidSprites';
 import { playerFrame, personFrame } from '../graphics/playerSprite';
 import { NPCS_BY_ID } from '../data/npcs';
-import { EPILOGUE_TEXT } from '../data/campaign';
+import { EPILOGUE_RIDGE, EPILOGUE_TEXT } from '../data/campaign';
 import { recolor } from '../graphics/canvas';
 import type { Canv } from '../graphics/canvas';
 import { sfx } from '../audio/sfx';
@@ -108,6 +108,55 @@ const mineArt: Art = (g, x, y, w, h, t) => {
 };
 
 export const EPILOGUE_ARTS: readonly Art[] = [dawnArt, carvingArt, reunionArt, mineArt];
+
+/* ---------------- the other dawn: up the ridge ---------------- */
+
+/** The warden cabin on the ridge, drawn small: log walls, a tin roof, one lit window. */
+function wardenCabin(g: CanvasRenderingContext2D, cx: number, by: number, s: number, lit: boolean, open: number): void {
+  fill(g, P.SHADOW, cx - 14 * s, by - 16 * s, 28 * s, 16 * s);
+  for (let k = 0; k < 4; k++) fill(g, P.RUST, cx - 14 * s, by - 15 * s + k * 4 * s, 28 * s, s);
+  fill(g, P.MIST, cx - 17 * s, by - 22 * s, 34 * s, 6 * s);
+  fill(g, P.TWILIGHT, cx - 15 * s, by - 24 * s, 30 * s, 2 * s);
+  fill(g, lit ? P.LANTERN : P.VOID, cx + 5 * s, by - 12 * s, 5 * s, 4 * s);
+  fill(g, P.VOID, cx - 6 * s, by - 11 * s, 6 * s, 11 * s);
+  if (open > 0) fill(g, P.LANTERN, cx - 6 * s, by - 11 * s, Math.round(6 * s * open), 11 * s);
+  fill(g, P.RUST, cx - 8 * s, by, 10 * s, s);
+}
+
+/** First light on the switchbacks: Agnes and the ranger climbing. */
+const ridgeDawnArt: Art = (g, x, y, w, h, t) => {
+  [P.VIOLET, P.CRAN, P.AMBER, P.LANTERN].forEach((c, i) => fill(g, c, x, y + (i * h * 0.45) / 4, w, h * 0.45 / 4 + 1));
+  treeline(g, x, y + h * 0.5, w, P.TWILIGHT, 3);
+  fill(g, P.FOREST, x, y + h * 0.5, w, h);
+  for (let k = 0; k < 5; k++) fill(g, P.AMBER, x + w * (0.1 + (k % 2) * 0.45), y + h * (0.56 + k * 0.08), w * 0.45, 2);
+  const climb = Math.min(1, t / 7);
+  const px = x + w * (0.25 + climb * 0.35), py = y + h * (0.86 - climb * 0.22);
+  g.drawImage(personFrame(NPCS_BY_ID.agnes.body, NPCS_BY_ID.agnes.look, 'right', Math.floor(t * 4) % 3, 'walk'), Math.round(px - 12), Math.round(py - 20));
+  g.drawImage(playerFrame({ outfit: 'ranger_jacket', hat: 'ranger_cap' }, 'right', Math.floor(t * 4) % 3, 'walk'), Math.round(px - 26), Math.round(py - 18));
+  wardenCabin(g, x + w * 0.82, y + h * 0.5, 1, true, 0);
+  fogBands(g, x, y + h * 0.62, w, t, 4);
+};
+
+/** Agnes at the shut door; the bolt; the door opening on lamplight. */
+const ridgeDoorArt: Art = (g, x, y, w, h, t) => {
+  fill(g, P.AMBER, x, y, w, h * 0.5);
+  fill(g, P.FOREST, x, y + h * 0.5, w, h);
+  const s = Math.max(2, Math.floor(Math.min(w, h) / 40));
+  wardenCabin(g, x + w / 2, y + h * 0.78, s, true, Math.max(0, Math.min(1, (t - 3) / 2)));
+  g.drawImage(personFrame(NPCS_BY_ID.agnes.body, NPCS_BY_ID.agnes.look, 'up', 0, 'walk'), Math.round(x + w / 2 - 18 * s), Math.round(y + h * 0.78 - 12 * s), 12 * s, 12 * s);
+};
+
+/** On the cabin step: Elias, Agnes, and the ranger with a brass key. */
+const ridgeReunionArt: Art = (g, x, y, w, h, t) => {
+  [P.CRAN, P.AMBER, P.LANTERN, P.LANTERN].forEach((c, i) => fill(g, c, x, y + (i * h * 0.5) / 4, w, h * 0.5 / 4 + 1));
+  treeline(g, x, y + h * 0.55, w, P.PINE, 5);
+  fill(g, P.FOREST, x, y + h * 0.62, w, h);
+  wardenCabin(g, x + w * 0.5, y + h * 0.66, 1, false, 1);
+  const base = y + h * 0.66 - 6;
+  for (const [id, fx, dir] of [['vance', 0.44, 'right'], ['agnes', 0.56, 'left']] as Array<['vance' | 'agnes', number, 'left' | 'right']>) g.drawImage(personFrame(NPCS_BY_ID[id].body, NPCS_BY_ID[id].look, dir, 0, 'walk'), Math.round(x + w * fx - 12), Math.round(base));
+  g.drawImage(playerFrame({ outfit: 'ranger_jacket', hat: 'ranger_cap' }, 'left', 0, 'walk'), Math.round(x + w * 0.72 - 12), Math.round(base));
+  if (Math.floor(t * 2) % 2) fill(g, P.LANTERN, x + w * 0.72 - 6, base + 13, 3, 2);
+};
 
 export class StoryPanels implements Overlay {
   closed = false;
@@ -218,6 +267,7 @@ export function carvingSprite(): Canv {
   return carvingCache;
 }
 
-export function playEpilogue(game: Game, onDone: () => void): void {
-  game.openOverlay(new StoryPanels(EPILOGUE_TEXT, EPILOGUE_ARTS, onDone, false));
+export function playEpilogue(game: Game, ending: 'platform' | 'ridge', onDone: () => void): void {
+  if (ending === 'ridge') game.openOverlay(new StoryPanels(EPILOGUE_RIDGE, [ridgeDawnArt, ridgeDoorArt, ridgeReunionArt, mineArt], onDone, false));
+  else game.openOverlay(new StoryPanels(EPILOGUE_TEXT, EPILOGUE_ARTS, onDone, false));
 }

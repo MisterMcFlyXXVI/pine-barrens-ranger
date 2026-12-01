@@ -176,7 +176,7 @@ remember(
 const MEETING: Beat = {
   id: 'meeting', cast: ['vance', 'agnes', 'gideon', 'mabel', 'barnaby'], map: 'DINER_INT',
   when: (t) => t.minutes >= h(18) && t.minutes < h(21, 30),
-  req: (g) => g.progress.flags.has('finale') && finaleSince(g) >= 3,
+  req: (g) => g.progress.flags.has('finale') && finaleSince(g) >= 3 && !(since(g, 'elias_ridge') >= 0 && since(g, 'elias_ridge') < 28),
   run: (g) => {
     const p = past(g);
     const mine = p && REASON_OF[p] === 'mistakes';
