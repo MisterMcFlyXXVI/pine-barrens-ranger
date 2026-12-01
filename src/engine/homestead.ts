@@ -9,6 +9,8 @@ import { farmBlocks, treeShade, henNames } from './farm';
 import { rollQuality, gainXp, prof } from './skills';
 import { voice } from '../data/voice';
 import type { Game } from './game';
+import { past } from './story';
+import { PASTS } from '../data/backstory';
 import type { MapRuntime } from './world';
 import type { Canv } from '../graphics/canvas';
 import type { Light } from '../graphics/lighting';
@@ -110,11 +112,8 @@ export function placeDeco(game: Game, item: string, tx: number, ty: number): boo
 const seasonIdx = (game: Game) => Math.max(0, ['Spring', 'Summer', 'Fall', 'Winter'].indexOf(game.clock.season));
 
 function familyPhoto(game: Game): string {
-  switch (game.progress.reason) {
-    case 'loss': return 'Your family on the porch back home, everyone squinting into the sun. One of them isn\'t with you anymore. You hung it where the morning light finds it first.';
-    case 'burnout': return 'Your family at the lake, the last summer before everything got so busy. Everybody is laughing at something just out of frame. You can\'t remember what. You\'d like to.';
-    default: return 'The people you come from: a porch, a dog, three squinting faces. You\'re still working out where you fit. Having them on the wall helps.';
-  }
+  const p = past(game);
+  return p ? PASTS[p].photo : 'The people you come from: a porch, a dog, three squinting faces. You\'re still working out where you fit. Having them on the wall helps.';
 }
 
 function eggsToday(game: Game): number {

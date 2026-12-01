@@ -213,7 +213,7 @@ export const BAKERY_STOCK: readonly ShopEntry[] = [
 ];
 /** Opa Walter's dried herbs (on his porch, up on the bald, or at home). */
 export const HERB_STOCK: readonly ShopEntry[] = [
-  { id: 'mountain_mint', cost: 40 }, { id: 'bee_balm', cost: 45 }, { id: 'turks_cap', cost: 60 }, { id: 'alpine_tea', cost: 75 },
+  { id: 'mountain_mint', cost: 40 }, { id: 'bee_balm', cost: 45 }, { id: 'turks_cap', cost: 60 }, { id: 'alpine_tea', cost: 75 }, { id: 'knit_salve', cost: 70 },
   ...WALTER_FARM_STOCK,
 ];
 

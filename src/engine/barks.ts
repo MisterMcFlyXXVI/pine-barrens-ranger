@@ -10,6 +10,8 @@
  */
 import { badDayLine } from './oddities';
 import type { Game } from './game';
+import { pastBark } from './storyPast';
+import { storyBark } from './storyBarks';
 import { CRYPTID_BY_ID } from '../data/cryptids';
 import { ITEMS } from '../data/items';
 import { eventLine, isBirthday } from './calendar';
@@ -266,6 +268,11 @@ export function barkFor(game: Game, id: string): string | null {
   if (p.days.service === day && !saidToday('service')) return say('service', pick(SERVICE, id));
   // Their birthday.
   if (isBirthday(game, id) && !saidToday('bday')) return say('bday', pick(BIRTHDAY, id));
+  // Your past, or your toast, remembered (once each).
+  const pb = pastBark(game, id);
+  if (pb && !said(pb.key)) return say(pb.key, pb.line);
+  const sb = storyBark(game, id, said);
+  if (sb) return say(sb.key, sb.line);
   // Milestones (for a few days after).
   if (recent(p.days.m_mothman, 5) && !said('mothman')) return say('mothman', pick(MOTHMAN, id));
   const w = latest(game, 'm_warden_');

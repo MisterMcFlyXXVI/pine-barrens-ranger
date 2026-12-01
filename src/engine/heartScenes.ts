@@ -16,6 +16,8 @@ import { eventStop, eveningEventToday } from './calendar';
 import { ITEMS } from '../data/items';
 import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
+import { past } from './story';
+import { HEART_ECHO } from '../data/backstory';
 
 const SCENE_HOLD = 5;
 
@@ -112,7 +114,9 @@ function begin(game: Game, s: HeartScene): void {
   if (s.wear) game.wardrobe.add(s.wear);
   // Once Elias is home, scenes that would talk as if he's missing use their after-version.
   const lines = s.post && p.flags.has('finale') ? s.post : s.lines;
-  game.openOverlay(new Dialog([header(s), ...lines]));
+  const pp = past(game);
+  const echo = pp ? HEART_ECHO[s.id]?.[pp] : undefined;
+  game.openOverlay(new Dialog([header(s), ...lines, ...(echo ? [echo] : [])]));
 }
 
 /* ---------------- The kids at the sawmill ---------------- */

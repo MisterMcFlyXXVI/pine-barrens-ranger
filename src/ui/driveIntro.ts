@@ -15,14 +15,13 @@ import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import { textRate } from '../engine/settings';
 import { fillName, bodyFor } from '../data/appearance';
-import { INTRO_TEXT, INTRO_CABIN, BARNEY_ASKS, BARNEY_REPLY, REASONS, REASON_CHOICE, REASON_LABEL } from '../data/campaign';
-import type { Reason } from '../data/campaign';
+import { INTRO_TEXT, INTRO_CABIN, BARNEY_ASKS } from '../data/campaign';
+import { askWhy } from '../engine/story';
 import { hex, P } from '../graphics/palette';
 import { drawText, drawTextCentered, wrapText } from '../graphics/font';
 import { STRUCT } from '../graphics/sprites';
 import { playerFrame } from '../graphics/playerSprite';
 import { cryptidSilhouette } from '../graphics/cryptidSprites';
-import { Dialog } from './menus';
 import { sfx } from '../audio/sfx';
 import { hash2 } from '../util';
 
@@ -115,12 +114,7 @@ export class DriveIntro implements Overlay {
 
   private ask(): void {
     this.asked = true;
-    const pick = (r: Reason) => () => {
-      this.game.progress.reason = r;
-      this.game.openOverlay(new Dialog([`You: "${REASON_CHOICE[r]}"`, ...BARNEY_REPLY[r]]));
-      this.go(ORDER.indexOf('eyes'));
-    };
-    this.game.openOverlay(new Dialog([BARNEY_ASKS[1]], REASONS.map((r) => ({ label: REASON_LABEL[r], fn: pick(r) }))));
+    askWhy(this.game, [BARNEY_ASKS[1]], () => this.go(ORDER.indexOf('eyes')));
   }
 
   private finish(): void {

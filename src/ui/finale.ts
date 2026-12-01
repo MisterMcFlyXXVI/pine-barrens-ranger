@@ -10,7 +10,8 @@ import { fillName } from '../data/appearance';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import { finaleBeats } from '../data/campaign';
-import type { FinaleBeat, Reason } from '../data/campaign';
+import type { FinaleBeat } from '../data/campaign';
+import type { Past } from '../data/backstory';
 import { cryptidFrame } from '../graphics/cryptidSprites';
 import { playerFrame } from '../graphics/playerSprite';
 import { drawText, drawTextCentered, wrapText } from '../graphics/font';
@@ -35,8 +36,8 @@ export class FinaleScene implements Overlay {
 
   private readonly beats: FinaleBeat[];
 
-  constructor(reason: Reason | null, private readonly onDone: () => void) {
-    this.beats = finaleBeats(reason);
+  constructor(p: Past | null, private readonly onDone: () => void) {
+    this.beats = finaleBeats(p);
     sfx.summon();
   }
 

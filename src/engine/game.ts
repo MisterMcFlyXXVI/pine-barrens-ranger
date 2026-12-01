@@ -60,6 +60,9 @@ import { WeatherFx } from '../graphics/weatherFx';
 import { Progress } from './progress';
 import { Townsfolk, NpcRT } from './townsfolk';
 import { talkTo } from './talk';
+import { past, pastLine } from './story';
+import { beatTick, readStoryMail, storyMail } from './storyBeats';
+import { PASTS } from '../data/backstory';
 import { HOMES, isHome } from '../data/homes';
 import { FESTIVAL_SPOTS, FESTIVAL_STALLS } from '../data/town';
 import type { HomeId } from '../data/homes';
@@ -76,7 +79,7 @@ import { bondsTick, visitorAt, dismantleTrap, wardenMount, wardenUse, awfulTick,
 import { playIntro, playEpilogue } from '../ui/intro';
 import { VanceJournal } from '../ui/vanceJournal';
 import { FinaleScene } from '../ui/finale';
-import { JOURNAL_PAGES, MINE_TEASE, LETTERS, RADIO_EARLY, RADIO_STATIC, RADIO_ELIAS, RADIO_HOME } from '../data/campaign';
+import { JOURNAL_PAGES, MINE_TEASE, LETTERS, RADIO_EARLY, RADIO_STATIC, RADIO_HOME } from '../data/campaign';
 import { OUTFITS, HATS } from '../data/outfits';
 import type { Dir } from '../util';
 import { DIR_VEC, randInt } from '../util';
@@ -712,7 +715,7 @@ export class Game {
     return LETTERS.filter((l) => (p.mail[l.id] ?? 0) > 0 && p.mail[l.id] <= this.clock.day && !p.flags.has(`read_${l.id}`));
   }
 
-  hasMail(): boolean { return this.mailRead < 2 || this.unreadLetters().length > 0; }
+  hasMail(): boolean { return this.mailRead < 2 || this.unreadLetters().length > 0 || !!storyMail(this); }
 
   /** Festival prep after Mabel's letter: 0 posts, 1 frames, 2 finished stalls (-1 = not started). */
   prepStage(): number {
@@ -770,7 +773,7 @@ export class Game {
       const names = unaired.map((m) => `${m.name}, ${m.age}, ${m.job.split(',')[0]}`).join('. ');
       pages = [`CLARA (WKPB): "...and before the music tonight, the names. ${names}. Brought out of No. 3 this week, after eighty-three years. Welcome home, gentlemen."`, 'Then four seconds of nothing at all, on purpose. In the Quiet Zone you can hear exactly how long four seconds is.'];
     } else if (p.flags.has('finale')) pages = RADIO_HOME[d % RADIO_HOME.length];
-    else if (p.act >= 3) pages = d % 2 ? RADIO_ELIAS[p.reason ?? 'belong'] : RADIO_STATIC[d % RADIO_STATIC.length];
+    else if (p.act >= 3) pages = d % 2 ? [`The faint voice again, clearer: "${pastLine(this, (x) => PASTS[x].radio, '...whoever you are down there... they\'ve taken to you. I can tell by how many porch lights stay on. Don\'t waste it. Goodnight, fire-watch.')}"`] : RADIO_STATIC[d % RADIO_STATIC.length];
     else if (p.donations >= 12) pages = d % 3 === 0 ? RADIO_STATIC[d % RADIO_STATIC.length] : RADIO_EARLY[d % RADIO_EARLY.length];
     else pages = RADIO_EARLY[d % RADIO_EARLY.length];
     // Weekends have their own programming on the same dial.
@@ -861,7 +864,7 @@ export class Game {
     }
     sfx.alert();
     this.openOverlay(new Dialog(['You switch on the Static Radio. The needle swings on its own, and the dead tree at the Crossroads begins to hum...'], [
-      { label: 'Listen', fn: () => this.openOverlay(new FinaleScene(this.progress.reason, () => this.finishCampaign())) },
+      { label: 'Listen', fn: () => this.openOverlay(new FinaleScene(past(this), () => this.finishCampaign())) },
       { label: 'Not yet', fn: () => undefined },
     ]));
     return true;
@@ -1035,7 +1038,7 @@ export class Game {
         if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
       }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); }
       this.updatePlayer(dt);
       mineTick(this, dt);
       homesteadTick(this);
@@ -2440,6 +2443,7 @@ export class Game {
       this.openOverlay(new Dialog(more ? [...letter.pages, '(There\'s another letter under this one.)'] : [...letter.pages]));
       return;
     }
+    if (readStoryMail(this)) return;
     sfx.blip();
     this.openOverlay(new Dialog(['No new mail today.']));
   }
@@ -2543,7 +2547,7 @@ export class Game {
     this.sleep(true);
   }
 
-  private overnight(passOut: boolean): { title: string; lines: string[] } {
+  overnight(passOut: boolean): { title: string; lines: string[] } {
     const lines: string[] = [];
     const payout = this.pendingPayout();
     if (payout > 0) {

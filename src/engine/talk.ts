@@ -17,6 +17,7 @@ import { DINER_MENU, STORE_STOCK, BAKERY_STOCK, HERB_STOCK } from '../data/econo
 import { ITEMS } from '../data/items';
 import { stars } from './dex';
 import { sfx } from '../audio/sfx';
+import { past } from './story';
 import { hash2 } from '../util';
 import { collectFilm, dropFilm } from './film';
 import { churchService } from './church';
@@ -394,7 +395,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
 function inspectorTalk(game: Game): void {
   const p = game.progress;
   if (!p.flags.has('inspector_done')) {
-    game.openOverlay(new Dialog([...INSPECTOR_OPEN], INSPECTOR_CHOICES(p.reason).map((c) => ({
+    game.openOverlay(new Dialog([...INSPECTOR_OPEN], INSPECTOR_CHOICES(past(game)).map((c) => ({
       label: c.label,
       fn: () => {
         p.flags.add('inspector_done');

@@ -137,6 +137,12 @@ export function bakeDigs(): void {
     golden_trowel: art((p) => { p.line(3, 13, 8, 8, AMBER); p.rect(8, 3, 5, 6, LANTERN); p.px(10, 5, MOSS); p.px(11, 4, MOSS); p.px(12, 3, FOG); }),
     copper_ladle: art((p) => { p.line(12, 2, 7, 9, AMBER); p.ellipse(6, 11, 3.5, 2.5, RUST); p.ellipse(6, 10, 2, 1, LANTERN); p.rect(2, 14, 12, 1, SHADOW); }),
     pewter_bell: art((p) => { p.rect(7, 2, 2, 3, AMBER); p.ellipse(8, 9, 4, 4, MIST); p.rect(4, 9, 9, 3, MIST); p.hline(3, 12, 12, FOG); p.px(8, 13, SHADOW); }),
+    wedding_ring: art((p) => { p.ellipse(8, 9, 4.5, 4.5, AMBER); p.ellipse(8, 9, 2.5, 2.5, SHADOW); p.px(5, 7, LANTERN); }),
+    voicemail_reel: art((p) => { p.ellipse(8, 8, 6, 6, SHADOW); p.ellipse(8, 8, 4.5, 4.5, RUST); p.ellipse(8, 8, 1.5, 1.5, FOG); for (const [x, y] of [[8, 4], [5, 10], [11, 10]]) p.px(x, y, SHADOW); }),
+    rusted_irons: art((p) => { p.ellipse(6, 9, 4, 3, RUST); p.ellipse(6, 9, 2, 1.5, SHADOW); for (let x = 10; x < 15; x += 2) p.rect(x, 9, 2, 1, CRAN); p.px(4, 7, FOG); p.px(5, 7, LANTERN); }),
+    danny_tag: art((p) => { p.ellipse(8, 9, 5, 5, AMBER); p.ellipse(8, 3, 1.5, 1.5, SHADOW); p.hline(5, 11, 9, RUST); p.hline(6, 10, 11, RUST); }),
+    check_312: art((p) => { p.ellipse(8, 9, 5, 5, MIST); p.ellipse(8, 3, 1.5, 1.5, SHADOW); p.hline(5, 11, 9, TWILIGHT); p.px(6, 11, TWILIGHT); p.px(10, 11, TWILIGHT); }),
+    knit_salve: art((p) => { p.ellipse(8, 10, 5.5, 3.5, MIST); p.rect(3, 7, 11, 3, MIST); p.ellipse(8, 7, 5.5, 2, FERN); p.px(7, 7, LANTERN); }),
     forge_lantern: art((p) => { p.rect(5, 4, 6, 9, TWILIGHT); p.rect(6, 5, 4, 7, LANTERN); p.px(8, 8, RED); p.hline(5, 10, 3, SHADOW); p.vline(8, 1, 3, SHADOW); p.hline(4, 11, 13, SHADOW); }),
   };
   for (const [id, c] of Object.entries(icons)) ICON[id] = c;

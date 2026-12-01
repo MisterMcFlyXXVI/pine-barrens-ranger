@@ -4,6 +4,9 @@ import type { Overlay } from './overlay';
 import { JOURNAL_PAGES, rangerLog } from '../data/campaign';
 import type { LogEntry } from '../data/campaign';
 import { dexTotals } from '../engine/dex';
+import { past } from '../engine/story';
+import { pastLog } from '../engine/storyPast';
+import { storyLog } from '../engine/storyBarks';
 import { MAP_NAMES } from '../data/maps';
 import { drawText, drawTextCentered, drawTextRight, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
@@ -14,11 +17,11 @@ import { drawClipped, More, tapMore } from './readMore';
 /** Your own log, as far as the story has gone. */
 function logFor(game: Game): LogEntry[] {
   const p = game.progress;
-  return rangerLog(p.reason, (k) => k === 'logged' ? dexTotals(game.dex).logged > 0
+  return rangerLog(past(game), (k) => k === 'logged' ? dexTotals(game.dex).logged > 0
     : k === 'inspector' ? p.flags.has('inspector_done')
       : k === 'festival' ? p.flags.has('ridge_map')
         : k === 'wardens' ? p.act >= 4
-          : k === 'finale' ? p.flags.has('finale') : false);
+          : k === 'finale' ? p.flags.has('finale') : false, [...pastLog(game), ...storyLog(game)]);
 }
 
 /** The cabin journal: your ranger's log first, then Elias Vance's half-burned field journal. */

@@ -15,6 +15,7 @@
  * Progress itself lives in engine/campaign.ts.
  */
 import type { MapId } from './mapgen';
+import { PASTS, REASON_OF, type Past } from './backstory';
 
 export const ACT_TITLES: Record<number, [string, string]> = {
   1: ['ACT I', 'The Fire-Watch'],
@@ -31,30 +32,14 @@ export const WARDENS = ['sasquatch', 'wendigo', 'thunderbird', 'awful'] as const
 /* Why you came                                                        */
 /* ------------------------------------------------------------------ */
 
-export type Reason = 'loss' | 'burnout' | 'belong';
-export const REASONS: readonly Reason[] = ['loss', 'burnout', 'belong'];
+export type Reason = 'loss' | 'mistakes' | 'away';
+export const REASONS: readonly Reason[] = ['loss', 'mistakes', 'away'];
 
-/** Barney's question on the drive up, and your three possible answers. */
+/** Barney's question on the drive up (the answers and what follows live in data/backstory.ts). */
 export const BARNEY_ASKS: readonly string[] = [
   'Barney drives with one wrist on the wheel. The radio fades to static somewhere past the Quiet Zone sign.',
   'Barney: "{name}, right? Agnes read me your letter twice. Can I ask you something, {name}? Folks don\'t take a fire-watch post way up here for the pay. Why\'d you come?"',
 ];
-export const REASON_CHOICE: Record<Reason, string> = {
-  loss: 'I needed somewhere quiet after losing someone.',
-  burnout: 'My old life burned out. I didn\'t know how to fix it.',
-  belong: 'I stopped feeling like I belonged anywhere.',
-};
-/** Short button labels (phones are narrow); the full answer is spoken back. */
-export const REASON_LABEL: Record<Reason, string> = {
-  loss: 'I lost someone.',
-  burnout: 'My old life burned out.',
-  belong: 'I didn\'t belong anywhere.',
-};
-export const BARNEY_REPLY: Record<Reason, string[]> = {
-  loss: ['Barney is quiet for a long mile.', 'Barney: "My Junie passed eleven years ago this spring. Quiet helps. Then one day it helps a little less, and that\'s how you know you\'re mending. You\'ll get there."'],
-  burnout: ['Barney chuckles, not unkindly.', 'Barney: "My railroad burned out from under me in \'79. Took me a long while to figure a man is more\'n the job he lost. Mountains are good for figuring."'],
-  belong: ['Barney nods slowly, like he\'s heard it before.', 'Barney: "Well. Pine Holler\'s a strange little place. Strange little places are real good at making room."'],
-};
 
 /* ------------------------------------------------------------------ */
 /* Opening & epilogue panels                                           */
@@ -142,31 +127,22 @@ export const JOURNAL_PAGES: readonly JournalPage[] = [
 export interface LogEntry { title: string; text: string }
 
 /** Your cabin journal: entries unlock as the story moves. `has` reads story progress. */
-export function rangerLog(reason: Reason | null, has: (k: string) => boolean): LogEntry[] {
-  const r = reason ?? 'belong';
+export function rangerLog(past: Past | null, has: (k: string) => boolean, extra: LogEntry[] = []): LogEntry[] {
+  const pt = past ? PASTS[past] : null;
+  const r: Reason = past ? REASON_OF[past] : 'away';
   const out: LogEntry[] = [];
-  out.push({ title: 'Day One', text: {
-    loss: 'First night at the cabin. It is so quiet I can hear my own heartbeat, and for once that doesn\'t scare me. I came up here to be somewhere nobody knew what I\'d lost. Something outside answered the porch creak. I answered back.',
-    burnout: 'First night at the cabin. No email, no signal, no anyone. I keep reaching for a phone that has nothing to tell me. The stove smokes. The garden is brush. For the first time in a long time, the work in front of me makes sense.',
-    belong: 'First night at the cabin. Barney said strange little places make room. The cabin creaks like it\'s deciding about me. Somewhere in the tall grass, something is deciding too.',
-  }[r] });
+  out.push({ title: 'Day One', text: pt?.day1 ?? 'First night at the cabin. The cabin creaks like it\'s deciding about me. Somewhere in the tall grass, something is deciding too.' });
   if (has('logged')) out.push({ title: 'First Footage', text: {
     loss: 'Caught my first one on tape tonight. I sat so still I forgot to grieve for a whole minute. Then I remembered, and it didn\'t run away. Neither did I.',
-    burnout: 'First cryptid on tape. Patience, bait, a little nerve. It is the most useful thing I\'ve done in years and nobody will ever pay me for it.',
-    belong: 'First cryptid on tape. It looked at me like I was the strange one. Fair.',
+    mistakes: 'First cryptid on tape. I sat in the dark and didn\'t hurt anything and it came to me anyway. Patience, bait, a little nerve. It is the most useful thing I\'ve done in years.',
+    away: 'First cryptid on tape. It looked at me like I was the strange one. Fair. No one has looked at me with plain curiosity in a long time.',
   }[r] });
   if (has('inspector')) out.push({ title: 'The County Man', text: 'A man from the county walked the rails today with a clipboard. Barney says Elias heard the same speech, word for word, the year he disappeared. I understand Elias a little better tonight. I understand the town a lot better.' });
-  if (has('festival')) out.push({ title: 'The Festival', text: {
-    loss: 'Bonfire, fiddles, pepperoni rolls hot off the coals. I laughed at something Mabel said and didn\'t feel guilty about it. Agnes gave me her brother\'s map. She is not done losing people, and neither am I, but tonight we both pretended.',
-    burnout: 'The whole town turned out for a festival I helped happen. Nobody filed a report. Agnes handed me her brother\'s map like it was the most important job in the world. Maybe it is.',
-    belong: 'Mabel saved me a seat. Toby saved me a pepperoni roll. Pippa saved me a spot in the Club photo. I don\'t know when this became my town. Agnes gave me Elias\'s map.',
-  }[r] });
+  out.push(...extra.filter((e) => e.title.startsWith('*')).map((e) => ({ title: e.title.slice(1), text: e.text })));
+  if (has('festival')) out.push({ title: 'The Festival', text: pt?.festival ?? 'Bonfire, fiddles, pepperoni rolls hot off the coals. Agnes gave me her brother\'s map.' });
   if (has('wardens')) out.push({ title: 'Four Wardens', text: 'All four Wardens logged. The Elder sat with me till dark. The Wendigo let me breathe. The Thunderbird lit the whole ridge, and The Awful looked at me the way Elias wrote about, except it didn\'t look away. Clara says the tower is answering. Tonight, the Crossroads.' });
-  if (has('finale')) out.push({ title: 'Keeper', text: {
-    loss: 'He came home. I didn\'t bring anyone back for myself, but I brought someone back for Agnes, and it turns out that counts. The cabin is mine now. So, I think, is the quiet.',
-    burnout: 'He came home. The cabin is mine for good. I came up here to stop burning and somewhere along the way I started building instead.',
-    belong: 'He came home, and he gave me the key. I belong somewhere. It took a whole town and four monsters to prove it, but I belong somewhere.',
-  }[r] });
+  if (has('finale')) out.push({ title: 'Keeper', text: pt?.keeper ?? 'He came home. The cabin is mine now. So, I think, is the quiet.' });
+  out.push(...extra.filter((e) => !e.title.startsWith('*')));
   return out;
 }
 
@@ -188,12 +164,6 @@ export const RADIO_STATIC: readonly string[][] = [
   ['"...fire-watch, fire-watch, this is... is the garden still..." The voice breaks up. Agnes would know that voice. You suspect you do too.'],
   ['Static, and under it, someone humming a hymn your grandmother might have known. It stops when you key the mic.'],
 ];
-/** After Act III: the unknown station is clearer, and it's talking to you. */
-export const RADIO_ELIAS: Record<Reason, string[]> = {
-  loss: ['The faint voice again, clearer: "...whoever you are down there... quiet isn\'t the same as alone. Took me too long to learn that. Goodnight, fire-watch."'],
-  burnout: ['The faint voice again, clearer: "...you\'re fixing that garden, I can see the cleared rows from up here. Good. Work that grows back is the only kind worth doing. Goodnight, fire-watch."'],
-  belong: ['The faint voice again, clearer: "...they\'ve taken to you down there. I can tell by how many porch lights stay on. Don\'t waste it. Goodnight, fire-watch."'],
-};
 export const RADIO_HOME: readonly string[][] = [
   ['Elias: "Warden cabin to fire-watch. Old habits. Agnes says goodnight, {name}, and that you\'re to bank the stove properly. I taught you nothing, apparently."'],
   ['Elias: "Fire-watch, the white one came by the warden cabin tonight. Limp\'s nearly gone. It ate my whole supper. Seemed fair."'],
@@ -280,10 +250,10 @@ export const INSPECTOR_OPEN: readonly string[] = [
   'Barney: "Stories are what this town is made of, Harlan."',
   'PRUITT: "Stories don\'t fill a ledger, Mr. Finch. Ranger? Give me one reason to write KEEP."',
 ];
-export const INSPECTOR_CHOICES: (reason: Reason | null) => Array<{ label: string; reply: string[] }> = (reason) => [
+export const INSPECTOR_CHOICES: (past: Past | null) => Array<{ label: string; reply: string[] }> = (past) => [
   { label: 'The museum is drawing visitors.', reply: ['PRUITT: "Twelve specimens. Huh. ...Get it to twenty-four and throw that festival Agnes Vance keeps writing me about. I\'ll come see for myself."'] },
   { label: 'People here look after each other.', reply: ['PRUITT: "They do. It\'s also not a line item." He writes something anyway. "Twenty-four specimens and that festival, and I can make it one."'] },
-  { label: reason === 'loss' ? 'This town took me in when I had nothing.' : reason === 'burnout' ? 'I came here burned out. This place fixes things.' : 'I never belonged anywhere until here.', reply: ['Pruitt stops writing. "...My mother was from Cass." He clears his throat. "Twenty-four specimens and that festival, Ranger. Show me."'] },
+  past ? { label: PASTS[past].inspector.label, reply: [PASTS[past].inspector.reply] } : { label: 'This place is worth saving.', reply: ['Pruitt stops writing. "...My mother was from Cass." He clears his throat. "Twenty-four specimens and that festival, Ranger. Show me."'] },
 ];
 export const INSPECTOR_CLOSE: readonly string[] = [
   'Pruitt tips his cap and walks back down the platform to his county truck.',
@@ -321,14 +291,8 @@ export interface FinaleBeat {
   talk?: { options: [string, string, string]; replies: [string, string, string] };
 }
 
-const HEART: Record<Reason, { option: string; reply: string }> = {
-  loss: { option: 'I lost someone too. Don\'t make her lose you.', reply: 'A long silence. "...Danny would\'ve liked you. He never let me hide from anything either."' },
-  burnout: { option: 'My life burned down too. You can come back from it.', reply: 'A rough laugh. "Coming from somebody who\'s rebuilding my garden, I suppose I have to believe you."' },
-  belong: { option: 'I didn\'t belong anywhere either. They made room for me.', reply: '"They do that," he says softly. "I forgot. Up here, you forget."' },
-};
-
-export function finaleBeats(reason: Reason | null): FinaleBeat[] {
-  const heart = HEART[reason ?? 'belong'];
+export function finaleBeats(past: Past | null): FinaleBeat[] {
+  const heart = past ? PASTS[past].finale : { option: 'They made room for me down there. They\'ll make room for you.', reply: '"They do that," he says softly. "I forgot. Up here, you forget."' };
   return [
     { text: 'The needle drifts on its own. Fog pours across the Crossroads, and the four roads vanish one by one.' },
     { speaker: 'indrid', text: 'INDRID COLD: "Good evening, {name}. He is listening. He has listened every night since the storm. I can carry your voice up to his transmitter, if you can find his frequency."' },
