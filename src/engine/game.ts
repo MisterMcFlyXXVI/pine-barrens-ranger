@@ -101,7 +101,7 @@ import { areaTiles, chargedHoe, choppableTree, treeHp, tierShort, swingDamage, f
 import { CHARGE_STEP } from '../data/gear';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
-import { mineTick, mineArrive, mineInteract, placeHemlock, placeTorch, mineBusy, crawlBlocked, mineStep, throwCoal, mineEmptyA, banked } from './mine';
+import { mineTick, mineArrive, mineInteract, placeHemlock, placeTorch, mineBusy, crawlBlocked, mineStep, throwCoal, mineEmptyA, banked, carried } from './mine';
 import { MineMap } from '../ui/mineMap';
 import { isDeepSeam, isMineMap, MINE_LEVELS, MINERS } from '../data/mine';
 
@@ -1283,7 +1283,7 @@ export class Game {
       if (!this.progress.flags.has('mine') || this.cur.id !== 'PINE_HOLLOW_TOWN') {
         this.progress.flags.add('mine');
         sfx.door();
-        this.openOverlay(new Dialog(this.cur.id === 'PINE_HOLLOW_TOWN' ? [...MINE_TEASE] : ['This back way into No. 3 caved in long ago. The way down is the Lamp House on the hill above town.']));
+        this.openOverlay(new Dialog(this.cur.id === 'PINE_HOLLOW_TOWN' ? [...MINE_TEASE] : ['The back way into No. 3 fell in back in \'78. You can climb OUT through the fall from Level 1 (the back drift, west of the first north room), but nobody gets down this way. The way in is the Lamp House on the hill above town.']));
         return;
       }
       if (!this.progress.mine.kit) { this.notice('Gear up at the Lamp House locker first (face the Lamp House up the hill and press A).'); return; }
@@ -1363,6 +1363,21 @@ export class Game {
     return wet ? 'bog' : 'grass';
   }
 
+  /** Out through the back drift: up the old manway, out past the fallen gate into the Old Growth. */
+  private climbedOut(): void {
+    const p = this.progress;
+    const carrying = carried(this).length;
+    const lines = p.flags.has('back_drift') ? [] : [
+      'The back drift climbs steeply, old ties underfoot, toward a pale square that slowly turns into daylight. At the top the roof has come down, but there\'s a gap between two timbers just wide enough.',
+      'You squeeze up through it, pack first, and come out on your hands and knees behind the rusted gate, into hemlock shade and birdsong. Looking back, the gap is far too tight to climb down again with a kit.',
+      '(The back drift is a way OUT of the Deep Seam: from Level 1, west of the first north room, to the Old Growth. The way in is still the Lamp House.)',
+    ];
+    p.flags.add('back_drift');
+    if (carrying) lines.push(`(You still have ${carrying} miner${carrying === 1 ? '\'s check' : 's\' checks'} in your pocket. Hang ${carrying === 1 ? 'it' : 'them'} on the In-and-Out Board at the Lamp House to bring ${carrying === 1 ? 'him' : 'them'} OUT.)`);
+    if (lines.length) this.openOverlay(new Dialog(lines));
+    else this.toast('Out through the back drift, into the Old Growth.');
+  }
+
   private onArrive(x: number, y: number): void {
     mineArrive(this, x, y);
     const portal = this.cur.portalAt(x, y);
@@ -1371,7 +1386,11 @@ export class Game {
       if (portal.to === 'CABIN_INTERIOR' || this.cur.id === 'CABIN_INTERIOR') sfx.screenDoor();
       else if (['CHAPEL_INT', 'MUSEUM_INT'].includes(portal.to) || ['CHAPEL_INT', 'MUSEUM_INT'].includes(this.cur.id)) sfx.heavyDoor();
       else sfx.door();
-      this.transition(() => this.enterMap(portal.to, portal.tx, portal.ty, portal.dir));
+      const backDrift = this.cur.id === 'MINE_L1' && portal.to === 'OLD_GROWTH_AND_SAWMILL';
+      this.transition(() => {
+        this.enterMap(portal.to, portal.tx, portal.ty, portal.dir);
+        if (backDrift) this.climbedOut();
+      });
       return;
     }
   }

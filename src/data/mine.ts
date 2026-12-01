@@ -310,6 +310,10 @@ export function buildMineL1(): MapDef {
   posts(b, 16, 7, 60, 4); posts(b, 20, 9, 60, 4);
   crawl(b, 19, 4, 13, 1);                // a crawlway between the two north rooms
   flood(b, 32, 33, 8, 1);                // a flooded drift between the two south rooms
+  // The old back drift: west off the first north room, up the 1914 manway to the Old Growth gate.
+  // One way: the fall at the top lets a person squeeze up and out, not back down with a kit.
+  carve(b, 1, 4, 7, 2);
+  put(b, 3, 3, O.CHALK, 'Chalked on the rib, an arrow pointing west and the words "BACK DRIFT -- MANWAY TO DAYLIGHT -- NO LOADS." Under it, newer: "Fell in \'78. You can climb out. You can\'t climb in. -- G.T."');
   put(b, 9, 3, O.TIMBER_RACK);
   put(b, 18, 3, O.CHALK, 'CHALK ON THE RIB, a fire boss\'s morning mark: "C.V. 3-11-14 -- GAS IN 20 -- ALL CLEAR HERE." Under it, tally marks: one crew\'s cars, shift by shift. The last row of strokes trails off.');
   put(b, 33, 3, O.SEEP); put(b, 34, 3, O.CARBIDE);
@@ -322,7 +326,10 @@ export function buildMineL1(): MapDef {
   put(b, 2, 18, O.BRATTICE, 'A brattice curtain, heavy canvas soaked in tar, hung to steer the air. It moves gently, as if something on the other side is breathing.');
   const pages: Array<[number, Pt]> = [[1, [17, 5]], [2, [40, 5]], [3, [29, 34]], [4, [51, 33]]];
   for (const [n, [x, y]] of pages) { put(b, x, y, O.LEDGER_PAGE); b.meta.set(b.i(x, y), `page:${n}`); }
-  return level(b, L1, [{ x: 62, y: 17, w: 1, h: 3, to: 'MINE_L2', tx: 4, ty: 5, dir: 'right', closedMsg: '' }]);
+  return level(b, L1, [
+    { x: 62, y: 17, w: 1, h: 3, to: 'MINE_L2', tx: 4, ty: 5, dir: 'right', closedMsg: '' },
+    { x: 1, y: 4, w: 1, h: 2, to: 'OLD_GROWTH_AND_SAWMILL', tx: 77, ty: 9, dir: 'down', closedMsg: '' },
+  ]);
 }
 
 export function buildMineL2(): MapDef {

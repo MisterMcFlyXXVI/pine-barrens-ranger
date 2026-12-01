@@ -211,6 +211,7 @@ export const MANUAL: readonly ManualEntry[] = [
     body: [
       'The lamp house issues a kit: carbide headlamp (R refills it), a canary, and the Sounding Bar. The Miner\'s Almanac and the Black-Edged Mine Ledger pages appear in the Journal once you are kitted.',
       'F shutters the lamp to hide from what is down there, T sounds the roof ahead, and the canary warns you before the air turns bad. Bring the ledger pages back for Opa Walter to read.',
+      'THE BACK DRIFT: on Level 1, west of the first room off the north heading, an old manway climbs to daylight and comes out at the fallen gate in the Old Growth. It\'s a way OUT only: you can\'t climb back down it. The way in is always the Lamp House.',
     ],
     show: (game) => game.progress.mine.kit,
   },

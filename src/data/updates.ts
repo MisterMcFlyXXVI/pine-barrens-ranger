@@ -15,13 +15,12 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-coke-fired',
-  kicker: 'COKE-FIRED STEEL · DEC 2026',
+  id: '2026-12-back-drift',
+  kicker: 'THE BACK DRIFT · DEC 2026',
   notes: [
-    'Gideon\'s forge runs hotter now. The middle tier is COKE-FIRED STEEL, and it and Blue-Steel both need Calcined Coal.',
-    'Build a BEEHIVE COKE OVEN on the Workbench HOME tab, like the brick ovens that lined the coal hollows. Three lumps of coal in, two of Calcined Coal out by morning.',
-    'Coal comes from Gideon\'s counter and the slag heaps by the old mine. Once the Deep Seam is open, there\'s plenty more underground.',
-    'Tools you\'ve already upgraded keep their tier. New Encyclopedia entry: Beehive Coke Ovens.',
+    'The rusted gate at the old No. 3 entrance in the Old Growth finally means something. It\'s still caved in, and nobody gets down that way.',
+    'But once the Deep Seam is open, there\'s a way UP: on Level 1, west of the first room off the north heading, an old manway climbs to daylight and lets you squeeze out past the fallen gate into the hemlocks.',
+    'It only goes one way. The way in is always the Lamp House above town, and the In-and-Out Board is still there for any checks in your pocket.',
   ],
 };
 

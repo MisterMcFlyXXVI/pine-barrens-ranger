@@ -340,8 +340,8 @@ export function buildOldGrowth(): MapDef {
       { x: 41, y: 84, w: 9, h: 1, to: 'PINE_TRAIL_AND_ORCHARD', tx: 40, ty: 1, dir: 'down', closedMsg: '' },
       { x: 0, y: 18, w: 1, h: 10, to: 'RADIO_RIDGE_AND_CROSSROADS', tx: 62, ty: 1, dir: 'down', closedMsg: '' },
       { x: 89, y: 66, w: 1, h: 10, to: 'CRANBERRY_BOG_AND_SPRINGS', tx: 62, ty: 1, dir: 'down', closedMsg: '' },
-      // MINE_ENTRANCE_PORTAL — stub for the future underground dungeon expansion.
-      { x: 77, y: 8, w: 1, h: 1, to: 'COAL_MINE', tx: 0, ty: 0, dir: 'up', closedMsg: 'The rusted iron gate is chained shut. The town is saving to reopen No. 3 (the Restoration Ledger, at the Historical Society).', grantMsg: 'The chains are off, but the tunnels beyond are still being shored up. (The underground expansion opens in a future update!)' },
+      // The No. 3 back entrance: fallen in since '78. Never a way in; once the Deep Seam is open it's the way OUT (the back drift off Level 1).
+      { x: 77, y: 8, w: 1, h: 1, to: 'COAL_MINE', tx: 0, ty: 0, dir: 'up', closedMsg: 'The rusted iron gate of No. 3\'s back entrance, chained, and behind it the drift has fallen in. Nobody has gone down this way since \'78. (If the mine ever opens again, it\'ll be through the Lamp House above town.)' },
     ],
     forage: [
       { spots: general, count: 8, table: ['pine_resin', 'charred_wood', 'foraged_meat', 'foraged_meat', 'wild_honeycomb', 'wild_acorn', 'foraged_egg', 'frost_rim_antler'] },
