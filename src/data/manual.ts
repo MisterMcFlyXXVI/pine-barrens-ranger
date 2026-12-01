@@ -40,6 +40,40 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'garden', title: 'THE GARDEN',
+    announce: true,
+    body: [
+      'Hoe ANY open ground in the Cabin Yard to dig a bed: not the paths, the porch, the creek, under trees or rocks, or inside the barn paddock. The old fenced garden still works too.',
+      'A bed right beside the creek or the pond is damp BOG SOIL: that is where Swamp Moss will grow (the old garden\'s dark east column counts too).',
+      'A tilled bed left empty for three nights goes back to grass (in the old garden, back to bare soil).',
+      'Every seed has home seasons, printed on the packet and in the shop. In season it grows a day each watered night; out of season, half a day. Nothing ever dies of the cold.',
+      'SPRINKLERS (Workbench HOME tab): the Basic Sprinkler waters the four beds touching it each morning, the Rotary Sprinkler all eight around it.',
+      'FERTILIZER: hold it and face a tilled bed. Rich Compost (Workbench) raises the odds of Silver; Barn Manure (from the barn) the odds of Gold; Wood Ash (Workbench, from charred wood) makes the crop grow about a quarter faster. It lasts until the crop comes out.',
+    ],
+  },
+  {
+    id: 'trees', title: 'FRUIT TREES & BERRIES',
+    announce: true,
+    body: [
+      'Saplings: Golden Delicious, Pear and Peach at the Outfitter; Pawpaw and American Persimmon from Opa Walter. Plant one in the yard on open ground with every tile around it clear.',
+      'It bears after about a season (28 days), then sets one fruit a morning in its season, up to three: pears and peaches in summer, apples and pawpaws in fall, persimmons from fall into winter. Press A on the tree to pick.',
+      'Persimmons picked before the first frost are unripe and bitter. After the frost they are honey-sweet.',
+      'A log bench beside a grown fruit tree lets you sit in its shade once a day for energy.',
+      'Blackberry canes (Outfitter) and Wild Raspberry canes (Opa Walter) fruit every summer, every few days, and slowly spread into open ground beside them in spring and summer. Dig them up with A if they wander too far.',
+    ],
+  },
+  {
+    id: 'animals', title: 'HENS, BARN & ANIMALS',
+    announce: true,
+    body: [
+      'Eggs are real food now: eat them, gift them, or cook them at the stove (Fried Eggs, Deviled Eggs, Spring Ramp Scramble, Biscuits & Gravy). Build a Chicken Coop and Ruth brings you hens with names; a second coop brings three more.',
+      'The SMALL BARN is built from the Workbench HOME tab, on the open ground west of the garden, with a fenced paddock. Then ask Ruth Haddix about a goat; a week later, a cow.',
+      'Animals eat a forkful of hay from the loft every night (press A on the barn to fork hay in), or graze the paddock all summer. Cutting tall grass with the Machete gives hay once you have a barn; the Outfitter sells it too.',
+      'Press A on an animal once a day to give it a scratch: a fed animal gives milk each morning, and a well-loved one gives better milk. When they are in the barn (night, rain, snow), tend them from the barn door.',
+      'The barn\'s manure pile is fertilizer. A Butter Churn turns two milk into butter; a Cheese Press turns three into a cheese, which ages on the root cellar racks.',
+    ],
+  },
+  {
     id: 'digging', title: 'DIGGING, GEODES & THE YEAR-END',
     announce: true,
     body: [

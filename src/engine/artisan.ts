@@ -3,6 +3,7 @@
  * pantry, the keepsake shelf, and building the cabin's new rooms (data in
  * src/data/artisan.ts).
  */
+import { applyFarm, barnSiteBlocked } from './farm';
 import type { Game } from './game';
 import type { MapId } from '../data/mapgen';
 import { O, T } from '../data/tiles';
@@ -32,6 +33,7 @@ const key = (map: MapId, i: number) => `${map}:${i}`;
 
 export const MACHINE_OF: Record<number, MachineId> = {
   [O.KETTLE]: 'kettle', [O.CIDER_PRESS]: 'press', [O.SORGHUM_MILL]: 'mill', [O.CANNING_RACK]: 'canner', [O.STILL]: 'still',
+  [O.BUTTER_CHURN]: 'churn', [O.CHEESE_PRESS]: 'cheese',
 };
 
 /** Consume ingredients: bag first, then the crate, then the pantry. */
@@ -256,6 +258,7 @@ export function upgradeBlocked(game: Game, id: UpgradeId): string | null {
   if (upgradeBuilt(game, id)) return 'Built.';
   if (upgradePending(game, id)) return 'Gideon is working on it: done tomorrow morning.';
   if (u.needs && !upgradeBuilt(game, u.needs)) return `Needs the ${UPGRADE_BY_ID[u.needs].name} first.`;
+  if (id === 'barn') return barnSiteBlocked(game);
   return null;
 }
 
@@ -319,4 +322,6 @@ export function applyUpgrades(game: Game): void {
     if (on && at < 0) yard.def.portals.push({ x: shed.door.x, y: shed.door.y, w: 1, h: 1, to: 'ARTISAN_SHED', tx: 5, ty: 6, dir: 'up', closedMsg: '' });
     if (!on && at >= 0) yard.def.portals.splice(at, 1);
   }
+  // The small barn and its paddock.
+  applyFarm(game);
 }

@@ -329,6 +329,14 @@ export const O = {
   ARTIFACT_CASE: 202,
   MINERAL_CASE: 203,
   STAR_PLAQUE: 204,
+  // ---- Homestead expansion: sprinklers, fruit trees, berry canes, the barn and its machines ----
+  SPRINKLER: 205,
+  SPRINKLER_PLUS: 206,
+  FRUIT_TREE: 207,
+  BERRY_CANE: 208,
+  BARN: 209,
+  BUTTER_CHURN: 210,
+  CHEESE_PRESS: 211,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -348,7 +356,7 @@ export type Interact =
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
   | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot'
-  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern';
+  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern' | 'farm';
 
 export interface Drop {
   item: string;
@@ -568,6 +576,13 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.ARTIFACT_CASE]: { name: 'Valley Artifacts Case', solid: true, interact: 'artcase' },
   [O.MINERAL_CASE]: { name: 'Hollow Minerals Case', solid: true, interact: 'mineralcase' },
   [O.STAR_PLAQUE]: { name: 'Mantel Plaque', solid: true },
+  [O.SPRINKLER]: { name: 'Sprinkler', solid: true, interact: 'deco' },
+  [O.SPRINKLER_PLUS]: { name: 'Rotary Sprinkler', solid: true, interact: 'deco' },
+  [O.FRUIT_TREE]: { name: 'Fruit Tree', solid: true, interact: 'farm' },
+  [O.BERRY_CANE]: { name: 'Berry Canes', solid: true, interact: 'farm' },
+  [O.BARN]: { name: 'Small Barn', solid: true, interact: 'farm', fw: 4, fh: 3 },
+  [O.BUTTER_CHURN]: { name: 'Butter Churn', solid: true, interact: 'machine' },
+  [O.CHEESE_PRESS]: { name: 'Cheese Press', solid: true, interact: 'machine' },
   [O.MAPLE]: { name: 'Sugar Maple', solid: true },
   [O.BIRCH]: { name: 'Sweet Birch', solid: true },
   [O.SPILLED_PACK]: { name: 'Your Spilled Pack', solid: false, interact: 'spill' },

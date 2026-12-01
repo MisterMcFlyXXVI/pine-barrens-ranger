@@ -88,6 +88,7 @@ import { WorldMap, handcarUnlocked } from '../ui/worldmap';
 import { LINE_CLEARABLE, REPAIRS, STOPS, stopFlag } from '../data/handcar';
 import { craftedNeed, haveCount, Need, needsWatch } from './materials';
 import { renderWorld } from './render';
+import { digBed, canTill, inSeason, growPlots, fertQuality, farmOvernight, farmUse, farmInteract, farmHint, hayFromGrass } from './farm';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
 import { mineTick, mineArrive, mineInteract, placeHemlock, placeTorch, mineBusy, crawlBlocked, mineStep, throwCoal, mineEmptyA, banked } from './mine';
@@ -320,7 +321,14 @@ export class Game {
       // A room rebuilt to a new size since this save: its tile indices no longer line up, so start it fresh.
       if (ms.w !== undefined ? ms.w !== m.w || ms.h !== m.h : RESIZED_MAPS.has(id)) { rebuilt.push(id); this.refundRoom(ms); continue; }
       m.applyRemoved(ms.removed);
-      ms.plots.forEach((p, i) => { if (m.plots[i]) Object.assign(m.plots[i], p); });
+      // Beds: new saves record where each one is (dug beds anywhere in the yard); older saves list the old garden's 36 in order.
+      ms.plots.forEach((p, i) => {
+        if (p.x === undefined || p.y === undefined) { if (m.plots[i]) Object.assign(m.plots[i], { ...p, x: m.plots[i].x, y: m.plots[i].y, bog: m.plots[i].bog }); return; }
+        if (!m.inBounds(p.x, p.y)) return;
+        const at = m.plotIndex(p.x, p.y);
+        if (at >= 0) Object.assign(m.plots[at], p);
+        else if (p.dug) Object.assign(m.plots[m.addPlot(p.x, p.y, !!p.bog)], p);
+      });
       for (const [i, hp] of ms.hp) m.hp.set(i, hp);
       for (const [i, o] of ms.placed ?? []) m.placeObject(i, o);
       for (const [i, c] of ms.snares ?? []) if (m.objects[i] === O.SNARE) m.snares.set(i, c && ITEMS[c] ? c : '');
@@ -1294,7 +1302,7 @@ export class Game {
     if (t === T.BOG || t === T.SHALLOW || t === T.SPRING) return 'bog';
     if (t === T.SOIL) {
       const pi = this.cur.plotIndex(x, y);
-      if (pi >= 0 && (this.cur.def.plots[pi].bog || this.cur.plots[pi].watered)) return 'bog';
+      if (pi >= 0 && (this.cur.plots[pi].bog || this.cur.plots[pi].watered)) return 'bog';
       return 'sand';
     }
     const wet = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => this.cur.ground(x + dx, y + dy) === T.WATER);
@@ -1413,6 +1421,7 @@ export class Game {
     if (st.id === 'snare') { this.placeSnare(tx, ty); return; }
     if (st.id === 'tree_tap') { tapTree(this, tx, ty); return; }
     if (st.id === 'almanac_leaf') { readAlmanac(this); return; }
+    if (farmUse(this, st.id, tx, ty)) return;
     if (st.id === 'rare_lure') {
       if (this.lunarNight === this.clock.day) { this.notice('The air still smells of ozone. One vial a night is plenty.'); return; }
       this.inv.remove('rare_lure', 1); this.lunarNight = this.clock.day; sfx.trustChime();
@@ -1635,14 +1644,17 @@ export class Game {
     }
 
     if (tool === 'hoe') {
-      if (pi >= 0 && o === O.NONE) {
-        const plot = m.plots[pi];
+      // Garden anywhere: open ground in the yard becomes a new bed.
+      const bed = pi >= 0 ? pi : o === O.NONE ? digBed(this, m, tx, ty) : -1;
+      if (bed >= 0 && o === O.NONE) {
+        const plot = m.plots[bed];
         if (!plot.tilled) {
           plot.tilled = true;
           this.stats.tilled++;
           gainXp(this, 'homestead', 1);
           sfx.till();
-          this.particles.clods(cx, cy, m.def.plots[pi].bog ? [3, 2, 1] : undefined);
+          this.particles.clods(cx, cy, plot.bog ? [3, 2, 1] : undefined);
+          plot.idle = 0;
         } else {
           this.particles.clods(cx, cy);
           sfx.till();
@@ -1652,7 +1664,7 @@ export class Game {
       sfx.till();
       this.particles.clods(cx, cy, [4, 3, 9]);
       if (props.tool === 'machete') this.notice(`Use the Machete on the ${props.name.toLowerCase()}.`);
-      else if (o === O.NONE && m.ground(tx, ty) !== T.SOIL) this.notice('The roots here are too thick. Till the garden plots instead.');
+      else if (o === O.NONE && m.ground(tx, ty) !== T.SOIL) this.notice(m.id === 'CABIN_YARD' ? 'You can\'t dig a bed here: keep to open ground, off the paths, the porch and the barn paddock.' : 'Dig your garden beds at home, in the Cabin Yard.');
       return;
     }
 
@@ -1678,6 +1690,7 @@ export class Game {
 
     m.removeObject(i);
     this.stats.cleared++;
+    if (o === O.TALLGRASS) hayFromGrass(this, tx, ty);
     if (rocky || woody) sfx.crumble(); else sfx.rustle();
     this.particles.leaves(cx, cy, rocky ? [13, 6, 12] : woody ? [8, 9, 7] : undefined);
     gainXp(this, 'fieldcraft', 1);
@@ -1723,17 +1736,19 @@ export class Game {
     const crop = def.crop ? CROP_BY_ID[def.crop] : undefined;
     if (!crop) return;
     const pi = m.plotIndex(tx, ty);
-    if (pi < 0) { this.notice('Seeds need a garden plot. Head to the fenced garden.'); return; }
+    if (pi < 0) { this.notice('Seeds need a tilled bed. Hoe any open ground in the Cabin Yard first.'); return; }
     if (m.obj(tx, ty) !== O.NONE) { this.notice('Clear this plot first.'); return; }
     const plot = m.plots[pi];
     if (!plot.tilled) { this.notice('Till the soil with the Hoe before planting.'); return; }
     if (plot.crop) { this.notice('Something is already growing here.'); return; }
-    if (crop.bogOnly && !m.def.plots[pi].bog) { sfx.error(); this.notice(`${crop.name} only takes root in damp bog soil (the dark east column).`); return; }
+    if (crop.bogOnly && !plot.bog) { sfx.error(); this.notice(`${crop.name} only takes root in damp bog soil: dig a bed right beside the creek or pond (or use the old garden's dark east column).`); return; }
     plot.crop = crop.id;
     plot.days = 0;
+    plot.idle = 0;
+    if (!inSeason(this, crop.id)) this.toast(`${crop.name} is out of season: it will grow at half speed until its season comes round.`);
     this.inv.removeAt(this.sel, 1);
     sfx.plant();
-    this.particles.clods(tx * 16 + 8, ty * 16 + 12, m.def.plots[pi].bog ? [3, 2] : [9, 10]);
+    this.particles.clods(tx * 16 + 8, ty * 16 + 12, plot.bog ? [3, 2] : [9, 10]);
   }
 
   private eat(): void {
@@ -1856,6 +1871,7 @@ export class Game {
     if (npc) { talkTo(this, npc); return true; }
     if (travelerAt(this, tx, ty)) { travelerTalk(this); return true; }
     if (mineInteract(this, tx, ty)) return true;
+    if (farmInteract(this, tx, ty)) return true;
     if (tapInteract(this, tx, ty)) return true;
     if (this.cur.id === 'CABIN_INTERIOR' && this.cur.obj(tx, ty - 1) === O.STAR_PLAQUE && this.cur.ground(tx, ty) === T.WALL_BASE) { plaqueRead(this); return true; }
     if (decoInteract(this, tx, ty)) return true;
@@ -1938,6 +1954,8 @@ export class Game {
       case 'mine':
       case 'deco':
         return false;
+      case 'farm':
+        return farmInteract(this, tx, ty);
       case 'pethouse':
         petHouseInteract(this);
         return true;
@@ -2268,7 +2286,7 @@ export class Game {
     if (!crop) return;
     const hl = skillLevel(this, 'homestead');
     const n = randInt(Math.random, crop.yield[0], crop.yield[1]) + (hl >= 6 && Math.random() < 0.2 ? 1 : 0);
-    const hq = rollQuality(this, 'crop');
+    const hq = fertQuality(plot, rollQuality(this, 'crop'));
     if (!this.inv.canFit(crop.produce, hq)) { sfx.error(); this.notice(voice('bag')); return; }
     sfx.harvest();
     this.give(crop.produce, n, tx * 16 + 8, ty * 16 + 8, hq);
@@ -2277,7 +2295,7 @@ export class Game {
     if (hq) this.toast(`${QNAME[hq]} ${ITEMS[crop.produce].name}!`);
     this.stats.harvested += n;
     if (crop.regrow) plot.days = crop.days - crop.regrow;
-    else { plot.crop = null; plot.days = 0; }
+    else { plot.crop = null; plot.days = 0; plot.fert = undefined; plot.idle = 0; }
     this.particles.leaves(tx * 16 + 8, ty * 16 + 10);
   }
 
@@ -2386,10 +2404,13 @@ export class Game {
     if (def.tool === 'hoe') {
       if (props.tool === 'hoe') return 'BREAK';
       if (pi >= 0 && o === O.NONE && !m.plots[pi].tilled) return 'TILL';
+      if (pi < 0 && canTill(this, m, tx, ty)) return 'TILL';
       return '';
     }
     if (def.tool === 'machete') return props.tool === 'machete' ? 'CUT' : '';
     if (def.kind === 'seed' && pi >= 0 && m.plots[pi].tilled && !m.plots[pi].crop && o === O.NONE) return 'PLANT';
+    const fh = farmHint(this, st.id, tx, ty);
+    if (fh) return fh;
     if (st.id === 'tree_tap' && (o === O.MAPLE || o === O.BIRCH || o === O.PINE)) return 'TAP TREE';
     if (def.kind === 'placeable' && this.cur.def.wild && o === O.NONE && !this.cur.blocked(tx, ty)) return 'PLACE';
     if (def.kind === 'placeable' && canPlaceDeco(this, st.id, tx, ty)) return this.cur.ground(tx, ty) === T.WALL_BASE ? 'HANG' : 'PLACE';
@@ -2441,19 +2462,8 @@ export class Game {
     }
     this.shipped = [];
 
-    let grew = 0, ready = 0, thirsty = 0;
-    for (const m of this.maps.values()) {
-      for (const plot of m.plots) {
-        const crop = plot.crop ? CROP_BY_ID[plot.crop] : null;
-        if (crop) {
-          if (plot.watered && plot.days < crop.days) { plot.days++; grew++; if (plot.days < crop.days && prof(this, 'greenthumb') && Math.random() < 0.2) plot.days++; }
-          else if (!plot.watered && plot.days < crop.days) thirsty++;
-          if (plot.days >= crop.days) ready++;
-        }
-        plot.watered = false;
-      }
-    }
-    if (grew) lines.push(`${grew} crop${grew === 1 ? '' : 's'} grew overnight.`);
+    const { grew, ready, thirsty, slow } = growPlots(this);
+    if (grew) lines.push(`${grew} crop${grew === 1 ? '' : 's'} grew overnight${slow ? ` (${slow} out of season, at half speed)` : ''}.`);
     if (ready) lines.push(`${ready} crop${ready === 1 ? ' is' : 's are'} ready to harvest!`);
     if (thirsty) lines.push(`${thirsty} unwatered crop${thirsty === 1 ? '' : 's'} didn't grow.`);
 
@@ -2492,6 +2502,7 @@ export class Game {
     lines.push(...returnsOvernight(this));
     lines.push(...upgradesOvernight(this));
     lines.push(...digsOvernight(this));
+    lines.push(...farmOvernight(this));
     lines.push(...porchOvernight(this));
     lines.push(...odditiesOvernight(this, stormy));
     const kids = rescueOvernight(this);
@@ -2582,10 +2593,9 @@ export class Game {
         if (m.ground(x, y) === T.SPRING) this.particles.smoke(x * 16 + 8, y * 16 + 10);
       }
       if (Math.random() < 0.5) {
-        m.def.plots.forEach((pd, i) => {
-          const plot = m.plots[i];
+        m.plots.forEach((plot) => {
           const crop = plot.crop ? CROP_BY_ID[plot.crop] : null;
-          if (crop && plot.days >= crop.days && Math.random() < 0.15) this.particles.sparkle(pd.x * 16 + 8, pd.y * 16 + 8);
+          if (crop && plot.days >= crop.days && Math.random() < 0.15) this.particles.sparkle((plot.x ?? 0) * 16 + 8, (plot.y ?? 0) * 16 + 8);
         });
       }
     }

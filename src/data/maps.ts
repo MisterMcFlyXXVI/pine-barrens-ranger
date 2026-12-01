@@ -152,7 +152,7 @@ function buildCabinYard(): MapDef {
   b.setO(27, 19, O.PORCH_RADIO);  // Elias's old field radio: evening check-ins
   b.setO(30, 19, O.CHIMES);  // hung from the porch eave
   b.place(42, 20, O.CLOTHESLINE, 3, 1);
-  b.sign(21, 22, 'HOMESTEAD GARDEN. Till plots with the Hoe, plant lure seeds, and water them every day. Rocky and overgrown plots can be cleared with the Hoe or Machete.');
+  b.sign(21, 22, 'HOMESTEAD GARDEN. Till beds with the Hoe -- here, or on any open ground in the yard -- plant lure seeds, and water them every day. Beds right by the creek are damp bog soil. Rocky and overgrown plots can be cleared with the Hoe or Machete.');
   b.sign(28, 9, 'NORTH TRAIL: Pine Trail & Orchard. Heirloom apples, clover meadows... and something that hops.');
   b.sign(54, 31, 'EAST ROAD: Pine Hollow Town. The Whistle-Stop Diner, Outfitter, and Historical Society.');
 

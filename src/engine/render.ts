@@ -10,6 +10,7 @@ import { isMineMap } from '../data/mine';
 import { mineDrawables, drawMineOverlay, drawMineHud, drawLampHouseTint, cribWired } from './mineRender';
 import { petFrame, heartIcon } from '../graphics/petSprites';
 import { settings } from './settings';
+import { farmSprite, farmMachineSprite, farmDrawables } from './farm';
 import { decoSprite, decoLight, henDrawables, eaveLights, eaveLightSources } from './homestead';
 import { FLAT_DECOS } from '../data/homestead';
 import { wildVariant } from '../data/film';
@@ -20,7 +21,7 @@ import { HS } from '../graphics/homeSprites';
 import { rescueTracks } from './heartScenes';
 import { visitorHere, visitorPos } from './bonds';
 import type { Game } from './game';
-import type { MapRuntime } from './world';
+import type { MapRuntime, PlotState } from './world';
 import { GROUND, OVER, OBJ, STRUCT, CROP, ICON, MISC } from '../graphics/sprites';
 import type { Canv } from '../graphics/canvas';
 import { Pen } from '../graphics/canvas';
@@ -60,10 +61,21 @@ function pick(arr: Canv[], h: number): Canv {
   return arr[Math.floor(h * arr.length) % arr.length];
 }
 
+function soilKey(st: PlotState): string {
+  const bog = !!st.bog;
+  if (!st.tilled) return bog ? 'bog' : 'soil';
+  return bog ? (st.watered ? 'bogWet' : 'bogTilled') : st.watered ? 'tilledWet' : 'tilled';
+}
+
 function drawGround(g: CanvasRenderingContext2D, m: MapRuntime, x: number, y: number, sx: number, sy: number, time: number): void {
   const t = m.ground(x, y);
   const h = hash2(x, y, 1);
   const h2 = hash2(x, y, 2);
+  // A garden bed dug in open yard: tilled earth over the grass.
+  if (t !== T.SOIL) {
+    const pi = m.plotIndex(x, y);
+    if (pi >= 0) { g.drawImage(GROUND[soilKey(m.plots[pi])][0], sx, sy); return; }
+  }
   switch (t) {
     case T.GRASS:
       g.drawImage(h2 < 0.06 ? pick(GROUND.flowers, h) : pick(GROUND.grass, h), sx, sy);
@@ -81,11 +93,7 @@ function drawGround(g: CanvasRenderingContext2D, m: MapRuntime, x: number, y: nu
     }
     case T.SOIL: {
       const pi = m.plotIndex(x, y);
-      const bog = pi >= 0 && m.def.plots[pi].bog;
-      const st = pi >= 0 ? m.plots[pi] : null;
-      let key = bog ? 'bog' : 'soil';
-      if (st?.tilled) key = bog ? (st.watered ? 'bogWet' : 'bogTilled') : st.watered ? 'tilledWet' : 'tilled';
-      g.drawImage(GROUND[key][0], sx, sy);
+      g.drawImage(GROUND[pi >= 0 ? soilKey(m.plots[pi]) : 'soil'][0], sx, sy);
       return;
     }
     case T.WATER: {
@@ -270,6 +278,10 @@ let barrelLevel = 2;
 function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number, night: boolean, rustling: boolean): Canv | null {
   const h = hash2(x, y, 3);
   if (o >= O.FIRE_PIT && o <= O.PET_BED && homeGame) return decoSprite(homeGame, o, x, y, time, night, season);
+  if (o >= O.SPRINKLER && o <= O.CHEESE_PRESS) {
+    if (o === O.BUTTER_CHURN || o === O.CHEESE_PRESS) return farmMachineSprite(o, artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0);
+    return farmSprite(artGame, m, o, x, y, time, season);
+  }
   if (o === O.PET_HOUSE) return HS[`pethouse_${homeGame?.progress.pet?.kind ?? 'pup'}`]?.[0] ?? null;
   switch (o) {
     case O.FOUNTAIN: return OBJ.fountain[Math.floor(time * 3) % 2];
@@ -742,9 +754,9 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     }
   }
   // Crops
-  m.def.plots.forEach((pd, i) => {
+  m.plots.forEach((plot) => {
+    const pd = { x: plot.x ?? -99, y: plot.y ?? -99 };
     if (pd.x < x0 || pd.x > x1 || pd.y < y0 || pd.y > y1) return;
-    const plot = m.plots[i];
     if (!plot.crop) return;
     const crop = CROP_BY_ID[plot.crop];
     const stage = plot.days >= crop.days ? 3 : plot.days === 0 ? 0 : plot.days / crop.days < 0.5 ? 1 : 2;
@@ -983,6 +995,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   }
   mineDrawables(game, g, cx, cy, time, list);
   for (const hd of henDrawables(game, time, cx, cy)) list.push({ y: hd.y, fn: () => hd.fn(g) });
+  for (const fd of farmDrawables(game, time, cx, cy)) list.push({ y: fd.y, fn: () => fd.fn(g) });
   const eaves = eaveLights(game, time, cx, cy);
   if (eaves) { list.push({ y: eaves.y, fn: () => eaves.fn(g) }); lights.push(...eaveLightSources(game, cx, cy)); }
   list.sort((a, b) => a.y - b.y);

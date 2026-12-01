@@ -5,6 +5,7 @@
  * renderer needs (sprites, lights, the hens wandering by the coop).
  */
 import { machineInteract } from './artisan';
+import { farmBlocks, treeShade, henNames } from './farm';
 import { rollQuality, gainXp, prof } from './skills';
 import { voice } from '../data/voice';
 import type { Game } from './game';
@@ -55,8 +56,8 @@ function spotFor(game: Game, d: DecoDef, tx: number, ty: number): [number, numbe
   if (d.where === 'yard') {
     if (m.id !== YARD) return d.machine ? 'That goes in your cabin yard or the Artisan Shed.' : 'That goes outside, in your cabin yard.';
     const ok = m.inBounds(tx, ty) && m.obj(tx, ty) === O.NONE && !m.blocked(tx, ty) && !m.portalAt(tx, ty) && m.plotIndex(tx, ty) < 0
-      && (d.flat || m.ground(tx, ty) !== T.PATH) && !m.forage.has(m.idx(tx, ty));
-    return ok ? [tx, ty] : 'Set it on open ground in the yard (off the path and the garden).';
+      && (d.flat || m.ground(tx, ty) !== T.PATH) && !m.forage.has(m.idx(tx, ty)) && !farmBlocks(game, tx, ty);
+    return ok ? [tx, ty] : 'Set it on open ground in the yard (off the path, the garden beds and the barn paddock).';
   }
   if (!HOME_ROOMS.has(m.id)) return d.where === 'wall' ? 'That hangs on your cabin wall.' : 'That goes inside your cabin.';
   if (d.where === 'wall') {
@@ -162,11 +163,12 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
         if (!game.inv.canFit('foraged_egg')) { sfx.error(); game.notice('Your bag is full. Make room for the eggs.'); return true; }
         days.eggs = day; for (let k = 0; k < n; k++) game.inv.add('foraged_egg', 1, rollQuality(game, 'animal')); gainXp(game, 'homestead', 3 * n); sfx.cluck(); sfx.harvest();
         game.particles.pop(x * 16 + 8, y * 16 + 4, HS.egg[0]);
-        game.toast(`${n} warm egg${n === 1 ? '' : 's'} from ${HENS.slice(0, Math.min(3, n)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`);
+        const hens = henNames(game.getMap(YARD).countPlaced(O.CHICKEN_COOP));
+        game.toast(`${n} warm egg${n === 1 ? '' : 's'} from ${hens.slice(day % hens.length).concat(hens).slice(0, Math.min(hens.length, n)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Ruth would be proud.`);
         return true;
       }
       sfx.cluck();
-      lines.push(days.eggs === day ? `${HENS.join(', ').replace(/, ([^,]*)$/, ' and $1')} have nothing more for you today. Come back in the morning.` : 'The hens are settling in. Eggs in the morning.');
+      lines.push(days.eggs === day ? `${henNames(game.getMap(YARD).countPlaced(O.CHICKEN_COOP)).join(', ').replace(/, ([^,]*)$/, ' and $1')} have nothing more for you today. Come back in the morning.` : 'The hens are settling in. Eggs in the morning.');
       break;
     }
     case O.PORCH_SWING:
@@ -277,6 +279,16 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
       lines.push(`This season it's ${s}.`);
       break;
     }
+    case O.LOG_BENCH: {
+      const shade = treeShade(game, x, y);
+      lines.push(shade ? `A split-log bench in the shade of your ${shade} tree. Leaves moving, light moving.` : d.look);
+      if (shade) opts.push({ label: 'Sit in the shade', fn: () => {
+        if (days.shade === day) { game.toast('You sit a while longer. Lovely, but you\'ve had your rest here today.'); game.clock.minutes = Math.min(DAY_END - 10, game.clock.minutes + 10); return; }
+        days.shade = day; game.stamina = Math.min(game.maxStamina, game.stamina + 25); game.clock.minutes = Math.min(DAY_END - 10, game.clock.minutes + 20);
+        sfx.chimes(); game.toast(`You sit under the ${shade} tree and let the afternoon go by. (+25 energy)`);
+      } });
+      break;
+    }
     case O.SCARECROW: lines.push(lit(game) ? 'Straw stuffed in an old flannel. It looks a little too much like someone standing very still, watching the treeline.' : 'Straw stuffed in an old flannel. The crows aren\'t impressed, but the garden looks finished.'); break;
     default: lines.push(d.look || d.desc);
   }
@@ -335,6 +347,10 @@ function henMorning(game: Game): string | null {
     game.progress.flags.add('hens');
     game.progress.days.hens = game.clock.day;
     return `Ruth Haddix came by at first light with three of her laying hens in a crate -- ${HENS.join(', ').replace(/, ([^,]*)$/, ' and $1')} -- and a sack of scratch. "They'll lay tomorrow, if you're nice to them."`;
+  }
+  if (coops > 1 && !game.progress.flags.has('hens2')) {
+    game.progress.flags.add('hens2');
+    return 'Ruth Haddix came back with three more hens for the second coop -- Tammy, Reba and June -- "Every one of them named for a singer, same as the first three. Reba bosses. Let her."';
   }
   const n = eggsToday(game);
   return n ? `The hens are clucking: ${n} egg${n === 1 ? '' : 's'} in the coop.` : null;

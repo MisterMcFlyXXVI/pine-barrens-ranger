@@ -41,7 +41,7 @@ export const SORGHUM_CROP = { id: 'sorghum', name: 'Sorghum', seed: 'seed_sorghu
 /* Machines                                                            */
 /* ------------------------------------------------------------------ */
 
-export type MachineId = 'kettle' | 'press' | 'mill' | 'canner' | 'still';
+export type MachineId = 'kettle' | 'press' | 'mill' | 'canner' | 'still' | 'churn' | 'cheese';
 
 export interface Process { inputs: Array<[string, number]>; out: string; n: number; days: number }
 
@@ -68,10 +68,18 @@ export const MACHINES: Record<MachineId, { name: string; item: string; verb: str
     { inputs: [['wild_apple', 5]], out: 'lantern_fuel', n: 1, days: 3 },
     { inputs: [['cranberries', 6]], out: 'lantern_fuel', n: 1, days: 3 },
   ] },
+  churn: { name: 'Butter Churn', item: 'deco_churn', verb: 'churning', recipes: [
+    { inputs: [['cow_milk', 2]], out: 'butter', n: 1, days: 1 },
+    { inputs: [['goat_milk', 2]], out: 'butter', n: 1, days: 1 },
+  ] },
+  cheese: { name: 'Cheese Press', item: 'deco_cheese', verb: 'pressing', recipes: [
+    { inputs: [['cow_milk', 3]], out: 'cheese', n: 1, days: 3 },
+    { inputs: [['goat_milk', 3]], out: 'goat_cheese', n: 1, days: 2 },
+  ] },
 };
 
 /** Goods the root cellar's racks will age from plain to Silver to Gold (cheese, when there is any). */
-export const AGEABLE: ReadonlySet<string> = new Set(['apple_butter', 'sweet_cider', 'lantern_fuel', 'cheese', 'maple_syrup', 'sorghum_syrup']);
+export const AGEABLE: ReadonlySet<string> = new Set(['apple_butter', 'sweet_cider', 'lantern_fuel', 'cheese', 'goat_cheese', 'maple_syrup', 'sorghum_syrup']);
 /** Days on a rack for each grade step (Cellar Master: 25% faster). */
 export const AGE_DAYS = 7;
 
@@ -89,7 +97,7 @@ export const TAP_YIELD: Record<'maple' | 'birch' | 'pine', { out: string; every:
 /* Cabin & outbuilding upgrades (Workbench HOME tab)                   */
 /* ------------------------------------------------------------------ */
 
-export type UpgradeId = 'kitchen' | 'study' | 'cellar' | 'shed';
+export type UpgradeId = 'kitchen' | 'study' | 'cellar' | 'shed' | 'barn';
 
 export interface CabinUpgrade { id: UpgradeId; name: string; gold: number; mats: Array<[string, number]>; desc: string; done: string; needs?: UpgradeId }
 
@@ -106,5 +114,8 @@ export const CABIN_UPGRADES: readonly CabinUpgrade[] = [
   { id: 'cellar', name: 'Root Cellar', gold: 1000, mats: [['field_stone', 20], ['timber', 8], ['iron_nail', 4]], needs: 'kitchen',
     desc: 'Stone steps down to a cool, dry cellar under the kitchen floor. Aging racks turn apple butter, cider, syrup and lantern fuel from plain to Silver to Gold, given time.',
     done: 'Stone steps lead down from the corner of the cabin to a cellar that holds the cold like a cupped hand. Six oak racks, empty and waiting.' },
+  { id: 'barn', name: 'Small Barn', gold: 1500, mats: [['timber', 24], ['iron_nail', 12], ['field_stone', 10]],
+    desc: 'A red board-and-batten barn with a hay loft, on the open ground west of the garden, and a fenced paddock in front. Then Ruth Haddix will see about a goat, and later a cow. (Keep that ground clear of beds and decorations.)',
+    done: 'A small red barn stands west of the garden, smelling of new boards and the first forkful of hay, with a split-rail paddock out front. Ruth Haddix will want to hear about it.' },
 ];
 export const UPGRADE_BY_ID: Record<UpgradeId, CabinUpgrade> = Object.fromEntries(CABIN_UPGRADES.map((u) => [u.id, u])) as Record<UpgradeId, CabinUpgrade>;

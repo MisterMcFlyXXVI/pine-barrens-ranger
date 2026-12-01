@@ -14,6 +14,7 @@ import { hunchLead } from './film';
 import { venueNow } from './church';
 import { MAP_NAMES } from '../data/maps';
 import { MANUAL } from '../data/manual';
+import { farmLead } from './farm';
 
 export interface Lead {
   text: string;
@@ -65,6 +66,9 @@ export function leads(game: Game): Lead[] {
   else if (game.inv.count('film_roll') > 0 && !p.flags.has('wild_shot')) {
     out.push({ text: 'FILM: you are carrying film. A glint at the edge of cover (tracks, a rubbed tree, a nest) makes a good frame: face it and press A.' });
   }
+
+  const farm = farmLead(game);
+  if (farm) out.push(farm);
 
   const ori = oriSummary(game);
   if (ori) out.push({ text: ori });

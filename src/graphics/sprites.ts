@@ -3,6 +3,7 @@
  * from the 16-colour palette — no external image files.
  */
 import { bakeDigs } from './digSprites';
+import { bakeFarm } from './farmSprites';
 import { bakeArtisan } from './artisanSprites';
 import { makeCanvas, Pen, fromArt, flipH, outline, Canv } from './canvas';
 import { P } from './palette';
@@ -1335,5 +1336,6 @@ export function bakeAll(): void {
   bakeHomestead();
   bakeArtisan();
   bakeDigs();
+  bakeFarm();
   bakeCryptids();
 }

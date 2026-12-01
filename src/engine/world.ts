@@ -7,8 +7,19 @@ export interface PlotState {
   tilled: boolean;
   watered: boolean;
   crop: string | null;
-  /** Watered days of growth so far. */
+  /** Watered days of growth so far (half a day a night out of season). */
   days: number;
+  /** Where it is (saves from before garden-anywhere lack these: they follow the old garden's order). */
+  x?: number;
+  y?: number;
+  /** Damp creekside or old bog-column soil: Swamp Moss grows here. */
+  bog?: boolean;
+  /** A bed dug in open yard (not the old fenced garden): it goes back to grass when left empty. */
+  dug?: boolean;
+  /** Nights tilled with nothing planted (it reverts after a few). */
+  idle?: number;
+  /** Fertilizer worked in: 'compost' | 'ash' | 'manure'. */
+  fert?: string;
 }
 
 /** Winter-only finds in the wilds. */
@@ -37,7 +48,7 @@ export class MapRuntime {
     this.def = getMapDef(id);
     this.objects = this.def.objects.slice();
     this.seen = new Uint8Array(this.def.w * this.def.h);
-    this.plots = this.def.plots.map(() => ({ tilled: false, watered: false, crop: null, days: 0 }));
+    this.plots = this.def.plots.map((p) => ({ tilled: false, watered: false, crop: null, days: 0, x: p.x, y: p.y, bog: p.bog }));
     this.def.plots.forEach((p, i) => this.plotAt.set(this.idx(p.x, p.y), i));
   }
 
@@ -95,6 +106,23 @@ export class MapRuntime {
   portalAt(x: number, y: number): Portal | null {
     for (const p of this.def.portals) if (x >= p.x && y >= p.y && x < p.x + p.w && y < p.y + p.h) return p;
     return null;
+  }
+
+  /** Dig a new garden bed in open ground (garden-anywhere). */
+  addPlot(x: number, y: number, bog: boolean): number {
+    const at = this.plotIndex(x, y);
+    if (at >= 0) return at;
+    this.plots.push({ tilled: false, watered: false, crop: null, days: 0, x, y, bog, dug: true, idle: 0 });
+    this.plotAt.set(this.idx(x, y), this.plots.length - 1);
+    return this.plots.length - 1;
+  }
+
+  /** A dug bed goes back to grass. */
+  removePlot(pi: number): void {
+    if (pi < 0 || pi >= this.plots.length || !this.plots[pi].dug) return;
+    this.plots.splice(pi, 1);
+    this.plotAt.clear();
+    this.plots.forEach((p, i) => this.plotAt.set(this.idx(p.x!, p.y!), i));
   }
 
   plotIndex(x: number, y: number): number {
@@ -155,7 +183,7 @@ export class MapRuntime {
     const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     for (const grp of this.def.forage) {
       if (grp.only && !boosts.has(grp.only)) continue;
-      const spots = grp.spots.filter((i) => this.objects[i] === O.NONE && !this.forage.has(i));
+      const spots = grp.spots.filter((i) => this.objects[i] === O.NONE && !this.forage.has(i) && !this.plotAt.has(i));
       const count = grp.count + (grp.boost && boosts.has(grp.boost) ? 2 : 0);
       for (let k = 0; k < count && spots.length; k++) {
         const j = Math.floor(rnd() * spots.length);

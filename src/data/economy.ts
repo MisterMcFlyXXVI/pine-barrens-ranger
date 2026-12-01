@@ -4,6 +4,7 @@
  * donation milestones.
  */
 import { DECO_RECIPES } from './homestead';
+import { FARM_STORE_STOCK, WALTER_FARM_STOCK } from './farm';
 
 export interface Recipe {
   id: string;
@@ -49,6 +50,14 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'k_biscuits', out: 'biscuits_sorghum', qty: 2, station: 'stove', kitchen: true, inputs: [['sorghum_syrup', 1], ['foraged_egg', 1], ['sweet_corn', 1]] },
   { id: 'k_scramble', out: 'ramp_scramble', qty: 1, station: 'stove', kitchen: true, inputs: [['wild_onion', 2], ['foraged_egg', 2]] },
   { id: 'r_tap', out: 'tree_tap', qty: 2, inputs: [['scrap_copper', 1], ['iron_nail', 1]] },
+  // ---- Homestead expansion: fertilizer and egg dishes ----
+  { id: 'r_compost', out: 'compost', qty: 2, inputs: [['plant_fiber', 3], ['wild_clover', 1]] },
+  { id: 'r_ash', out: 'wood_ash', qty: 3, inputs: [['charred_wood', 2]] },
+  { id: 'c_fried_eggs', out: 'fried_eggs', qty: 1, station: 'stove', inputs: [['foraged_egg', 2]] },
+  { id: 'c_biscuits_gravy', out: 'biscuits_gravy', qty: 1, station: 'stove', inputs: [['foraged_egg', 1], ['cow_milk', 1], ['sweet_corn', 1]] },
+  { id: 'c_spring_scramble', out: 'spring_scramble', qty: 1, station: 'stove', inputs: [['wild_onion', 1], ['foraged_egg', 2]] },
+  { id: 'c_deviled_eggs', out: 'deviled_eggs', qty: 2, station: 'stove', inputs: [['foraged_egg', 3], ['ghost_pepper', 1]] },
+  { id: 'c_cobbler', out: 'berry_cobbler', qty: 1, station: 'stove', inputs: [['blackberry', 3], ['foraged_egg', 1], ['sweet_corn', 1]] },
   { id: 'c_smoke_venison', out: 'smoked_venison', qty: 2, station: 'stove', inputs: [['raw_venison', 1], ['pine_resin', 1], ['mineral_salt', 1]] },
   { id: 'c_haunch', out: 'rabbit_haunch', qty: 2, station: 'stove', inputs: [['cottontail', 1], ['pine_resin', 1]] },
   { id: 'c_smoke_fish', out: 'smoked_fish', qty: 2, station: 'stove', inputs: [['creek_chub', 2], ['pine_resin', 1]] },
@@ -170,6 +179,7 @@ export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'fishing_rod', cost: 250 }, { id: 'hunting_bow', cost: 700 }, { id: 'arrow', cost: 30, qty: 5 },
   { id: 'deer_rifle', cost: 1400 }, { id: 'rifle_cartridge', cost: 40, qty: 5 },
   { id: 'film_roll', cost: 40, qty: 6 },
+  ...FARM_STORE_STOCK,
 ];
 
 /** Historical Society Gift Shop (unlocks at 16 donations). */
@@ -185,6 +195,7 @@ export const BAKERY_STOCK: readonly ShopEntry[] = [
 /** Opa Walter's dried herbs (on his porch, up on the bald, or at home). */
 export const HERB_STOCK: readonly ShopEntry[] = [
   { id: 'mountain_mint', cost: 40 }, { id: 'bee_balm', cost: 45 }, { id: 'turks_cap', cost: 60 }, { id: 'alpine_tea', cost: 75 },
+  ...WALTER_FARM_STOCK,
 ];
 
 export const DINER_MENU: readonly ShopEntry[] = [

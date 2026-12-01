@@ -10,6 +10,7 @@ import { SKILL_NAME, type SkillId } from '../data/skills';
 import { boardNote } from '../engine/gazette';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
+import { CROP_SEASONS, SEASON_NAMES, seasonsLabel } from '../data/farm';
 import { drawText, drawTextCentered, drawTextRight, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
 import { ICON } from '../graphics/sprites';
@@ -187,10 +188,11 @@ function buyRow(game: Game, e: ShopEntry, note = ''): Row {
   const def = ITEMS[e.id];
   const cost = game.priceOf(e.cost);
   const crop = def.crop ? CROP_BY_ID[def.crop] : undefined;
-  const sub = crop ? `${crop.days}D${crop.regrow ? ' REGROWS' : ''}${crop.bogOnly ? ' BOG' : ''}  OWNED ${game.inv.count(e.id)}` : `${note}OWNED ${game.inv.count(e.id)}`;
+  const home = crop ? (CROP_SEASONS[crop.id] ?? []).map((k) => SEASON_NAMES[k].slice(0, 3).toUpperCase()).join('/') : '';
+  const sub = crop ? `${crop.days}D ${home}${crop.regrow ? ' REGROWS' : ''}${crop.bogOnly ? ' BOG' : ''}  OWNED ${game.inv.count(e.id)}` : `${note}OWNED ${game.inv.count(e.id)}`;
   const qty = e.qty ?? 1;
   return {
-    icon: e.id, label: `${crop?.name ?? def.name}${qty > 1 ? ` x${qty}` : ''}`, sub, right: `${cost}G`, desc: crop?.lore ?? def.desc,
+    icon: e.id, label: `${crop?.name ?? def.name}${qty > 1 ? ` x${qty}` : ''}`, sub, right: `${cost}G`, desc: crop ? `Grows best in ${seasonsLabel(CROP_SEASONS[crop.id] ?? [0, 1, 2, 3])} (half speed otherwise). ${crop.lore}` : def.desc,
     act: () => game.buy(e.id, cost, qty),
   };
 }

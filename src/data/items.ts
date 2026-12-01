@@ -4,6 +4,7 @@ import { DECO_ITEMS } from './homestead';
 import { ARTISAN_ITEMS, SORGHUM_CROP } from './artisan';
 import { DIG_ITEMS } from './digs';
 import { FESTIVAL_ITEMS } from './festivalGames';
+import { FARM_ITEMS, CROP_SEASONS, seasonsLabel } from './farm';
 
 export type ItemKind = 'tool' | 'seed' | 'crop' | 'forage' | 'material' | 'bait' | 'gear' | 'placeable' | 'specimen' | 'food' | 'keepsake';
 export type Buff = 'stealth' | 'calm' | 'haul' | 'lucky';
@@ -114,7 +115,7 @@ const base: ItemDef[] = [
   { id: 'wild_apple', name: 'Golden Delicious', kind: 'forage', price: 20, stack: 99, edible: 10, desc: 'Heirloom apple from the grove -- the variety was born in these hills. Lure: Albatwitch.' },
   { id: 'sweet_sap', name: 'Sweet Sap', kind: 'forage', price: 22, stack: 99, desc: 'Sugary pine sap. Lure: Hoop Snake.' },
   { id: 'foraged_meat', name: 'Foraged Meat', kind: 'forage', price: 30, stack: 99, desc: 'Game left by something bigger. Lure: Thunderbird.' },
-  { id: 'foraged_egg', name: 'Foraged Egg', kind: 'forage', price: 18, stack: 99, edible: 8, desc: 'A speckled wild egg.' },
+  { id: 'foraged_egg', name: 'Egg', kind: 'forage', price: 18, stack: 99, edible: 20, desc: '+20 energy. Brown and speckled, from a hen or a wild nest. Eat it, cook it at the stove (fried, deviled, scrambled with ramps), gift it, or make a Sulfur Rotten Egg lure from it.' },
   { id: 'sulfur_crust', name: 'Sulfur Crust', kind: 'material', price: 28, stack: 99, desc: 'Yellow crust from the Sulphur Springs.' },
   { id: 'scrap_copper', name: 'Scrap Copper', kind: 'material', price: 25, stack: 99, desc: 'Salvaged copper wire and fittings.' },
   { id: 'field_pumpkin', name: 'Field Pumpkin', kind: 'material', price: 20, stack: 99, desc: 'A lopsided orange pumpkin from the Haddix patch. Carve it into a jack-o\'-lantern at the Workbench.' },
@@ -217,11 +218,11 @@ for (const c of CROPS) {
     crop: c.id,
     price: Math.floor(c.seedPrice / 2),
     stack: 99,
-    desc: `${c.days} days${c.regrow ? `, regrows every ${c.regrow}` : ''}${c.bogOnly ? '. Bog soil only' : ''}. ${c.lore}`,
+    desc: `${c.days} days${c.regrow ? `, regrows every ${c.regrow}` : ''}${c.bogOnly ? '. Damp creekside or bog soil only' : ''}. Grows best in ${seasonsLabel(CROP_SEASONS[c.id] ?? [0, 1, 2, 3])}; half speed the rest of the year. ${c.lore}`,
   });
 }
 
-base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FESTIVAL_ITEMS);
+base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FESTIVAL_ITEMS, ...FARM_ITEMS);
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(base.map((i) => [i.id, i]));
 

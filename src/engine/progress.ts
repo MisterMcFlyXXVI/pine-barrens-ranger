@@ -4,6 +4,7 @@ import type { PetState } from '../data/pets';
 import type { Spill, Stolen } from './risk';
 import { freshArtisan, type ArtisanSave } from './artisan';
 import { freshDigs, type DigSave } from './digs';
+import { freshFarm, loadFarm, type FarmSave } from './farm';
 import { PET_KINDS } from '../data/pets';
 import { MILESTONES, Milestone, ToolLine, TOOL_LINES } from '../data/economy';
 import { QUESTS, TRAILS, TrailSpec } from '../data/quests';
@@ -55,6 +56,7 @@ export interface ProgressSave {
   skills?: Record<string, number>;
   artisan?: ArtisanSave;
   digs?: DigSave;
+  farm?: FarmSave;
   profs?: Record<string, string>;
   stolen?: Stolen[];
   barks?: Record<string, number>;
@@ -123,6 +125,8 @@ export class Progress {
   artisan: ArtisanSave = freshArtisan();
   /** Dig spots, the museum's new wings, completion tallies and Gideon's year-end stars (engine/digs.ts). */
   digs: DigSave = freshDigs();
+  /** Fruit trees, berry canes, the barn's loft and animals (engine/farm.ts). */
+  farm: FarmSave = freshFarm();
   /** Professions taken: '<skill>5' / '<skill>10' -> profession id. */
   profs: Record<string, string> = {};
   /** Reaction lines already said: "npc:bark" -> day. */
@@ -149,7 +153,7 @@ export class Progress {
       act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], friends: JSON.parse(JSON.stringify(this.friends)),
       reason: this.reason ?? undefined, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
-      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
+      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
       film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })) },
     };
@@ -181,6 +185,7 @@ export class Progress {
     p.album = (d.album ?? []).map((x) => ({ ...x }));
     p.spill = d.spill && Array.isArray(d.spill.items) ? { ...d.spill, items: d.spill.items.map((i) => [i[0], i[1]] as [string, number]) } : null;
     p.artisan = { ...freshArtisan(), ...(d.artisan && typeof d.artisan === 'object' ? JSON.parse(JSON.stringify(d.artisan)) : {}) };
+    p.farm = loadFarm(d.farm);
     p.digs = { ...freshDigs(), ...(d.digs && typeof d.digs === 'object' ? JSON.parse(JSON.stringify(d.digs)) : {}) };
     p.skills = {}; for (const [k, v] of Object.entries(d.skills ?? {})) if (typeof v === 'number' && isFinite(v)) p.skills[k] = Math.max(0, v);
     p.profs = {}; for (const [k, v] of Object.entries(d.profs ?? {})) if (typeof v === 'string') p.profs[k] = v;

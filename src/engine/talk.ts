@@ -26,6 +26,7 @@ import { INSPECTOR_OPEN, INSPECTOR_CHOICES, INSPECTOR_CLOSE, INSPECTOR_FESTIVAL 
 import { dailyChat, giftable, giftedToday, giveGift, hearts } from './friends';
 import { isFriend } from '../data/friends';
 import { TrackQuiz, startGame } from '../ui/festivalGames';
+import { ruthFarmChoices } from './farm';
 
 /** Quest givers (Sam shares Pippa's club quests). */
 function giverMatches(q: QuestDef, npcId: string): boolean {
@@ -286,6 +287,10 @@ export function talkTo(game: Game, npc: NpcRT): void {
           '(The club badge steadies your breathing a little underground while you carry it.)',
         ]));
       } });
+      break;
+    case 'ruth':
+      // A goat for the new barn, then a cow.
+      choices.unshift(...ruthFarmChoices(game));
       break;
     case 'barnaby':
       // After the seam is sealed: Sunday mine tours from the Lamp House.
