@@ -1,0 +1,293 @@
+/**
+ * The Hollow Encyclopedia: real-world cultural, historical and regional context
+ * for the game's legends, foods, traditions, places, finds and wildlife.
+ * Engine: src/engine/encyclopedia.ts (unlocks, toasts); UI: src/ui/encyclopedia.ts.
+ *
+ * Every entry starts locked and unlocks the first time you meet the thing in play
+ * (`when`). Keep the text honest: where a source is thin, a report is disputed or
+ * a detail is a later embellishment, say so. Stories from living Indigenous
+ * traditions are told with care and say whose stories they are. Game-original
+ * creatures and items (the Bog Polliwog, the Weaver, moonberries, the Folklore
+ * Festival, Memorial Night...) and generic staples get no entry.
+ */
+
+import { O } from './tiles';
+
+export type EncTab = 'folklore' | 'food' | 'traditions' | 'landmarks' | 'artifacts' | 'flora';
+
+export const ENC_TABS: ReadonlyArray<{ id: EncTab; name: string; short: string }> = [
+  { id: 'folklore', name: 'Folklore & Legends', short: 'LEGENDS' },
+  { id: 'food', name: 'Food & Hearth', short: 'FOOD' },
+  { id: 'traditions', name: 'Traditions & Events', short: 'EVENTS' },
+  { id: 'landmarks', name: 'Landmarks & History', short: 'PLACES' },
+  { id: 'artifacts', name: 'Artifacts & Minerals', short: 'FINDS' },
+  { id: 'flora', name: 'Flora & Fauna', short: 'NATURE' },
+];
+
+/** How an entry unlocks (checked by the engine). */
+export type Unlock =
+  | { dex: string }                 // a cryptid sighted or logged
+  | { items: readonly string[] }    // any of these held, stored, shipped, crafted or donated
+  | { event: string }               // attended a calendar gathering
+  | { visit: string }               // set foot on this map
+  | { flag: string }                // a story / progress flag
+  | { service: true }               // heard a Sunday service
+  | { churchDay: 'decoration' | 'homecoming' } // a service on that day
+  | { placed: number }              // an object of this kind set out in the yard
+  | { any: readonly Unlock[] };
+
+export interface EncEntry {
+  id: string;
+  tab: EncTab;
+  title: string;
+  /** Picture: an item id (bag icon) or `cryptid:<id>`. */
+  icon?: string;
+  /** Where it fits in the game, one short line. */
+  where: string;
+  text: string;
+  when: Unlock;
+}
+
+const L = (id: string, title: string, where: string, text: string): EncEntry => ({ id: `lg_${id}`, tab: 'folklore', title, icon: `cryptid:${id}`, where, text, when: { dex: id } });
+
+export const ENCYCLOPEDIA: readonly EncEntry[] = [
+  /* ================================================================ */
+  /* A. Folklore & Legends (35: every cryptid but the game's own)      */
+  /* ================================================================ */
+  L('jackalope', 'Jackalope', 'Pine Trail meadows',
+    'Popularized in the 1930s in Douglas, Wyoming, where taxidermist brothers Douglas and Ralph Herrick grafted deer antlers onto a jackrabbit and sold the result; the town still calls itself home of the jackalope. Older tall tales of horned hares fed it, and so did real rabbits infected with the Shope papilloma virus, which raises horn-like keratin growths on the head.'),
+  L('nightcrawler', 'Fresno Nightcrawler', 'Your own yard, on quiet nights',
+    'Modern internet-era folklore: a 2007 home security video from Fresno, California, and a 2011 clip from the Yosemite area seemed to show slender, white, armless figures that were nearly all legs, walking across a lawn. Whether puppetry, a trick of the camera or something else, the clips made them one of the newest legends in this book.'),
+  L('hoop_snake', 'Hoop Snake', 'Pine Trail slopes',
+    'A frontier and lumber-camp tall tale told across North America from the 1700s on: a serpent that takes its tail in its mouth and rolls downhill like a wagon wheel, sometimes with a venomous sting in the tail that could kill a tree it struck. No real snake does this; it is a classic "fearsome critter" yarn.'),
+  L('squonk', 'Squonk', 'The hemlock Old Growth, in rain',
+    'Recorded in William T. Cox\'s "Fearsome Creatures of the Lumberwoods" (1910), placed in the hemlock forests of northern Pennsylvania: a creature so ashamed of its warty, ill-fitting skin that it weeps constantly, and when cornered dissolves entirely into a pool of tears.'),
+  L('albatwitch', 'Albatwitch', 'The apple grove at dusk',
+    'Folklore of the Susquehanna River bluffs around Chickies Rock near Columbia, Lancaster County, Pennsylvania: a small, ape-like tree dweller that steals apples and throws the cores at picnickers. The name is usually explained as a contraction of "apple-snitch." Local storytellers have kept it lively, and Columbia now holds an annual Albatwitch Day.'),
+  L('snarly_yow', 'Snarly Yow', 'Lonely trails and rail beds at night',
+    'A phantom black dog of South Mountain in western Maryland, haunting the old road through Middletown Valley toward Harpers Ferry. It appears on lonely roads, grows to enormous size, blocks the way, and cannot be harmed: tales say bullets and blows pass straight through it. Many accounts link it to the region\'s German-speaking settlers.'),
+  L('wampus_cat', 'Wampus Cat', 'Pine Trail and the ridge at night',
+    'The Wampus Cat is told in Cherokee stories in more than one form. In one telling, a woman wears the skin of a mountain lion to watch over her people by night; in others the cat-woman is a punishment or a warning. Later Appalachian and Southern tall tales turned it into a six-legged panther of the ridges. Several Southern high schools still use it as a mascot.'),
+  L('bolter', 'Slide-Rock Bolter', 'Radio Ridge scree, in rain',
+    'Another of William T. Cox\'s "Fearsome Creatures of the Lumberwoods" (1910), placed in the Colorado mountains: a whale-like beast with a huge mouth and a tail of grappling hooks, which clings to a high ridge until a tourist passes below, then lets go and slides down the slope like an avalanche, swallowing everything in its path.'),
+  L('wampahoofus', 'Wampahoofus', 'The steep sides of Radio Ridge',
+    'Vermont folklore of Mount Mansfield, one of New England\'s many "sidehill" creatures: its legs are shorter on one side than the other, so it can walk level around a steep mountainside but only ever in one direction. Related tall tales across America include the sidehill gouger and the sidewinder.'),
+  L('loveland_frog', 'Loveland Frog', 'The Glades in rain',
+    'Reported near the Little Miami River in Loveland, Ohio. A 1955 account (retold years later) described three-foot-tall, frog-faced figures by a roadside, one holding a wand that threw sparks; in 1972 two police officers reported a frog-like creature on a riverside road. One officer later said what he saw was probably a large lizard. The town now celebrates it with good humor.'),
+  L('skunk_ape', 'Skunk Ape', 'The Glades at dusk and night',
+    'The swamp ape of the Southeast, centered on Florida\'s Everglades and Big Cypress Swamp: a shaggy, upright ape-like creature named for an overpowering odor often compared to rotten eggs, skunk and wet dog. Reports run through the 20th century; photographs, like the 2000 "Myakka photographs," remain disputed.'),
+  L('altamaha', 'Altamaha-ha', 'The Glades\' lake, in fog or rain',
+    'River-monster lore of the Altamaha River near Darien, Georgia: a long, humped creature with a snout and flippers, reported by fishermen and boaters. Some tellings connect it to older Muscogee (Creek) stories, though that link is hard to trace; most written accounts date from the 20th century. Biologists suggest large Atlantic sturgeon, which really do live in the river.'),
+  L('wisp', 'Will-o\'-the-Wisp', 'The Glades at night',
+    'Faint wandering lights over bogs and marshes, known across Europe as ignis fatuus ("foolish fire") and in America as spook lights and swamp fire. Folklore said they led travelers off safe paths. The usual scientific explanation is the spontaneous ignition of marsh gases such as methane and phosphine from rotting vegetation, though the lights are rarely seen today and no explanation is fully settled.'),
+  L('chessie', 'Chessie', 'The Glades\' deep water, in fog',
+    'The sea serpent of the Chesapeake Bay, reported by boaters in Maryland and Virginia, especially in the 1970s and 1980s. In 1982 Robert Frew filmed a long, dark shape swimming off Love Point on Kent Island; Smithsonian scientists who reviewed the tape could not identify it. Skeptics suggest otters swimming in a line, or a large eel or manatee.'),
+  L('bessie', 'Bessie', 'The Glades\' canal, on clear days',
+    'Lake Erie\'s monster, also called South Bay Bessie: a long, dark serpent reported along the Ohio shore. The oldest claimed report dates to 1793, aboard the sloop Felicity, and sightings clustered again in the 1980s and 1990s. Large lake sturgeon are the most common suggested explanation.'),
+  L('pukwudgie', 'Pukwudgie', 'Pine Trail and the Glades at dusk',
+    'The pukwudgie comes from the living oral traditions of the Wampanoag and neighboring Algonquian peoples of what is now southern New England. Pukwudgies are small beings of the wild places, sometimes helpful, sometimes dangerous, especially to people who show disrespect. These are not our stories to embellish: the game keeps its own Pukwudgie at a respectful distance from theirs.'),
+  L('ozark_howler', 'Ozark Howler', 'Radio Ridge and the Old Growth at night',
+    'A bear-sized, horned, cat-like beast with a terrible cry, said to roam the Ozark Mountains of Arkansas and Missouri. Horned panthers have a long place in folklore, but the "Ozark Howler" by that name appears mostly from the 1990s onward, and some researchers consider it a modern invention or hoax.'),
+  L('slippery_skin', 'Ole Slippery Skin', 'The sulphur springs, in fog or rain',
+    'Vermont folklore of the early 1800s, centered on the Northeast Kingdom: an enormous, cunning black bear that slipped every trap and snare, tore up fields and could not be caught. Some versions grew wilder with each telling until it walked upright. It is a reminder of how much the frontier bear loomed in settlers\' lives.'),
+  L('mothman', 'Mothman', 'The sawmill at night',
+    'West Virginia\'s best-known modern legend. Starting in November 1966, people around Point Pleasant reported a tall, winged figure with glowing red eyes near the "TNT area," a former World War II munitions works. The sightings were later tied in popular memory to the collapse of the Silver Bridge on December 15, 1967, which killed 46 people. Point Pleasant now has a Mothman statue, museum and festival.'),
+  L('jersey_devil', 'Jersey Devil', 'The Old Growth at night',
+    'Born of New Jersey Pine Barrens folklore: in the usual telling, in 1735 a Mother Leeds cursed her thirteenth child, who became a horse-headed, bat-winged creature and flew up the chimney. In January 1909 a week of reports, strange hoofprints in the snow and newspaper excitement swept the Delaware Valley, closing some schools and mills.'),
+  L('snallygaster', 'Snallygaster', 'The sawmill roof at dusk',
+    'Folklore of western Maryland and the Potomac borderlands, often traced to German settlers\' "schneller Geist" ("quick spirit"). In 1909 the Middletown Valley Register ran a lively series of reports of a half-bird, half-reptile monster, probably partly to boost circulation. Tradition says seven-pointed stars painted on barns keep it away.'),
+  L('dover_demon', 'Dover Demon', 'Pine Trail at night',
+    'Seen on two nights in April 1977 in Dover, Massachusetts, by teenagers: a small, spindly figure with a large, watermelon-shaped head and glowing orange eyes, creeping along a stone wall and a roadside. There were no further sightings, and suggested explanations range from a young moose to a prank.'),
+  L('grafton', 'Grafton Monster', 'The sawmill, in fog',
+    'Reported in June 1964 by Robert Cockrell, a reporter for the Grafton Sentinel, near the Tygart Valley River in Grafton, West Virginia: a towering, pale, seemingly headless figure, about nine feet tall, standing silently near the riverbank. Others claimed sightings that summer; the paper ran the story and the legend stuck.'),
+  L('dwayyo', 'Dwayyo', 'The Old Growth at night',
+    'A wolf-like creature that walks upright, reported in Frederick County, Maryland, in the Frederick News-Post in late 1965. It may echo older local monster tales, and Maryland porch lore has made it a rival of the Snallygaster.'),
+  L('hodag', 'Hodag', 'The timber country at night',
+    'A deliberate hoax with a long life: in 1893 timber cruiser and prankster Eugene Shepard of Rhinelander, Wisconsin, announced he had captured a horned, spiny, bulldog-faced beast, said to be born from the ashes of cremated oxen. He later exhibited a "live" hodag. Rhinelander adopted it as its proud town symbol, and it is still everywhere there.'),
+  L('hopkinsville_goblin', 'Hopkinsville Goblin', 'Radio Ridge at night',
+    'From the Kelly-Hopkinsville encounter in Christian County, Kentucky, on the night of August 21, 1955, when members of a farm family reported small, silvery, large-eared creatures approaching the house and floating near the trees. Police found no physical evidence. Kelly holds an annual Little Green Men Days festival.'),
+  L('pigman', 'Pigman of Northfield', 'The sawmill at night',
+    'Vermont folklore from the area around Northfield and a ravine called the Devil\'s Washbowl: a hulking figure in overalls with a pale, pig-like face, said to lurk near lonely roads at night. Most accounts date from the mid-20th century, and the stories spread mainly by word of mouth.'),
+  L('flatwoods', 'Flatwoods Monster', 'Radio Ridge, on foggy nights',
+    'Braxton County, West Virginia, September 12, 1952: after boys saw a bright light streak across the sky and land on a hill, a small group climbed up and met a towering figure with a spade-shaped hood, glowing eyes and what looked like a pleated skirt, in a stinging mist. Investigators suggested a meteor and a barn owl. Flatwoods now has a museum and chairs shaped like the monster.'),
+  L('sasquatch', 'Sasquatch (Elder)', 'The Old Growth at dusk',
+    'The word comes from sásq\'ets in Halkomelem, a language of Coast Salish peoples of the Pacific Northwest, whose traditions speak of large, hairy beings of the forest. Teacher J. W. Burns brought the word into English in the 1920s and 1930s. Across North America the idea grew into the modern Bigfoot legend, which is distinct from those Indigenous traditions.'),
+  L('thunderbird', 'Thunderbird', 'Radio Ridge in a storm',
+    'The Thunderbird is a sacred being in the traditions of many Indigenous nations across North America, including peoples of the Great Lakes, the Plains and the Pacific Northwest: a great bird whose wingbeats bring thunder and whose eyes flash lightning. Its meaning differs from nation to nation, and these stories belong to the peoples who tell them.'),
+  L('indrid_cold', 'Indrid Cold', 'The Crossroads in the witching hour',
+    'In November 1966 Woodrow Derenberger, a salesman, said that on the road near Parkersburg, West Virginia, a long, dark object stopped his truck and a smiling man in a shiny suit stepped out and spoke to him by thought, giving his name as Indrid Cold. The story came in the same season as the Point Pleasant Mothman sightings, and the two have been linked in folklore ever since.'),
+  L('bray_road', 'Beast of Bray Road', 'The Old Growth under a full moon',
+    'Reported along Bray Road near Elkhorn, Wisconsin, from the late 1980s into the 1990s: a large, wolf-like creature that kneels, walks upright, and stares with glowing eyes. Reporter Linda Godfrey\'s articles and books made it nationally known.'),
+  L('wendigo', 'Wendigo', 'The Old Growth in the witching hour',
+    'The wendigo belongs to the living traditions of Algonquian peoples, including the Cree, Ojibwe and Innu. It is tied to winter, starvation and greed: a warning about what happens when people take more than they need or turn on one another, answered by generosity and community. It is not a monster for entertainment, and the game tries to keep that weight.'),
+  L('awful', 'The Awful', 'The high cliffs of Radio Ridge',
+    'A Vermont folk creature recorded by Charles M. Skinner in "Myths and Legends of Our Own Land" (1896): a griffin-like beast with an eagle\'s head and wings and a lion\'s body, said to haunt the mountains and frighten travelers. Very little else is known about its origins, which makes it one of the thinnest sources in this book.'),
+  L('sheepsquatch', 'Sheepsquatch', 'The Glades and the Old Growth at dusk',
+    'West Virginia folklore of the 1990s, centered on Boone, Kanawha and Mason Counties: a large creature with white, woolly fur, ram-like horns and a foul, sulfurous smell, often reported near creeks. It is one of the state\'s newest legends, spread largely by word of mouth and local storytellers.'),
+
+  /* ================================================================ */
+  /* B. Food & Hearth                                                  */
+  /* ================================================================ */
+  { id: 'fd_ramps', tab: 'food', title: 'Ramps', icon: 'wild_onion', where: 'Forage, the Glades, Ruth\'s ramp run', when: { items: ['wild_onion', 'pickled_ramps', 'ramp_skillet', 'ramp_scramble', 'spring_scramble'] },
+    text: 'Ramps (Allium tricoccum) are wild leeks that come up in rich, shady mountain coves from about March to May. As the first fresh greens after winter, they are the centre of West Virginia\'s spring "ramp feeds," and they are famous for a powerful garlic-and-onion smell. Because the plants grow slowly, careful harvesters take a leaf or a few bulbs and leave the patch to recover.' },
+  { id: 'fd_pawpaw', tab: 'food', title: 'Pawpaw', icon: 'pawpaw', where: 'Forage and your own pawpaw tree', when: { items: ['pawpaw', 'pawpaw_bread', 'sapling_pawpaw'] },
+    text: 'The pawpaw (Asimina triloba) is the largest edible fruit native to North America. It grows in shady river bottoms and has a soft, custard-like flesh that tastes of banana and mango. It bruises and spoils too quickly to ship well, so most people have only ever had it from the woods; in Appalachia it is sometimes called the "hillbilly banana" or "West Virginia banana."' },
+  { id: 'fd_golden', tab: 'food', title: 'Golden Delicious Apple', icon: 'wild_apple', where: 'The heirloom grove on the Pine Trail', when: { items: ['wild_apple', 'sapling_apple', 'sweet_cider'] },
+    text: 'The Golden Delicious grew from a chance seedling on Anderson Mullins\'s farm in Clay County, West Virginia, around 1905 to 1912. Stark Bro\'s nursery bought the tree and its rights in 1914 and spread it across the world. It is West Virginia\'s official state fruit (since 1995) and a parent of many later apples.' },
+  { id: 'fd_persimmon', tab: 'food', title: 'American Persimmon', icon: 'persimmon', where: 'Your persimmon tree, after the first frost', when: { items: ['persimmon', 'green_persimmon', 'sapling_persimmon'] },
+    text: 'The American persimmon (Diospyros virginiana) is so astringent before it is fully ripe that it dries the whole mouth; once soft, often after frost, it is sweet and rich. Mountain weather lore splits the seeds: a spoon shape means heavy snow, a fork a mild winter, a knife a cutting cold wind.' },
+  { id: 'fd_pepperoni', tab: 'food', title: 'Pepperoni Roll', icon: 'pepperoni_roll', where: 'The Whistle-Stop Diner', when: { items: ['pepperoni_roll'] },
+    text: 'West Virginia\'s signature food: bread dough baked around sticks or slices of pepperoni, which flavors the bread with its oil. It is usually credited to Italian immigrant Giuseppe "Joseph" Argiro, who sold them at the Country Club Bakery in Fairmont from 1927 as a no-fuss lunch that coal miners could carry underground without refrigeration. It is the state\'s official state food (since 2013).' },
+  { id: 'fd_buckwheat', tab: 'food', title: 'Buckwheat Cakes', icon: 'pancakes', where: 'The diner, and the Buckwheat Festival', when: { items: ['pancakes', 'buckwheat_cakes'] },
+    text: 'Buckwheat grows well in cool mountain soils where wheat struggles, and buckwheat cakes (often made with a sourdough-style starter kept going all winter) were a staple across the Alleghenies. Preston County, West Virginia, still celebrates them each fall at its Buckwheat Festival in Kingwood, served with whole-hog sausage.' },
+  { id: 'fd_beans', tab: 'food', title: 'Soup Beans & Cornbread', icon: 'soup_beans', where: 'The Whistle-Stop Diner', when: { items: ['soup_beans'] },
+    text: 'The everyday heart of Appalachian home cooking: dried pinto beans simmered for hours with a piece of smoked pork, served with skillet cornbread baked in cast iron, traditionally unsweetened. Chow-chow or raw onion on top, buttermilk on the side.' },
+  { id: 'fd_stackcake', tab: 'food', title: 'Apple Stack Cake', icon: 'stack_cake', where: 'The Full Kitchen', when: { items: ['stack_cake'] },
+    text: 'A layered Appalachian cake of thin, lightly sweetened spice layers (often with sorghum or molasses) spread with apple butter or cooked dried apples and left a day or more to soften. Popular stories say wedding guests each brought a layer, and a tall cake meant a well-loved bride; the tale is widely told, if hard to prove.' },
+  { id: 'fd_biscuits', tab: 'food', title: 'Biscuits, Gravy & Sorghum', icon: 'biscuits_gravy', where: 'The stove and the Full Kitchen', when: { items: ['biscuits_gravy', 'biscuits_sorghum'] },
+    text: 'Mountain and Southern breakfast: tall biscuits made with buttermilk and lard or butter, either smothered in pork sausage gravy heavy with black pepper, or split and drizzled with dark sorghum syrup.' },
+  { id: 'fd_deviled', tab: 'food', title: 'Deviled Eggs', icon: 'deviled_eggs', where: 'The cabin stove', when: { items: ['deviled_eggs'] },
+    text: 'Hard-boiled eggs with the yolks mashed and seasoned, then piped back in and dusted with paprika: a near-certain dish at Appalachian church homecomings, Decoration Day dinners on the grounds and family reunions, carried in special plates with egg-shaped hollows.' },
+  { id: 'fd_applebutter', tab: 'food', title: 'Apple Butter', icon: 'apple_butter', where: 'Your copper kettle and the Stir-Off', when: { items: ['apple_butter'] },
+    text: 'Apples (and often cider) cooked down for hours in a big copper kettle over a wood fire, stirred constantly with a long wooden paddle, until dark, thick and spiced. In jars it kept through the winter without refrigeration, and making it was a whole-day community event.' },
+  { id: 'fd_sorghum', tab: 'food', title: 'Sorghum Syrup', icon: 'sorghum_syrup', where: 'Your sorghum mill', when: { items: ['sorghum_syrup', 'sorghum_cane'] },
+    text: 'Sweet sorghum cane is crushed in a roller mill (often turned by a horse or mule walking in a circle), and the green juice boiled down in shallow pans over a fire into amber syrup. Much of Appalachia made its own sorghum as a sweetener in place of bought sugar and molasses, and fall "sorghum stir-offs" still happen.' },
+  { id: 'fd_puttingup', tab: 'food', title: 'Putting Up: Pickled Ramps & Chow-Chow', icon: 'chow_chow', where: 'Your canning rack', when: { items: ['pickled_ramps', 'chow_chow'] },
+    text: '"Putting up" the harvest kept mountain families fed through winter: canning, pickling, drying and fermenting. Chow-chow is a sweet-and-sour relish of chopped cabbage, green tomatoes, peppers and onions, spooned over soup beans; ramps were pickled in vinegar to stretch their short season.' },
+  { id: 'fd_fastnacht', tab: 'food', title: 'Fastnacht Doughnuts', icon: 'fastnacht_donut', where: 'Omi Liesl\'s bakery, at Fasnacht', when: { items: ['fastnacht_donut'] },
+    text: 'A Pennsylvania Dutch and German Shrove Tuesday tradition: yeast-raised doughnuts, often made with mashed potato and cut square, fried in lard the day before Lent began, to use up the fat, sugar and butter in the house before the fast.' },
+  { id: 'fd_stollen', tab: 'food', title: 'Christstollen', icon: 'stollen', where: 'Omi Liesl\'s bakery', when: { items: ['stollen'] },
+    text: 'A German Christmas bread, especially associated with Dresden, rich with dried fruit, nuts and often marzipan, brushed with butter and covered in powdered sugar. Its folded shape is traditionally said to suggest the Christ child wrapped in swaddling cloth. German immigrants brought it to America.' },
+  { id: 'fd_springerle', tab: 'food', title: 'Springerle', icon: 'springerle', where: 'Omi Liesl\'s bakery', when: { items: ['springerle'] },
+    text: 'Anise-flavored cookies from southern Germany and Swabia, pressed with carved wooden molds or rolling pins that leave raised pictures: animals, flowers, people, scenes. They are dried overnight before baking so the picture holds, and are often made weeks ahead of Christmas.' },
+  { id: 'fd_lebkuchen', tab: 'food', title: 'Lebkuchen', icon: 'lebkuchen', where: 'Omi Liesl\'s bakery', when: { items: ['lebkuchen'] },
+    text: 'German honey-and-spice cakes with roots in medieval monastery baking, most famously from Nuremberg: honey, nuts, candied peel and warm spices such as cinnamon, cloves, cardamom and ginger, often glazed or set on thin wafers.' },
+  { id: 'fd_pork', tab: 'food', title: 'Pork & Sauerkraut', icon: 'pork_sauerkraut', where: 'New Year\'s Day in the square', when: { items: ['pork_sauerkraut'] },
+    text: 'A German and Pennsylvania Dutch New Year\'s Day meal eaten for luck: the saying goes that a pig roots forward with its snout, so pork brings progress in the new year (while poultry scratches backward). The sauerkraut is cabbage fermented the autumn before.' },
+
+  /* ================================================================ */
+  /* C. Traditions & Events                                            */
+  /* ================================================================ */
+  { id: 'tr_rampfeed', tab: 'traditions', title: 'Spring Ramp Feeds', icon: 'wild_onion', where: 'The Ramp Feed, Spring 14', when: { event: 'ramp_feed' },
+    text: 'Every April and May, fire halls, churches and civic groups across West Virginia hold ramp dinners: ramps fried with potatoes, with bacon or ham, beans and cornbread. Some, like Richwood\'s "Feast of the Ramson," go back to the 1930s and draw visitors from far away.' },
+  { id: 'tr_stiroff', tab: 'traditions', title: 'Apple Butter Stir-Offs', icon: 'apple_butter', where: 'The Stir-Off, Fall 6', when: { event: 'apple_butter' },
+    text: 'In fall, families and neighbors gathered around a copper kettle over an outdoor fire and took turns stirring apple butter with a long wooden paddle from early morning until it was done, so it would not scorch, swapping stories, music and courting chances while they worked. Many towns still hold apple butter festivals.' },
+  { id: 'tr_buckwheat', tab: 'traditions', title: 'The Buckwheat Festival', icon: 'buckwheat_cakes', where: 'Buckwheat Festival, Fall 24-25', when: { event: 'buckwheat' },
+    text: 'The game\'s festival is modeled on the real Preston County Buckwheat Festival in Kingwood, West Virginia, first held in 1938: buckwheat cakes and sausage dinners, agricultural exhibits, livestock shows and parades over several days each fall.' },
+  { id: 'tr_oldchristmas', tab: 'traditions', title: 'Old Christmas (January 6)', icon: 'hot_cider', where: 'The Old Christmas gathering', when: { event: 'old_christmas' },
+    text: 'When Britain and its colonies switched from the Julian to the Gregorian calendar in 1752, eleven days were dropped, and many rural communities kept the old date. In parts of Appalachia, January 6 (also Epiphany, or Twelfth Night) stayed "Old Christmas," a quieter, more solemn day. Folklore says that at midnight the cattle kneel in their stalls and the animals can speak.' },
+  { id: 'tr_decoration', tab: 'traditions', title: 'Decoration Day', where: 'Churchyard service, Spring 21', when: { any: [{ churchDay: 'decoration' }, { flag: 'graveside_done' }] },
+    text: 'An Appalachian tradition, older than and separate from the national Memorial Day: families return to their community and family cemeteries in late spring or summer, clean and mow the graves, decorate them with flowers (once often handmade crepe-paper flowers), and share a "dinner on the grounds."' },
+  { id: 'tr_homecoming', tab: 'traditions', title: 'Church Homecoming', where: 'Churchyard service, Summer 14', when: { churchDay: 'homecoming' },
+    text: 'A yearly Sunday when a country church welcomes back everyone who grew up in it or moved away: preaching, a lot of singing, and long tables of food outside after the service. For scattered mountain families it was often the one day a year everyone was home.' },
+  { id: 'tr_circuit', tab: 'traditions', title: 'Circuit Riders', where: 'Reverend Garrett\'s Sunday service', when: { service: true },
+    text: 'Traveling preachers, especially Methodists, who rode long circuits on horseback through rural and mountain country, preaching at a different settlement every few days because no small community could support its own minister. "Only crows and Methodist preachers are out" was said of bad weather.' },
+  { id: 'tr_martin', tab: 'traditions', title: 'St. Martin\'s Lantern Walk', where: 'St. Martin\'s Day in the square', when: { event: 'st_martin' },
+    text: 'Martinstag, November 11, honors St. Martin of Tours, who in legend cut his soldier\'s cloak in half to share with a freezing beggar. In Germany and neighboring countries children walk at dusk with homemade paper lanterns, singing lantern songs, often behind a rider playing St. Martin.' },
+  { id: 'tr_belsnickel', tab: 'traditions', title: 'Belsnickel', where: 'Belsnickel Night', when: { event: 'belsnickel' },
+    text: 'A fur-clad, switch-carrying gift-bringer from the German Palatinate, carried to America by Pennsylvania Dutch settlers. Before Christmas he visits houses, asks children whether they have been good, and scatters nuts and sweets, while rattling his switch at the naughty. In parts of West Virginia and Pennsylvania "belsnickling" also meant going house to house in disguise.' },
+  { id: 'tr_fasnacht', tab: 'traditions', title: 'Fasnacht', where: 'Fasnacht in the square', when: { event: 'fasnacht' },
+    text: 'The German-speaking carnival before Lent (Fasnacht, Fastnacht, Fasching). In Swabian and Alemannic towns it is famous for carved wooden masks and costumed figures meant to drive out winter, along with noise, parades and rich fried food eaten before the fast.' },
+  { id: 'tr_osterhase', tab: 'traditions', title: 'The Osterhase', where: 'The Easter egg hunt in the orchard', when: { event: 'osterhase' },
+    text: 'The Easter Hare of German folklore, recorded in Germany from the 1600s and brought to Pennsylvania by German settlers in the 1700s. Children made nests for the hare, which left colored eggs for those who had behaved. The American Easter Bunny grew from it.' },
+  { id: 'tr_newyear', tab: 'traditions', title: 'New Year\'s Luck', icon: 'pork_sauerkraut', where: 'New Year\'s Day in the square', when: { event: 'new_year' },
+    text: 'German-American New Year customs carried into the mountains: pork and sauerkraut for progress and plenty, and in some families "shooting in the New Year" with guns or noise to drive off bad luck.' },
+  { id: 'hy_amazing', tab: 'traditions', title: 'Hymn: Amazing Grace', where: 'Sunday service', when: { service: true },
+    text: 'Words by John Newton, an English former slave-ship captain who became an Anglican clergyman and later an abolitionist; written around 1772 and published in 1779. In 1835 the American William Walker set it to the tune "New Britain" in his shape-note book "Southern Harmony," the pairing almost everyone sings today, and it has been a pillar of mountain church singing since.' },
+  { id: 'hy_wayfaring', tab: 'traditions', title: 'Hymn: Wayfaring Stranger', where: 'Sunday service', when: { service: true },
+    text: '"I am a poor wayfaring stranger, traveling through this world of woe." An American folk hymn of the early 1800s about a weary soul journeying toward rest, kept alive in shape-note singing and Appalachian oral tradition; its authorship is unknown.' },
+  { id: 'hy_river', tab: 'traditions', title: 'Hymn: Shall We Gather at the River', where: 'Sunday service', when: { service: true },
+    text: 'Words and music by Baptist minister Robert Lowry, written in 1864 in Brooklyn during a deadly epidemic, as he thought about reunion beyond death. It became a favorite at river baptisms, funerals and homecomings across the mountains.' },
+
+  /* ================================================================ */
+  /* D. Landmarks & History                                            */
+  /* ================================================================ */
+  { id: 'lm_quietzone', tab: 'landmarks', title: 'The National Radio Quiet Zone', where: 'Radio Ridge, and the whole valley', when: { any: [{ visit: 'RADIO_RIDGE_AND_CROSSROADS' }, { flag: 'finale' }] },
+    text: 'Established in 1958 by the Federal Communications Commission: about 13,000 square miles of West Virginia and Virginia around the Green Bank Observatory and the Sugar Grove station, where radio transmitters are tightly limited so that sensitive radio telescopes can hear faint signals from space. Some residents live there partly because of the quiet.' },
+  { id: 'lm_glades', tab: 'landmarks', title: 'Cranberry Glades', icon: 'cranberries', where: 'The Cranberry Glades', when: { visit: 'CRANBERRY_BOG_AND_SPRINGS' },
+    text: 'A real Botanical Area in Pocahontas County, West Virginia: about 750 acres of high, cold bog in the Monongahela National Forest, with sphagnum moss, wild cranberries, orchids and carnivorous plants, plant communities more typical of Canada and the far north. A boardwalk lets visitors cross it without damaging it.' },
+  { id: 'lm_cando', tab: 'landmarks', title: 'The C&O Railway', icon: 'rail_spike', where: 'The station and the old line', when: { any: [{ visit: 'PINE_HOLLOW_TOWN' }, { items: ['rail_spike', 'tin_engine'] }] },
+    text: 'The Chesapeake and Ohio Railway was completed across West Virginia in 1873 and opened the New River and other coalfields to the world. Branch lines reached up remote hollows to coal and timber towns, and section crews maintained the track with handcars and hand tools.' },
+  { id: 'lm_coalcamps', tab: 'landmarks', title: 'Coal Camps, Scrip & Check Tags', icon: 'scrip_token', where: 'The old mine and the Lamp House', when: { any: [{ visit: 'LAMP_HOUSE' }, { items: ['scrip_token', 'carbide_lamp'] }, { flag: 'mine' }] },
+    text: 'In company towns of the early 1900s the coal company owned the houses, the store and often the church. Miners were frequently paid partly in company scrip, good only at the company store. Each miner had numbered brass check tags; one hung on a board at the lamp house while he was underground, so the company knew who was inside if there was an accident.' },
+  { id: 'lm_barnstar', tab: 'landmarks', title: 'Barn Stars', icon: 'barn_star', where: 'Omi Liesl\'s barn star', when: { any: [{ items: ['barn_star'] }, { flag: 'taught_barnstar' }] },
+    text: 'Painted wooden or metal stars on barns, common in German-settled parts of Pennsylvania and nearby states. They grew from Pennsylvania Dutch folk art (the painted "hex signs"); whether they were ever meant to ward off harm or were simply decoration and pride is still argued about. The game\'s Snallygaster lore leans on the protective telling.' },
+  { id: 'lm_flags', tab: 'landmarks', title: 'The West Virginia Flag', where: 'Your cabin flagpole', when: { placed: O.FLAGPOLE_HOME },
+    text: 'West Virginia split from Virginia during the Civil War and joined the Union on June 20, 1863. Its flag shows the state coat of arms (a farmer and a miner beside a rock dated June 20, 1863) on white, with a blue border and a wreath of rhododendron, the state flower, and the motto Montani Semper Liberi: "Mountaineers Are Always Free."' },
+
+  /* ================================================================ */
+  /* E. Artifacts & Minerals                                           */
+  /* ================================================================ */
+  { id: 'ar_chert', tab: 'artifacts', title: 'Chert Projectile Point', icon: 'chert_point', where: 'Dig spots; Valley Artifacts', when: { items: ['chert_point'] },
+    text: 'Dark grey Kanawha chert (often called Kanawha black flint) from central West Virginia was prized toolstone, knapped into points and blades by Indigenous peoples of the Ohio and Kanawha valleys for thousands of years. Points like this are part of those peoples\' history, and Agnes treats it accordingly.' },
+  { id: 'ar_spike', tab: 'artifacts', title: 'Rail Spike', icon: 'rail_spike', where: 'Dig spots; Valley Artifacts', when: { items: ['rail_spike'] },
+    text: 'Square-headed iron spikes held the rails to wooden crossties, driven by gangs of track workers with spike mauls. Building branch lines up narrow hollows meant thousands of them per mile.' },
+  { id: 'ar_carbide', tab: 'artifacts', title: 'Carbide Cap Lamp', icon: 'carbide_lamp', where: 'Dig spots; Valley Artifacts', when: { items: ['carbide_lamp'] },
+    text: 'From the early 1900s miners wore carbide lamps on their caps: water dripped onto calcium carbide to make acetylene gas, which burned with a bright open flame in front of a polished reflector. Makers included Justrite and Autolite. Electric cap lamps replaced them over the following decades.' },
+  { id: 'ar_scrip', tab: 'artifacts', title: 'Company Scrip', icon: 'scrip_token', where: 'Dig spots; Valley Artifacts', when: { items: ['scrip_token'] },
+    text: 'Metal tokens or paper notes issued by coal companies as advances on wages, spendable only at the company store, where prices could be high. The practice faded with union contracts and labor law in the mid-20th century, and scrip is now collected as a reminder of the company-town era.' },
+  { id: 'ar_jar', tab: 'artifacts', title: 'Blue Canning Jar', icon: 'blue_jar', where: 'Dig spots; Valley Artifacts', when: { items: ['blue_jar'] },
+    text: 'Ball jars of the early 1900s are famous for their pale aqua-blue glass, which came from iron in the sand used to make them; the company long used sand from the Hoosier Slide dune by Lake Michigan. Every mountain pantry was full of them.' },
+  { id: 'ar_marble', tab: 'artifacts', title: 'Clay Marble', icon: 'clay_marble', where: 'Dig spots; Valley Artifacts', when: { items: ['clay_marble'] },
+    text: 'Cheap clay and painted marbles were made by the millions in the late 1800s and early 1900s, and West Virginia and Ohio became centers of American marble making. They turn up in old schoolyards and garden soil everywhere.' },
+  { id: 'ar_horseshoe', tab: 'artifacts', title: 'Hand-Forged Horseshoe', icon: 'horseshoe', where: 'Dig spots; Valley Artifacts', when: { items: ['horseshoe'] },
+    text: 'Horses and mules did the hauling on farms and in the mines; mules pulled coal cars underground in many mines well into the 20th century. Local blacksmiths forged their shoes by hand.' },
+  { id: 'ar_button', tab: 'artifacts', title: 'Brass Uniform Button', icon: 'uniform_button', where: 'Dig spots; Valley Artifacts', when: { items: ['uniform_button'] },
+    text: 'Brass buttons stamped with an eagle were standard on U.S. Army uniforms of the Civil War. West Virginia itself was born of that war, breaking away from Virginia and entering the Union in 1863; its mountains saw raids, skirmishes and divided families.' },
+  { id: 'ar_bottle', tab: 'artifacts', title: 'Patent Medicine Bottle', icon: 'medicine_bottle', where: 'Dig spots; Valley Artifacts', when: { items: ['medicine_bottle'] },
+    text: 'Embossed bottles from the patent-medicine boom of the late 1800s, when "cure-all" tonics, often heavy with alcohol or opiates, were sold door to door and by mail. The Pure Food and Drug Act of 1906 began to require honest labels.' },
+  { id: 'ar_doll', tab: 'artifacts', title: 'Porcelain Doll Hand', icon: 'doll_hand', where: 'Dig spots; Valley Artifacts', when: { items: ['doll_hand'] },
+    text: 'Bisque porcelain dolls, many made in Germany, were treasured toys around 1900. The cloth bodies rot away, but the porcelain hands, heads and feet survive in old house sites for a century or more.' },
+  { id: 'ar_millstone', tab: 'artifacts', title: 'Millstone Chip', icon: 'millstone_chip', where: 'Dig spots; Valley Artifacts', when: { items: ['millstone_chip'] },
+    text: 'The best millstones were "French burr," a hard freshwater quartz from near Paris, shipped across the ocean in blocks and dressed with grooves to grind flour cleanly. Mountain gristmills, often water-powered, ground corn, wheat and buckwheat for whole communities.' },
+  { id: 'ar_tinengine', tab: 'artifacts', title: 'Tin Toy Locomotive', icon: 'tin_engine', where: 'Dig spots; Valley Artifacts', when: { items: ['tin_engine'] },
+    text: 'Printed tinplate wind-up toys, many made in Germany and later the U.S., were popular from about 1900; railroads were favourite subjects, sometimes painted like real lines.' },
+  { id: 'mn_pyrite', tab: 'artifacts', title: 'Pyrite (Fool\'s Gold)', icon: 'fools_gold', where: 'Coal-Seam geodes; Hollow Minerals', when: { items: ['fools_gold'] },
+    text: 'Iron sulfide (FeS2), forming brassy, often cube-shaped crystals. It is common in coal and shale, where it is a nuisance: it weathers into acid, and has fooled many a hopeful prospector.' },
+  { id: 'mn_smoky', tab: 'artifacts', title: 'Smoky Quartz', icon: 'smoky_quartz', where: 'Geodes, boulders; Hollow Minerals', when: { items: ['smoky_quartz'] },
+    text: 'Brown to nearly black quartz, colored by natural radiation acting on traces of aluminum in the crystal over long ages.' },
+  { id: 'mn_agate', tab: 'artifacts', title: 'Banded Agate', icon: 'banded_agate', where: 'Geodes, outcrops; Hollow Minerals', when: { items: ['banded_agate'] },
+    text: 'A form of chalcedony (microscopic quartz) deposited in layers inside cavities in rock, leaving curving bands of color.' },
+  { id: 'mn_petrified', tab: 'artifacts', title: 'Petrified Wood', icon: 'petrified_wood', where: 'Geodes; Hollow Minerals', when: { items: ['petrified_wood'] },
+    text: 'Ancient wood whose tissue was gradually replaced by silica and other minerals carried in groundwater, so the stone keeps the shape and even the grain of the tree.' },
+  { id: 'mn_bogiron', tab: 'artifacts', title: 'Bog Iron', icon: 'bog_iron', where: 'Glades rocks, Gideon\'s counter; Hollow Minerals', when: { items: ['bog_iron'] },
+    text: 'Iron ore that forms in bogs and wetlands, where iron dissolved in groundwater meets oxygen and iron-loving bacteria and settles out as rusty lumps. It was among the first iron ores smelted in colonial America.' },
+  { id: 'mn_amethyst', tab: 'artifacts', title: 'Amethyst', icon: 'amethyst', where: 'Quartz nodules; Hollow Minerals', when: { items: ['amethyst'] },
+    text: 'Purple quartz, colored by traces of iron and natural radiation, often lining the hollow inside of geodes.' },
+  { id: 'mn_fluorite', tab: 'artifacts', title: 'Fluorite', icon: 'fluorite', where: 'Quartz nodules; Hollow Minerals', when: { items: ['fluorite'] },
+    text: 'Calcium fluoride, forming cubes in many colors. Many specimens glow under ultraviolet light, and the word "fluorescence" was coined from the mineral\'s name.' },
+  { id: 'mn_calcite', tab: 'artifacts', title: 'Calcite', icon: 'calcite', where: 'Geodes; Hollow Minerals', when: { items: ['calcite'] },
+    text: 'Calcium carbonate, the mineral of limestone and cave formations. Clear calcite shows double refraction: look through a crystal at a line of print and you see it twice.' },
+  { id: 'mn_jasper', tab: 'artifacts', title: 'Red Jasper', icon: 'jasper', where: 'River geodes; Hollow Minerals', when: { items: ['jasper'] },
+    text: 'An opaque, fine-grained quartz colored brick-red by iron oxide, often found tumbled smooth in stream gravels.' },
+  { id: 'mn_fern', tab: 'artifacts', title: 'Seed-Fern Fossil', icon: 'fern_fossil', where: 'Coal-Seam geodes; Hollow Minerals', when: { items: ['fern_fossil'] },
+    text: 'Imprints of fern-like plants, including seed ferns, preserved in the shale just above coal seams. They are remains of the swamp forests of the Carboniferous period, around 300 million years ago, whose buried plants became Appalachian coal.' },
+  { id: 'mn_mica', tab: 'artifacts', title: 'Mica', icon: 'mica', where: 'Coal-Seam geodes; Hollow Minerals', when: { items: ['mica'] },
+    text: 'A sheet mineral that splits into thin, clear, flexible layers. Large sheets of muscovite mica were used as heat-proof windows in stove doors, where they were known as "isinglass."' },
+  { id: 'mn_garnet', tab: 'artifacts', title: 'Almandine Garnet', icon: 'garnet', where: 'Geodes; Hollow Minerals', when: { items: ['garnet'] },
+    text: 'A deep red iron-aluminum garnet that grows as many-faced crystals in metamorphic rocks.' },
+
+  /* ================================================================ */
+  /* F. Flora & Fauna                                                  */
+  /* ================================================================ */
+  { id: 'fl_ginseng', tab: 'flora', title: 'Wild Ginseng', icon: 'wild_ginseng', where: 'The ridge\'s north slopes', when: { items: ['wild_ginseng'] },
+    text: 'American ginseng (Panax quinquefolius), called "sang" in the mountains, grows slowly in cool, shady forests and has been dug and sold since the 1700s, mostly for export to Asia. Overharvesting made it scarce, so states like West Virginia regulate the digging season and require diggers to plant the red berries nearby.' },
+  { id: 'fl_chaga', tab: 'flora', title: 'Chaga', icon: 'chaga', where: 'Winter forage', when: { items: ['chaga'] },
+    text: 'Chaga (Inonotus obliquus) is a fungus that grows on birch trunks in cold northern and high-mountain forests, forming a black, cracked mass that looks like burnt charcoal. It is traditionally steeped as a tea.' },
+  { id: 'fl_beebalm', tab: 'flora', title: 'Bee Balm', icon: 'bee_balm', where: 'The High Bald; Opa Walter', when: { items: ['bee_balm'] },
+    text: 'Scarlet bee balm (Monarda didyma) grows in moist eastern woodlands and meadows and is a favourite of hummingbirds. Its leaves make "Oswego tea," named for the Oswego people of New York, and it was drunk by colonists after the Boston Tea Party.' },
+  { id: 'fl_turkscap', tab: 'flora', title: 'Turk\'s-Cap Lily', icon: 'turks_cap', where: 'The High Bald', when: { items: ['turks_cap'] },
+    text: 'Lilium superbum, a tall native lily of wet meadows and mountain edges, with many nodding orange flowers whose spotted petals curl back like a turban.' },
+  { id: 'fl_winterberry', tab: 'flora', title: 'Winterberry', icon: 'winterberry', where: 'Winter forage', when: { items: ['winterberry'] },
+    text: 'A native holly (Ilex verticillata) that drops its leaves in fall but keeps bright red berries through the winter, food for birds when little else is.' },
+  { id: 'fl_mint', tab: 'flora', title: 'Mountain Mint', icon: 'mountain_mint', where: 'The High Bald; Opa Walter', when: { items: ['mountain_mint'] },
+    text: 'Native mints of the genus Pycnanthemum, with silvery leaves that smell strongly of mint when crushed. Pollinators crowd its small flowers in summer.' },
+  { id: 'fl_trout', tab: 'flora', title: 'Brook Trout', icon: 'brook_trout', where: 'Creeks', when: { items: ['brook_trout'] },
+    text: 'Salvelinus fontinalis is West Virginia\'s state fish and the only trout native to its streams. It needs cold, clean water shaded by forest, so healthy brook trout mean a healthy watershed.' },
+  { id: 'fl_gamefish', tab: 'flora', title: 'Bass, Catfish & Muskellunge', icon: 'muskie', where: 'The lake and deep pools', when: { items: ['smallmouth_bass', 'channel_catfish', 'muskie'] },
+    text: 'The smallmouth bass, channel catfish and muskellunge (Esox masquinongy) are favourite game fish of Appalachian rivers. The muskie, a long, ambush-hunting predator, is famously hard to catch: "the fish of ten thousand casts."' },
+  { id: 'fl_cave', tab: 'flora', title: 'Cave Fish & Crayfish', icon: 'blind_cavefish', where: 'The flooded Old Works', when: { items: ['blind_cavefish', 'cave_crayfish'] },
+    text: 'Animals that live their whole lives in caves, called troglobites, often lose their eyes and color and find their way by touch and vibration. West Virginia\'s limestone cave country is home to cave crayfish, amphipods and other blind, pale species found nowhere else.' },
+];
+
+export const ENC_BY_ID: Record<string, EncEntry> = Object.fromEntries(ENCYCLOPEDIA.map((e) => [e.id, e]));

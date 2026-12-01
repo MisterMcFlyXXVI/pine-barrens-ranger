@@ -15,11 +15,12 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-no-dead-ends',
-  kicker: 'STEADIER WEATHER & SUPPLIES · DEC 2026',
+  id: '2026-12-hollow-encyclopedia',
+  kicker: 'THE HOLLOW ENCYCLOPEDIA · DEC 2026',
   notes: [
-    'WEATHER YOU CAN WAIT FOR: the valley now never goes long without fog. A foggy morning and a foggy (or snowy) evening come round about once a week, a storm at least every ten days, and a clear morning every few days. Fog-loving cryptids, the Wendigo\'s witching-hour summoning and the foggy-night merchants are never far off.',
-    'SUPPLIES: Gideon now sells Plant Fiber and Bog Iron, the Glades turn up Bog Slime most mornings, and rusty rocks out there hold Bog Iron too. Boulders and Radio Ridge outcrops are good for Smoky Quartz and Banded Agate once your pickaxe is reworked.',
+    'A new page in your Journal: the HOLLOW ENCYCLOPEDIA, 107 entries on the real history and culture behind the game.',
+    'Where every legend comes from (from the Herrick brothers\' jackalope to Point Pleasant\'s Mothman), the foods (pepperoni rolls, ramps, stack cake, springerle), the old feast days, the Quiet Zone and the Cranberry Glades, the artifacts and minerals you dig up, and the plants, fish and hymns of the hollow.',
+    'Every entry starts locked and opens the first time you meet it: spot the creature, eat or cook the dish, go to the gathering, catch the fish. Anything you have already found is unlocked for you.',
   ],
 };
 

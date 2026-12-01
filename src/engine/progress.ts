@@ -42,6 +42,7 @@ export interface ProgressSave {
   flags?: string[];
   pages?: number[];
   visited?: string[];
+  encyclopedia?: string[];
   friends?: Record<string, { pts: number; talk: number; gift: number; claimed: number[]; known: string[] }>;
   // Narrative polish pass
   reason?: string;
@@ -98,6 +99,8 @@ export class Progress {
   /** Recovered Vance journal pages (0 = the burned journal itself). */
   pages = new Set<number>([0]);
   visited = new Set<string>();
+  /** Hollow Encyclopedia entries unlocked (data/encyclopedia.ts). */
+  encyclopedia = new Set<string>();
   /** Townsfolk friendships (see src/engine/friends.ts). */
   friends: Record<string, { pts: number; talk: number; gift: number; claimed: number[]; known: string[] }> = {};
   /** Why you took the fire-watch job (chosen on the drive up). */
@@ -154,7 +157,7 @@ export class Progress {
     return {
       quests: this.quests, donated: [...this.donated], claimed: [...this.claimed], blueprints: [...this.blueprints],
       tools: { ...this.tools }, buffs: { ...this.buffs }, boardDay: this.boardDay, displays: { ...this.displays }, archiveRead: this.archiveRead,
-      act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], friends: JSON.parse(JSON.stringify(this.friends)),
+      act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], encyclopedia: [...this.encyclopedia], friends: JSON.parse(JSON.stringify(this.friends)),
       reason: this.reason ?? undefined, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
       album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, forge: this.forge ? { ...this.forge } : null, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
@@ -180,6 +183,7 @@ export class Progress {
     p.flags = new Set(d.flags ?? []);
     p.pages = new Set([0, ...(d.pages ?? [])]);
     p.visited = new Set(d.visited ?? []);
+    p.encyclopedia = new Set((d.encyclopedia ?? []).filter((x) => typeof x === "string"));
     p.friends = JSON.parse(JSON.stringify(d.friends ?? {}));
     p.reason = REASONS.includes(d.reason as Reason) ? d.reason as Reason : null;
     p.mail = { ...(d.mail ?? {}) };

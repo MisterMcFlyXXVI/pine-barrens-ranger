@@ -1,4 +1,7 @@
 /** Modal menus: dialog boxes, bag, seed catalog, wardrobe, journal/dex, sleep summary. */
+import { EncyclopediaMenu } from './encyclopedia';
+import { counts as encCounts } from '../engine/encyclopedia';
+import { ENC_TABS } from '../data/encyclopedia';
 import { completion, plaqueStars } from '../engine/digs';
 import { allSkills, xpProgress, profName, pendingChoice, QNAME, sellPrice } from '../engine/skills';
 import { SKILL_NAME } from '../data/skills';
@@ -493,7 +496,7 @@ export class JournalMenu implements Overlay {
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'next', 'manual', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
     return JournalMenu.IDS.filter((id) => (id !== 'mineledger' && id !== 'minealmanac') || game.progress.mine.kit);
@@ -550,7 +553,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -642,6 +645,16 @@ export class JournalMenu implements Overlay {
         ly += 9;
       }
       wrapText(s.sealed ? 'The Deep Seam is sealed. Josef\'s hand is closed.' : 'Tap a translated page to read it all.', w - 12).forEach((l) => line(l, P.FOREST));
+      return;
+    }
+    if (id === 'encyclopedia') {
+      const all = encCounts(game);
+      line(`${all.got} / ${all.all} ENTRIES DISCOVERED`, P.CRAN);
+      ly += 2;
+      for (const t of ENC_TABS) { const c = encCounts(game, t.id); line(`${t.name.toUpperCase()}  ${c.got}/${c.all}`, c.got ? P.FOREST : P.RUST); }
+      ly += 2;
+      wrapText('The real stories behind the hollow: the legends, the food, the old feast days, the places, the finds. Entries open as you meet them.', w - 12).forEach((l) => line(l, P.RUST));
+      this.button(g, 'OPEN THE ENCYCLOPEDIA (A)', x, y + h - 26, w, () => game.openOverlay(new EncyclopediaMenu()));
       return;
     }
     if (id === 'album') {
