@@ -2,6 +2,7 @@
 import { markMilestone } from './barks';
 import type { Game } from './game';
 import { PROJECTS, PROJECT_BY_ID, GAZEBO } from '../data/restoration';
+import { CHAPEL_SIGN_ROOF } from '../data/church';
 import type { Project, ProjectId } from '../data/restoration';
 import { ITEMS } from '../data/items';
 import { O } from '../data/tiles';
@@ -28,8 +29,8 @@ export function openLedger(game: Game, where: 'museum' | 'bench'): void {
   const n = PROJECTS.filter((p) => funded(game, p.id)).length;
   sfx.open();
   const intro = where === 'museum'
-    ? `TOWN RESTORATION LEDGER. Agnes keeps it open on the lectern, every donation entered in her copperplate hand. (${n}/4 projects funded.)`
-    : `Your copy of the Town Restoration Ledger, tacked up over the workbench. (${n}/4 projects funded.)`;
+    ? `TOWN RESTORATION LEDGER. Agnes keeps it open on the lectern, every donation entered in her copperplate hand. (${n}/${PROJECTS.length} projects funded.)`
+    : `Your copy of the Town Restoration Ledger, tacked up over the workbench. (${n}/${PROJECTS.length} projects funded.)`;
   const grant = game.progress.has('grant') ? ' The County Grant is matching the town: coin costs are halved.' : '';
   game.openOverlay(new Dialog([intro + grant], [
     ...PROJECTS.map((p) => ({ label: `${p.num} ${p.title}${funded(game, p.id) ? ' -- DONE' : ''}`, fn: () => showProject(game, p, where) })),
@@ -66,8 +67,11 @@ function fund(game: Game, p: Project): void {
 
 /** Put built things into the world (on funding, and again after loading). */
 export function applyRestoration(game: Game): void {
-  if (!funded(game, 'gazebo')) return;
   const m = game.getMap('PINE_HOLLOW_TOWN');
+  // The chapel's sign is rewritten the morning after the roof goes on (the
+  // building art keys off the flag in render.ts).
+  if (funded(game, 'chapel')) m.def.signs.set(m.idx(28, 20), CHAPEL_SIGN_ROOF);
+  if (!funded(game, 'gazebo')) return;
   const ax = GAZEBO.x, ay = GAZEBO.y + GAZEBO.h - 1, anchor = m.idx(ax, ay);
   if (m.objects[anchor] === O.GAZEBO) return;
   for (let y = GAZEBO.y; y < GAZEBO.y + GAZEBO.h; y++) for (let x = GAZEBO.x; x < GAZEBO.x + GAZEBO.w; x++) {

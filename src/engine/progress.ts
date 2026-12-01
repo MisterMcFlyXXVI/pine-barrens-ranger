@@ -12,6 +12,7 @@ import { REASONS } from '../data/campaign';
 import type { Reason } from '../data/campaign';
 import { freshMine, loadMine } from '../data/mine';
 import type { MineSave } from '../data/mine';
+import { FilmState, freshFilm, loadFilm } from '../data/film';
 
 export interface QuestState {
   stage: number;
@@ -49,6 +50,10 @@ export interface ProgressSave {
   barks?: Record<string, number>;
   pet?: PetState | null;
   mine?: MineSave;
+  /** Cryptid id -> last day it is still wary of you after a bolt or a forced retreat. */
+  wary?: Record<string, number>;
+  /** Exposed frames, the darkroom drop-off, and developed negatives (src/engine/film.ts). */
+  film?: FilmState;
 }
 
 export interface Track {
@@ -102,6 +107,10 @@ export class Progress {
   pet: PetState | null = null;
   /** The Deep Seam (post-epilogue mine expansion). */
   mine: MineSave = freshMine();
+  /** Cryptid id -> last day it keeps its distance after you spooked it. */
+  wary: Record<string, number> = {};
+  /** Film: exposed frames, Clara's darkroom, and the negatives waiting at the diner. */
+  film: FilmState = freshFilm();
   private trailCache = new Map<string, Track[]>();
 
   constructor() {
@@ -117,7 +126,8 @@ export class Progress {
       reason: this.reason ?? undefined, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
       album: this.album.map((p) => ({ ...p })), barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
-      mine: JSON.parse(JSON.stringify(this.mine)),
+      mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
+      film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })) },
     };
   }
 
@@ -148,6 +158,8 @@ export class Progress {
     p.barks = { ...(d.barks ?? {}) };
     p.pet = d.pet && PET_KINDS.includes(d.pet.kind) ? { ...d.pet } : null;
     p.mine = loadMine(d.mine);
+    p.wary = { ...(d.wary ?? {}) };
+    p.film = loadFilm(d.film);
     // The Archive Basement now opens at 6 donations (was 8): don't announce it twice to older saves.
     if (p.claimed.has(8)) p.claimed.add(6);
     return p;
@@ -166,6 +178,10 @@ export class Progress {
     const m = MILESTONES.find((x) => x.flag === flag);
     return !!m && this.donations >= m.count;
   }
+  /** The last day this cryptid is still wary of you (0 = not wary). */
+  waryUntil(id: string): number { return this.wary[id] ?? 0; }
+  markWary(id: string, untilDay: number): void { this.wary[id] = untilDay; }
+
   /** Milestones reached but not yet announced. */
   newlyReached(): Milestone[] {
     const out = MILESTONES.filter((m) => this.donations >= m.count && !this.claimed.has(m.count));

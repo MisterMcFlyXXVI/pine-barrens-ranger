@@ -7,7 +7,7 @@
  * Deterministic, so the same tiles every time.
  */
 import type { MapDef, MapId } from './mapgen';
-import { O, T, SOLID_GROUND, objProps } from './tiles';
+import { O, T, SOLID_GROUND, WILD_GROUND, objProps } from './tiles';
 import { hash2, valueNoise } from '../util';
 
 const WATERY = new Set<number>([T.WATER, T.SHALLOW, T.SPRING]);
@@ -16,6 +16,8 @@ const TREES = new Set<number>([O.PINE, O.OAK, O.HEMLOCK_TREE, O.RED_SPRUCE]);
 const WOODLAND_MAPS = new Set<MapId>(['OLD_GROWTH_AND_SAWMILL', 'PINE_TRAIL_AND_ORCHARD', 'CABIN_YARD', 'RADIO_RIDGE_AND_CROSSROADS']);
 const ROADSIDE_MAPS = new Set<MapId>(['PINE_HOLLOW_TOWN', 'CABIN_YARD', 'PINE_TRAIL_AND_ORCHARD', 'RADIO_RIDGE_AND_CROSSROADS']);
 const MEADOW_MAPS = new Set<MapId>(['PINE_TRAIL_AND_ORCHARD', 'RADIO_RIDGE_AND_CROSSROADS', 'CABIN_YARD']);
+/** Ground where a wild frame (tracks, a rubbed tree) can be shot for the darkroom. */
+const FRAME_MAPS = new Set<MapId>(['CABIN_YARD', 'PINE_TRAIL_AND_ORCHARD', 'CRANBERRY_BOG_AND_SPRINGS', 'OLD_GROWTH_AND_SAWMILL', 'RADIO_RIDGE_AND_CROSSROADS']);
 
 /** Plain wildflower objects (all walk-through except rhododendron thickets). */
 export const DECOR_PLANTS: ReadonlySet<number> = new Set<number>([
@@ -104,6 +106,30 @@ export function decorate(def: MapDef): void {
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     if (o(x, y) !== O.RHODODENDRON) continue;
     if ([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => passable(x + dx, y + dy)).length < 3) def.objects[i(x, y)] = O.FERN;
+  }
+
+  // Wild photography: one or two places per region where something passed
+  // through at the edge of cover. Kept off the trails and away from buildings,
+  // far enough apart that a region feels like it has a few, not a scattershot.
+  if (FRAME_MAPS.has(def.id)) {
+    const want = def.id === 'CABIN_YARD' ? 1 : 2;
+    const spots: number[] = [];
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+      if (o(x, y) !== O.NONE || !free(x, y)) continue;
+      if (!WILD_GROUND.has(g(x, y)) || !near(x, y, TREES, 2)) continue;
+      if (near(x, y, PATHISH, 2)) continue;
+      if (hash2(x, y, seed + 97) > 0.3) continue;
+      spots.push(i(x, y));
+    }
+    spots.sort((a, b) => hash2(a % W, (a / W) | 0, seed + 98) - hash2(b % W, (b / W) | 0, seed + 99));
+    const placed: Array<[number, number]> = [];
+    for (const t of spots) {
+      const x = t % W, y = (t / W) | 0;
+      if (placed.some(([px, py]) => Math.abs(px - x) + Math.abs(py - y) < 12)) continue;
+      def.objects[t] = O.WILD_FRAME;
+      placed.push([x, y]);
+      if (placed.length >= want) break;
+    }
   }
 
   // A trailhead board just inside each region's main entrance.

@@ -12,6 +12,7 @@ import { hash2, touchOn } from '../util';
 import { inRect, panel, Rect } from './panel';
 import { SettingsMenu } from './settingsMenu';
 import { installTipOpen, isInstalled, openInstallTip } from './installTip';
+import { updateNoticeOpen } from './updateNotice';
 
 type Opt = 'resume' | 'continue' | 'new' | 'export' | 'import' | 'account' | 'settings' | 'homescreen';
 const LABEL: Record<Opt, string> = { resume: 'RESUME', continue: 'CONTINUE', new: 'NEW GAME', export: 'EXPORT SAVE', import: 'IMPORT SAVE', account: 'ACCOUNT', settings: 'SETTINGS', homescreen: 'HOME SCREEN APP' };
@@ -57,7 +58,7 @@ export class TitleScreen {
   update(game: Game): void {
     const inp = game.input;
     this.msgT = Math.max(0, this.msgT - 1 / 60);
-    if (accountModalOpen() || installTipOpen()) return;
+    if (accountModalOpen() || installTipOpen() || updateNoticeOpen()) return;
     if (this.sub) { this.sub.update(game); if (this.sub.closed) this.sub = null; return; }
     const opts = this.options();
     if (this.sel >= opts.length) this.sel = 0;

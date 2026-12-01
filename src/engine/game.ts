@@ -5,11 +5,13 @@
 import { oriTick } from './orientation';
 import { recordPrints, goldCount, backfillAlbum } from './album';
 import { markMilestone } from './barks';
+import { developFilm, wildShot } from './film';
 import { morningNews, eveningEventToday, eventNow, eventStallAt, winterBeaten, eventOn } from './calendar';
 import { Companion, petPet, petOvernight, adoptionTick , petHouseInteract } from './pet';
 import { NamePrompt } from '../ui/namePrompt';
 import { onSettings, settings, adoptSaveSettings } from './settings';
 import { LORE } from '../data/lore';
+import { CHAPEL_DOOR_ROOF } from '../data/church';
 import { DEFAULT_LOOK, bodyFor, setPlayerName, nameOrRanger } from '../data/appearance';
 import type { Appearance } from '../data/appearance';
 import { setPlayerBody } from '../graphics/playerSprite';
@@ -21,7 +23,7 @@ import { Lighting } from '../graphics/lighting';
 import { ICON, MISC } from '../graphics/sprites';
 import type { Look } from '../graphics/playerSprite';
 import { sfx, Surface } from '../audio/sfx';
-import { Clock, DAY_START } from './clock';
+import { Clock, DAY_START, DAY_END } from './clock';
 import { Inventory, Stack, HOTBAR_SIZE } from './inventory';
 import { MapRuntime } from './world';
 import { Player, TOOL_DURATION } from './player';
@@ -226,6 +228,7 @@ export class Game {
     this.lunarNight = 0;
     this.progress = new Progress();
     this.progress.flags.add('carry2');
+    this.progress.flags.add('film_seeded');
     this.talks.clear();
     this.summoned.clear();
     this.rollDayWeather();
@@ -299,6 +302,14 @@ export class Game {
     this.wispNight = d.wispNight ?? 0;
     this.lunarNight = d.lunarNight ?? 0;
     this.progress = Progress.load(d.progress);
+    // Film arrived with the encounter rework: give older saves a starting roll once.
+    if (!this.progress.flags.has('film_seeded')) {
+      this.progress.flags.add('film_seeded');
+      if (this.inv.count('film_roll') === 0) {
+        const left = this.inv.add('film_roll', 6);
+        if (left > 0) this.storage.add('film_roll', left);
+      }
+    }
     // Specimens on display in a rebuilt room go back to the Storage Crate.
     for (const id of rebuilt) for (const [k, item] of Object.entries(this.progress.displays)) {
       if (!k.startsWith(`${id}:`)) continue;
@@ -1070,7 +1081,7 @@ export class Game {
     if (inp.pressed('bag')) { sfx.open(); this.openOverlay(new BagMenu()); }
     else if (inp.pressed('dex')) { sfx.open(); this.openOverlay(new DexMenu()); }
     else if (inp.pressed('map')) { sfx.open(); this.openOverlay(isMineMap(this.cur.id) ? new MineMap() : new WorldMap(this)); }
-    else for (const k of ['campaign', 'journal', 'quests', 'materials'] as const) if (inp.pressed(k)) { sfx.open(); this.openOverlay(new JournalMenu(k)); break; }
+    else for (const k of ['campaign', 'manual', 'journal', 'quests', 'materials'] as const) if (inp.pressed(k)) { sfx.open(); this.openOverlay(new JournalMenu(k)); break; }
   }
 
   /* ------------------------------------------------------------ */
@@ -1248,6 +1259,11 @@ export class Game {
   }
 
   quietToday(): boolean { return this.gunshots.get(this.cur.id) === this.clock.day; }
+
+  /** Time spent inside an encounter (never passes the player out mid-overlay). */
+  spendMinutes(n: number): void {
+    this.clock.minutes = Math.min(DAY_END - 1, this.clock.minutes + n);
+  }
 
   startEncounter(def: CryptidDef, variant: Variant, slope: boolean, summoned: boolean, approach?: Approach): void {
     this.player.chain = false;
@@ -1759,7 +1775,11 @@ export class Game {
         return true;
       case 'structure': {
         const s = m.structureAt(tx, ty);
-        if (s && !s.open && s.lockedMsg) { sfx.bump(); this.openOverlay(new Dialog([s.lockedMsg])); }
+        if (s && !s.open && s.lockedMsg) {
+          sfx.bump();
+          const roofed = s.kind === 'church' && funded(this, 'chapel');
+          this.openOverlay(new Dialog([roofed ? CHAPEL_DOOR_ROOF : s.lockedMsg]));
+        }
         return !!s && !s.open;
       }
       case 'bed':
@@ -1813,6 +1833,9 @@ export class Game {
         return true;
       case 'gazebo':
         gazeboRest(this);
+        return true;
+      case 'shoot':
+        wildShot(this, tx, ty);
         return true;
       case 'ship':
         this.shipSelected();
@@ -1955,7 +1978,7 @@ export class Game {
         return true;
       case 'counter':
         sfx.blip();
-        this.openOverlay(new Dialog([m.id === 'DINER_INT' ? 'A bell sits on the counter. "SERVING 6:15 AM TO 9 PM. BREAK 2 TO 2:30. SUNDAY BREAKFAST 8 TO 11 -- ALL WELCOME."' : m.id === 'STORE_INT' ? 'A sign: "OPEN 8 TO 5. LUNCH 12 TO 1. SUNDAYS CLOSED AFTER 1. Afternoons I\'m at the anvil out back. -- G.T."' : 'The front desk. Agnes keeps hours 8 AM to 5 PM.']));
+        this.openOverlay(new Dialog([m.id === 'DINER_INT' ? 'A bell sits on the counter. "SERVING 6:15 AM TO 9 PM. BREAK 2 TO 2:30. SUNDAY BREAKFAST 8 TO 11 -- ALL WELCOME. FILM DEVELOPED UPSTAIRS -- ASK FOR DR. OKAFOR."' : m.id === 'STORE_INT' ? 'A sign: "OPEN 8 TO 5. LUNCH 12 TO 1. SUNDAYS CLOSED AFTER 1. Afternoons I\'m at the anvil out back. FILM: Clara develops it over the diner; I just sell the rolls. -- G.T."' : 'The front desk. Agnes keeps hours 8 AM to 5 PM.']));
         return true;
       case 'case': {
         const cid = m.def.meta?.get(m.anchorIdx(i)) ?? '';
@@ -2164,7 +2187,7 @@ export class Game {
     const labels: Partial<Record<string, string>> = {
       forage: 'PICK UP', harvest: 'HARVEST', bed: 'SLEEP', desk: 'SAVE', dresser: 'WARDROBE', workbench: 'WORKBENCH', trap: 'DISMANTLE', gazebo: 'SIT', ledger: 'LEDGER',
       ship: 'SHIP', barrel: 'REFILL', sign: 'READ', rocker: 'SIT', radio: 'RADIO', cat: 'PET', dog: 'PET', gumball: 'GUMBALL 1G', mailbox: 'MAIL', fireplace: 'LOOK',
-      bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK',
+      bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
@@ -2278,6 +2301,8 @@ export class Game {
     this.clock.minutes = DAY_START;
     this.summoned.clear();
     this.rollDayWeather();
+    const strips = developFilm(this);
+    if (strips) lines.push(`Dr. Okafor's negatives are hanging to dry at the diner: ${strips} strip${strips === 1 ? '' : 's'} ready. (Ask her about film.)`);
     const wm = this.dayWeather.morning;
     if (wm === 'RAIN' || wm === 'STORM') {
       let n = 0;
@@ -2294,6 +2319,7 @@ export class Game {
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
     if (this.progress.days.memorial === this.clock.day) lines.push('Tonight: Memorial Night in the Town Park, 7 to 11 PM. Twelve lanterns for the men of the 1914 shift.');
     if (this.unreadLetters().length) lines.push('There\'s a letter waiting in your mailbox.');
+    if (this.clock.weekday === 'Sun' && wm !== 'RAIN' && wm !== 'STORM') lines.push('Sunday: Reverend Garrett holds the eleven o\'clock service in the old churchyard.');
     if (this.progress.has('festival') && this.clock.weekday === 'Sun') lines.push('Tonight: the Pine Hollow Folklore Festival in the Town Park!');
     else if (this.dayWeather.evening === 'FOG') lines.push('Fog tonight: the Traveling Merchants may visit the Town Square.');
     for (const m of this.maps.values()) { m.spawnForage(this.clock.day, this.forageBoosts()); checkSnares(m); }

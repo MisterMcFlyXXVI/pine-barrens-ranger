@@ -290,6 +290,18 @@ export const O = {
   PET_BED: 174,
   /** Your companion's home in the yard: dog house, cat tower or raven perch. */
   PET_HOUSE: 175,
+  // ---- Main Street furniture & the old churchyard ----
+  /** A creosote pole with a crossarm; the town's wires hang from these. */
+  UTILITY_POLE: 176,
+  /** A rusted fire hydrant on Main Street. */
+  HYDRANT: 177,
+  /** A coal bin / ash can by a door. */
+  COAL_BIN: 178,
+  /** A leaning headstone in the old churchyard. */
+  GRAVESTONE: 179,
+  // ---- Wild photography ----
+  /** Something passed here: tracks, a rubbed tree, a flattened nest. Shoot it for a wild frame. */
+  WILD_FRAME: 180,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -308,7 +320,7 @@ export type Interact =
   | 'snare' | 'handcar' | 'rocker' | 'radio' | 'cat' | 'dog' | 'gumball' | 'sign' | 'mailbox' | 'bookshelf' | 'stove' | 'crate' | 'lamp' | 'table' | 'woodpile' | 'plant'
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
-  | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse';
+  | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot';
 
 export interface Drop {
   item: string;
@@ -508,6 +520,11 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.POSTER]: { name: 'Poster', solid: true, interact: 'poster' },
   [O.HEDGE]: { name: 'Hedge', solid: true },
   [O.BOOTH_SEAT]: { name: 'Booth Seat', solid: true },
+  [O.UTILITY_POLE]: { name: 'Creosote Pole', solid: true },
+  [O.HYDRANT]: { name: 'Fire Hydrant', solid: true },
+  [O.COAL_BIN]: { name: 'Coal Bin', solid: true },
+  [O.GRAVESTONE]: { name: 'Headstone', solid: true, interact: 'sign' },
+  [O.WILD_FRAME]: { name: 'Something Passed Here', solid: false, interact: 'shoot' },
 };
 
 export function objProps(o: number): ObjProps {

@@ -1,9 +1,9 @@
 /** Wearable outfits & hats for the modular player renderer. */
 
 export type OutfitStyle = 'jacket' | 'flannel' | 'slicker' | 'cloak' | 'mantle' | 'suit' | 'apron'
-  | 'tee' | 'dress' | 'gown' | 'stripes' | 'union' | 'blazer' | 'overalls' | 'camo';
+  | 'tee' | 'dress' | 'gown' | 'stripes' | 'union' | 'blazer' | 'overalls' | 'camo' | 'preacher';
 export type HatStyle = 'none' | 'cap' | 'bucket' | 'antlers' | 'goggles' | 'crown' | 'headphones' | 'mask' | 'alpine' | 'kerchief' | 'minercap' | 'respirator'
-  | 'beanie' | 'sunhat' | 'tophat' | 'cowboy' | 'flowers' | 'veil' | 'stripecap';
+  | 'beanie' | 'sunhat' | 'tophat' | 'cowboy' | 'flowers' | 'veil' | 'stripecap' | 'widebrim';
 
 /** What's below the waist, when an outfit brings its own (default: the body's jeans and boots). */
 export interface Legs {
@@ -84,6 +84,8 @@ export const NPC_OUTFITS: readonly OutfitDef[] = [
   { id: 'npc_furs', name: 'Belsnickel Furs', style: 'cloak', main: 9, shade: 10, trim: 1, accent: 8, starter: false, source: 'npc' },
   { id: 'npc_krampus', name: 'Krampus Furs', style: 'cloak', main: 0, shade: 1, trim: 10, accent: 11, starter: false, source: 'npc' },
   { id: 'npc_pike', name: 'Machinist Coat', style: 'slicker', main: 12, shade: 1, trim: 8, accent: 7, starter: false, source: 'npc' },
+  // shade is the suspenders (rust leather, so they read against the black coat at 24px).
+  { id: 'npc_preacher', name: 'Circuit Rider Black', style: 'preacher', main: 0, shade: 9, trim: 6, accent: 8, starter: false, source: 'npc', legs: { kind: 'pants', main: 0, shade: 1, boot: 0 } },
 ];
 
 export const NPC_HATS: readonly HatDef[] = [
@@ -101,6 +103,7 @@ export const NPC_HATS: readonly HatDef[] = [
   { id: 'npc_mask_bear', name: 'Bear Mask', style: 'mask', mask: 'bear', main: 1, shade: 0, accent: 9, starter: false, source: 'npc' },
   { id: 'npc_mask_stag', name: 'Stag Mask', style: 'mask', mask: 'stag', main: 8, shade: 9, accent: 7, starter: false, source: 'npc' },
   { id: 'npc_pike_goggles', name: 'Brass Goggles', style: 'goggles', main: 0, shade: 1, accent: 8, starter: false, source: 'npc' },
+  { id: 'npc_widebrim', name: 'Wide-Brim Black Hat', style: 'widebrim', main: 0, shade: 1, accent: 1, starter: false, source: 'npc' },
 ];
 
 export const HATS: readonly HatDef[] = [

@@ -101,6 +101,7 @@ const base: ItemDef[] = [
   { id: 'binocular_strap', name: "Elias's Binocular Strap", kind: 'keepsake', price: 0, stack: 1, desc: 'Leather, initialed E.V. With it slung round your neck you spot one more cryptid clue at a time.' },
   { id: 'herb_satchel', name: "Opa's Herb Satchel", kind: 'keepsake', price: 0, stack: 1, desc: 'Waxed canvas, smelling of mint and woodsmoke, with a bone-handled digging knife. Carry it and the High Bald on Radio Ridge gives up two more herbs a day.' },
   { id: 'handcar_crank', name: 'Spare Handcar Crank', kind: 'keepsake', price: 0, stack: 1, desc: 'Elias\'s spare, with a relay note in his hand. Pump the handcar yourself, any hour of the day or night.' },
+  { id: 'order_of_service', name: "Reverend Garrett's Order of Service", kind: 'keepsake', price: 0, stack: 1, desc: 'A folded bulletin from the churchyard service: a hymn pencilled in the margin, a Psalm, and the line "Go home and eat something. That is also a sacrament."' },
   { id: 'charred_wood', name: 'Charred Wood', kind: 'material', price: 10, stack: 99, desc: 'Lightning-scorched timber. Lure: Hodag.' },
   { id: 'crushed_quartz', name: 'Crushed Quartz', kind: 'material', price: 30, stack: 99, desc: 'Glittering crystal grit from broken rocks.' },
   { id: 'mineral_salt', name: 'Mineral Salt', kind: 'material', price: 25, stack: 99, desc: 'Coarse salt crust. Lure: Slide-Rock Bolter.' },
@@ -136,6 +137,7 @@ const base: ItemDef[] = [
   { id: 'static_radio', name: 'Static Radio', kind: 'gear', price: 0, stack: 1, desc: 'Signal: counters AGITATED/SPECTRAL. Tunes Indrid Cold.' },
   { id: 'parabolic_dish', name: 'Parabolic Sound Dish', kind: 'gear', price: 0, stack: 1, desc: 'Reveals stance on Turn 1; +30% Trust on vocal cryptids.' },
   { id: 'chronos_shutter', name: 'Chronos Shutter Mod', kind: 'gear', price: 0, stack: 1, desc: 'Flash Photo causes no Startle and always yields Gold.' },
+  { id: 'film_roll', name: 'Camera Film Roll', kind: 'gear', price: 0, stack: 99, desc: 'One exposure. A Flash Photo spends one roll; watch for the PHOTO WINDOW first.' },
 
   // ---- Placeable lure mounts ----
   { id: 'lure_totem', name: 'Wooden Lure Totem', kind: 'placeable', price: 0, stack: 9, desc: 'Place 3 in the Old Growth, then visit at dusk. Something very large answers.' },
@@ -247,4 +249,5 @@ export const STARTING_ITEMS: ReadonlyArray<[string, number]> = [
   ['hoe', 1], ['watering_can', 1], ['machete', 1],
   ['seed_clover', 10], ['seed_catnip', 5], ['seed_moss', 3], ['seed_corn', 3],
   ['seed_shroom', 2], ['seed_pepper', 2], ['seed_cranberry', 2], ['seed_moonberry', 1],
+  ['film_roll', 6],
 ];

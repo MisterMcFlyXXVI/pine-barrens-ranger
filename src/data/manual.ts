@@ -1,0 +1,110 @@
+/**
+ * The Field Manual: every system in the game, in plain words, on one Journal
+ * page. Tutorials hand a mechanic over once; this is where a player goes when
+ * they have forgotten it, so nothing important lives only in a toast that has
+ * already faded.
+ */
+import type { Game } from '../engine/game';
+
+export interface ManualEntry {
+  id: string;
+  /** Short enough for the two-column list. */
+  title: string;
+  /** Read in the popup. */
+  body: string[];
+  /** Only list this once it would mean something. */
+  show?: (game: Game) => boolean;
+}
+
+export const MANUAL: readonly ManualEntry[] = [
+  {
+    id: 'film', title: 'FILM & DARKROOM',
+    body: [
+      'A Flash Photo spends one roll and saves the exposed frame. Shoot inside the PHOTO WINDOW, when the creature holds still, and the print comes out Gold.',
+      'Take the exposures to Dr. Okafor. She develops them free, overnight, in the darkroom over the diner, and the morning sheet tells you when the negatives are ready to collect.',
+      'Each strip names a cryptid that shares that ground: its hours, where it walks, and the bait it favors. Every strip also marks the rumor in your Cryptid-Dex, so a roll is never spent for nothing.',
+      'She works the diner counter until three, is in town till five, and broadcasts from the radio tower after that; in rain she keeps to her room above the diner. Film is six rolls for 40g at the General Store counter, and you start with six.',
+      'A wild frame is the other use of film. Tracks, a rubbed tree, a flattened nest: face it and press A, and one roll buys you a photograph without an encounter. The negative comes back as a hunch (its hours, its ground, the bait it wants) and never a name; only a real sighting puts a species in the Dex.',
+    ],
+  },
+  {
+    id: 'clues', title: 'WILD CLUES',
+    body: [
+      'Cryptids show themselves before you ever get close: a pair of eyes low in the dark, brush shaking, rings spreading on still water, a short line of fresh prints. A clue slips away after a minute or so.',
+      'Walk, do not run. Running within four paces spooks the shy ones. Get close, stop when it stirs, let it settle, then face the clue and press A to raise the camcorder.',
+      'Clues turn up in tall grass, reeds, ferns, shallows, fog and dark. New ones appear as you walk; more of them at once as you gain keepsakes.',
+    ],
+  },
+  {
+    id: 'hunting', title: 'HUNTING: BOW & RIFLE',
+    body: [
+      'Deer keep to the Pine Trail, the Old Growth and Radio Ridge. Hold the bow or the rifle, face a deer within range and press A; stop the moving marker inside the green and the shot is clean.',
+      'The Hunting Bow is quiet: cryptids never hear it, arrows can often be recovered, but it only reaches 3 tiles and the sweet spot is tight. Walk, do not run, to get close.',
+      'The Deer Rifle reaches 6 tiles with a wider, slower sweet spot, and its report scares every cryptid off that map for the rest of the day. Cartridges are not recoverable.',
+      'A deer gives venison and a hide, so leave two bag slots free. Gideon sells both weapons and their ammunition at the General Store; arrows can also be crafted at the Porch Workbench.',
+    ],
+  },
+  {
+    id: 'trust', title: 'TRUST & PHOTOS',
+    body: [
+      'An encounter is a conversation, not a fight. Offer bait it likes, answer its mood with a signal that counters it, keep the Startle bar low, and document it.',
+      'Trust fills the meter. Photos, behavior notes and variants deepen the Dex entry, and a 3-star Gold mastery prints in your Photo Album. Donate the specimen to Agnes for coin and Society rewards.',
+      'The KIT row in the encounter menu changes bait, signal, document and stealth. Better gear (bells, parabolic dish, static radio, Chronos shutter) opens new answers as you find or craft it.',
+    ],
+  },
+  {
+    id: 'day', title: 'SLEEP & SAVING',
+    body: [
+      'When you are done for the day, sleep in your cabin bed. That saves the game, ends the day, and lets the night do its work: the Shipping Bin pays out, crops grow on, and any film you left with Dr. Okafor comes back developed.',
+      'The morning sheet lists what sold, what grew and anything now waiting for you. Energy comes back with a night\'s sleep.',
+      'TAB or J opens the Cryptid-Dex; tap DEX twice (or open it again) for the Journal, which turns with the arrow keys. H goes straight to this manual.',
+    ],
+  },
+  {
+    id: 'town', title: 'TOWN & FRIENDS',
+    body: [
+      'Everyone keeps hours. Counters, the diner, the station and the museum open and close; townsfolk walk between home, work and the square. The TOWNSFOLK page shows hearts and where the next memory waits.',
+      'Chat once a day and give one gift a day. They remember what they like, and the Townsfolk page records every taste you learn.',
+      'Hearts open memories at a certain place and hour. Tap a name in the Journal to read the hint once you are close enough to earn it.',
+    ],
+  },
+  {
+    id: 'service', title: 'SUNDAY SERVICE',
+    body: [
+      'Reverend D. Garrett rides the Elk circuit. Service is Sundays, eleven to about a quarter to one, outdoors in the old churchyard for as long as the chapel is padlocked.',
+      'Until then, come in dry weather: rain or storm calls it off, and he takes dinner at the Whistle-Stop instead.',
+      'A service costs 35 minutes and gives back 25 energy and a Sabbath calm: +20% Trust for the rest of the day. The first one leaves you his order of service.',
+      'Fund the Chapel Roof on the Restoration Ledger (P5) and the town puts the roof on: the service moves indoors, rain no longer calls it off, and the bell rings at the close.',
+    ],
+  },
+  {
+    id: 'bench', title: 'THE WORKBENCH',
+    body: [
+      'Your porch workbench crafts from your bag and the cabin Storage Crate both. Hold A to make more than one.',
+      'The catalog tab mail-orders seeds. The LIST tab tracks the parts for anything you are saving up to build, and the Journal Materials page reads the same list.',
+    ],
+  },
+  {
+    id: 'ledger', title: 'RESTORATION',
+    body: [
+      'The Town Restoration Ledger is open on the lectern at the Historical Society, with a copy over your workbench. Five projects: the diner neon, the station roof, the park gazebo, the mine and the chapel roof.',
+      'Each needs materials and coin. Materials in the Storage Crate count. Fund one and the town changes: Story Hour, late handcar runs, Sunday porch music.',
+      'At 32 donations the County Grant matches the town, halving the coins every project still needs.',
+    ],
+  },
+  {
+    id: 'weather', title: 'WEATHER & MOON',
+    body: [
+      'Morning and evening weather are on the Calendar page, tonight\'s moon on the Almanac page. Fog, rain, storms and the Witching Hour each bring out cryptids that keep to them.',
+      'Once you have heard a rumor, the Cryptid-Dex lists the hours a species is active. Wisp-Light Oil, Lunar Dew and a few keepsakes bend the odds further.',
+    ],
+  },
+  {
+    id: 'mine', title: 'THE DEEP SEAM',
+    body: [
+      'The lamp house issues a kit: carbide headlamp (R refills it), a canary, and the Sounding Bar. The Miner\'s Almanac and the Black-Edged Mine Ledger pages appear in the Journal once you are kitted.',
+      'F shutters the lamp to hide from what is down there, T sounds the roof ahead, and the canary warns you before the air turns bad. Bring the ledger pages back for Opa Walter to read.',
+    ],
+    show: (game) => game.progress.mine.kit,
+  },
+];

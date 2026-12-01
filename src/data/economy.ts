@@ -155,6 +155,7 @@ export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'mineral_salt', cost: 45 }, { id: 'bird_seed', cost: 10, qty: 5 }, { id: 'iron_nail', cost: 18 }, { id: 'timber', cost: 25 }, { id: 'field_stone', cost: 12 }, { id: 'field_pumpkin', cost: 40 }, { id: 'pine_resin', cost: 40 }, { id: 'smoked_fish', cost: 70 },
   { id: 'fishing_rod', cost: 250 }, { id: 'hunting_bow', cost: 700 }, { id: 'arrow', cost: 30, qty: 5 },
   { id: 'deer_rifle', cost: 1400 }, { id: 'rifle_cartridge', cost: 40, qty: 5 },
+  { id: 'film_roll', cost: 40, qty: 6 },
 ];
 
 /** Historical Society Gift Shop (unlocks at 16 donations). */

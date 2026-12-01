@@ -118,6 +118,13 @@ const PROJECT: Record<string, Lines> = {
     pippa: 'The gazebo is the new Club HQ. Grandma Ruth says no. We\'re appealing.',
     gideon: 'Ridgepole\'s true to a sixteenth. Toby helped. Don\'t tell him I said so.',
   },
+  proj_chapel: {
+    _: 'The bell went out over the town this morning and half the street came onto their porches to listen. Nineteen years.',
+    garrett: '"I rang it four times," the reverend says, and he has not stopped being pleased about it. "One for the service, one for the roof, one for the town, and one for the ones who never came home. That is the correct number."',
+    ruth: 'That bell. Earl and I were married under it, and I have not heard it since. I had to sit down on the step.',
+    barnaby: 'I hauled that tin up on the handcar myself. Reverend rode up front with his boots on the rail like a boy.',
+    toby: 'I dropped one nail. One! Nobody saw. Gideon saw.',
+  },
   mine_open: {
     _: 'The lamp house is lit. First time since \'78. People keep walking up the hill just to look at it.',
     gideon: 'I put my hand on the boards last night. The hum\'s still there. But it doesn\'t sound lonely anymore.',
@@ -179,6 +186,22 @@ const LATE: Lines = {
   gideon: 'Can\'t sleep either? Forge is banked. Hum\'s quiet tonight.',
   barnaby: 'You should be in bed. So should I. Neither of us is, so.',
 };
+const SERVICE: Lines = {
+  _: 'Wasn\'t that a sermon. Reverend Garrett could make a fence post repent.',
+  agnes: 'The reverend preached on the widow\'s oil and I had to look at the ceiling. He knows exactly what this town is running out of.',
+  ruth: 'Reverend prayed for Earl by name. He always does. I always cry. We have an arrangement.',
+  barnaby: 'I held the hymnbook for Buster. He didn\'t sing. No ear at all.',
+  pippa: 'The reverend let me hold the collection plate! There was one nickel and a button in it.',
+  sam: 'I drew him while he preached. His beard came out good.',
+  liesl: 'After the service he ate two pieces of cake and asked for the recipe. A holy man.',
+  walter: 'The reverend walks up the ridge on Mondays to pray. He is welcome. The mountain is a good church.',
+  matthias: 'He asked me to carve a new pulpit. There is no pulpit. He said, "Then carve one that fits in a coat pocket." I am working on it.',
+  toby: 'I shook his hand and forgot my own name. He said that happens.',
+  clara: 'I recorded the service for the Sunday broadcast. You can hear a whippoorwill through the whole second hymn.',
+  mabel: 'Heard the reverend preached a good one. I was up to my elbows in biscuits. He got a plate anyway.',
+  gideon: 'Reverend came by the forge after. Said a man who works with fire should hear a little scripture. He is not wrong.',
+  garrett: 'You stayed awake through the whole thing. I noticed, and I am grateful. Most of the back row did not.',
+};
 const BIRTHDAY: Lines = {
   _: 'Big day today, you know. Just saying.',
   agnes: 'Today\'s my birthday, dear. I don\'t make a fuss. I just mention it, quietly, to everyone.',
@@ -219,6 +242,8 @@ export function barkFor(game: Game, id: string): string | null {
   // A gathering in progress: talk about that.
   const ev = eventLine(game, id);
   if (ev && !saidToday('event')) return say('event', ev);
+  // Sunday service in the churchyard.
+  if (p.days.service === day && !saidToday('service')) return say('service', pick(SERVICE, id));
   // Their birthday.
   if (isBirthday(game, id) && !saidToday('bday')) return say('bday', pick(BIRTHDAY, id));
   // Milestones (for a few days after).

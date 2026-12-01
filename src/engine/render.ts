@@ -19,7 +19,7 @@ import { Pen } from '../graphics/canvas';
 import { playerFrame, handPivot, personFrame } from '../graphics/playerSprite';
 import { cryptidFrame } from '../graphics/cryptidSprites';
 import { CRYPTIDS } from '../data/cryptids';
-import { TOWN_SQUARE, FESTIVAL_SPOTS, FESTIVAL_STALLS } from '../data/town';
+import { TOWN_SQUARE, FESTIVAL_SPOTS, FESTIVAL_STALLS, TOWN_SHADOWS, TOWN_PRINTS } from '../data/town';
 import { carvingSprite } from '../ui/intro';
 import type { Light } from '../graphics/lighting';
 import { hex, P } from '../graphics/palette';
@@ -165,7 +165,7 @@ function fenceMask(m: MapRuntime, x: number, y: number): number {
 
 /** Pick the sprite for an object tile, honouring variants & animation frames. */
 /** Progress-dependent visuals, set once per frame by renderWorld. */
-const flags = { grant: false, gift: false, station: false, mine: false, neon: false };
+const flags = { grant: false, gift: false, station: false, mine: false, neon: false, chapel: false };
 
 /** Set each frame: is this map's handcar stop repaired? (objSprite has no game handle.) */
 let stopFixed = false;
@@ -181,7 +181,8 @@ let radioCalling = false;
 /** Things that wear a cap of snow in winter. */
 const SNOWCAP: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.ROCK, O.BOULDER, O.STUMP, O.LOG, O.HEMLOCK_TREE, O.RED_SPRUCE, O.DEAD_TREE,
   O.WILLOW, O.APPLE_TREE, O.RHODODENDRON, O.BRUSH, O.FENCE, O.STONE_WALL, O.SLAG, O.HOLLOW_LOG, O.LUMBER, O.MAILBOX, O.WOODPILE, O.SHIP_BIN,
-  O.STOP_SIGN, O.HANDCAR, O.CROSSBUCK, O.TRAILHEAD, O.HEDGE, O.BENCH, O.TRASH_CAN, O.NEWS_BOX, O.MILK_CANS, O.FLOWERBED, O.FOUNTAIN, O.STATUE, O.WATER_TOWER, O.TIPPLE, O.MINE_CART, O.LAMP_HOUSE, O.GUMBALL]);
+  O.STOP_SIGN, O.HANDCAR, O.CROSSBUCK, O.TRAILHEAD, O.HEDGE, O.BENCH, O.TRASH_CAN, O.NEWS_BOX, O.MILK_CANS, O.FLOWERBED, O.FOUNTAIN, O.STATUE, O.WATER_TOWER, O.TIPPLE, O.MINE_CART, O.LAMP_HOUSE, O.GUMBALL,
+  O.UTILITY_POLE, O.HYDRANT, O.COAL_BIN, O.GRAVESTONE]);
 const snowCache = new WeakMap<Canv, Canv>();
 /** A copy of a sprite with snow settled on every upward-facing edge. */
 function snowy(src: Canv): Canv {
@@ -258,6 +259,11 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.POSTER: return OBJ.poster[0];
     case O.HEDGE: return OBJ.hedge[0];
     case O.BOOTH_SEAT: return OBJ.boothseat[0];
+    case O.UTILITY_POLE: return OBJ.utilitypole[0];
+    case O.HYDRANT: return OBJ.hydrant[0];
+    case O.COAL_BIN: return OBJ.coalbin[0];
+    case O.GRAVESTONE: return pick(OBJ.gravestone, h);
+    case O.WILD_FRAME: return OBJ.tracks[0];
     case O.PINE: return pick(OBJ.pine, h);
     case O.OAK: return pick(OBJ.oak, h);
     case O.BRUSH: return pick(OBJ.brush, h);
@@ -524,6 +530,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
 
   // ---- Cryptid clues on the ground: prints and ripples ----
   drawSignsGround(game, g, cx, cy, time);
+  if (m.id === 'PINE_HOLLOW_TOWN') drawTownPrints(game, g, cx, cy);
 
   // ---- Facing-tile cursor (when holding a tool or seed) ----
   const p = game.player;
@@ -546,6 +553,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   flags.station = game.progress.flags.has('proj_station');
   flags.mine = game.progress.flags.has('mine_open');
   flags.neon = game.progress.flags.has('proj_neon');
+  flags.chapel = game.progress.flags.has('proj_chapel');
   flags.gift = game.progress.has('giftshop');
 
   // ---- Quest tracks / pages (flat decals) ----
@@ -596,14 +604,14 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
           if (o === O.CASE) {
             const cid = m.def.meta?.get(i);
             if (cid === 'sheepsquatch' && game.progress.flags.has('carving')) { extra = carvingSprite(); ex = dx + 2; ey = dy + 4; es = 12; }
-            else if (cid && game.progress.donated.has(cid)) { extra = cryptidFrame(cid, 'normal', Math.floor(time * 2 + x) % 2); ex = dx + 2; ey = dy + 4; es = 12; }
+            else if (cid && game.progress.donated.has(cid)) { extra = cryptidFrame(cid, 'normal', Math.floor(time * 2 + x)); ex = dx + 2; ey = dy + 4; es = 12; }
           } else if (o === O.TABLE && m.id === 'CABIN_INTERIOR') {
             extra = MISC.vanceBook; ex = dx + 2; ey = dy - 1; es = 12;
           } else if (o === O.PEDESTAL) {
             const item = game.progress.displays[`${m.id}:${i}`];
             if (item) {
               const c = CRYPTIDS.find((cc) => cc.drop.id === item);
-              extra = c ? cryptidFrame(c.id, 'normal', Math.floor(time * 2) % 2) : ICON[item] ?? null;
+              extra = c ? cryptidFrame(c.id, 'normal', Math.floor(time * 2.4)) : ICON[item] ?? null;
               ex = dx + 2; ey = dy + 1; es = 12;
             }
           }
@@ -665,7 +673,11 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   });
   // Structures
   for (const s of m.def.structures) {
-    const artKey = s.kind === 'house' ? `house${s.variant ?? (s.x + s.y) % 3}` : s.kind === 'station' ? `station${flags.station ? 1 : 0}` : s.kind;
+    const artKey = s.kind === 'house' ? `house${s.variant ?? (s.x + s.y) % 3}`
+      : s.kind === 'station' ? `station${flags.station ? 1 : 0}`
+        : (s.kind === 'diner' || s.kind === 'store') && flags.grant ? `${s.kind}2` // County Grant money: fresh paint
+          : s.kind === 'church' && flags.chapel ? 'churchRoof' // Restoration Ledger P5
+            : s.kind;
     const art = TOWN_ART[artKey];
     let img: Canv;
     let layers: Canv[] = [];
@@ -677,7 +689,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
         for (const k of ['lamp', ...groups]) for (const [wx, wy] of art.lights[k] ?? []) lights.push({ x: s.x * 16 + wx - cx, y: (s.y + s.h) * 16 - img.height + wy - cy, r: k === 'lamp' ? 11 : 13 });
       }
     } else {
-      const frames = s.kind === 'mine' ? (flags.mine ? STRUCT.mineOpen : m.id === 'PINE_HOLLOW_TOWN' ? STRUCT.mineBoarded : STRUCT.mine) : STRUCT[s.kind];
+      const frames = s.kind === 'mine' ? (flags.mine ? STRUCT.mineOpen : m.id === 'PINE_HOLLOW_TOWN' ? STRUCT.mineBoarded : STRUCT.mine) : STRUCT[artKey] ?? STRUCT[s.kind];
       img = s.kind === 'tower' ? frames[Math.floor(time * 1.2) % 2] : frames[night && frames.length > 1 ? 1 : 0];
       if (night) for (const [wx, wy] of s.windows) lights.push({ x: s.x * 16 + wx - cx, y: s.y * 16 + wy - cy, r: s.kind === 'tower' ? 18 : 26 });
     }
@@ -866,7 +878,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   const visitor = visitorHere(game);
   if (visitor) {
     const [vx, vy] = visitorPos(game, visitor);
-    const spr = cryptidFrame(visitor.id, 'normal', Math.floor(time * 2) % 2);
+    const spr = cryptidFrame(visitor.id, 'normal', Math.floor(time * 2.4));
     const lift = visitor.lift ?? 0;
     const flip = visitor.id === 'nightcrawler' && (time * 0.12) % 2 > 1;
     list.push({ y: (vy + 1) * 16 + (visitor.id === 'mothman' ? 64 : 0.6), fn: () => {
@@ -881,6 +893,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   if (eaves) { list.push({ y: eaves.y, fn: () => eaves.fn(g) }); lights.push(...eaveLightSources(game, cx, cy)); }
   list.sort((a, b) => a.y - b.y);
   for (const d of list) d.fn();
+  if (m.id === 'PINE_HOLLOW_TOWN') { drawTownWires(game, g, cx, cy, time); drawTownSeason(game, g, cx, cy, time); }
 
   const view: View = { x0, x1, y0, y1, cx, cy, season, time };
   drawAmbient(game, g, view);
@@ -905,6 +918,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     lights.push({ x: px + 12, y: py + 12, r: lr, flicker: true });
   }
   game.lighting.render(g, game.w, game.h, game.clock.minutes, m.def.indoor, lights, time);
+  if (m.id === 'PINE_HOLLOW_TOWN' && night) drawTownShadows(game, g, cx, cy, time);
   drawFireflies(game, g, view);
   drawSignsGlow(game, g, cx, cy, time);
   if (visitor && ph !== 'day') {
@@ -941,6 +955,8 @@ function litGroups(game: Game, s: Structure, home: MapId | undefined): string[] 
     case 'store': return [...(tf.awakeIn('STORE_INT') ? ['main'] : []), ...(tf.awakeIn('STORE_LOFT') ? ['attic'] : [])];
     case 'museum': return tf.awakeIn('MUSEUM_INT') ? ['main', 'upper'] : [];
     case 'station': return flags.station && game.clock.minutes < 24 * 60 ? ['main'] : [];
+    // Nobody preaches here now, but somebody still keeps a candle in the window.
+    case 'church': return ['main'];
     default: return [];
   }
 }
@@ -1031,4 +1047,117 @@ function drawSignsGlow(game: Game, g: CanvasRenderingContext2D, cx: number, cy: 
     if (sg.variant === 'static' && Math.floor(time * 8 + sg.seed) % 5 === 0) { g.fillStyle = hex(P.MIST); g.fillRect(ex + 2, ey - 3, 1, 2); }
     g.globalAlpha = 1;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Pine Hollow's own weather: wires, dressing, and what's out there     */
+/* ------------------------------------------------------------------ */
+
+/** How far up a pole's 46px sprite the crossarm sits (the wires hang from there). */
+const WIRE_LIFT = 36;
+
+/** Pole tiles on a map, west to east (cached per map's object grid). */
+const poleCache = new WeakMap<Uint8Array, Array<[number, number]>>();
+function townPoles(m: MapRuntime): Array<[number, number]> {
+  const hit = poleCache.get(m.objects);
+  if (hit) return hit;
+  const out: Array<[number, number]> = [];
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.objects[m.idx(x, y)] === O.UTILITY_POLE) out.push([x, y]);
+  out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  poleCache.set(m.objects, out);
+  return out;
+}
+
+/** Slack wires between the poles, with service drops to the roofs, and lights strung on them in December. */
+function drawTownWires(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, time: number): void {
+  const m = game.cur;
+  const poles = townPoles(m);
+  if (poles.length === 0) return;
+  const segs: Array<[[number, number], [number, number]]> = [];
+  for (let k = 0; k + 1 < poles.length; k++) segs.push([poles[k], poles[k + 1]]);
+  // A pole also carries a drop in to the nearest house or storefront it can reach.
+  for (const p of poles) {
+    let drop: [number, number] | null = null, best = 8;
+    for (const s of m.def.structures) {
+      if (s.kind !== 'house' && s.kind !== 'store') continue;
+      if (p[0] < s.x - 2 || p[0] > s.x + s.w + 2) continue;
+      const d = Math.abs(s.y - p[1]) + Math.abs(s.door.x - p[0]) * 0.4;
+      if (d < best) { best = d; drop = [s.door.x, s.y]; }
+    }
+    if (drop) segs.push([p, drop]);
+  }
+  const pen = new Pen(g);
+  const cday = ((game.clock.day - 1) % 28) + 1, cseason = Math.floor((game.clock.day - 1) / 28) % 4;
+  const strung = candleSeason(cseason, cday);
+  segs.forEach(([a, b], wi) => {
+    const ax = a[0] * 16 + 8 - cx, ay = (a[1] + 1) * 16 - WIRE_LIFT - cy;
+    const bx = b[0] * 16 + 8 - cx, by = (b[1] + 1) * 16 - WIRE_LIFT - cy;
+    if (Math.max(ax, bx) < -40 || Math.min(ax, bx) > game.w + 40 || Math.max(ay, by) < -60 || Math.min(ay, by) > game.h + 40) return;
+    const sag = Math.min(16, Math.hypot(bx - ax, by - ay) / 6);
+    const n = 12;
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      const x = Math.round(ax + (bx - ax) * t);
+      const y = Math.round(ay + (by - ay) * t + Math.sin(t * Math.PI) * sag + Math.sin(time * 1.2 + wi) * 0.3);
+      pen.px(x, y, P.SHADOW);
+      if (k % 3 === 0) pen.px(x, y - 1, P.MIST); // the sky catches the wire every few pixels
+      if (k % 4 === 0) pen.px(x, y + 1, P.TWILIGHT);
+      if (strung && k % 2 === 0 && k > 0 && k < n) pen.px(x, y + 1, [P.RED, P.LANTERN, P.FERN, P.MOON][(k + wi) % 4]);
+    }
+  });
+}
+
+/** Seasonal dressing on the same old houses: wreaths in winter, pumpkins in fall. */
+function drawTownSeason(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, time: number): void {
+  const s = season;
+  if (s !== 2 && s !== 3) return;
+  for (const st of game.cur.def.structures) {
+    if (st.kind !== 'house' && st.kind !== 'church') continue;
+    const dx = st.door.x * 16 + 3 - cx, dy = (st.door.y + 1) * 16 - 32 - cy;
+    if (dx < -40 || dy < -40 || dx > game.w + 40 || dy > game.h + 40) continue;
+    if (s === 3) {
+      // A wreath on the door, the only thing on these houses that is new.
+      g.fillStyle = hex(P.PINE);
+      g.fillRect(dx + 2, dy, 7, 2); g.fillRect(dx + 2, dy + 6, 7, 2);
+      g.fillRect(dx, dy + 2, 2, 4); g.fillRect(dx + 9, dy + 2, 2, 4);
+      g.fillStyle = hex(P.MOSS); g.fillRect(dx + 3, dy + 1, 2, 1); g.fillRect(dx + 7, dy + 5, 2, 1);
+      g.fillStyle = hex(P.RED); g.fillRect(dx + 4, dy + 2, 1, 1); g.fillRect(dx + 8, dy + 4, 1, 1);
+    } else {
+      // A pumpkin on the step, carved crooked, candle gone out.
+      g.fillStyle = hex(P.RUST); g.fillRect(dx + 13, dy + 24, 7, 5);
+      g.fillStyle = hex(P.AMBER); g.fillRect(dx + 14, dy + 24, 5, 1);
+      g.fillStyle = hex(P.PINE); g.fillRect(dx + 16, dy + 23, 1, 1);
+      if (Math.floor(time * 2) % 7 === 0) { g.fillStyle = hex(P.LANTERN); g.fillRect(dx + 15, dy + 26, 1, 1); g.fillRect(dx + 17, dy + 26, 1, 1); }
+    }
+  }
+}
+
+/** Eyes in the dark at the alley mouths and in the churchyard; they never blink together. */
+function drawTownShadows(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, time: number): void {
+  for (let i = 0; i < TOWN_SHADOWS.length; i++) {
+    const [tx, ty] = TOWN_SHADOWS[i];
+    const seed = hash2(game.clock.day, i, 7);
+    if (seed > 0.55) continue; // only some of the shadows are occupied tonight
+    const sx = tx * 16 + 3 - cx, sy = ty * 16 + 6 - cy;
+    if (sx < -24 || sy < -24 || sx > game.w + 24 || sy > game.h + 24) continue;
+    if ((time * 0.55 + seed * 11) % 5 < 0.16) continue; // a blink
+    const gap = seed < 0.18 ? 5 : 3;
+    g.globalAlpha = 0.22; g.fillStyle = hex(P.RED);
+    g.fillRect(sx - 3, sy - 2, gap + 11, 5);
+    g.globalAlpha = 1; g.fillStyle = hex(P.RED);
+    g.fillRect(sx, sy, 2, 1); g.fillRect(sx + gap + 2, sy, 2, 1);
+  }
+}
+
+/** Something crossed the lane before dawn: prints too big for any dog in town. */
+function drawTownPrints(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number): void {
+  if (game.clock.minutes > 10 * 60) return; // the dew, or the street sweeper, gets them
+  if (hash2(game.clock.day, 5, 13) > 0.6) return;
+  g.globalAlpha = 0.5;
+  for (const [tx, ty] of TOWN_PRINTS) {
+    const sx = tx * 16 - cx - 4, sy = ty * 16 - cy - 2;
+    if (sx < -30 || sy < -30 || sx > game.w + 30 || sy > game.h + 30) continue;
+    g.drawImage(MISC.paw, sx, sy, 22, 22);
+  }
+  g.globalAlpha = 1;
 }

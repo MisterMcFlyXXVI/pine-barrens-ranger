@@ -13,7 +13,7 @@ import { inRect, panel, Rect } from './panel';
 export interface Para { text: string; color?: number }
 
 /** A tappable region whose full text didn't fit. */
-export interface More { rect: Rect; title: string; body: Para[] }
+export interface More { rect: Rect; title: string; body: Para[]; /** Runs once when the popup is opened by a tap (e.g. marking a manual entry read). */ on?: () => void }
 
 /** Full-text popup. Tap / A / B closes; Up/Down scroll long text. */
 export class TextPopup implements Overlay {
@@ -106,6 +106,7 @@ export function drawClipped(
 export function tapMore(game: Game, mores: ReadonlyArray<More | null>, t: { x: number; y: number }): boolean {
   for (const m of mores) {
     if (m && inRect(m.rect, t.x, t.y)) {
+      m.on?.();
       sfx.open();
       game.openOverlay(new TextPopup(m.title, m.body));
       return true;

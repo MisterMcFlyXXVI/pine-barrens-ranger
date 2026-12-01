@@ -14,6 +14,7 @@ import type { Overlay } from '../ui/overlay';
 import { CryptidDef, STANCE_COUNTERS, Stance, Trait, Variant } from '../data/cryptids';
 import { ITEMS, BAIT_KINDS } from '../data/items';
 import { cryptidFrame } from '../graphics/cryptidSprites';
+import { drawCryptidFx } from '../graphics/cryptidFx';
 import { ICON } from '../graphics/sprites';
 import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
@@ -22,6 +23,7 @@ import { sfx } from '../audio/sfx';
 import { DOCUMENTS, Kit, MOVE_DESC, MOVE_NAMES, SIGNALS, SIGNAL_GEAR, STEALTHS, stars } from './dex';
 import { clamp } from '../util';
 import { O } from '../data/tiles';
+import { exposeFilm } from './film';
 import { drawClipped, More, tapMore } from '../ui/readMore';
 
 export interface EncounterSetup {
@@ -51,6 +53,85 @@ const CATS: Category[] = ['bait', 'signal', 'document', 'stealth'];
 const CAT_LABEL: Record<Category, string> = { bait: 'BAIT', signal: 'SIGNAL', document: 'DOC', stealth: 'STEALTH' };
 const LOUD = new Set(['brass_bell', 'silver_bell', 'static_radio', 'mimic_call']);
 const PASSIVE: Record<string, number> = { skittish: 5, neutral: 2, predator: 4, territorial: 3, spectral: 2 };
+
+/** What the creature is about to do: telegraphed in the viewfinder before your move. */
+type Intent = 'approach' | 'display' | 'feint' | 'watch' | 'forage' | 'withdraw' | 'charge';
+const INTENT_LABEL: Record<Intent, string> = {
+  approach: 'IT EDGES CLOSER',
+  display: 'IT DRAWS ITSELF UP',
+  feint: 'IT FEINTS A LUNGE',
+  watch: 'IT WATCHES YOU',
+  forage: 'IT NOSES AT THE GROUND',
+  withdraw: 'IT TURNS AWAY',
+  charge: 'IT COILS TO CHARGE',
+};
+
+/** Tier 4 encounters get their own recurring tell, keyed to how deep into the encounter you are. */
+interface Signature {
+  tells: string[];
+  lines: string[];
+  answer: string[];
+  good: string;
+  bad: string;
+}
+const SIGNATURES: Record<string, Signature> = {
+  flatwoods: {
+    tells: ['IT RAISES THE MIST', 'THE COWL OPENS WIDE', 'THE ARMORED SKIRT HUMS'],
+    lines: ['The mist thickens around its skirt. The air tastes of ozone.', 'It turns the whole cowl toward you. Something inside is listening.'],
+    answer: ['dim_lantern', 'brass_bell'],
+    good: 'You meet its display with a steady light. The mist thins.',
+    bad: 'The mist swallows your move, and its eyes flare.',
+  },
+  sasquatch: {
+    tells: ['IT STANDS TALL', 'IT LEANS CLOSER', 'IT HUFFS, PATIENT'],
+    lines: ['It rises to its full height and waits to see what you are.', 'It leans down until its amber eyes are level with yours.'],
+    answer: ['hold_breath', 'quick_sketch'],
+    good: 'You go still and let it look you over. It decides you are all right.',
+    bad: 'It huffs and steps back, disappointed.',
+  },
+  thunderbird: {
+    tells: ['IT SPREADS ITS WINGS', 'THE CREST CRACKLES', 'IT SCREAMS AT THE SKY'],
+    lines: ['The air prickles. A storm is coming down with it.', 'Lightning walks along its crest.'],
+    answer: ['flash_photo', 'parabolic_dish'],
+    good: 'You catch the lightning on film. The bird banks, pleased.',
+    bad: 'Thunder rolls over you, and your ears ring.',
+  },
+  indrid_cold: {
+    tells: ['THE SUIT SHIMMERS', 'IT TILTS ITS HEAD', 'ITS GRIN WIDENS'],
+    lines: ['The green fabric ripples like water with no wind.', 'It mouths a word you almost hear.'],
+    answer: ['static_radio', 'mimic_call'],
+    good: 'You answer on the radio, and it nods as if you said its name.',
+    bad: 'The static rises. Its grin is suddenly much older.',
+  },
+  bray_road: {
+    tells: ['IT LOWERS ITS HEAD', 'ITS HACKLES RISE', 'IT DRAGS A CLAW'],
+    lines: ['It circles, keeping the moon at its back.', 'It tests the air, and finds you in it.'],
+    answer: ['hold_breath', 'silver_bell'],
+    good: 'You freeze, then ring the silver bell. The hackles fall.',
+    bad: 'It takes your movement for a challenge.',
+  },
+  wendigo: {
+    tells: ['IT COCKS ITS HEAD', 'THE ANTLERS CREAK', 'FROST POURS FROM ITS JAW'],
+    lines: ['The cold coming off it makes your teeth ache.', 'It is listening to something behind you.'],
+    answer: ['hold_breath', 'dim_lantern'],
+    good: 'You hold still in the cold. It loses interest, for now.',
+    bad: 'It snaps its head toward you. The cold bites.',
+  },
+  weaver: {
+    tells: ['SILK FILLS THE AIR', 'IT WEAVES A SIGN', 'THE RUNES BRIGHTEN'],
+    lines: ['Ribbons drift across the crossroads, testing the wind.', 'It traces a shape in the air, and the fog holds it.'],
+    answer: ['dim_lantern', 'parabolic_dish'],
+    good: 'You answer its sign with a low light. The ribbons part.',
+    bad: 'The silk draws tight. You have answered wrongly.',
+  },
+  awful: {
+    tells: ['IT SCREAMS A CHALLENGE', 'IT BEATS ITS WINGS', 'IT BOWS ITS HEAD'],
+    lines: ['It wants to know if you will stand.', 'The talons flex. It is waiting for you to flinch.'],
+    answer: ['brass_bell', 'parabolic_dish'],
+    good: 'You stand your ground and ring the bell. It accepts you.',
+    bad: 'You flinch, and it screams in contempt.',
+  },
+};
 
 export function availableBaits(game: Game): string[] {
   const out: string[] = [];
@@ -114,6 +195,18 @@ export class Encounter implements Overlay {
   private obs = { sketch: false, cast: false, behavior: false, photo: false };
   /** Snarly Yow Shadow Cloak worn at night: initial Startle halved, early turns calmer. */
   private nightCloak = false;
+  /** The creature's next move, telegraphed before your turn. */
+  private intent: Intent = 'watch';
+  private intentTag = '';
+  private intentSig = false;
+  /** Turns left in which a Flash Photo is a guaranteed gold shot. */
+  private window = 0;
+  /** The one bold Push In each encounter. */
+  private pushed = false;
+  /** This species spooked before and starts warier. */
+  private wary = false;
+  /** Legendary tell phase (0-2), advanced as Trust grows. */
+  private sigPhase = 0;
   private readonly def: CryptidDef;
   private readonly name: string;
   /** Tape counter: where the tape was when you hit record, and when that was. */
@@ -136,6 +229,8 @@ export class Encounter implements Overlay {
     if (this.def.id === 'snallygaster' && game.getMap('CABIN_YARD').countPlaced(O.BARN_STAR) > 0) this.startle = Math.max(0, this.startle - 15);
     if (setup.approach === 'quiet') this.startle = Math.max(0, this.startle - 12);
     if (setup.approach === 'bumped') this.startle = Math.min(60, this.startle + 12);
+    this.wary = game.progress.waryUntil(this.def.id) > game.clock.day;
+    if (this.wary) this.startle = Math.min(70, this.startle + 15);
     this.shownStartle = this.startle;
     this.startT = game.time;
     this.tapeBase = 600 + (game.stats.daysPlayed * 137 + Object.values(game.dex).reduce((a, e) => a + e.encounters, 0) * 211) % 9000;
@@ -200,6 +295,7 @@ export class Encounter implements Overlay {
     this.say(this.setup.summoned ? `${variantTag} ${shownName} answers the call!` : `${variantTag} ${shownName} appears!`);
     if (this.setup.approach === 'quiet') this.say('You crept close without a sound. It hasn\'t noticed the camera yet.');
     if (this.setup.approach === 'bumped') this.say('You stumbled right into it! It\'s rattled.');
+    if (this.wary) this.say('It remembers you. It keeps its distance and watches every move.');
     if (this.setup.variant !== 'normal') this.say('A Rare Variant! Log it for a separate Dex entry.');
     const peace = arcBonus(this.game, d.id);
     if (peace) { this.trust = Math.min(99, this.trust + peace); this.say(`It remembers what you did for it. It isn't afraid of you. (+${peace} Trust)`); }
@@ -214,9 +310,12 @@ export class Encounter implements Overlay {
     if (!this.game.progress.flags.has('tut_enc')) {
       this.game.progress.flags.add('tut_enc');
       this.say('FIELD GUIDE: Fill TRUST to 100% to log it. Don\'t let STARTLE hit 100% or it bolts. Every turn it gets a little jumpier, and you only have ' + SHOT_LIMIT + ' shots.');
-      this.say('FIELD GUIDE: BAIT is food it may love (the Dex notes favorites once you\'ve seen it eat). SIGNAL calms its mood (see STANCE). DOC records it. STEALTH steadies it.');
-      this.say('FIELD GUIDE: Try BAIT first: pick something from your bag in KIT. A Flash Photo needs high Trust, and you\'ll have to hold focus: press A when the marker is in the green.');
+      this.say('FIELD GUIDE: BAIT is food it may love. SIGNAL calms its mood (see STANCE). DOC records it. STEALTH steadies it.');
+      this.say('FIELD GUIDE: Watch the INTENT at the top of the viewfinder. Answer it: freeze for a feint or a charge, offer food when it forages, stand your ground when it displays.');
+      this.say('FIELD GUIDE: PUSH IN is a gamble: +20 Trust, +18 Startle, once. A Flash Photo needs film; catch the PHOTO WINDOW for a free gold shot. Every turn spends daylight.');
+      this.say('FIELD GUIDE: Spent rolls come home with exposed frames. Dr. Okafor develops them in the darkroom over the diner, and the negatives name what else was standing there.');
     }
+    this.rollIntent();
     this.nextMsg();
   }
 
@@ -231,6 +330,10 @@ export class Encounter implements Overlay {
     else if (cat === 'document') this.doDocument(id);
     else this.doStealth(id);
     if (!used) { this.turn--; this.nextMsg(); return; }
+    this.resolveIntent(cat, id);
+    this.window = 0;
+    this.game.spendMinutes(3);
+    this.advancePhase();
     if (!this.checkEnd()) {
       this.react();
       this.checkEnd();
@@ -333,6 +436,17 @@ export class Encounter implements Overlay {
     if (this.has('surfacing') && !this.surfaced) { this.addStartle(4); this.say('Only bubbles on the film. Wait for it to surface!'); return; }
     if (this.has('flashImmune')) { this.say('The flash passes right through it. Nothing on the film.'); return; }
     if (this.has('feedFirst') && !this.fedBait) { this.addStartle(40); this.say('The flash panics it! You should have offered food first.'); return; }
+    if (this.window > 0) {
+      if (!this.game.inv.remove('film_roll', 1)) { this.addStartle(4); this.say('The shutter clicks on an empty camera.'); return; }
+      this.exposeFrame();
+      this.obs.photo = true; this.obs.behavior = true;
+      this.addTrust(12);
+      this.say('You catch the display full-frame. GOLD PHOTO captured!');
+      return;
+    }
+    if (this.game.inv.count('film_roll') <= 0) { this.addStartle(4); this.say('No film left. The shutter clicks on nothing.'); return; }
+    this.game.inv.remove('film_roll', 1);
+    this.exposeFrame();
     if (this.has('flashLove')) { this.addTrust(25); this.obs.photo = true; this.say(`The ${n} basks in the flash! GOLD PHOTO captured!`); return; }
     if (!this.focusSharp) { this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
     const camLv = this.game.progress.tools.camera;
@@ -388,6 +502,8 @@ export class Encounter implements Overlay {
     const meadow = ['PINE_TRAIL_AND_ORCHARD', 'RADIO_RIDGE_AND_CROSSROADS', 'CABIN_YARD'].includes(this.game.cur.id);
     if (this.game.look.hat === 'jackalope_cap' && d.temperament === 'skittish' && meadow) passive = Math.max(0, passive - 2);
     if (this.nightCloak && this.turn <= 2) passive = 0;
+    // The closer you get, the more it notices: the last stretch is the dangerous one.
+    if (this.trust >= 50) passive += Math.max(0, Math.floor(this.trust / 25) - 1);
     this.addStartle(passive);
     if (this.has('squonk')) this.say('The Squonk weeps louder.');
     if (this.has('aggressive') && !this.breathLast) { this.addStartle(8); this.say(`The ${n} hisses and rolls closer! (Hold Breath to calm it.)`); }
@@ -418,6 +534,7 @@ export class Encounter implements Overlay {
       if (this.stanceKnown || this.turn > 1) this.say(`It shifts its stance: now ${this.stance}.`);
     }
     if (!this.stanceKnown) { this.stanceKnown = true; this.say(`You read its body language: ${this.stance}.`); }
+    this.rollIntent();
   }
 
   private checkEnd(): boolean {
@@ -482,6 +599,8 @@ export class Encounter implements Overlay {
     }
     g.onLogged(this.def, v, before, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
     if (this.outcome === 'forced') g.stamina = Math.max(0, g.stamina - 15);
+    if (this.outcome === 'bolted' || this.outcome === 'forced') g.progress.markWary(this.def.id, g.clock.day + 3);
+    else if (this.outcome === 'logged') delete g.progress.wary[this.def.id];
     g.encounterEnded();
   }
 
@@ -489,14 +608,128 @@ export class Encounter implements Overlay {
   /* Update                                                        */
   /* ------------------------------------------------------------ */
 
+  /* ------------------------------------------------------------ */
+  /* Intent, signature tells and the bold move                     */
+  /* ------------------------------------------------------------ */
+
+  private hasFilm(): boolean { return this.game.inv.count('film_roll') > 0; }
+
+  /** A spent roll carries an exposure home; the first one names the darkroom. */
+  private exposeFrame(): void {
+    if (exposeFilm(this.game, this.def.id)) this.say('Frame exposed. Dr. Okafor develops film in the darkroom over the diner.');
+  }
+
+  /** Roll the creature's next move: a signature tell every third turn for mythics, else a temperament-weighted intent. */
+  private rollIntent(): void {
+    this.window = 0;
+    this.intentSig = false;
+    const sig = SIGNATURES[this.def.id];
+    if (sig && this.turn > 0 && this.turn % 3 === 0) {
+      this.intent = 'display';
+      this.intentSig = true;
+      this.intentTag = sig.tells[Math.min(this.sigPhase, sig.tells.length - 1)] ?? 'IT WATCHES';
+      this.window = 1;
+      return;
+    }
+    const t = this.def.temperament;
+    const pool: Intent[] = t === 'predator' ? ['charge', 'charge', 'feint', 'watch', 'approach']
+      : t === 'territorial' ? ['display', 'display', 'charge', 'watch', 'approach']
+        : t === 'spectral' ? ['watch', 'watch', 'feint', 'withdraw', 'display']
+          : t === 'skittish' ? ['withdraw', 'withdraw', 'forage', 'watch', 'feint']
+            : ['forage', 'forage', 'approach', 'watch', 'display'];
+    if (this.wary) pool.push('charge', 'watch');
+    this.intent = pool[Math.floor(this.rnd() * pool.length)];
+    this.intentTag = INTENT_LABEL[this.intent];
+    if (this.intent === 'display' || this.intent === 'forage') this.window = 1;
+  }
+
+  private answers(intent: Intent, cat: Category, id: string): boolean {
+    const bell = id === 'brass_bell' || id === 'silver_bell' || id === 'parabolic_dish';
+    switch (intent) {
+      case 'charge': return id === 'hold_breath' || bell;
+      case 'feint': return id === 'hold_breath';
+      case 'approach': return cat === 'bait' || id === 'crouch_step' || id === 'dim_lantern';
+      case 'forage': return cat === 'bait' || id === 'quick_sketch';
+      case 'display': return bell || id === 'flash_photo' || id === 'dim_lantern';
+      case 'watch': return id === 'hold_breath' || id === 'quick_sketch' || id === 'plaster_cast';
+      case 'withdraw': return cat === 'bait' || id === 'mimic_call' || id === 'crouch_step';
+    }
+    return false;
+  }
+
+  /** Resolve the read: answering the tell earns Trust; ignoring a charge costs dearly. */
+  private resolveIntent(cat: Category, id: string): void {
+    const sig = this.intentSig ? SIGNATURES[this.def.id] : undefined;
+    const answered = sig ? sig.answer.includes(id) : this.answers(this.intent, cat, id);
+    if (this.intent === 'charge' && !answered) {
+      this.addStartle(20);
+      this.shake = 1;
+      this.say('It charges! You reel back and barely keep your feet.');
+      return;
+    }
+    if (answered) {
+      const trust = sig ? 14 : this.intent === 'charge' ? 10 : 7;
+      const calm = sig ? 8 : this.intent === 'charge' ? 12 : 4;
+      this.addTrust(trust); this.addStartle(-calm); this.obs.behavior = true;
+      sfx.trustChime();
+      this.say(sig ? sig.good : this.intent === 'charge' ? 'You hold your ground, and it pulls up short.' : 'You read the moment right, and it settles a little.');
+    } else {
+      this.addStartle(sig ? 12 : 6);
+      this.say(sig ? sig.bad : 'You misread it, and it tenses.');
+    }
+  }
+
+  /** Legendary beats: a line each time the encounter deepens. */
+  private advancePhase(): void {
+    const ph = this.trust >= 67 ? 2 : this.trust >= 34 ? 1 : 0;
+    while (this.sigPhase < ph) {
+      this.sigPhase++;
+      const line = SIGNATURES[this.def.id]?.lines[this.sigPhase - 1];
+      if (line) this.say(line);
+    }
+  }
+
+  /** Push In: one bold commitment per encounter, big Trust for big Startle. */
+  private pushIn(): void {
+    if (this.pushed) { this.say('You already made your move. Steady, now.'); this.nextMsg(); return; }
+    this.turn++;
+    this.gainThisTurn = 0;
+    this.breathLast = false;
+    this.pushed = true;
+    this.say('You commit and step into its space.');
+    this.addTrust(20);
+    if (this.has('proud')) {
+      this.addStartle(-8); this.obs.behavior = true;
+      this.say('Standing tall before it, you earn a measure of respect.');
+    } else {
+      this.addStartle(18);
+    }
+    this.window = 0;
+    this.game.spendMinutes(3);
+    this.advancePhase();
+    if (!this.checkEnd()) { this.react(); this.checkEnd(); }
+    this.nextMsg();
+  }
+
+  private drawIntent(g: CanvasRenderingContext2D, W: number): void {
+    if (!this.intentTag) return;
+    const tw = textWidth(this.intentTag);
+    const x = Math.round((W - tw) / 2), y = 10;
+    g.globalAlpha = 0.7; g.fillStyle = hex(P.VOID); g.fillRect(x - 4, y - 2, tw + 8, 9); g.globalAlpha = 1;
+    const col = this.intent === 'charge' ? P.RED : this.intent === 'display' ? P.AMBER : this.intent === 'forage' ? P.FERN : P.MIST;
+    drawText(g, this.intentTag, x, y, col);
+    if (this.window > 0) drawTextCentered(g, 'PHOTO WINDOW', W / 2, y + 9, P.LANTERN);
+  }
+
   private layout(): { boxY: number; boxH: number; arenaH: number; s: number; cells: Rect[] } {
     const W = this.game.w, H = this.game.h;
-    const boxH = 46, boxY = H - boxH;
+    const boxH = 50, boxY = H - boxH;
     const arenaH = boxY;
     const s = arenaH >= 190 ? 4 : arenaH >= 125 ? 3 : 2;
     const cw = Math.floor((W - 12) / 2);
     const cells: Rect[] = [];
-    for (let i = 0; i < 6; i++) cells.push({ x: 6 + (i % 2) * cw, y: boxY + 5 + Math.floor(i / 2) * 12, w: cw - 2, h: 11 });
+    for (let i = 0; i < 6; i++) cells.push({ x: 6 + (i % 2) * cw, y: boxY + 3 + Math.floor(i / 2) * 10, w: cw - 2, h: 9 });
+    cells.push({ x: 6, y: boxY + 33, w: W - 12, h: 9 });
     return { boxY, boxH, arenaH, s, cells };
   }
 
@@ -540,9 +773,9 @@ export class Encounter implements Overlay {
       case 'menu': {
         const L = this.layout();
         const prev = this.menuIdx;
-        if (inp.repeat('left') || inp.repeat('right')) this.menuIdx ^= 1;
-        if (inp.repeat('up')) this.menuIdx = (this.menuIdx + 4) % 6;
-        if (inp.repeat('down')) this.menuIdx = (this.menuIdx + 2) % 6;
+        if ((inp.repeat('left') || inp.repeat('right')) && this.menuIdx < 6) this.menuIdx ^= 1;
+        if (inp.repeat('up')) this.menuIdx = this.menuIdx === 6 ? 4 : (this.menuIdx + 4) % 6;
+        if (inp.repeat('down')) this.menuIdx = this.menuIdx === 6 ? 0 : this.menuIdx >= 4 ? 6 : this.menuIdx + 2;
         if (prev !== this.menuIdx) sfx.blip();
         let pick = inp.pressed('a') ? this.menuIdx : -1;
         for (const t of inp.taps) { const hit = L.cells.findIndex((r) => inRect(r, t.x, t.y)); if (hit >= 0) { this.menuIdx = hit; pick = hit; } }
@@ -557,17 +790,22 @@ export class Encounter implements Overlay {
             this.game.kit.bait = alts[0];
           }
           if (cat === 'signal' && !availableSignals(this.game).includes(id)) this.game.kit.signal = 'dim_lantern';
+          if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.hasFilm()) {
+            this.say('Your camera is out of film. Gideon sells rolls at the General Store (and Dr. Okafor develops them over the diner).');
+            this.nextMsg();
+            return;
+          }
           if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.gear('chronos_shutter') && !this.has('flashImmune')) {
             this.phase = 'focus'; this.focusPos = 0; this.t = 0; return;
           }
           this.focusSharp = true;
           this.doMove(cat, this.game.kit[cat]);
         } else if (pick === 4) { this.phase = 'kitCat'; this.kitCat = 0; }
-        else {
+        else if (pick === 5) {
           this.say('You back away slowly and slip out of sight.');
           this.outcome = 'retreat';
           this.nextMsg();
-        }
+        } else this.pushIn();
         return;
       }
       case 'focus': {
@@ -727,12 +965,15 @@ export class Encounter implements Overlay {
     g.fillStyle = hex(P.VOID); g.globalAlpha = 0.3;
     g.beginPath(); g.ellipse(cx, cy + 2, 14 * s, 3.5 * s, 0, 0, Math.PI * 2); g.fill();
     g.globalAlpha = 1;
-    const frame = Math.floor(time * 2.2) % 2;
+    const frame = Math.floor(time * 2.6);
     const spr = cryptidFrame(this.def.id, this.setup.variant, frame);
     const sh = this.shake > 0 && settings().shake ? Math.round(Math.sin(time * 70) * 2 * s * this.shake) : 0;
     const fade = this.outcome === 'bolted' || this.outcome === 'fled' || this.outcome === 'retreat';
     if (fade && !this.queue.length) g.globalAlpha = 0.35;
     g.drawImage(spr, cx - 12 * s + sh, cy - 22 * s, 24 * s, 24 * s);
+    drawCryptidFx(g, this.setup.variant, {
+      x: cx - 12 * s + sh, y: cy - 22 * s, w: 24 * s, h: 24 * s, scale: s, time, seed: this.def.num,
+    });
     g.globalAlpha = 1;
     // Trust sparkles
     if (this.shownTrust < (this.cur?.trust ?? this.trust) - 1) {
@@ -750,6 +991,7 @@ export class Encounter implements Overlay {
     // Region-matched foreground (pine boughs, cattails, rocks), weather on the lens, and the camcorder's OSD.
     this.drawForeground(game, g, W, arenaH, time);
     this.drawOsd(game, g, W, arenaH, cx, cy, s, time);
+    this.drawIntent(g, W);
 
     // Cryptid status box (top-left)
     // Starts below the DOM corner toggles (SND/PAD) on desktop & landscape.
@@ -793,7 +1035,7 @@ export class Encounter implements Overlay {
       const mx = this.focusPos > 1 ? 2 - this.focusPos : this.focusPos;
       g.fillStyle = hex(P.LANTERN); g.fillRect(Math.round(bx + bw * mx) - 1, byF - 2, 3, 11);
     } else if (this.phase === 'menu' || this.phase === 'kitCat' || this.phase === 'kitPick') {
-      const labels = [...CATS.map((c) => this.cellLabel(c)), ['', 'KIT'], ['', 'RUN']];
+      const labels = [...CATS.map((c) => this.cellLabel(c)), ['', 'KIT'], ['', 'RUN'], ['', this.pushed ? 'PUSH IN (used)' : 'PUSH IN']];
       L.cells.forEach((r, i) => {
         const sel = i === this.menuIdx && this.phase === 'menu';
         if (sel) { g.fillStyle = hex(P.FOREST); g.fillRect(r.x, r.y, r.w, r.h); }

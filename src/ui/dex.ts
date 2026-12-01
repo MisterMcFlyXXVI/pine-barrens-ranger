@@ -5,6 +5,7 @@ import { CRYPTIDS, CryptidDef, Variant } from '../data/cryptids';
 import { MAP_NAMES } from '../data/maps';
 import { ITEMS } from '../data/items';
 import { cryptidFrame, cryptidSilhouette } from '../graphics/cryptidSprites';
+import { drawCryptidFx } from '../graphics/cryptidFx';
 import { drawText, drawTextCentered, drawTextRight, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
 import { sfx } from '../audio/sfx';
@@ -151,8 +152,9 @@ export class DexMenu implements Overlay {
     const fw = 24 * s + 8;
     g.fillStyle = hex(P.RUST); g.fillRect(B.x + 5, B.y + 15, fw, fw);
     g.fillStyle = hex(v === 'albino' ? P.TWILIGHT : v === 'static' ? P.SHADOW : P.FOG); g.fillRect(B.x + 6, B.y + 16, fw - 2, fw - 2);
-    const spr = loggedV ? cryptidFrame(c.id, v, Math.floor(game.time * 2) % 2) : e.seen ? cryptidSilhouette(c.id) : null;
+    const spr = loggedV ? cryptidFrame(c.id, v, Math.floor(game.time * 2.4)) : e.seen ? cryptidSilhouette(c.id) : null;
     if (spr) g.drawImage(spr, B.x + 9, B.y + 19, 24 * s, 24 * s);
+    if (loggedV) drawCryptidFx(g, v, { x: B.x + 9, y: B.y + 19, w: 24 * s, h: 24 * s, scale: s, time: game.time, seed: c.num });
     else drawTextCentered(g, '?', B.x + 5 + fw / 2, B.y + 15 + fw / 2 - 2, P.RUST, undefined, 2);
     const vy = B.y + 17 + fw;
     ['NORMAL', 'ALBINO', 'STATIC'].forEach((label, i) => {

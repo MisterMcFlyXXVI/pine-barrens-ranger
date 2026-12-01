@@ -16,7 +16,7 @@ export interface Look {
 /** 'walk' = idle/walk cycle, 'act' = arms forward for tool use. */
 export type Pose = 'walk' | 'act';
 
-export type HairStyle = 'short' | 'long' | 'bun' | 'pigtails' | 'bald' | 'beard' | 'curly' | 'ponytail';
+export type HairStyle = 'short' | 'long' | 'bun' | 'pigtails' | 'bald' | 'beard' | 'curly' | 'ponytail' | 'longbeard';
 export type Facial = 'none' | 'stubble' | 'moustache' | 'beard';
 export type Build = 'a' | 'b';
 
@@ -185,6 +185,16 @@ function outfitColor(o: OutfitDef, x: number, y: number, back: boolean, part: Pa
       if (!back && center && y <= 13) return P.VOID;
       if (!back && Math.abs(x + 0.5 - cx) < 2.2 && y <= 12) return o.trim;
       return o.main;
+    case 'preacher': {
+      // A black coat buttoned to the throat, a strip of white shirt showing under the
+      // beard and rust-leather braces down the chest (black braces on a black coat vanish
+      // at 24px), each with a brass buckle at the breast.
+      if (part === 'sleeve' || back) return o.main;
+      const off = Math.abs(x + 0.5 - cx);
+      if (y <= 12 && off < 1.2) return o.trim;                     // the shirt at the throat
+      if (off > 1.2 && off < 2.2) return y === 12 ? o.accent : o.shade; // the braces, one buckle each
+      return o.main;
+    }
   }
 }
 
@@ -394,6 +404,25 @@ function hairExtras(p: Pen, view: 'down' | 'up' | 'left', hy: number): void {
       if (view === 'down') { p.rect(9, hy + 5, 6, 3, HAIR); p.px(11, hy + 6, SKIN_SH); p.px(12, hy + 6, SKIN_SH); }
       else if (side) { p.rect(8, hy + 5, 4, 3, HAIR); }
       return;
+    case 'longbeard':
+      // Hair to the collar and a beard to mid-chest, tapering to a point: long
+      // enough to be his whole face, short enough that the coat still reads.
+      if (side) {
+        p.rect(12, hy + 2, 3, 5, HAIR);
+        p.rect(8, hy + 5, 4, 3, HAIR);
+        p.px(9, hy + 8, HAIR); p.px(10, hy + 8, HAIR);
+        p.px(8, hy + 7, HAIR_SH); p.px(11, hy + 5, HAIR_SH);
+      } else if (view === 'up') {
+        p.rect(9, hy + 5, 6, 4, HAIR); p.px(10, hy + 8, HAIR_SH); // down the nape
+      } else {
+        p.rect(8, hy + 5, 1, 3, HAIR); p.rect(15, hy + 5, 1, 3, HAIR);
+        p.rect(9, hy + 5, 6, 3, HAIR);
+        p.hline(10, 13, hy + 8, HAIR); // the point meets the collar, so the shirt below it is its own shape
+        p.px(9, hy + 3, HAIR); p.px(10, hy + 3, HAIR);   // brows, so the face reads
+        p.px(13, hy + 3, HAIR); p.px(14, hy + 3, HAIR);
+        p.px(10, hy + 6, HAIR_SH); p.px(13, hy + 7, HAIR_SH);
+      }
+      return;
     case 'curly':
       // A full, rounded crown of curls.
       if (side) { p.rect(8, hy - 2, 7, 3, HAIR); p.rect(13, hy + 1, 3, 5, HAIR); p.px(9, hy - 2, HAIR_SH); p.px(12, hy - 1, HAIR_SH); p.px(14, hy + 3, HAIR_SH); }
@@ -414,7 +443,7 @@ function hairExtras(p: Pen, view: 'down' | 'up' | 'left', hy: number): void {
 
 /** Facial hair layer (front and profile). */
 function facialHair(p: Pen, view: 'down' | 'left', hy: number): void {
-  if (FACIAL === 'none' || STYLE === 'beard') return;
+  if (FACIAL === 'none' || STYLE === 'beard' || STYLE === 'longbeard') return;
   const side = view === 'left';
   switch (FACIAL) {
     case 'stubble':
@@ -536,6 +565,14 @@ function drawHat(p: Pen, h: HatDef, view: 'down' | 'up' | 'left', hy: number): v
       p.hline(x0 + 1, x1 - 1, hy, h.accent);
       if (side) { p.hline(4, 16, hy + 1, h.main); p.px(4, hy, h.main); p.px(16, hy, h.main); p.hline(5, 15, hy + 2, h.shade); }
       else { p.hline(x0 - 3, x1 + 3, hy + 1, h.main); p.px(x0 - 3, hy, h.main); p.px(x1 + 3, hy, h.main); p.hline(x0 - 2, x1 + 2, hy + 2, h.shade); }
+      return;
+    case 'widebrim':
+      // A tall, flat-crowned black hat with a brim wide enough to shade a whole sermon.
+      p.rect(x0 + 1, hy - 4, x1 - x0 - 1, 5, h.main);
+      p.hline(x0 + 2, x1 - 2, hy - 4, h.shade);
+      p.hline(x0 + 1, x1 - 1, hy, h.accent);
+      if (side) { p.hline(3, 17, hy + 1, h.main); p.hline(4, 16, hy + 2, h.shade); p.px(3, hy, h.main); p.px(17, hy, h.main); }
+      else { p.hline(x0 - 4, x1 + 4, hy + 1, h.main); p.hline(x0 - 3, x1 + 3, hy + 2, h.shade); p.px(x0 - 4, hy, h.main); p.px(x1 + 4, hy, h.main); }
       return;
     case 'flowers':
     case 'veil': {
