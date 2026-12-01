@@ -2,6 +2,7 @@
  * Procedural sprite baker. Every pixel in the game is generated here at boot
  * from the 16-colour palette — no external image files.
  */
+import { bakeDigs } from './digSprites';
 import { bakeArtisan } from './artisanSprites';
 import { makeCanvas, Pen, fromArt, flipH, outline, Canv } from './canvas';
 import { P } from './palette';
@@ -1333,5 +1334,6 @@ export function bakeAll(): void {
   bakeMine();
   bakeHomestead();
   bakeArtisan();
+  bakeDigs();
   bakeCryptids();
 }

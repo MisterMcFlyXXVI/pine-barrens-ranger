@@ -2,6 +2,7 @@
 import { CRYPTIDS } from './cryptids';
 import { DECO_ITEMS } from './homestead';
 import { ARTISAN_ITEMS, SORGHUM_CROP } from './artisan';
+import { DIG_ITEMS } from './digs';
 
 export type ItemKind = 'tool' | 'seed' | 'crop' | 'forage' | 'material' | 'bait' | 'gear' | 'placeable' | 'specimen' | 'food' | 'keepsake';
 export type Buff = 'stealth' | 'calm' | 'haul' | 'lucky';
@@ -219,7 +220,7 @@ for (const c of CROPS) {
   });
 }
 
-base.push(...DECO_ITEMS, ...ARTISAN_ITEMS);
+base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS);
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(base.map((i) => [i.id, i]));
 

@@ -1,4 +1,5 @@
 /** Modal menus: dialog boxes, bag, seed catalog, wardrobe, journal/dex, sleep summary. */
+import { completion, plaqueStars } from '../engine/digs';
 import { allSkills, xpProgress, profName, pendingChoice, QNAME, sellPrice } from '../engine/skills';
 import { SKILL_NAME } from '../data/skills';
 import { SkillsMenu } from './skillsMenu';
@@ -591,10 +592,26 @@ export class JournalMenu implements Overlay {
         ['FILM DEVELOPED', String(p.film.developed)],
         ['SERMONS HEARD', String(p.sermons.length)],
         ['UNEXPLAINED (PORCH)', String(unexplained(game).length)],
+        ['ARTIFACTS / MINERALS', `${p.digs.artifacts.length}/12  ${p.digs.minerals.length}/12`],
+        ['IRON-OAK STARS (BEST)', String(plaqueStars(game))],
         ...(p.flags.has('finale') ? [['MINERS BROUGHT UP', `${out}/${MINERS.length}`] as [string, string]] : []),
       ];
-      line('A RANGER\'S TALLY, KEPT IN PENCIL.', P.CRAN);
-      for (const [k, v] of rows) { drawText(g, k, lx, ly, P.RUST); drawTextRight(g, v, x + w - 8, ly, P.CRAN); ly += 9; }
+      // The master number, the five parts of it, and the closest things to finish.
+      const c = completion(game);
+      drawText(g, 'HOLLOW COMPLETION', lx, ly, P.CRAN);
+      drawTextRight(g, `${Math.floor(c.total * 100)}%`, x + w - 8, ly, P.CRAN);
+      ly += 9;
+      for (const [name, v] of c.cats) {
+        drawText(g, name, lx, ly, P.RUST);
+        g.fillStyle = hex(P.MIST); g.fillRect(x + w - 70, ly + 1, 44, 4);
+        g.fillStyle = hex(P.FOREST); g.fillRect(x + w - 70, ly + 1, Math.round(44 * v), 4);
+        drawTextRight(g, `${Math.floor(v * 100)}%`, x + w - 8, ly, P.SHADOW);
+        ly += 8;
+      }
+      ly += 2;
+      drawText(g, 'NEXT CLOSEST:', lx, ly, P.CRAN); ly += 8;
+      for (const t of c.next.slice(0, 3)) { drawText(g, `- ${t}`.slice(0, Math.floor((w - 12) / 4)), lx, ly, P.SHADOW); ly += 7; }
+      this.button(g, 'FULL TALLY', x, y + h - 14, w, () => game.openOverlay(new Dialog([rows.map(([k, v]) => `${k}: ${v}`).join('.  ') + '.'])));
       return;
     }
     if (id === 'minealmanac') {

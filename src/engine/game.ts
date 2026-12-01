@@ -2,6 +2,7 @@
  * Game orchestrator: owns world state, runs the update loop, resolves tool
  * use / interaction, and drives the sleep → grow → ship → save day cycle.
  */
+import { digSpot, caseInteract, readAlmanac, selfCrack, GEODE_IDS, plaqueRead, noteShipped, noteCrafted, reviewTick, lanternTick, digsOvernight } from './digs';
 import { tapTree, tapInteract, rackInteract, darkroomInteract, keepsakeShelf, upgradesOvernight, applyUpgrades } from './artisan';
 import { ProfessionChoice } from '../ui/skillsMenu';
 import { gainXp, skillLevel, prof, rollQuality, sellPrice, QMULT, QNAME, skillsTick, dowsingTick, pendingChoice } from './skills';
@@ -572,7 +573,7 @@ export class Game {
 
   /** Extra night light radius from lantern upgrades and the Mothman Goggles. */
   lanternBonus(): number {
-    let b = this.progress.tools.lantern * 12;
+    let b = this.progress.tools.lantern * 12 + (this.keepsake('forge_lantern') ? 10 : 0);
     const w = this.weatherNow();
     if (this.look.hat === 'mothman_goggles' && (w === 'FOG' || this.clock.minutes >= 1200)) b += 16;
     return b;
@@ -618,6 +619,7 @@ export class Game {
     if (wear) this.wardrobe.add(r.out);
     else { const over = this.inv.add(r.out, qty); if (over) this.storage.add(r.out, over); }
     sfx.harvest();
+    noteCrafted(this, r.id);
     this.progress.flags.add('did_craft');
     const left = craftedNeed(this, r.id);
     const verb = r.station === 'stove' ? 'Cooked' : 'Crafted';
@@ -1002,6 +1004,7 @@ export class Game {
       this.hawk = this.hawk && this.hawk.t < 6 ? { ...this.hawk, t: this.hawk.t + dt } : null;
       wispTick(this, dt);
       dowsingTick(this, dt);
+      lanternTick(this, dt);
       for (const pr of this.prints) pr.t += dt;
       this.prints = this.prints.filter((pr) => pr.t < 7);
       this.breathT -= dt;
@@ -1011,7 +1014,7 @@ export class Game {
         if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
       }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); }
       this.updatePlayer(dt);
       mineTick(this, dt);
       homesteadTick(this);
@@ -1409,6 +1412,8 @@ export class Game {
     if (def.kind === 'seed') { this.plant(tx, ty); return; }
     if (st.id === 'snare') { this.placeSnare(tx, ty); return; }
     if (st.id === 'tree_tap') { tapTree(this, tx, ty); return; }
+    if (st.id === 'almanac_leaf') { readAlmanac(this); return; }
+    if (GEODE_IDS.includes(st.id)) { selfCrack(this, st.id); return; }
     if (def.kind === 'placeable') { this.placeMount(st.id, tx, ty); return; }
     if (def.edible) { this.eat(); return; }
     if (st.id === 'static_radio' && this.tryFinale()) return;
@@ -1847,6 +1852,7 @@ export class Game {
     if (travelerAt(this, tx, ty)) { travelerTalk(this); return true; }
     if (mineInteract(this, tx, ty)) return true;
     if (tapInteract(this, tx, ty)) return true;
+    if (this.cur.id === 'CABIN_INTERIOR' && this.cur.obj(tx, ty - 1) === O.STAR_PLAQUE && this.cur.ground(tx, ty) === T.WALL_BASE) { plaqueRead(this); return true; }
     if (decoInteract(this, tx, ty)) return true;
     if (visitorAt(this, tx, ty)) return true;
     if (this.progress.pet && this.companion.at(this, tx, ty)) { petPet(this); return true; }
@@ -1937,6 +1943,9 @@ export class Game {
       case 'plaque': chapelPlaque(this); return true;
       case 'memorial': memorialStone(this); return true;
       case 'lectern': lecternLook(this); return true;
+      case 'dig': digSpot(this, tx, ty); return true;
+      case 'artcase': caseInteract(this, tx, ty, 'artifact'); return true;
+      case 'mineralcase': caseInteract(this, tx, ty, 'mineral'); return true;
       case 'machine': return true;
       case 'rack': rackInteract(this, tx, ty); return true;
       case 'darkroom': darkroomInteract(this); return true;
@@ -2280,6 +2289,7 @@ export class Game {
     const existing = this.shipped.find((s) => s.id === st.id && (s.q ?? 0) === sq);
     if (existing) existing.n += st.n; else this.shipped.push(sq ? { id: st.id, n: st.n, q: sq } : { id: st.id, n: st.n });
     this.inv.slots[this.sel] = null;
+    noteShipped(this, st.id);
     sfx.coin();
     this.progress.flags.add('did_ship');
     this.toast(`Shipped ${st.n} ${sq ? `${QNAME[sq]} ` : ''}${def.name} (+${sellPrice(this, st.id, def.price, sq, def.kind) * st.n}g at dawn)`);
@@ -2327,7 +2337,7 @@ export class Game {
       forage: 'PICK UP', harvest: 'HARVEST', bed: 'SLEEP', desk: 'SAVE', dresser: 'WARDROBE', workbench: 'WORKBENCH', trap: 'DISMANTLE', gazebo: 'SIT', ledger: 'LEDGER',
       ship: 'SHIP', barrel: 'REFILL', sign: 'READ', rocker: 'SIT', radio: 'RADIO', cat: 'PET', dog: 'PET', gumball: 'GUMBALL 1G', mailbox: 'MAIL', fireplace: 'LOOK',
       bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
-      board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
+      board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', dig: 'DIG', artcase: 'LOOK', mineralcase: 'LOOK', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';
@@ -2476,6 +2486,7 @@ export class Game {
     this.stats.daysPlayed++;
     lines.push(...returnsOvernight(this));
     lines.push(...upgradesOvernight(this));
+    lines.push(...digsOvernight(this));
     lines.push(...porchOvernight(this));
     lines.push(...odditiesOvernight(this, stormy));
     const kids = rescueOvernight(this);

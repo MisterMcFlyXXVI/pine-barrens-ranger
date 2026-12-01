@@ -6,6 +6,7 @@
  *   Diner / Store / Museum doors ↔ interiors         Museum stairs ↔ Archive Basement (6 donations)
  *   Rail car  → EXPANSION_RAIL_PORTAL (stub)         NE foothills mine → MINE_ENTRANCE_PORTAL (stub)
  */
+import { ARTIFACTS, MINERALS } from './digs';
 import { T, O } from './tiles';
 import { Builder, MapDef } from './mapgen';
 import type { MapId } from './mapgen';
@@ -365,6 +366,9 @@ export function buildMuseum(): MapDef {
   b.setG(2, 17, T.STAIRS);
   b.setO(12, 4, O.PLANT); b.setO(14, 4, O.PLANT);
   b.setO(10, 9, O.BENCH); b.setO(15, 9, O.BENCH);
+  // The two newer wings in the hall's middle: Valley Artifacts (west) and Hollow Minerals (east).
+  ARTIFACTS.forEach(([id], i) => { const x = 9 + (i % 3), y = 10 + Math.floor(i / 3); b.setO(x, y, O.ARTIFACT_CASE); b.meta.set(b.i(x, y), id); });
+  MINERALS.forEach(([id], i) => { const x = 15 + (i % 3), y = 10 + Math.floor(i / 3); b.setO(x, y, O.MINERAL_CASE); b.meta.set(b.i(x, y), id); });
   return wrap(b, 'MUSEUM_INT', 'Pine Hollow Historical Society', {
     indoor: true, battleColors: [P.AMBER, P.RUST],
     portals: [

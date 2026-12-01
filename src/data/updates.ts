@@ -15,14 +15,14 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-homestead-artisans',
-  kicker: 'MACHINES, NEW ROOMS & A HOME DARKROOM · DEC 2026',
+  id: '2026-12-digs-and-the-year-end',
+  kicker: 'DIG SPOTS, GEODES & GIDEON\'S YEAR-END · DEC 2026',
   notes: [
-    'FIVE MACHINES from the Workbench HOME tab: the apple butter kettle, the cider press, the sorghum mill, the canning rack and the copper still (strictly for lantern fuel). Set them in the yard or the new Artisan Shed and come back in a day or three. Sorghum seeds are at the Outfitter.',
-    'TREE TAPS: sugar maples, sweet birches and pitch pines give sap, birch water and resin every few days.',
-    'BUILD ONTO THE CABIN (HOME tab, Gideon works overnight): the ARTISAN SHED, a FULL KITCHEN with a six-lid range, four-ingredient meals and a pantry, a SIDE STUDY with a keepsake shelf and a darkroom, and a ROOT CELLAR whose racks age cider, apple butter, syrup and lantern fuel up to Gold.',
-    'THE HOME DARKROOM: once Clara has shown you how, develop your film overnight in your own study. She still reads the negatives best.',
-    'Also new: RANGER SKILLS and professions, Silver and Gold goods, dangerous cryptids and the FIELD RISK setting, and a hollow full of new sounds, visitors and small surprises.',
+    'DIG SPOTS: little tufts of turned earth with worm-curls turn up across the valley every morning, more after rain and in the spring thaw. With your hoe on you, press A to dig: clay, old coins, torn almanac pages, geodes, and pieces of the valley\'s past.',
+    'GEODES: Gideon cracks river geodes, coal-seam geodes and quartz nodules at his forge for 25g apiece (ask him). At Field Craft 7 you can crack them yourself. Twelve minerals to find inside.',
+    'Two new wings at the Historical Society: VALLEY ARTIFACTS and HOLLOW MINERALS, twelve cases each, with rewards from Agnes at 4, 8 and 12.',
+    'Your RANGER\'S RECORD now tracks HOLLOW COMPLETION across five parts of the game, and shows the next closest things to finish.',
+    'At the end of every Winter, Gideon walks up to your porch with his notebook and scores your year. Earn up to four iron-oak stars for the plaque over your mantel. Four stars earns his Masterwork Forge Lantern.',
   ],
 };
 

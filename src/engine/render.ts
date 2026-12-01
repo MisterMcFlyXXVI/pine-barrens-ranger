@@ -1,4 +1,6 @@
 /** World renderer: ground autotiles → y-sorted objects/actors → particles → lighting. */
+import { DS, caseWith } from '../graphics/digSprites';
+import { plaqueStars } from './digs';
 import { AS, withPail } from '../graphics/artisanSprites';
 import { machineState, isTapped } from './artisan';
 import { eventNow, eventSpot, eventLook } from './calendar';
@@ -298,6 +300,10 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.WILD_FRAME: return HS.wild[wildVariant(x, y)];
     case O.PEW: return HS.pew[0];
     case O.SPILLED_PACK: return HS.pack[0];
+    case O.DIG_SPOT: return DS.dig[Math.floor(time * 2 + x) % 2];
+    case O.ARTIFACT_CASE: { const id = m.def.meta?.get(m.idx(x, y)) ?? ''; return caseWith('artifact', artGame?.progress.digs.artifacts.includes(id) ? id : null); }
+    case O.MINERAL_CASE: { const id = m.def.meta?.get(m.idx(x, y)) ?? ''; return caseWith('mineral', artGame?.progress.digs.minerals.includes(id) ? id : null); }
+    case O.STAR_PLAQUE: return DS.plaque[artGame ? plaqueStars(artGame) : 0];
     case O.KETTLE: return AS.kettle[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
     case O.CIDER_PRESS: return AS.press[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
     case O.SORGHUM_MILL: return AS.mill[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];

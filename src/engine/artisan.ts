@@ -300,6 +300,12 @@ export function applyUpgrades(game: Game): void {
   door(0, 5, upgradeBuilt(game, 'kitchen'), T.DOOR, T.WALL_SIDE, 'CABIN_KITCHEN', 7, 5, 'left');
   door(12, 4, upgradeBuilt(game, 'study'), T.DOOR, T.WALL_SIDE, 'CABIN_STUDY', 1, 4, 'right');
   door(2, 9, upgradeBuilt(game, 'cellar'), T.STAIRS, T.FLOOR, 'CABIN_CELLAR', 7, 4, 'left');
+  // Gideon's mantel plaque, from his first year-end visit on.
+  {
+    const i = cab.idx(8, 1), on = Object.keys(game.progress.digs.stars).length > 0;
+    if (on && cab.objects[i] === O.NONE) cab.objects[i] = O.STAR_PLAQUE;
+    if (!on && cab.objects[i] === O.STAR_PLAQUE) cab.objects[i] = O.NONE;
+  }
   // The old tool shed becomes the Artisan Shed.
   const yard = game.getMap('CABIN_YARD');
   const shed = yard.def.structures.find((s) => s.kind === 'shed');

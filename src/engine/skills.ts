@@ -164,16 +164,17 @@ export function skillsTick(game: Game): void {
 let shimmerT = 0;
 /** Dowsing Instinct: at dawn and dusk, forage and wild frames nearby glint now and then. */
 export function dowsingTick(game: Game, dt: number): void {
-  if (!prof(game, 'dowsing') || game.cur.def.indoor) return;
+  const medal = game.keepsake('heritage_medal');
+  if ((!prof(game, 'dowsing') && !medal) || game.cur.def.indoor) return;
   const m = game.clock.minutes, ph = game.clock.phase();
-  if (!(ph === 'dusk' || (m >= 5 * 60 && m < 8 * 60 + 30))) return;
+  if (!medal && !(ph === 'dusk' || (m >= 5 * 60 && m < 8 * 60 + 30))) return;
   shimmerT -= dt;
   if (shimmerT > 0) return;
   shimmerT = 0.6;
   const map = game.cur, px = game.player.tx, py = game.player.ty;
   const spots: number[] = [];
   for (const i of map.forage.keys()) { const x = i % map.w, y = Math.floor(i / map.w); if (Math.abs(x - px) <= 12 && Math.abs(y - py) <= 9) spots.push(i); }
-  for (let y = py - 9; y <= py + 9; y++) for (let x = px - 12; x <= px + 12; x++) if (map.inBounds(x, y) && map.obj(x, y) === O.WILD_FRAME) spots.push(map.idx(x, y));
+  for (let y = py - 9; y <= py + 9; y++) for (let x = px - 12; x <= px + 12; x++) if (map.inBounds(x, y) && (map.obj(x, y) === O.WILD_FRAME || map.obj(x, y) === O.DIG_SPOT)) spots.push(map.idx(x, y));
   if (!spots.length) return;
   const i = spots[Math.floor(Math.random() * spots.length)];
   game.particles.sparkle((i % map.w) * 16 + 8, Math.floor(i / map.w) * 16 + 8, P.MOON);

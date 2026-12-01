@@ -1,4 +1,5 @@
 /** NPC conversations: greetings, chat & rumors, quest offers / progress / hand-ins, role menus. */
+import { gideonChoices } from './digs';
 import { badDayThanks } from './oddities';
 import { O } from '../data/tiles';
 import { oriTalk } from './orientation';
@@ -235,6 +236,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
       else pages.push(tag === 'break' ? '(Mabel\'s on her break. The kitchen opens back up at 2:30.)' : '(The diner\'s closed. Mabel cooks from 6:15 in the morning till 9 at night.)');
       break;
     case 'gideon':
+      choices.push(...gideonChoices(game));
       // Shop at the counter, or while he's working the anvil out by the store.
       if (npc.map === 'STORE_INT' || tag === 'anvil') choices.push({ label: 'Shop', fn: () => game.openOverlay(new StoreMenu(STORE_STOCK)) });
       // Three of the twelve out: he'll temper your Sounding Bar.

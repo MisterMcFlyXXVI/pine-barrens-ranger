@@ -40,6 +40,17 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'digging', title: 'DIGGING, GEODES & THE YEAR-END',
+    announce: true,
+    body: [
+      'Little tufts of turned earth with worm-curls on top are DIG SPOTS. With your hoe in your bag, face one and press A: clay, old coins, torn almanac pages, geodes, and now and then a piece of the valley\'s past. New spots turn up every morning across the valley, more after rain and in the spring thaw.',
+      'GEODES (river geodes, coal-seam geodes, quartz nodules): Gideon cracks them at the forge for 25g apiece (ask him). At Field Craft 7 you can crack them yourself from the hotbar. Inside: Fool\'s Gold, Smoky Quartz, Banded Agate, Petrified Wood, Bog Iron and seven more.',
+      'The Historical Society has two new wings in the middle of the hall: VALLEY ARTIFACTS and HOLLOW MINERALS, twelve cases each. Press A on a case to donate. Agnes rewards you at 4, 8 and 12 in each wing.',
+      'Your RANGER\'S RECORD now shows HOLLOW COMPLETION: the Dex and variants, the museum, every kind of good you have shipped, every recipe you have made, and your friends and restorations, plus the next closest things to finish.',
+      'On the last day of Winter, Gideon walks up to the cabin with a notebook and scores your year in five parts. He fits one to four iron-oak stars to the plaque over your mantel, and comes back every year. Four stars earns his Masterwork Forge Lantern.',
+    ],
+  },
+  {
     id: 'artisan', title: 'MACHINES, TAPS & THE CABIN',
     announce: true,
     body: [

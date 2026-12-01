@@ -324,6 +324,11 @@ export const O = {
   KEEPSAKE_SHELF: 198,
   MAPLE: 199,
   BIRCH: 200,
+  // ---- Digging, the museum's new wings, the year-end plaque ----
+  DIG_SPOT: 201,
+  ARTIFACT_CASE: 202,
+  MINERAL_CASE: 203,
+  STAR_PLAQUE: 204,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -343,7 +348,7 @@ export type Interact =
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
   | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot'
-  | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern';
+  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern';
 
 export interface Drop {
   item: string;
@@ -559,6 +564,10 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.PANTRY]: { name: 'Pantry', solid: true, interact: 'pantry' },
   [O.BIG_STOVE]: { name: 'Six-Lid Range', solid: true, interact: 'stove' },
   [O.KEEPSAKE_SHELF]: { name: 'Keepsake Shelf', solid: true, interact: 'keepsakes' },
+  [O.DIG_SPOT]: { name: 'Something Buried', solid: false, interact: 'dig' },
+  [O.ARTIFACT_CASE]: { name: 'Valley Artifacts Case', solid: true, interact: 'artcase' },
+  [O.MINERAL_CASE]: { name: 'Hollow Minerals Case', solid: true, interact: 'mineralcase' },
+  [O.STAR_PLAQUE]: { name: 'Mantel Plaque', solid: true },
   [O.MAPLE]: { name: 'Sugar Maple', solid: true },
   [O.BIRCH]: { name: 'Sweet Birch', solid: true },
   [O.SPILLED_PACK]: { name: 'Your Spilled Pack', solid: false, interact: 'spill' },
