@@ -1413,6 +1413,11 @@ export class Game {
     if (st.id === 'snare') { this.placeSnare(tx, ty); return; }
     if (st.id === 'tree_tap') { tapTree(this, tx, ty); return; }
     if (st.id === 'almanac_leaf') { readAlmanac(this); return; }
+    if (st.id === 'rare_lure') {
+      if (this.lunarNight === this.clock.day) { this.notice('The air still smells of ozone. One vial a night is plenty.'); return; }
+      this.inv.remove('rare_lure', 1); this.lunarNight = this.clock.day; sfx.trustChime();
+      this.toast('You uncork the vial. Rare variants are three times as likely until morning.'); return;
+    }
     if (GEODE_IDS.includes(st.id)) { selfCrack(this, st.id); return; }
     if (def.kind === 'placeable') { this.placeMount(st.id, tx, ty); return; }
     if (def.edible) { this.eat(); return; }
@@ -1878,7 +1883,7 @@ export class Game {
         m.forage.delete(i);
         this.stats.foraged++;
         sfx.harvest();
-        const two = prof(this, 'forager') && Math.random() < 0.25;
+        const two = (prof(this, 'forager') && Math.random() < 0.25) || (id === 'wild_onion' && this.keepsake('golden_trowel'));
         this.give(id, two ? 2 : 1, cx, cy, fq);
         gainXp(this, 'fieldcraft', 3);
         if (skillLevel(this, 'fieldcraft') >= 2) this.stamina = Math.min(this.maxStamina, this.stamina + 1);

@@ -183,6 +183,12 @@ class Sfx {
     this.noise(0.08, 0.05, 'bandpass', 2400, 1200, 2);
   }
 
+  /** One hand bell for the Old Christmas carol (G3, B3, D4, G4: nothing above G4). */
+  bellNote(i: number): void {
+    const f = [196, 247, 294, 392][i] ?? 196;
+    this.tone('triangle', f, f, 0.9, 0.18); this.tone('sine', f * 2.01, f * 2, 0.6, 0.05);
+    this.noise(0.04, 0.03, 'bandpass', 2000, 1200, 2);
+  }
   /** Porch wind chimes. */
   chimes(): void { for (const [k, f] of [[0, 1568], [1, 1976], [2, 1760], [3, 2349]] as const) this.tone('triangle', f, f, 0.5, 0.025, k * 0.11 + Math.random() * 0.05); }
   bump(): void { this.tone('square', 90, 70, 0.06, 0.05); }

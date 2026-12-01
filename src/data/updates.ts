@@ -15,14 +15,15 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-digs-and-the-year-end',
-  kicker: 'DIG SPOTS, GEODES & GIDEON\'S YEAR-END · DEC 2026',
+  id: '2026-12-festival-games',
+  kicker: 'FESTIVAL GAMES · DEC 2026',
   notes: [
-    'DIG SPOTS: little tufts of turned earth with worm-curls turn up across the valley every morning, more after rain and in the spring thaw. With your hoe on you, press A to dig: clay, old coins, torn almanac pages, geodes, and pieces of the valley\'s past.',
-    'GEODES: Gideon cracks river geodes, coal-seam geodes and quartz nodules at his forge for 25g apiece (ask him). At Field Craft 7 you can crack them yourself. Twelve minerals to find inside.',
-    'Two new wings at the Historical Society: VALLEY ARTIFACTS and HOLLOW MINERALS, twelve cases each, with rewards from Agnes at 4, 8 and 12.',
-    'Your RANGER\'S RECORD now tracks HOLLOW COMPLETION across five parts of the game, and shows the next closest things to finish.',
-    'At the end of every Winter, Gideon walks up to your porch with his notebook and scores your year. Earn up to four iron-oak stars for the plaque over your mantel. Four stars earns his Masterwork Forge Lantern.',
+    'Every festival now has a contest to play, once per festival day. Each one works with the keyboard or by tapping the screen.',
+    'RAMP FEED (Spring 14): a 60-second Wild Ramp Hunt in the roped-off woods. Golden-leaf ramps count five; mind the poison ivy. Ruth\'s top prize is the Golden Ramp Trowel.',
+    'APPLE BUTTER STIR-OFF (Fall 6): Kettle Rhythm. Stir on the beat and keep the fire in the green while Ruth and Mabel judge, for Gold apple butter and the Copper Ladle trophy.',
+    'BUCKWHEAT FESTIVAL (Fall 24-25): show six things from your bag at the Grange Display (Agnes, Gideon and Mabel judge; everything comes home with you), and cast three times in Barney\'s Fishing Derby.',
+    'FOLKLORE FESTIVAL: Dr. Clara\'s Track & Call Quiz. Name five creatures from silhouettes, signs and field-tape calls to win Rare Variant Lures.',
+    'OLD CHRISTMAS (Winter 6): ring the carol back to Reverend Garrett on the hand bells, in the chapel once it has a roof. Ring every note right for the Pewter Hand Bell.',
   ],
 };
 
