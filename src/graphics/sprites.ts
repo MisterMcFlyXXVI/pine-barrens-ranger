@@ -489,7 +489,7 @@ function bakeSign(): Canv {
   return outline(c);
 }
 
-function bakeMailbox(): Canv {
+function bakeMailbox(up = true): Canv {
   const { c, g } = makeCanvas(16, 16);
   const p = new Pen(g);
   p.rect(7, 9, 2, 7, P.RUST);
@@ -498,7 +498,8 @@ function bakeMailbox(): Canv {
   p.hline(3, 11, 9, P.TWILIGHT); p.vline(11, 3, 9, P.TWILIGHT);
   p.hline(4, 9, 3, P.FOG);
   p.rect(3, 4, 2, 5, P.TWILIGHT);
-  p.vline(12, 1, 5, P.RED); p.rect(13, 1, 2, 2, P.RED);
+  // The flag goes up when there's a letter inside.
+  if (up) { p.vline(12, 1, 5, P.RED); p.rect(13, 1, 2, 2, P.RED); } else { p.hline(12, 14, 7, P.RED); p.px(14, 6, P.RED); }
   return outline(c);
 }
 
@@ -1285,7 +1286,7 @@ export function bakeAll(): void {
   OBJ.mushrooms = [bakeMushrooms()];
   OBJ.fence = Array.from({ length: 16 }, (_, m) => bakeFence(m));
   OBJ.sign = [bakeSign()];
-  OBJ.mailbox = [bakeMailbox()];
+  OBJ.mailbox = [bakeMailbox(true), bakeMailbox(false)];
   OBJ.workbench = [bakeWorkbench()];
   OBJ.shipbin = [bakeShipBin()];
   OBJ.barrel = [bakeRainBarrel()];

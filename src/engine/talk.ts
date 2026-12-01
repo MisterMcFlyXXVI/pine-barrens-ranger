@@ -1,4 +1,5 @@
 /** NPC conversations: greetings, chat & rumors, quest offers / progress / hand-ins, role menus. */
+import { badDayThanks } from './oddities';
 import { O } from '../data/tiles';
 import { oriTalk } from './orientation';
 import { isBirthday, birthdayLine, eventOn } from './calendar';
@@ -351,6 +352,8 @@ export function talkTo(game: Game, npc: NpcRT): void {
       if (!cur || cur.id !== held.id) return;
       game.inv.removeAt(game.sel, 1);
       const r = giveGift(game, fid, d.name, held.id);
+      const thanks = badDayThanks(game, fid);
+      if (thanks) r.pages.push(thanks);
       sfx.confirm();
       // Scenes go underneath so the reaction shows first.
       for (const s of [...r.scenes].reverse()) game.openOverlay(new Dialog(s));

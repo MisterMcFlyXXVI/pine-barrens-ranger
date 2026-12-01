@@ -1,4 +1,6 @@
 /** Modal menus: dialog boxes, bag, seed catalog, wardrobe, journal/dex, sleep summary. */
+import { unexplained } from '../engine/presence';
+import { voice } from '../data/voice';
 import { oriSummary } from '../engine/orientation';
 import { PhotoAlbum } from './album';
 import { goldCount } from '../engine/album';
@@ -357,8 +359,8 @@ export class CatalogMenu implements Overlay {
       const e = entries[this.cursor];
       const def = ITEMS[e.id];
       if (def.kind === 'gear' && game.inv.count(e.id) > 0) { sfx.error(); game.toast(`You already own the ${def.name}.`); }
-      else if (game.gold < e.cost) { sfx.error(); game.toast('Not enough gold.'); }
-      else if (!game.inv.canFit(e.id)) { sfx.error(); game.toast('Your bag is full.'); }
+      else if (game.gold < e.cost) { sfx.error(); game.toast(voice('gold')); }
+      else if (!game.inv.canFit(e.id)) { sfx.error(); game.toast(voice('bag')); }
       else { game.gold -= e.cost; game.inv.add(e.id, 1); sfx.coin(); if (def.kind === 'gear') game.toast(`${def.name} added to your Field Kit gear!`); }
     }
     if (inp.pressed('b')) { this.closed = true; sfx.cancel(); }
@@ -568,6 +570,7 @@ export class JournalMenu implements Overlay {
         ['MUSEUM DONATIONS', String(p.donated.size)],
         ['FILM DEVELOPED', String(p.film.developed)],
         ['SERMONS HEARD', String(p.sermons.length)],
+        ['UNEXPLAINED (PORCH)', String(unexplained(game).length)],
         ...(p.flags.has('finale') ? [['MINERS BROUGHT UP', `${out}/${MINERS.length}`] as [string, string]] : []),
       ];
       line('A RANGER\'S TALLY, KEPT IN PENCIL.', P.CRAN);

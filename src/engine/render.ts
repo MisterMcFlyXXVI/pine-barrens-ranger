@@ -235,6 +235,9 @@ const BLAZE: Partial<Record<string, number>> = {
 };
 const BLAZE_TREES: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.HEMLOCK_TREE, O.RED_SPRUCE]);
 
+/** Set each frame: is there a letter in the mailbox (flag up)? */
+let mailUp = true;
+
 function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number, night: boolean, rustling: boolean): Canv | null {
   const h = hash2(x, y, 3);
   if (o >= O.FIRE_PIT && o <= O.PET_BED && homeGame) return decoSprite(homeGame, o, x, y, time, night, season);
@@ -288,7 +291,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.REEDS: return OBJ.reeds[Math.floor(time * 0.9 + h * 4) % 2];
     case O.MUSHROOMS: return OBJ.mushrooms[0];
     case O.SIGN: return OBJ.sign[0];
-    case O.MAILBOX: return OBJ.mailbox[0];
+    case O.MAILBOX: return OBJ.mailbox[mailUp ? 0 : 1];
     case O.WORKBENCH: return OBJ.workbench[0];
     case O.SHIP_BIN: return OBJ.shipbin[0];
     case O.RAIN_BARREL: return OBJ.barrel[0];
@@ -468,6 +471,7 @@ function drawTool(g: CanvasRenderingContext2D, tool: ToolKind, dir: Dir, f: numb
 }
 
 export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
+  mailUp = game.hasMail();
   const m = game.cur;
   mineGame = game;
   stopFixed = game.stopRepaired(m.id);
@@ -539,6 +543,15 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
 
   // ---- Cryptid clues on the ground: prints and ripples ----
   drawSignsGround(game, g, cx, cy, time);
+  // Your own prints in snow and mud, fading.
+  for (const pr of game.prints) {
+    g.globalAlpha = Math.max(0, 0.4 * (1 - pr.t / 7));
+    g.fillStyle = hex(game.weatherNow() === 'SNOW' ? P.MIST : P.SHADOW);
+    const ox = pr.d === 'left' || pr.d === 'right' ? 0 : 2;
+    g.fillRect(Math.round(pr.x - cx - ox - 1), Math.round(pr.y - cy), 2, 1);
+    g.fillRect(Math.round(pr.x - cx + ox), Math.round(pr.y - cy + 2), 2, 1);
+  }
+  g.globalAlpha = 1;
   if (m.id === 'PINE_HOLLOW_TOWN') drawTownPrints(game, g, cx, cy);
 
   // ---- Facing-tile cursor (when holding a tool or seed) ----
@@ -926,6 +939,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     const lr = (m.def.indoor ? 30 : ph === 'dusk' ? 34 : ph === 'witching' ? 40 : 50) + (m.def.indoor ? 0 : game.lanternBonus());
     lights.push({ x: px + 12, y: py + 12, r: lr, flicker: true });
   }
+  if (game.ghost.on) lights.push({ x: game.ghost.x * 16 + 8 - cx, y: game.ghost.y * 16 + 4 - cy, r: 16, flicker: true });
   game.lighting.render(g, game.w, game.h, game.clock.minutes, m.def.indoor, lights, time);
   if (m.id === 'PINE_HOLLOW_TOWN' && night) drawTownShadows(game, g, cx, cy, time);
   drawFireflies(game, g, view);
@@ -1034,6 +1048,15 @@ function eyesOf(id: string, f: number): HTMLCanvasElement {
 
 /** Something keeping pace at the edge of your lantern. */
 function drawStalkerEyes(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, time: number): void {
+  const gl = game.ghost;
+  if (gl.on) {
+    const gx = gl.x * 16 + 8 - cx, gy = gl.y * 16 + 4 - cy + Math.sin(time * 2) * 2;
+    g.fillStyle = hex(P.MOON);
+    g.globalAlpha = 0.12 + Math.sin(time * 3) * 0.04; g.fillRect(gx - 7, gy - 7, 14, 14);
+    g.globalAlpha = 0.35; g.fillRect(gx - 3, gy - 3, 6, 6);
+    g.globalAlpha = 0.9; g.fillStyle = hex(P.FOG); g.fillRect(gx - 1, gy - 1, 2, 2);
+    g.globalAlpha = 1;
+  }
   const e = game.stalker.eyesNow();
   if (!e || (time * 0.7) % 2.6 < 0.1) return;
   const ex = Math.round(game.player.x + 8 + e.dx - cx), ey = Math.round(game.player.y + 4 + e.dy - cy);

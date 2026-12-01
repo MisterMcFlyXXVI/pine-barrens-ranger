@@ -4,6 +4,7 @@
  * pit's rest, the hens and their eggs, the cuckoo clock, and the bits the
  * renderer needs (sprites, lights, the hens wandering by the coop).
  */
+import { voice } from '../data/voice';
 import type { Game } from './game';
 import type { MapRuntime } from './world';
 import type { Canv } from '../graphics/canvas';
@@ -124,7 +125,7 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
   if (!d || !m.placed.has(m.idx(x, y))) return false;
   const day = game.clock.day, days = game.progress.days;
   const pick = { label: d.where === 'wall' ? 'Take it down' : 'Pick it up', fn: () => {
-    if (!game.inv.canFit(d.item)) { sfx.error(); game.toast('Your bag is full.'); return; }
+    if (!game.inv.canFit(d.item)) { sfx.error(); game.toast(voice('bag')); return; }
     if (d.obj === O.ROOT_CELLAR && game.cellar.slots.some((st) => st)) { sfx.error(); game.notice('Empty the root cellar before you fill it in.'); return; }
     if (d.obj === O.SMOKEHOUSE && Object.keys(days).some((k) => k.startsWith('smoke:') && days[k] > 0)) { sfx.error(); game.notice('Take out what\'s hanging in the smokehouse first.'); return; }
     m.removeObject(m.idx(x, y)); game.inv.add(d.item, 1); sfx.confirm();

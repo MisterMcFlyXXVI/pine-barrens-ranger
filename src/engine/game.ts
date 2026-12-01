@@ -2,6 +2,7 @@
  * Game orchestrator: owns world state, runs the update loop, resolves tool
  * use / interaction, and drives the sleep → grow → ship → save day cycle.
  */
+import { voice } from '../data/voice';
 import { oriTick } from './orientation';
 import { recordPrints, goldCount, backfillAlbum } from './album';
 import { markMilestone } from './barks';
@@ -9,9 +10,12 @@ import { developFilm, wildShot, resolveHunches } from './film';
 import { manualTick, seedManual } from './hints';
 import { takeSpill, returnsOvernight, isDangerous, shaken, steady } from './risk';
 import { Stalker } from './stalker';
+import { gazettePages } from './gazette';
+import { GhostLight, odditiesOvernight, firefliesTick, travelerTick, rLetter } from './oddities';
+import { nightSoundTick, porchOvernight, evidenceSolved, listenerCall } from './presence';
 import { pewSit, ringRope, hymnBoard, chapelPlaque, memorialStone, lecternLook } from './chapel';
 import { morningNews, eveningEventToday, eventNow, eventStallAt, winterBeaten, eventOn } from './calendar';
-import { Companion, petPet, petOvernight, adoptionTick , petHouseInteract } from './pet';
+import { Companion, petPet, petOvernight, adoptionTick , petHouseInteract, rareOddsUp } from './pet';
 import { NamePrompt } from '../ui/namePrompt';
 import { onSettings, settings, adoptSaveSettings } from './settings';
 import { LORE } from '../data/lore';
@@ -179,6 +183,10 @@ export class Game {
   /** Your cabin companion (pup, cat or raven). */
   readonly companion = new Companion();
   readonly stalker = new Stalker();
+  readonly ghost = new GhostLight();
+  /** Fading footprints in snow and mud (pixels, seconds). */
+  prints: Array<{ x: number; y: number; t: number; d: Dir }> = [];
+  private breathT = 2;
   private talks = new Map<string, number>();
   /** The porch radio has crackled to let you know someone's calling (once a night). */
   private radioHintDay = 0;
@@ -430,6 +438,7 @@ export class Game {
   }
 
   enterMap(id: MapId, x: number, y: number, dir: Dir): void {
+    this.prints = [];
     this.cur = this.getMap(id);
     if (id === 'PINE_HOLLOW_TOWN' && this.progress.days.firstTown === undefined) this.progress.days.firstTown = this.clock.day;
     this.progress.visited.add(id);
@@ -547,11 +556,11 @@ export class Game {
   }
 
   buy(id: string, cost: number, qty = 1): boolean {
-    if (this.gold < cost) { sfx.error(); this.toast('Not enough gold.'); return false; }
+    if (this.gold < cost) { sfx.error(); this.toast(voice('gold')); return false; }
     const def = ITEMS[id];
     const owned = this.inv.count(id) + this.storage.count(id) > 0;
     if ((def.kind === 'gear' || def.kind === 'tool') && owned) { sfx.error(); this.toast(`You already own the ${def.name}.`); return false; }
-    if (!this.inv.canFit(id)) { sfx.error(); this.toast('Your bag is full.'); return false; }
+    if (!this.inv.canFit(id)) { sfx.error(); this.toast(voice('bag')); return false; }
     this.gold -= cost;
     const left = this.inv.add(id, qty);
     if (left) this.storage.add(id, left);
@@ -563,11 +572,11 @@ export class Game {
   craft(r: Recipe): void {
     const out = ITEMS[r.out];
     if (out.kind === 'gear' && this.inv.count(r.out) > 0) { sfx.error(); this.toast(`You already have a ${out.name}.`); return; }
-    if (!r.inputs.every(([id, n]) => haveCount(this, id) >= n)) { sfx.error(); this.toast('Missing ingredients.'); return; }
+    if (!r.inputs.every(([id, n]) => haveCount(this, id) >= n)) { sfx.error(); this.toast(voice('ingredients')); return; }
     // Fasnacht masks go straight on the wardrobe hook.
     const wear = r.out.startsWith('mask_');
     if (wear && this.wardrobe.has(r.out)) { sfx.error(); this.toast(`You already carved a ${out.name}.`); return; }
-    if (!wear && !this.inv.canFit(r.out)) { sfx.error(); this.toast('Your bag is full.'); return; }
+    if (!wear && !this.inv.canFit(r.out)) { sfx.error(); this.toast(voice('bag')); return; }
     // The Porch Workbench uses your bag first, then the cabin Storage Crate.
     for (const [id, n] of r.inputs) {
       const fromBag = Math.min(n, this.inv.count(id));
@@ -588,7 +597,7 @@ export class Game {
 
   buyBlueprint(id: string, cost: number): void {
     if (this.progress.blueprints.has(id)) return;
-    if (this.gold < cost) { sfx.error(); this.toast('Not enough gold.'); return; }
+    if (this.gold < cost) { sfx.error(); this.toast(voice('gold')); return; }
     this.gold -= cost;
     this.progress.blueprints.add(id);
     sfx.fanfare();
@@ -606,7 +615,7 @@ export class Game {
     const next = UPGRADES[line][lv + 1];
     if (!next) return;
     const cost = this.upgradePrice(next.cost);
-    if (this.gold < cost) { sfx.error(); this.toast('Not enough gold.'); return; }
+    if (this.gold < cost) { sfx.error(); this.toast(voice('gold')); return; }
     if (!next.mats.every(([id, n]) => this.inv.count(id) >= n)) { sfx.error(); this.toast('Gideon: "Bring me the materials first."'); return; }
     this.gold -= cost;
     for (const [id, n] of next.mats) this.inv.remove(id, n);
@@ -709,7 +718,9 @@ export class Game {
     else if (p.donations >= 12) pages = d % 3 === 0 ? RADIO_STATIC[d % RADIO_STATIC.length] : RADIO_EARLY[d % RADIO_EARLY.length];
     else pages = RADIO_EARLY[d % RADIO_EARLY.length];
     // Weekends have their own programming on the same dial.
-    if (!unaired.length) {
+    const call = !unaired.length && d % 3 === 1 ? listenerCall(this) : null;
+    if (call) pages = [call, ...pages];
+    else if (!unaired.length) {
       if (this.clock.weekday === 'Sat') pages = ['CLARA (WKPB): "Saturday night on the Quiet Zone\'s only station. Requests go through the diner, the Whistle-Stop jukebox has the playlist, and nobody is allowed to ask for anything with a synthesizer in it."', ...pages];
       else if (this.clock.weekday === 'Sun') pages = ['CLARA (WKPB): "Sunday evening. Reverend Garrett says the hymn singing carried clear down the hollow this morning. Hum along if you know it."', ...pages];
     }
@@ -953,8 +964,17 @@ export class Game {
       this.companion.update(this, dt);
       this.sightings.update(this, dt);
       this.stalker.update(this, dt);
+      this.ghost.update(this, dt);
+      for (const pr of this.prints) pr.t += dt;
+      this.prints = this.prints.filter((pr) => pr.t < 7);
+      this.breathT -= dt;
+      if (this.breathT <= 0) {
+        this.breathT = 2.4 + Math.random();
+        const cold = this.clock.season === 'Winter' || (this.clock.season === 'Fall' && (this.clock.minutes < 9 * 60 || this.clock.phase() !== 'day'));
+        if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
+      }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); needsWatch.tick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); heartTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); }
       this.updatePlayer(dt);
       mineTick(this, dt);
       homesteadTick(this);
@@ -1209,6 +1229,13 @@ export class Game {
     if (isMineMap(this.cur.id)) { mineStep(this, nx, ny, run); if (WADE_GROUND.has(this.cur.ground(nx, ny))) this.particles.splash(nx * 16 + 8, ny * 16 + 12); }
     else if (WADE_GROUND.has(this.cur.ground(nx, ny))) { sfx.wade(); this.particles.splash(nx * 16 + 8, ny * 16 + 12); }
     else sfx.step(surf);
+    // Old boardwalk planks complain now and then; snow and mud keep your prints a while.
+    if (surf === 'wood' && !this.cur.def.indoor && Math.random() < 0.18) sfx.creak();
+    const wx = this.weatherNow();
+    if (!this.cur.def.indoor && (wx === 'SNOW' || (surf === 'bog') || ((wx === 'RAIN' || wx === 'STORM') && this.cur.ground(p.tx - dx, p.ty - dy) === T.PATH))) {
+      this.prints.push({ x: (p.tx - dx) * 16 + 8, y: (p.ty - dy) * 16 + 12, t: 0, d });
+      if (this.prints.length > 40) this.prints.shift();
+    }
     if (surf !== 'wood' && !this.cur.def.indoor) this.particles.dust((p.tx - dx) * 16 + 8, (p.ty - dy) * 16 + 15, d);
     const cover = this.cur.obj(nx, ny);
     if (COVER_OBJECTS.has(cover) && cover !== O.TALLGRASS) { this.particles.leaves(nx * 16 + 8, ny * 16 + 12, cover === O.REEDS ? [3, 9, 4] : undefined); sfx.rustle(); }
@@ -1238,7 +1265,10 @@ export class Game {
     mineArrive(this, x, y);
     const portal = this.cur.portalAt(x, y);
     if (portal && BUILT_MAPS.has(portal.to)) {
-      sfx.door();
+      // Each door sounds like itself.
+      if (portal.to === 'CABIN_INTERIOR' || this.cur.id === 'CABIN_INTERIOR') sfx.screenDoor();
+      else if (['CHAPEL_INT', 'MUSEUM_INT'].includes(portal.to) || ['CHAPEL_INT', 'MUSEUM_INT'].includes(this.cur.id)) sfx.heavyDoor();
+      else sfx.door();
       this.transition(() => this.enterMap(portal.to, portal.tx, portal.ty, portal.dir));
       return;
     }
@@ -1289,6 +1319,8 @@ export class Game {
     if (firstLog && def.id === 'mothman') markMilestone(this, 'mothman');
     if (firstLog && ['sasquatch', 'wendigo', 'thunderbird', 'awful'].includes(def.id)) markMilestone(this, `warden_${def.id}`);
     if (rareNew && variant !== 'normal') markMilestone(this, `rare_${def.id}:${variant}`);
+    const explained = firstLog ? evidenceSolved(this, def) : null;
+    if (explained) this.toast(explained);
     const solved = resolveHunches(this, def);
     if (solved) this.toast(solved);
   }
@@ -1469,7 +1501,7 @@ export class Game {
     this.openOverlay(new Dialog(['The snare is set, but empty. Small game moves at night: check it in the morning.'], [
       { label: 'Leave it set', fn: () => undefined },
       { label: 'Pick it up', fn: () => {
-        if (!this.inv.canFit('snare')) { sfx.error(); this.toast('Your bag is full.'); return; }
+        if (!this.inv.canFit('snare')) { sfx.error(); this.toast(voice('bag')); return; }
         m.removeObject(i); m.snares.delete(i); this.inv.add('snare', 1); sfx.confirm();
       } },
     ]));
@@ -1518,7 +1550,7 @@ export class Game {
     const cost = tool === 'can' || this.progress.buffs.haul === this.clock.day ? 1 : 2;
     if (this.stamina < cost) { sfx.error(); this.notice("You're too exhausted to work. Eat something or get some sleep."); return; }
     this.stamina -= cost;
-    if (!this.lowStaminaWarned && this.stamina < 20) { this.lowStaminaWarned = true; this.toast('You feel worn out... time to rest soon.'); }
+    if (!this.lowStaminaWarned && this.stamina < 20) { this.lowStaminaWarned = true; this.toast(voice('tired')); }
     this.player.action = { tool, t: 0, applied: false, tx, ty };
     sfx.swing();
   }
@@ -1617,7 +1649,7 @@ export class Game {
     this.water = this.maxWater;
     sfx.refill();
     this.particles.splash(cx, cy);
-    this.toast('Watering can refilled.');
+    this.toast(voice('refill'));
   }
 
   private plant(tx: number, ty: number): void {
@@ -1646,7 +1678,7 @@ export class Game {
     if (!st) return;
     const def = ITEMS[st.id];
     if (!def.edible) return;
-    if (this.stamina >= this.maxStamina && !def.buff) { this.notice("You're not hungry right now."); return; }
+    if (this.stamina >= this.maxStamina && !def.buff) { this.notice(voice('full')); return; }
     this.stamina = Math.min(this.maxStamina, this.stamina + def.edible);
     this.inv.removeAt(this.sel, 1);
     sfx.eat();
@@ -1807,7 +1839,7 @@ export class Game {
         return true;
       case 'desk': {
         const ok = this.saveGame();
-        if (ok) { sfx.confirm(); this.toast('Field journal saved.'); }
+        if (ok) { sfx.confirm(); this.toast(voice('saved')); }
         else { sfx.error(); this.toast('Could not save (storage blocked).'); }
         this.openOverlay(new JournalMenu());
         return true;
@@ -1849,7 +1881,7 @@ export class Game {
         this.openOverlay(new Dialog(['Your painted barn star: eight points, red and gold, in a ring of tulips. The Snallygaster gives a yard with a star a wide berth, Omi says. (Snallygaster encounters start calmer while it stands.)'], [
           { label: 'Leave it up', fn: () => undefined },
           { label: 'Take it down', fn: () => {
-            if (!this.inv.canFit('barn_star')) { sfx.error(); this.toast('Your bag is full.'); return; }
+            if (!this.inv.canFit('barn_star')) { sfx.error(); this.toast(voice('bag')); return; }
             this.cur.removeObject(this.cur.idx(tx, ty)); this.inv.add('barn_star', 1); sfx.confirm();
           } },
         ]));
@@ -1918,6 +1950,7 @@ export class Game {
         ]));
         return true;
       case 'stove':
+        this.particles.sparks(cx, cy - 6); sfx.crackle();
         if (m.id === 'CABIN_INTERIOR') { sfx.open(); this.openOverlay(new CraftMenu('stove')); return true; }
         sfx.blip();
         this.openOverlay(new Dialog(['A cast-iron stove, still warm. A kettle hums quietly.']));
@@ -1968,6 +2001,7 @@ export class Game {
         return true;
       }
       case 'hollow': {
+        if (rLetter(this, i)) return true;
         sfx.blip();
         const day = this.clock.day;
         const lucky = (i * 31 + day * 17) % 5 === 0;
@@ -2001,7 +2035,14 @@ export class Game {
         return true;
       case 'counter':
         sfx.blip();
-        this.openOverlay(new Dialog([m.id === 'DINER_INT' ? 'A bell sits on the counter. "SERVING 6:15 AM TO 9 PM. BREAK 2 TO 2:30. SUNDAY BREAKFAST 8 TO 11 -- ALL WELCOME. FILM DEVELOPED UPSTAIRS -- ASK FOR DR. OKAFOR."' : m.id === 'STORE_INT' ? 'A sign: "OPEN 8 TO 5. LUNCH 12 TO 1. SUNDAYS CLOSED AFTER 1. Afternoons I\'m at the anvil out back. FILM: Clara develops it over the diner; I just sell the rolls. -- G.T."' : 'The front desk. Agnes keeps hours 8 AM to 5 PM.']));
+        if (m.id === 'DINER_INT') {
+          this.openOverlay(new Dialog(['A bell sits on the counter. "SERVING 6:15 AM TO 9 PM. BREAK 2 TO 2:30. SUNDAY BREAKFAST 8 TO 11 -- ALL WELCOME. FILM DEVELOPED UPSTAIRS -- ASK FOR DR. OKAFOR." Beside it, a stack of folded newspapers: the Pine Hollow Gazette.'], [
+            { label: 'Read the Gazette', fn: () => { sfx.open(); this.openOverlay(new Dialog(gazettePages(this))); } },
+            { label: 'Never mind', fn: () => undefined },
+          ]));
+          return true;
+        }
+        this.openOverlay(new Dialog([m.id === 'STORE_INT' ? 'A sign: "OPEN 8 TO 5. LUNCH 12 TO 1. SUNDAYS CLOSED AFTER 1. Afternoons I\'m at the anvil out back. FILM: Clara develops it over the diner; I just sell the rolls. -- G.T."' : 'The front desk. Agnes keeps hours 8 AM to 5 PM.']));
         return true;
       case 'case': {
         const cid = m.def.meta?.get(m.anchorIdx(i)) ?? '';
@@ -2143,7 +2184,7 @@ export class Game {
     const crop = plot.crop ? CROP_BY_ID[plot.crop] : null;
     if (!crop) return;
     const n = randInt(Math.random, crop.yield[0], crop.yield[1]);
-    if (!this.inv.canFit(crop.produce)) { sfx.error(); this.notice('Your bag is full!'); return; }
+    if (!this.inv.canFit(crop.produce)) { sfx.error(); this.notice(voice('bag')); return; }
     sfx.harvest();
     this.give(crop.produce, n, tx * 16 + 8, ty * 16 + 8);
     this.stats.harvested += n;
@@ -2327,7 +2368,8 @@ export class Game {
     }
 
     // Remember last night's weather: the town will talk about it in the morning.
-    if (this.dayWeather.evening === 'STORM' || this.dayWeather.morning === 'STORM') markMilestone(this, 'storm');
+    const stormy = this.dayWeather.evening === 'STORM' || this.dayWeather.morning === 'STORM';
+    if (stormy) markMilestone(this, 'storm');
     if (this.dayWeather.evening === 'FOG') markMilestone(this, 'fog');
     this.clock.newDay();
     this.clock.minutes = DAY_START;
@@ -2347,6 +2389,8 @@ export class Game {
     this.lowStaminaWarned = false;
     this.stats.daysPlayed++;
     lines.push(...returnsOvernight(this));
+    lines.push(...porchOvernight(this));
+    lines.push(...odditiesOvernight(this, stormy));
     const kids = rescueOvernight(this);
     if (kids) lines.push(kids);
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
@@ -2393,6 +2437,7 @@ export class Game {
       this.progress.days.bellcall = this.clock.day;
       if (m.id !== 'CHAPEL_INT' && !isMineMap(m.id)) sfx.bellFar(m.id === 'PINE_HOLLOW_TOWN' ? 0.35 : m.def.indoor ? 0.12 : 0.2);
     }
+    nightSoundTick(this, dt);
     this.ambientT -= dt;
     if (this.ambientT <= 0) {
       this.ambientT = 2 + Math.random() * 5;
@@ -2402,6 +2447,16 @@ export class Game {
         if (w === 'STORM' || w === 'RAIN' || w === 'SNOW' || w === 'FOG') { this.ambientT = 3 + Math.random() * 4; return; }
         // Something dangerous nearby: the woods go quiet.
         if (this.sightings.signs.some((s) => s.live && isDangerous(s.def.id))) return;
+        // Each region sounds like itself. The Old Growth is quiet: fewer birds, and before something rare, none at all.
+        const oldGrowth = m.id === 'OLD_GROWTH_AND_SAWMILL';
+        if (oldGrowth && rareOddsUp(this)) return;
+        const roll = Math.random();
+        if (m.id === 'PINE_TRAIL_AND_ORCHARD' && ph === 'day' && roll < 0.18) { sfx.spatial(Math.random() * 2 - 1, 0.6, () => sfx.woodpecker()); return; }
+        if (m.id === 'CRANBERRY_BOG_AND_SPRINGS' && ph !== 'day' && roll < 0.45) { sfx.spatial(Math.random() * 2 - 1, 0.7, () => sfx.frogs()); return; }
+        if (m.id === 'RADIO_RIDGE_AND_CROSSROADS' && roll < 0.2) { sfx.wire(); if (ph !== 'day' && Math.random() < 0.15 && !this.overlays.length) this.toast('The static on the wind almost says a word. Then it doesn\'t.'); return; }
+        if (m.id === 'PINE_HOLLOW_TOWN' && roll < 0.07) { sfx.spatial(0.8, 0.5, () => sfx.horn()); return; }
+        if (m.id === 'CABIN_YARD' && ph === 'day' && roll < 0.06) { sfx.spatial(Math.random() * 2 - 1, 0.6, () => sfx.hawk()); return; }
+        if (oldGrowth && roll < 0.5) { if (roll < 0.1) sfx.creak(); return; }
         if (ph === 'night' || ph === 'witching') sfx.cricket();
         else if (ph === 'day' && Math.random() < 0.6) sfx.bird();
       }

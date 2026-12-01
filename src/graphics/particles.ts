@@ -113,6 +113,16 @@ export class Particles {
     this.add({ kind: 'spark', x: x + rnd(-6, 6), y: y + rnd(-5, 5), z: rnd(2, 12), vz: rnd(6, 16), g: 0, max: rnd(0.4, 0.7), color, size: 1 });
   }
 
+  /** A breath of cold air in front of the face. */
+  breath(x: number, y: number): void {
+    for (let i = 0; i < 3; i++) this.add({ kind: 'puff', x: x + rnd(-1, 1), y, z: rnd(9, 11), vx: rnd(-5, 5), vz: rnd(3, 7), g: 0, max: rnd(0.6, 0.9), color: P.FOG, size: 1 });
+  }
+
+  /** A few sparks off a stove or a fire. */
+  sparks(x: number, y: number): void {
+    for (let i = 0; i < 7; i++) this.add({ kind: 'spark', x: x + rnd(-3, 3), y, z: rnd(2, 6), vx: rnd(-10, 10), vz: rnd(20, 40), g: 30, max: rnd(0.4, 0.8), color: i % 2 ? P.AMBER : P.RED, size: 1 });
+  }
+
   smoke(x: number, y: number): void {
     this.add({ kind: 'smoke', x: x + rnd(-1, 1), y, z: 0, vx: rnd(2, 8), vz: rnd(10, 16), g: -2, max: rnd(1.8, 2.6), color: P.FOG, size: 2 });
   }

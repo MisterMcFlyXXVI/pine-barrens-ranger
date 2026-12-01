@@ -3,6 +3,7 @@
  * shops, Outfitter upgrades, Workbench crafting, merchants, donations,
  * the Bulletin Board and cabin display pedestals.
  */
+import { boardNote } from '../engine/gazette';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import { drawText, drawTextCentered, drawTextRight, wrapText } from '../graphics/font';
@@ -354,6 +355,8 @@ export class BoardMenu extends ListMenu {
     });
     const report = game.sightingReport();
     if (report) out.push({ label: 'TELEGRAPH: SIGHTING REPORT', sub: report.slice(0, 40), desc: report, act: () => { sfx.blip(); game.toast(report); } });
+    const [nt, nx] = boardNote(game);
+    out.push({ label: nt, sub: nx.slice(0, 40), desc: nx, act: () => { sfx.blip(); game.toast(nx.slice(0, 120)); } });
     for (const n of game.boardNotices()) out.push({ label: n.title, sub: n.sub, desc: n.text, act: () => { sfx.blip(); game.toast(n.text.slice(0, 90)); } });
     return out;
   }

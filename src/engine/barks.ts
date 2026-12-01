@@ -8,6 +8,7 @@
  * and outfit remarks are said once, weather ones at most once a day, so nobody
  * repeats themselves.
  */
+import { badDayLine } from './oddities';
 import type { Game } from './game';
 import { CRYPTID_BY_ID } from '../data/cryptids';
 import { ITEMS } from '../data/items';
@@ -255,6 +256,9 @@ export function barkFor(game: Game, id: string): string | null {
   const say = (key: string, line: string) => { p.barks[`${id}:${key}`] = day; return line; };
   const recent = (d: number | undefined, span = 3) => d !== undefined && day - d >= 0 && day - d <= span;
 
+  // Having a bad day.
+  const bd = badDayLine(game, id);
+  if (bd && !saidToday('bad')) return say('bad', bd);
   // A gathering in progress: talk about that.
   const ev = eventLine(game, id);
   if (ev && !saidToday('event')) return say('event', ev);

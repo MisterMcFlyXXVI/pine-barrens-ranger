@@ -1,4 +1,5 @@
 /** Cryptid-Dex (Tab): list with silhouettes + mastery stars, detail page with Rare Variant toggles. */
+import { rumorLine } from '../engine/presence';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import { CRYPTIDS, CryptidDef, Variant } from '../data/cryptids';
@@ -180,7 +181,8 @@ export class DexMenu implements Overlay {
         para('RUMOR: ', `Townsfolk speak of something ${habitat(c).toLowerCase()} way.`, P.CRAN);
         para('ACTIVE: ', when(c));
         if (archived) para('ARCHIVE: ', c.summon ? `Summoned via ${c.summon === 'totems' ? '3 Lure Totems at dusk' : c.summon === 'chime' ? 'a Bone & Antler Chime' : 'a Copper Lightning Rod in storms'}.` : c.notes);
-      } else para('', 'No sighting yet. Explore tall grass, bog reeds, ferns, shallow water and fog at different times and weather. Townsfolk rumors help.');
+      } else if (rumorLine(c.id) && game.progress.donated.size >= 1) para('ON THE RADIO: ', rumorLine(c.id)!, P.RUST);
+      else para('', 'No sighting yet. Explore tall grass, bog reeds, ferns, shallow water and fog at different times and weather. Townsfolk rumors help.');
     } else {
       para('', c.look, P.CRAN);
       para('HABITAT: ', habitat(c));

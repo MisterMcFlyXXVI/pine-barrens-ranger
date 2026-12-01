@@ -153,8 +153,9 @@ class Sfx {
         this.noise(0.025, 0.05, 'highpass', 3000);
         break;
       case 'bog':
-        this.noise(0.12, 0.12, 'lowpass', 900, 220, 4);
-        this.tone('sine', 110 * v, 60, 0.1, 0.1, 0.02);
+        // Two squelches, so it isn't one sound on repeat.
+        if (Math.random() < 0.5) { this.noise(0.12, 0.12, 'lowpass', 900, 220, 4); this.tone('sine', 110 * v, 60, 0.1, 0.1, 0.02); }
+        else { this.noise(0.16, 0.1, 'lowpass', 650, 160, 6); this.tone('sine', 85 * v, 48, 0.14, 0.09, 0.03); }
         break;
     }
   }
@@ -269,6 +270,21 @@ class Sfx {
   cancel(): void { this.tone('square', 520, 520, 0.05, 0.06); this.tone('square', 350, 350, 0.08, 0.06, 0.05); }
   error(): void { this.tone('square', 140, 120, 0.16, 0.08); this.tone('square', 147, 125, 0.16, 0.05); }
   open(): void { this.tone('triangle', 330, 660, 0.08, 0.1); }
+  /** The cabin's screen door: a spring creak and a wooden slap. */
+  screenDoor(): void { this.tone('triangle', 520, 380, 0.18, 0.025); this.noise(0.05, 0.14, 'lowpass', 900, 300, 2, 0.2); }
+  /** A heavy door on old hinges (the chapel, the museum, the station). */
+  heavyDoor(): void { this.tone('sawtooth', 120, 95, 0.4, 0.02); this.noise(0.12, 0.12, 'lowpass', 300, 120, 2, 0.32); }
+  /** A woodpecker, somewhere up a dead snag. */
+  woodpecker(): void { for (let k = 0; k < 7; k++) this.noise(0.015, 0.07, 'bandpass', 1500, 1200, 6, k * 0.06); }
+  /** Spring peepers and a bullfrog under them. */
+  frogs(): void { for (let k = 0; k < 5; k++) this.tone('sine', 2500 + Math.random() * 400, 2900, 0.05, 0.015, k * 0.14 + Math.random() * 0.05); this.tone('square', 98, 92, 0.3, 0.025, 0.5); }
+  /** Wind singing in the tower guy-wires. */
+  wire(): void { this.tone('sine', 330, 336, 2.2, 0.018); this.tone('sine', 495, 490, 2.2, 0.01, 0.2); }
+  /** A freight horn, far down the valley. */
+  horn(): void { this.tone('sawtooth', 233, 233, 1.8, 0.012); this.tone('sawtooth', 294, 294, 1.8, 0.01); this.tone('sawtooth', 349, 349, 1.8, 0.008); }
+  /** A hawk, high and far. */
+  hawk(): void { this.tone('sine', 2200, 1400, 0.9, 0.02); }
+
   door(): void { this.noise(0.18, 0.1, 'lowpass', 500, 180, 2); this.tone('triangle', 160, 110, 0.12, 0.1, 0.04); }
 
   sleep(): void {

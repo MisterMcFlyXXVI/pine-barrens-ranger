@@ -95,6 +95,30 @@ export class TitleScreen {
     this.sub?.draw(game, g);
   }
 
+  /** The title follows your save's season: snow, blossoms, fireflies or falling leaves. */
+  private drawSeason(g: CanvasRenderingContext2D, W: number, H: number, t: number, ground: number): void {
+    const day = this.save?.day ?? 1;
+    const season = Math.floor((day - 1) / 28) % 4;
+    for (let i = 0; i < 36; i++) {
+      const sx = hash2(i, 7, 3) * W, sp = 6 + hash2(i, 8, 3) * 10;
+      if (season === 2 || season === 3 || season === 0) {
+        // Falling: snow (winter), leaves (fall), petals (spring).
+        const y = ((t * sp + hash2(i, 9, 3) * H) % (H + 10)) - 5;
+        const x = sx + Math.sin(t * 0.8 + i) * (season === 3 ? 3 : 8);
+        g.fillStyle = hex(season === 3 ? P.FOG : season === 2 ? (i % 3 ? P.RUST : P.AMBER) : (i % 2 ? P.MOON : P.FOG));
+        g.fillRect(Math.floor(x), Math.floor(y), season === 2 && i % 4 === 0 ? 2 : 1, 1);
+      } else if (i < 18) {
+        // Summer: fireflies over the treeline, blinking on and off.
+        const on = Math.floor(t * 1.5 + hash2(i, 10, 3) * 9) % 4 === 0;
+        if (!on) continue;
+        const x = (sx + Math.sin(t * 0.3 + i) * 12 + W) % W, y = ground - 30 + hash2(i, 11, 3) * 40 + Math.cos(t * 0.4 + i) * 4;
+        g.globalAlpha = 0.35; g.fillStyle = hex(P.LANTERN); g.fillRect(Math.floor(x) - 1, Math.floor(y) - 1, 3, 3);
+        g.globalAlpha = 1; g.fillRect(Math.floor(x), Math.floor(y), 1, 1);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
   private drawTitle(game: Game, g: CanvasRenderingContext2D): void {
     const W = game.w, H = game.h, t = game.time;
     const bands = [P.VOID, P.SHADOW, P.PINE, P.TWILIGHT];
@@ -126,6 +150,7 @@ export class TitleScreen {
       g.fillRect(0, 0, W, H);
       g.globalAlpha = 1;
     }
+    this.drawSeason(g, W, H, t, ground);
     g.globalAlpha = 0.18; g.fillStyle = hex(P.FOG);
     for (let i = 0; i < 5; i++) { const fx = ((t * (6 + i * 2) + i * 70) % (W + 80)) - 60; g.fillRect(Math.floor(fx), ground - 6 + i * 3, 60, 2); }
     g.globalAlpha = 1;

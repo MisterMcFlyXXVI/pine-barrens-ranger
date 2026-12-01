@@ -15,14 +15,17 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-record-prints-weather-sound',
-  kicker: "THE RANGER'S RECORD, FRAMED PRINTS & WEATHER YOU CAN HEAR · DEC 2026",
+  id: '2026-12-danger-and-the-hollow',
+  kicker: 'DANGER IN THE WOODS & A HOLLOW THAT TALKS BACK · DEC 2026',
   notes: [
-    "A new Journal page: the RANGER'S RECORD, a pencilled tally of days, sightings, specimens, prints, film, sermons and the miners you have brought up.",
-    'FRAMED PRINTS. Craft one at the Workbench (HOME tab) and hang it on the cabin wall: each frame shows a different Gold print from your Photo Album, with its field note.',
-    'Weather has a voice indoors now: rain muffled through the cabin walls, drumming on the chapel tin roof, and on Sundays the chapel bell carries over the hollow at five to eleven.',
-    'Hymns have tunes: pick one at the service and you hear its opening phrase. Clara has a Saturday-night and a Sunday-evening line on the porch radio.',
-    'Settings: TEXT SIZE. Large text doubles the dialogue size and splits long speeches across more pages.',
+    'Some cryptids are dangerous now. Red eyes in the dark mean one of them, the woods go quiet around it, and your dog growls instead of barking. If its Startle fills, it charges: you wake somewhere safe, found by a neighbor, a little poorer (never more than a quarter of your coin), with part of your pack spilled where you fell. Go back for it.',
+    'You wake SHAKEN: Startle builds faster for the day. A warm meal, a seat in the chapel or a night\'s sleep settles it. Town and the cabin yard are always safe.',
+    'Out in the wilds after dark, away from light, something may follow you. Footsteps that stop a beat after you stop. Get to a lantern post, a fire, a handcar stop, or home. A better lantern buys you time.',
+    'Tricksters steal now and then, and the things they take usually turn up again a few days later. The Wendigo, Indrid Cold and the Mothman each have their own way of making a night strange.',
+    'FIELD RISK in Settings: GENTLE turns all of this off, WILD makes it harsher.',
+    'The hollow between encounters: sounds at night from the cabin, things left on your porch by morning (explained once you log what left them), listener calls on Clara\'s show, and radio rumors in the Dex.',
+    'Rare small things: a raccoon in your crate, a ghost-light that leads somewhere, letters from a ranger who was here before you, a neighbor having a bad day, a traveler on the station bench, first frost, first fireflies, a rainbow after a storm.',
+    'The Pine Hollow Gazette on the diner counter, handwritten notes on the Bulletin Board, footprints in snow and mud, cold breath, creaking boardwalks, doors that sound like themselves, a mailbox flag that goes up for mail, and each region with its own sounds. The title screen follows your season.',
   ],
 };
 
