@@ -197,6 +197,7 @@ export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'fishing_rod', cost: 250 }, { id: 'hunting_bow', cost: 700 }, { id: 'arrow', cost: 30, qty: 5 },
   { id: 'deer_rifle', cost: 1400 }, { id: 'rifle_cartridge', cost: 40, qty: 5 },
   { id: 'film_roll', cost: 40, qty: 6 },
+  { id: 'bog_iron', cost: 80 },
   ...FARM_STORE_STOCK,
 ];
 

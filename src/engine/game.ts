@@ -1778,6 +1778,8 @@ export class Game {
     this.stats.cleared++;
     if (o === O.TALLGRASS) hayFor(this, tx, ty);
     if (tool === 'pick') pickBonus(this, tx, ty);
+    // Rocks out in the Glades are rusty with bog iron.
+    if (o === O.ROCK && m.id === 'CRANBERRY_BOG_AND_SPRINGS' && Math.random() < 0.35) this.give('bog_iron', 1, cx, cy);
     if (rocky || woody) sfx.crumble(); else sfx.rustle();
     this.particles.leaves(cx, cy, rocky ? [13, 6, 12] : woody ? [8, 9, 7] : undefined);
     gainXp(this, 'fieldcraft', props.minTier ? 6 : 1);

@@ -36,7 +36,7 @@ export const MINERALS: ReadonlyArray<[string, string, string]> = [
 
 export const GEODES: Record<string, { name: string; desc: string; table: readonly string[] }> = {
   river_geode: { name: 'River Geode', desc: 'A round, plain stone from a creek bed that is too heavy for its size. Gideon cracks them at the forge for a small fee.', table: ['smoky_quartz', 'banded_agate', 'jasper', 'calcite', 'petrified_wood', 'garnet'] },
-  coal_geode: { name: 'Coal-Seam Geode', desc: 'A black concretion out of the coal measures, knobbly and dense. Gideon cracks them for a small fee.', table: ['fools_gold', 'fern_fossil', 'mica', 'bog_iron', 'petrified_wood', 'fools_gold'] },
+  coal_geode: { name: 'Coal-Seam Geode', desc: 'A black concretion out of the coal measures, knobbly and dense. Gideon cracks them for a small fee.', table: ['fools_gold', 'fern_fossil', 'mica', 'bog_iron', 'petrified_wood', 'bog_iron'] },
   quartz_nodule: { name: 'Quartz Nodule', desc: 'A grey lump with a glint at one cracked corner. Something crystalline inside. Gideon cracks them for a small fee.', table: ['smoky_quartz', 'amethyst', 'fluorite', 'calcite', 'garnet', 'amethyst'] },
 };
 
