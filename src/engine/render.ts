@@ -10,6 +10,8 @@ import { decoSprite, decoLight, henDrawables, eaveLights, eaveLightSources } fro
 import { FLAT_DECOS } from '../data/homestead';
 import { wildVariant } from '../data/film';
 import { isDangerous } from './risk';
+import { travelerPos, travelerLook } from './oddities';
+import { bodyFor } from '../data/appearance';
 import { HS } from '../graphics/homeSprites';
 import { rescueTracks } from './heartScenes';
 import { visitorHere, visitorPos } from './bonds';
@@ -235,8 +237,29 @@ const BLAZE: Partial<Record<string, number>> = {
 };
 const BLAZE_TREES: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.HEMLOCK_TREE, O.RED_SPRUCE]);
 
+/** The player's frame with the boots darkened (wet from the creek or the rain). Cached per frame image. */
+const wetCache = new WeakMap<Canv, Canv>();
+function wetBoots(img: Canv): Canv {
+  let w = wetCache.get(img);
+  if (!w) {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d')!;
+    x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.globalAlpha = 0.45; x.fillStyle = hex(P.SHADOW);
+    x.fillRect(0, img.height - 4, img.width, 4);
+    w = c as unknown as Canv;
+    wetCache.set(img, w);
+  }
+  return w;
+}
+
 /** Set each frame: is there a letter in the mailbox (flag up)? */
 let mailUp = true;
+/** The bed is unmade until noon after a night in it; the barrel shows how much rain it holds. */
+let bedSlept = false;
+let barrelLevel = 2;
 
 function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number, night: boolean, rustling: boolean): Canv | null {
   const h = hash2(x, y, 3);
@@ -294,9 +317,9 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.MAILBOX: return OBJ.mailbox[mailUp ? 0 : 1];
     case O.WORKBENCH: return OBJ.workbench[0];
     case O.SHIP_BIN: return OBJ.shipbin[0];
-    case O.RAIN_BARREL: return OBJ.barrel[0];
+    case O.RAIN_BARREL: return OBJ.barrel[barrelLevel];
     case O.LAMP: return OBJ.lamp[0];
-    case O.BED: return OBJ.bed[0];
+    case O.BED: return OBJ.bed[bedSlept ? 1 : 0];
     case O.DESK: return OBJ.desk[0];
     case O.DRESSER: return OBJ.dresser[0];
     case O.FIREPLACE: return OBJ.fireplace[Math.floor(time * 6) % 2];
@@ -472,6 +495,8 @@ function drawTool(g: CanvasRenderingContext2D, tool: ToolKind, dir: Dir, f: numb
 
 export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   mailUp = game.hasMail();
+  bedSlept = game.progress.days.slept === game.clock.day && game.clock.minutes < 12 * 60;
+  barrelLevel = game.progress.days.barrel ?? 2;
   const m = game.cur;
   mineGame = game;
   stopFixed = game.stopRepaired(m.id);
@@ -543,6 +568,17 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
 
   // ---- Cryptid clues on the ground: prints and ripples ----
   drawSignsGround(game, g, cx, cy, time);
+  // The morning after a Wendigo night: long, narrow frost prints up the porch steps to the door, and no prints going back.
+  if (m.id === 'CABIN_YARD' && game.progress.days.frost_porch === game.clock.day && game.clock.minutes < 13 * 60) {
+    g.fillStyle = hex(P.FOG);
+    g.globalAlpha = 0.75;
+    [[28, 22, 3], [28, 21, 9], [28, 20, 3], [28, 19, 9]].forEach(([tx, ty, ox], k) => {
+      const bx = tx * 16 + ox - cx, by = ty * 16 + 3 - cy;
+      g.fillRect(bx, by, 2, 7); g.fillRect(bx - 1, by, 1, 2); g.fillRect(bx + 2, by, 1, 2);
+      if (k % 2) { g.globalAlpha = 0.35; g.fillRect(bx - 3, by + 9, 8, 1); g.globalAlpha = 0.75; }
+    });
+    g.globalAlpha = 1;
+  }
   // Your own prints in snow and mud, fading.
   for (const pr of game.prints) {
     g.globalAlpha = Math.max(0, 0.4 * (1 - pr.t / 7));
@@ -879,7 +915,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       const [hx, hy] = handPivot(p.dir);
       const behind = act && (p.dir === 'up' || (af === 0 && act.tool !== 'can'));
       if (act && behind) drawTool(g, act.tool, p.dir, af, px + hx, py + hy);
-      g.drawImage(img, px, py);
+      g.drawImage(game.wetT > 0 ? wetBoots(img) : img, px, py);
       if (act && !behind) drawTool(g, act.tool, p.dir, af, px + hx, py + hy);
       // Tall grass hides the boots (Pokémon-style)
       const ftx = Math.floor((p.x + 8) / 16), fty = Math.floor((p.y + 8) / 16);
@@ -909,6 +945,19 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       if (flip) { g.save(); g.translate(sx + 24, sy); g.scale(-1, 1); g.drawImage(spr, 0, 0); g.restore(); } else g.drawImage(spr, sx, sy);
     } });
   }
+  // Today's traveler on the station platform.
+  const tp = m.id === 'PINE_HOLLOW_TOWN' ? travelerPos(game) : null;
+  const tl = tp ? travelerLook(game) : null;
+  if (tp && tl) {
+    const body = bodyFor({ name: '', facial: 'none', ...tl.appearance });
+    const fr = tp.walking ? Math.floor(time * 6) % 3 : 0;
+    const spr = personFrame(body, tl.look, tp.dir, fr, 'walk');
+    list.push({ y: (tp.y + 1) * 16, fn: () => {
+      const sx = Math.round(tp.x * 16 - cx - 4), sy = Math.round(tp.y * 16 - cy - 8);
+      g.globalAlpha = 0.4; g.fillStyle = hex(P.VOID); g.fillRect(sx + 7, sy + 21, 10, 2); g.globalAlpha = 1;
+      g.drawImage(spr, sx, sy);
+    } });
+  }
   mineDrawables(game, g, cx, cy, time, list);
   for (const hd of henDrawables(game, time, cx, cy)) list.push({ y: hd.y, fn: () => hd.fn(g) });
   const eaves = eaveLights(game, time, cx, cy);
@@ -925,6 +974,18 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     for (const yy of [S.y, S.y + S.h - 1]) for (let xx = S.x; xx < S.x + S.w; xx++) g.drawImage(MISC.bunting, xx * 16 - cx, yy * 16 - 14 - cy);
   }
 
+  // A hawk's shadow sweeping across the yard.
+  if (game.hawk && m.id === 'CABIN_YARD') {
+    const h = game.hawk, hx = h.x + h.t * 70, hy = h.y + h.t * 18;
+    const flap = Math.sin(h.t * 5) > 0 ? 1 : 0;
+    g.globalAlpha = 0.22 * Math.min(1, h.t, 6 - h.t);
+    g.fillStyle = hex(P.VOID);
+    g.fillRect(Math.round(hx) - 2, Math.round(hy) - 1, 5, 3);
+    g.fillRect(Math.round(hx) - 9, Math.round(hy) - flap, 7, 2); g.fillRect(Math.round(hx) + 3, Math.round(hy) - flap, 7, 2);
+    g.fillRect(Math.round(hx) - 1, Math.round(hy) + 2, 3, 3);
+    g.globalAlpha = 1;
+  }
+
   // ---- Weather tint (outdoors) ----
   const wthr = game.weatherNow();
   const outdoors = !m.def.indoor;
@@ -939,6 +1000,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     const lr = (m.def.indoor ? 30 : ph === 'dusk' ? 34 : ph === 'witching' ? 40 : 50) + (m.def.indoor ? 0 : game.lanternBonus());
     lights.push({ x: px + 12, y: py + 12, r: lr, flicker: true });
   }
+  if (game.wisp && m.id === 'CRANBERRY_BOG_AND_SPRINGS') lights.push({ x: game.wisp.x + 8 - cx, y: game.wisp.y + 4 - cy, r: 10, flicker: true });
   if (game.ghost.on) lights.push({ x: game.ghost.x * 16 + 8 - cx, y: game.ghost.y * 16 + 4 - cy, r: 16, flicker: true });
   game.lighting.render(g, game.w, game.h, game.clock.minutes, m.def.indoor, lights, time);
   if (m.id === 'PINE_HOLLOW_TOWN' && night) drawTownShadows(game, g, cx, cy, time);
@@ -1048,6 +1110,16 @@ function eyesOf(id: string, f: number): HTMLCanvasElement {
 
 /** Something keeping pace at the edge of your lantern. */
 function drawStalkerEyes(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, time: number): void {
+  // A wisp over the Glades: violet, slow, never stops, never stays. Not a clue.
+  const ws = game.wisp;
+  if (ws && game.cur.id === 'CRANBERRY_BOG_AND_SPRINGS') {
+    const a = Math.min(1, ws.t / 2, (14 - ws.t) / 2) * (0.75 + Math.sin(time * 9) * 0.25);
+    const wx = Math.round(ws.x + 8 - cx), wy = Math.round(ws.y + 4 - cy);
+    g.globalAlpha = 0.18 * a; g.fillStyle = hex(P.VIOLET); g.fillRect(wx - 5, wy - 5, 10, 10);
+    g.globalAlpha = 0.5 * a; g.fillStyle = hex(P.MOON); g.fillRect(wx - 2, wy - 2, 4, 4);
+    g.globalAlpha = a; g.fillStyle = hex(P.FOG); g.fillRect(wx, wy, 1, 1);
+    g.globalAlpha = 1;
+  }
   const gl = game.ghost;
   if (gl.on) {
     const gx = gl.x * 16 + 8 - cx, gy = gl.y * 16 + 4 - cy + Math.sin(time * 2) * 2;

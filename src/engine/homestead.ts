@@ -118,6 +118,9 @@ function eggsToday(game: Game): number {
 }
 
 /** Press A on a decoration (or, in the cabin, on the wall above you). */
+/** When you last got up from the porch swing: it keeps swaying a few seconds after, then settles. */
+let swungAt = -99;
+
 export function decoInteract(game: Game, tx: number, ty: number): boolean {
   const m = game.cur;
   let x = tx, y = ty, d = DECO_BY_OBJ[m.obj(x, y)];
@@ -157,7 +160,8 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
     case O.PORCH_SWING:
       lines.push(d.look);
       opts.push({ label: 'Sit a spell', fn: () => {
-        if (days.swing === day) { game.toast('You swing a while. Lovely, but you\'ve had your rest from it today.'); game.clock.minutes = Math.min(DAY_END - 10, game.clock.minutes + 10); return; }
+        if (days.swing === day) { swungAt = game.time; game.toast('You swing a while. Lovely, but you\'ve had your rest from it today.'); game.clock.minutes = Math.min(DAY_END - 10, game.clock.minutes + 10); return; }
+        swungAt = game.time;
         days.swing = day; game.stamina = Math.min(game.maxStamina, game.stamina + 20); game.clock.minutes = Math.min(DAY_END - 10, game.clock.minutes + 20);
         sfx.creak(); game.toast('Back and forth, back and forth. A whip-poor-will, the creak of rope. (+20 energy)');
       } });
@@ -359,7 +363,7 @@ export function decoSprite(game: Game, o: number, x: number, y: number, time: nu
     case O.ARMCHAIR: return HS.armchair[0];
     case O.FLOOR_LAMP: return HS.floorlamp[night || game.clock.phase() !== 'day' ? 1 : 0];
     case O.POTTED_FERN: return HS.fern[0];
-    case O.PORCH_SWING: return HS.porchswing[Math.floor(time * 0.8 + h) % 2];
+    case O.PORCH_SWING: return HS.porchswing[time - swungAt < 8 ? Math.floor(time * (2.4 - (time - swungAt) * 0.2)) % 2 : 0];
     case O.BEE_SKEP: return HS.skep[!night && game.clock.season !== 'Winter' ? Math.floor(time * 4 + h) % 2 : 0];
     case O.SMOKEHOUSE: return HS.smokehouse[0];
     case O.ROOT_CELLAR: return HS.cellar[0];

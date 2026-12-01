@@ -188,26 +188,85 @@ export function travelerToday(game: Game): Traveler | null {
   return TRAVELERS[Math.floor(day / 9) % TRAVELERS.length];
 }
 
-/** Arriving in town on a traveler's day (daytime): meet them once. */
-export function travelerTick(game: Game): void {
-  const t = travelerToday(game), p = game.progress;
-  if (!t || game.cur.id !== 'PINE_HOLLOW_TOWN' || game.overlays.length || p.days.traveler === game.clock.day) return;
+/** The bench on the station platform where travelers wait, and the far end of the platform they walk in from. */
+const BENCH: [number, number] = [67, 35];
+const FROM: [number, number] = [70, 46];
+const ARRIVE = 9 * 60, SIT = 9 * 60 + 20, RISE = 16 * 60 + 40, GONE = 17 * 60;
+
+/** Where today's traveler is (tile-fractional), walking in, sitting, or walking off; null if not here. */
+export function travelerPos(game: Game): { x: number; y: number; walking: boolean; dir: 'up' | 'down' } | null {
+  if (!travelerToday(game)) return null;
   const m = game.clock.minutes;
-  if (m < 9 * 60 || m > 17 * 60) return;
+  if (m < ARRIVE || m >= GONE) return null;
+  const lerp = (k: number) => ({ x: FROM[0] + (BENCH[0] - FROM[0]) * k, y: FROM[1] + (BENCH[1] - FROM[1]) * k });
+  if (m < SIT) return { ...lerp((m - ARRIVE) / (SIT - ARRIVE)), walking: true, dir: 'up' };
+  if (m >= RISE) return { ...lerp(1 - (m - RISE) / (GONE - RISE)), walking: true, dir: 'down' };
+  return { x: BENCH[0], y: BENCH[1], walking: false, dir: 'down' };
+}
+
+/** How each traveler looks (drawn with the townsfolk sprite baker). */
+export function travelerLook(game: Game): { look: { outfit: string; hat: string }; appearance: { build: 'a' | 'b'; skin: number; hair: number; hairStyle: 'short' | 'long' | 'bald' | 'beard' | 'longbeard' | 'ponytail' } } | null {
+  const t = travelerToday(game);
+  if (!t) return null;
+  const k = TRAVELERS.indexOf(t);
+  return [
+    { look: { outfit: 'npc_explorer', hat: 'npc_red_cap' }, appearance: { build: 'a' as const, skin: 1, hair: 2, hairStyle: 'beard' as const } },
+    { look: { outfit: 'npc_cardigan', hat: 'none' }, appearance: { build: 'b' as const, skin: 3, hair: 0, hairStyle: 'ponytail' as const } },
+    { look: { outfit: 'npc_conductor', hat: 'npc_conductor_cap' }, appearance: { build: 'a' as const, skin: 2, hair: 4, hairStyle: 'longbeard' as const } },
+  ][k] ?? null;
+}
+
+/** Facing the traveler (sitting or walking) on the platform? */
+export function travelerAt(game: Game, tx: number, ty: number): boolean {
+  if (game.cur.id !== 'PINE_HOLLOW_TOWN') return false;
+  const p = travelerPos(game);
+  return !!p && Math.round(p.x) === tx && Math.round(p.y) === ty;
+}
+
+/** Talk to today's traveler: their story once, and a trade. */
+export function travelerTalk(game: Game): void {
+  const t = travelerToday(game), p = game.progress;
+  if (!t) return;
+  if (p.days.traveler === game.clock.day) {
+    game.openOverlay(new Dialog([p.days.traded === game.clock.day ? '"Thanks again, friend. Pine Hollow\'s all right."' : '"Still here. Train schedule says \'eventually.\'"']));
+    return;
+  }
   p.days.traveler = game.clock.day;
-  const has = game.inv.count(t.wants) > 0 || !ITEMS[t.wants];
+  const has = game.inv.count(t.wants) > 0;
   game.openOverlay(new Dialog([
-    `There's ${t.who} sitting on the station bench, out of the wind.`,
+    `${t.who[0].toUpperCase()}${t.who.slice(1)}, resting on the station bench out of the wind.`,
     t.story,
-    ITEMS[t.wants] ? `They eye your bag. "Wouldn't have a ${ITEMS[t.wants].name} to spare, would you?"` : '"Nice to talk to somebody. Safe travels."',
-  ], has && ITEMS[t.wants] ? [
+    `They eye your bag. "Wouldn't have a ${ITEMS[t.wants].name} to spare, would you?"`,
+  ], has ? [
     { label: `Give a ${ITEMS[t.wants].name}`, fn: () => {
       game.inv.remove(t.wants, 1);
       const left = game.inv.add(t.gives, 1);
       if (left) game.storage.add(t.gives, 1);
+      p.days.traded = game.clock.day;
       sfx.trustChime();
-      game.openOverlay(new Dialog([t.line, '"Pine Hollow. I\'ll remember it." By evening, the bench is empty.']));
+      game.openOverlay(new Dialog([t.line, '"Pine Hollow. I\'ll remember it."']));
     } },
     { label: 'Wish them well', fn: () => undefined },
   ] : undefined));
+}
+
+/** Arriving in town on a traveler's day: a hint they're there. */
+export function travelerTick(game: Game): void {
+  const p = game.progress;
+  if (game.cur.id !== 'PINE_HOLLOW_TOWN' || p.days.travelerHint === game.clock.day || !travelerPos(game)) return;
+  p.days.travelerHint = game.clock.day;
+  game.toast('A stranger is waiting on the station platform today.');
+}
+
+/* ------------------------------------------------------------------ */
+/* A wisp over the Glades that is only a wisp                          */
+/* ------------------------------------------------------------------ */
+
+/** At dusk and after, over the Glades, a little light drifts by and fades. Nothing comes of it. */
+export function wispTick(game: Game, dt: number): void {
+  const w = game.wisp;
+  if (w) { w.t += dt; w.x += w.vx * dt; w.y += w.vy * dt + Math.sin(w.t * 1.3) * 0.15; if (w.t > 14) game.wisp = null; return; }
+  if (game.cur.id !== 'CRANBERRY_BOG_AND_SPRINGS' || game.clock.phase() === 'day' || Math.random() > dt / 40) return;
+  const pl = game.player, a = Math.random() * Math.PI * 2;
+  game.wisp = { x: pl.x + Math.cos(a) * 90, y: pl.y + Math.sin(a) * 60, vx: -Math.cos(a) * 9 + (Math.random() - 0.5) * 6, vy: -Math.sin(a) * 5, t: 0 };
 }

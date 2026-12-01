@@ -530,16 +530,19 @@ function bakeShipBin(): Canv {
   return outline(c);
 }
 
-function bakeRainBarrel(): Canv {
+/** 0 = dry, 1 = low, 2 = full, 3 = brimming over the rim. */
+function bakeRainBarrel(level = 2): Canv {
   const { c, g } = makeCanvas(16, 18);
   const p = new Pen(g);
   p.rect(2, 4, 12, 13, P.RUST);
   p.vline(3, 5, 15, P.AMBER); p.vline(12, 5, 15, P.CRAN); p.vline(13, 5, 15, P.CRAN);
   p.hline(2, 13, 6, P.SHADOW); p.hline(2, 13, 14, P.SHADOW);
   p.ellipse(8, 4, 6, 2.2, P.RUST);
-  p.ellipse(8, 4, 4.8, 1.4, P.TWILIGHT);
-  p.hline(6, 9, 4, P.MIST);
-  p.px(13, 11, P.MIST); p.px(14, 11, P.MIST);
+  p.ellipse(8, 4, 4.8, 1.4, level === 0 ? P.VOID : level === 1 ? P.SHADOW : P.TWILIGHT);
+  if (level === 1) { p.hline(7, 9, 5, P.TWILIGHT); }
+  if (level >= 2) p.hline(6, 9, 4, P.MIST);
+  if (level === 3) { p.hline(4, 11, 3, P.MIST); p.px(2, 6, P.MIST); p.px(2, 8, P.MIST); p.px(13, 7, P.MIST); }
+  if (level >= 1) { p.px(13, 11, P.MIST); p.px(14, 11, P.MIST); }
   return outline(c);
 }
 
@@ -555,7 +558,8 @@ function bakeLamp(): Canv {
   return outline(c);
 }
 
-function bakeBed(): Canv {
+/** `slept`: the quilt thrown back and the pillow dented (the morning after). */
+function bakeBed(slept = false): Canv {
   const { c, g } = makeCanvas(16, 32);
   const p = new Pen(g);
   p.rect(0, 0, 16, 8, P.RUST); p.hline(0, 15, 0, P.AMBER); p.rect(2, 2, 12, 4, P.CRAN);
@@ -567,6 +571,12 @@ function bakeBed(): Canv {
     p.rect(x, y, 4, 4, col);
   }
   p.hline(1, 14, 12, P.RED);
+  if (slept) {
+    // Quilt folded back in a heap, sheet showing, a dent in the pillow.
+    p.rect(2, 12, 12, 6, P.FOG); p.hline(2, 13, 17, P.MIST); p.px(5, 14, P.MIST); p.px(9, 15, P.MIST);
+    p.rect(6, 8, 4, 2, P.MIST);
+    p.hline(1, 14, 18, P.RED); p.hline(1, 14, 19, P.CRAN);
+  }
   p.rect(0, 28, 16, 4, P.RUST); p.hline(0, 15, 28, P.AMBER);
   return outline(c);
 }
@@ -1289,9 +1299,9 @@ export function bakeAll(): void {
   OBJ.mailbox = [bakeMailbox(true), bakeMailbox(false)];
   OBJ.workbench = [bakeWorkbench()];
   OBJ.shipbin = [bakeShipBin()];
-  OBJ.barrel = [bakeRainBarrel()];
+  OBJ.barrel = [0, 1, 2, 3].map(bakeRainBarrel);
   OBJ.lamp = [bakeLamp()];
-  OBJ.bed = [bakeBed()];
+  OBJ.bed = [bakeBed(false), bakeBed(true)];
   OBJ.desk = [bakeDesk()];
   OBJ.dresser = [bakeDresser()];
   OBJ.fireplace = [bakeFireplace(0), bakeFireplace(1)];

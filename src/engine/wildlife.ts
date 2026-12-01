@@ -16,7 +16,9 @@ export interface Deer {
   fromX: number; fromY: number;
   t: number; stepTime: number;
   left: boolean;
-  state: 'graze' | 'walk' | 'flee';
+  state: 'graze' | 'walk' | 'flee' | 'freeze';
+  /** Already froze once on this approach (resets when you back off). */
+  froze?: boolean;
   timer: number;
   buck: boolean;
   frame: number;
@@ -83,7 +85,14 @@ export class Wildlife {
       const dist = Math.hypot(d.tx - p.tx, d.ty - p.ty);
       // Spooked: running within 5 tiles, or standing right beside it.
       if (d.state !== 'flee' && (dist <= 1.5 || (p.running && p.moving && dist <= 5))) { d.state = 'flee'; d.timer = 3.5; }
+      // Walking up on it: head up, ears forward, dead still. Keep coming and it goes; stop and it settles.
+      if (dist > 7) d.froze = false;
+      if ((d.state === 'graze' || d.state === 'walk') && !d.froze && p.moving && dist <= 5) { d.state = 'freeze'; d.froze = true; d.timer = 1.6 + Math.random(); d.left = d.tx > p.tx; }
       d.timer -= dt;
+      if (d.state === 'freeze') {
+        if (d.timer <= 0) { if (dist <= 3.5 && p.moving) { d.state = 'flee'; d.timer = 3.5; } else { d.state = 'graze'; d.timer = 2 + Math.random() * 3; } }
+        continue;
+      }
       if (d.state === 'flee') {
         if (d.timer <= 0 || dist > 16) { this.remove(d); continue; }
         this.step(game, d, Math.sign(d.tx - p.tx) || (Math.random() < 0.5 ? 1 : -1), Math.sign(d.ty - p.ty), 0.16);

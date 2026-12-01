@@ -11,6 +11,7 @@ import { manualTick, seedManual } from './hints';
 import { takeSpill, returnsOvernight, isDangerous, shaken, steady } from './risk';
 import { Stalker } from './stalker';
 import { gazettePages } from './gazette';
+import { wispTick, travelerAt, travelerTalk } from './oddities';
 import { GhostLight, odditiesOvernight, firefliesTick, travelerTick, rLetter } from './oddities';
 import { nightSoundTick, porchOvernight, evidenceSolved, listenerCall } from './presence';
 import { pewSit, ringRope, hymnBoard, chapelPlaque, memorialStone, lecternLook } from './chapel';
@@ -186,6 +187,12 @@ export class Game {
   readonly ghost = new GhostLight();
   /** Fading footprints in snow and mud (pixels, seconds). */
   prints: Array<{ x: number; y: number; t: number; d: Dir }> = [];
+  /** Seconds your boots stay dark and wet after wading (dries faster indoors). */
+  wetT = 0;
+  /** A hawk's shadow crossing the yard (screen-relative start, seconds). */
+  hawk: { x: number; y: number; t: number } | null = null;
+  /** A wisp drifting over the Glades that's only a wisp. */
+  wisp: { x: number; y: number; vx: number; vy: number; t: number } | null = null;
   private breathT = 2;
   private talks = new Map<string, number>();
   /** The porch radio has crackled to let you know someone's calling (once a night). */
@@ -965,6 +972,9 @@ export class Game {
       this.sightings.update(this, dt);
       this.stalker.update(this, dt);
       this.ghost.update(this, dt);
+      this.wetT = Math.max(0, this.wetT - dt * (this.cur.def.indoor ? 3 : 1));
+      this.hawk = this.hawk && this.hawk.t < 6 ? { ...this.hawk, t: this.hawk.t + dt } : null;
+      wispTick(this, dt);
       for (const pr of this.prints) pr.t += dt;
       this.prints = this.prints.filter((pr) => pr.t < 7);
       this.breathT -= dt;
@@ -1227,7 +1237,7 @@ export class Game {
     this.sightings.onStep(this, nx, ny, run);
     const surf = this.surfaceAt(p.tx - dx, p.ty - dy);
     if (isMineMap(this.cur.id)) { mineStep(this, nx, ny, run); if (WADE_GROUND.has(this.cur.ground(nx, ny))) this.particles.splash(nx * 16 + 8, ny * 16 + 12); }
-    else if (WADE_GROUND.has(this.cur.ground(nx, ny))) { sfx.wade(); this.particles.splash(nx * 16 + 8, ny * 16 + 12); }
+    else if (WADE_GROUND.has(this.cur.ground(nx, ny))) { sfx.wade(); this.particles.splash(nx * 16 + 8, ny * 16 + 12); this.wetT = 90; }
     else sfx.step(surf);
     // Old boardwalk planks complain now and then; snow and mud keep your prints a while.
     if (surf === 'wood' && !this.cur.def.indoor && Math.random() < 0.18) sfx.creak();
@@ -1565,7 +1575,7 @@ export class Game {
     const pi = m.plotIndex(tx, ty);
 
     if (tool === 'can') {
-      if (m.ground(tx, ty) === T.WATER || o === O.RAIN_BARREL) { this.refill(cx, cy); return; }
+      if (m.ground(tx, ty) === T.WATER || o === O.RAIN_BARREL) { this.refill(cx, cy, o === O.RAIN_BARREL); return; }
       if (this.water <= 0) { sfx.error(); this.notice('The watering can is empty. Refill at the creek or the Rain Barrel.'); return; }
       this.water--;
       sfx.water();
@@ -1645,10 +1655,17 @@ export class Game {
     if (left > 0) this.toast(`Bag full! ${left} ${ITEMS[id].name} left behind.`);
   }
 
-  private refill(cx: number, cy: number): void {
+  private refill(cx: number, cy: number, barrel = false): void {
     this.water = this.maxWater;
     sfx.refill();
     this.particles.splash(cx, cy);
+    if (barrel) {
+      // The barrel holds what the sky gives it. Dry, there's still a little in the bottom, but you'll hear it.
+      const lv = this.progress.days.barrel ?? 2;
+      if (lv <= 0) { sfx.bump(); this.toast('The rain barrel is nearly dry. You scrape up the last of it. The creek is never dry.'); return; }
+      this.progress.days.barrel = lv - 1;
+      sfx.plop();
+    }
     this.toast(voice('refill'));
   }
 
@@ -1789,6 +1806,7 @@ export class Game {
     }
     const npc = this.npcFacing(tx, ty);
     if (npc) { talkTo(this, npc); return true; }
+    if (travelerAt(this, tx, ty)) { travelerTalk(this); return true; }
     if (mineInteract(this, tx, ty)) return true;
     if (decoInteract(this, tx, ty)) return true;
     if (visitorAt(this, tx, ty)) return true;
@@ -1896,7 +1914,7 @@ export class Game {
         this.shipSelected();
         return true;
       case 'barrel':
-        this.refill(cx, cy);
+        this.refill(cx, cy, true);
         return true;
       case 'sign':
         sfx.blip();
@@ -2269,6 +2287,7 @@ export class Game {
     if (this.selected?.id === 'static_radio' && this.progress.act === 4 && this.cur.zonesAt(this.player.tx, this.player.ty).includes('crossroads')) return 'TUNE RADIO';
     const npc = this.npcFacing(tx, ty);
     if (npc) return npc.inBed ? 'SHH...' : `TALK: ${npc.def.name.split(' ')[0].replace(/"/g, '').toUpperCase()}`;
+    if (travelerAt(this, tx, ty)) return 'TALK: STRANGER';
     if (this.homeNote(tx, ty)) return 'LOOK';
     if (this.sightings.ahead(this)) return 'RAISE CAMCORDER';
     if (this.cur.id === 'PINE_HOLLOW_TOWN' && this.isFestival() && tx === FESTIVAL_SPOTS.bonfire[0] && ty === FESTIVAL_SPOTS.bonfire[1]) return 'PEPPERONI ROLL';
@@ -2313,6 +2332,7 @@ export class Game {
     sfx.sleep();
     this.transition(() => {
       const summary = this.overnight(passOut);
+      this.progress.days.slept = this.clock.day;
       this.enterMap(BED_SPAWN.map, BED_SPAWN.x, BED_SPAWN.y, BED_SPAWN.dir);
       this.banner.t = 0;
       this.openOverlay(new SleepSummary(summary.title, summary.lines));
@@ -2323,6 +2343,7 @@ export class Game {
   /** Knocked out at night: the night passes, and you wake late in your own bed. */
   wakeAfterKnockout(): void {
     const summary = this.overnight(false);
+    this.progress.days.slept = this.clock.day;
     this.enterMap(BED_SPAWN.map, BED_SPAWN.x, BED_SPAWN.y, BED_SPAWN.dir);
     this.clock.minutes = DAY_START + 150;
     this.banner.t = 0;
@@ -2378,6 +2399,10 @@ export class Game {
     const strips = developFilm(this);
     if (strips) lines.push(`Dr. Okafor's negatives are hanging to dry at the diner: ${strips} strip${strips === 1 ? '' : 's'} ready. (Ask her about film.)`);
     const wm = this.dayWeather.morning;
+    {
+      const lv = this.progress.days.barrel ?? 2;
+      this.progress.days.barrel = wm === 'STORM' ? 3 : wm === 'RAIN' ? Math.min(3, lv + 2) : wm === 'SNOW' ? lv : this.clock.day % 2 ? Math.max(0, lv - 1) : lv;
+    }
     if (wm === 'RAIN' || wm === 'STORM') {
       let n = 0;
       for (const mm of this.maps.values()) for (const plot of mm.plots) if (plot.tilled) { plot.watered = true; n++; }
@@ -2421,6 +2446,7 @@ export class Game {
       this.toast(this.progress.act >= 3 && !this.progress.flags.has('finale') ? 'The porch radio crackles. A faint voice, far up the ridge.' : 'The porch radio crackles. Someone is checking in.');
     }
     const wNow = this.weatherNow();
+    if ((wNow === 'RAIN' || wNow === 'STORM') && !m.def.indoor) this.wetT = Math.max(this.wetT, 20);
     if (wNow === 'RAIN' || wNow === 'STORM') {
       this.rainT -= dt;
       if (this.rainT <= 0) {
@@ -2430,6 +2456,10 @@ export class Game {
         else if (m.id === 'CHAPEL_INT' && funded(this, 'chapel')) sfx.rainTin();
         else if (!isMineMap(m.id)) sfx.rainIndoors();
       }
+    }
+    if ((wNow === 'RAIN' || wNow === 'STORM') && this.progress.days.barrelHr !== this.clock.day * 100 + Math.floor(this.clock.minutes / 60)) {
+      this.progress.days.barrelHr = this.clock.day * 100 + Math.floor(this.clock.minutes / 60);
+      if (Math.floor(this.clock.minutes / 60) % 2 === 0) this.progress.days.barrel = Math.min(3, (this.progress.days.barrel ?? 2) + 1);
     }
     // The call to service: the chapel bell carries over the hollow on Sundays at five to eleven.
     const mins = this.clock.minutes;
@@ -2455,7 +2485,7 @@ export class Game {
         if (m.id === 'CRANBERRY_BOG_AND_SPRINGS' && ph !== 'day' && roll < 0.45) { sfx.spatial(Math.random() * 2 - 1, 0.7, () => sfx.frogs()); return; }
         if (m.id === 'RADIO_RIDGE_AND_CROSSROADS' && roll < 0.2) { sfx.wire(); if (ph !== 'day' && Math.random() < 0.15 && !this.overlays.length) this.toast('The static on the wind almost says a word. Then it doesn\'t.'); return; }
         if (m.id === 'PINE_HOLLOW_TOWN' && roll < 0.07) { sfx.spatial(0.8, 0.5, () => sfx.horn()); return; }
-        if (m.id === 'CABIN_YARD' && ph === 'day' && roll < 0.06) { sfx.spatial(Math.random() * 2 - 1, 0.6, () => sfx.hawk()); return; }
+        if (m.id === 'CABIN_YARD' && ph === 'day' && roll < 0.06) { sfx.spatial(Math.random() * 2 - 1, 0.6, () => sfx.hawk()); this.hawk = { x: Math.random() * this.w * 0.6, y: Math.random() * this.h * 0.5, t: 0 }; return; }
         if (oldGrowth && roll < 0.5) { if (roll < 0.1) sfx.creak(); return; }
         if (ph === 'night' || ph === 'witching') sfx.cricket();
         else if (ph === 'day' && Math.random() < 0.6) sfx.bird();

@@ -26,6 +26,7 @@ export const UPDATE: GameUpdate = {
     'The hollow between encounters: sounds at night from the cabin, things left on your porch by morning (explained once you log what left them), listener calls on Clara\'s show, and radio rumors in the Dex.',
     'Rare small things: a raccoon in your crate, a ghost-light that leads somewhere, letters from a ranger who was here before you, a neighbor having a bad day, a traveler on the station bench, first frost, first fireflies, a rainbow after a storm.',
     'The Pine Hollow Gazette on the diner counter, handwritten notes on the Bulletin Board, footprints in snow and mud, cold breath, creaking boardwalks, doors that sound like themselves, a mailbox flag that goes up for mail, and each region with its own sounds. The title screen follows your season.',
+    'And the small stuff: deer that freeze and stare before they bolt, boots that stay dark after the creek, a rain barrel that fills in storms and runs dry in a drought, an unmade bed in the morning, a porch swing that keeps swaying after you get up, a hawk\'s shadow over the yard, a wisp drifting over the Glades that is only a wisp, and a traveler you can walk up to on the station platform.',
   ],
 };
 
