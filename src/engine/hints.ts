@@ -16,6 +16,7 @@ import { MAP_NAMES } from '../data/maps';
 import { MANUAL } from '../data/manual';
 import { farmLead } from './farm';
 import { forgeLead } from './forge';
+import { storyLeads } from './storyThreads';
 
 export interface Lead {
   text: string;
@@ -28,6 +29,7 @@ export function leads(game: Game): Lead[] {
   const p = game.progress, c = game.clock;
   const w = game.weatherNow();
   const wet = w === 'RAIN' || w === 'STORM';
+  for (const l of storyLeads(game)) if (l.hot) out.push(l);
 
   // The service is the one thing with a clock on it.
   if (c.weekday === 'Sun' && p.days.service !== c.day && c.minutes < SERVICE_END) {
@@ -81,6 +83,7 @@ export function leads(game: Game): Lead[] {
     && game.gold >= projectGold(game, proj) && proj.mats.every(([it, n]) => haveCount(game, it) >= n));
   if (ready) out.push({ text: `LEDGER: you have what ${ready.title} needs. Fund it at the Historical Society.` });
 
+  for (const l of storyLeads(game)) if (!l.hot && out.length < 3) out.push(l);
   return out.slice(0, 4);
 }
 

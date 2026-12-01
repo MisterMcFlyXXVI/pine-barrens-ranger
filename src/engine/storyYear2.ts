@@ -169,7 +169,7 @@ const ROWAN_FOLLOW: Beat = {
       g.inv.add('wild_honeycomb', 2);
       say(g, [
         'ROWAN runs up with their notebook open, out of breath. "I logged one. A Pukwudgie. Honey on turn one, like you said. It didn\'t steal a thing. It sat on my BOOT."',
-        'ROWAN: "I\'m staying. If that\'s okay. I talked to Barney. I\'m taking the old section house by the trestle. He says it leaks. I said I like that." They press a jar into your hands. "First honey off my own skep. For the teacher."',
+        'ROWAN: "I\'m staying. If that\'s okay. I talked to Barney. I\'ve pitched a camp past the orchard, by the big oak. Barney says it\'ll leak. I said I like that." They press a jar into your hands. "First honey off my own skep. For the teacher."',
         '(Rowan is staying in Pine Hollow. +2 Wild Honeycomb.)',
       ]);
     } else {

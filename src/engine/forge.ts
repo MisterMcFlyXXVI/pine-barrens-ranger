@@ -40,7 +40,11 @@ export function handIn(game: Game, line: ForgeLine): void {
   game.inv.remove(item, 1);
   game.progress.forge = { line, ready: game.clock.day + 1 };
   sfx.rockHit(); sfx.coin();
+  // The garden can't wait a day: Gideon lends a plain one off the wall.
+  const loaner = line === 'hoe' ? 'loaner_hoe' : line === 'can' ? 'loaner_can' : null;
+  if (loaner) { const left = game.inv.add(loaner, 1); if (left) game.storage.add(loaner, left); }
   game.openOverlay(new Dialog([
+    ...(loaner ? [`GIDEON takes a ${line === 'hoe' ? 'hoe' : 'watering can'} down off the wall and hands it over. "Loaner. Your garden doesn't stop for my anvil. Bring it back when you pick yours up."`] : []),
     `Gideon weighs your ${ITEMS[item].name.toLowerCase()} in one hand, squints down the edge, and sets it by the forge.`,
     `GIDEON: "${FORGE_NAMES[line][next]}. Come by in the morning. Tools don't hurry, and neither does iron."`,
     `(Your ${ITEMS[item].name.toLowerCase()} will be ready tomorrow morning. Talk to Gideon to pick it up.)`,
@@ -60,6 +64,8 @@ function pickUp(game: Game): void {
   const f = game.progress.forge;
   if (!f) return;
   const item = FORGE_ITEM[f.line];
+  // The loaner goes back on the wall (from the bag or the crate, wherever it ended up).
+  for (const id of ['loaner_hoe', 'loaner_can']) { const n = game.inv.count(id); if (n) game.inv.remove(id, n); const c = game.storage.count(id); if (c) game.storage.remove(id, c); }
   game.progress.tools[f.line] = Math.min(3, tier(game, f.line) + 1);
   game.progress.forge = null;
   const left = game.inv.add(item, 1);

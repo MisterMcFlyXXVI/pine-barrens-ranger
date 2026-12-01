@@ -686,7 +686,7 @@ export const NPCS: readonly NpcDef[] = [
   {
     id: 'voss', name: 'Mr. Anton Voss', title: 'Private Collector', kind: 'person',
     body: body('voss', P.FOG, P.MIST, P.FOG, P.MIST, P.VOID, 'short'),
-    look: { outfit: 'npc_pike', hat: 'none' },
+    look: { outfit: 'npc_collector', hat: 'npc_bowler' },
     where: (c) => {
       const a = c.mark('voss');
       if (!a || c.day < a || c.day > a + 3 || c.flag('voss_gone')) return null;
@@ -723,7 +723,7 @@ export const NPCS: readonly NpcDef[] = [
   {
     id: 'marsh', name: 'Dana Marsh', title: 'Allegheny Wireless', kind: 'person',
     body: body('marsh', P.LANTERN, P.AMBER, P.RUST, P.CRAN, P.SHADOW, 'bun'),
-    look: { outfit: 'npc_county', hat: 'none' },
+    look: { outfit: 'npc_wireless', hat: 'none' },
     where: (c) => {
       const a = c.mark('marsh');
       if (!a || c.day < a || c.flag('tower_decided')) return null;

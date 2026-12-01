@@ -425,6 +425,11 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.MODEL_TRAIN: return PROP.modeltrain[Math.floor(time * 3) % 8];
     case O.RADIO_RIG: return PROP.radiorig[Math.floor(time * 2 + h) % 2];
     case O.OLD_TRAP: return PROP.oldtrap[0];
+    case O.STATION_CLOCK: return PROP.stationclock[0];
+    case O.BROOM_RACK: return PROP.broomrack[0];
+    case O.RANGER_CAMP: return PROP.rangercamp[Math.floor(time * 3) % 2];
+    case O.TOAST_BOARD: return PROP.toastboard[0];
+    case O.KEEPSAKE_DRAWER: return PROP.drawer[0];
     case O.PORCH_RADIO: return PROP.porchradio[radioCalling && Math.floor(time * 2) % 2 === 0 ? 1 : 0];
     case O.TOTEM: return OBJ.totem[0];
     case O.ROD: return OBJ.rod[Math.floor(time * 3) % 2];

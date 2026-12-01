@@ -25,7 +25,7 @@ export const FORGE_NAMES: Record<ForgeLine, readonly string[]> = {
 export const FORGE_DESC: Record<ForgeLine, readonly string[]> = {
   hoe: ['Tills one tile.', 'Hold A to charge: till a 1x3 row.', 'Charge to a 3x3 square; now and then turns up clay or a geode.', 'Charge to a 3x6 plot.'],
   can: ['Waters one tile. Holds 20.', 'Holds 40. Hold A to charge: water a 1x3 row.', 'Holds 70. Charge to a 3x3 square.', 'Holds 120. Charge to a 3x6 area, and it fills without a swing at the creek.'],
-  axe: ['Chops yard trees in 6 swings. Clears stumps and logs.', 'Trees in 4 swings. Splits the heavy deadfall that blocks old shortcuts.', 'Trees in 2 swings, with extra timber.', 'Trees in one swing, and sometimes honeycomb or resin from the trunk.'],
+  axe: ['Chops yard trees in 6 swings. Clears stumps and logs.', 'Trees in 4 swings. Splits the heavy deadfall that blocks old shortcuts.', 'Trees in 2 swings, with extra timber: cabin rooms, the barn and the Ledger need about a hundred.', 'Trees in one swing, more timber, and sometimes honeycomb or resin from the trunk.'],
   pick: ['Breaks small rocks and slag.', 'Breaks the big boulders blocking shortcuts.', 'Breaks slate and iron outcrops.', 'Everything in one strike, with a chance of quartz or agate.'],
   machete: ['Cuts tall grass (for hay), brush and briars.', 'A wider arc: cuts the tiles to either side too, and more hay.', 'Sweeps ripe crops in its arc into your bag (never harms bushes).', 'A 3x3 sweep that also picks ripe berry canes.'],
 };
@@ -52,5 +52,7 @@ export const CHARGE_STEP = 0.45;
 export const GEAR_ITEMS: readonly ItemDef[] = [
   { id: 'felling_axe', name: 'Felling Axe', kind: 'tool', tool: 'axe', price: 0, stack: 1, desc: 'Chops trees in your yard and clears stumps, logs and old lumber. Gideon can rework it at the forge.' },
   { id: 'pickaxe', name: 'Pickaxe', kind: 'tool', tool: 'pick', price: 0, stack: 1, desc: 'Breaks rocks, slag and, once reworked at Gideon\'s forge, boulders and outcrops.' },
+  { id: 'loaner_hoe', name: 'Gideon\'s Loaner Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'A plain old hoe off Gideon\'s wall, for while yours is at the forge. Works like your own did. He\'ll want it back.' },
+  { id: 'loaner_can', name: 'Gideon\'s Loaner Can', kind: 'tool', tool: 'can', price: 0, stack: 1, desc: 'A dented watering can off Gideon\'s wall, for while yours is at the forge. Works like your own did. He\'ll want it back.' },
   { id: 'cranberry_spinner', name: 'Cranberry Spinner', kind: 'bait', price: 12, stack: 50, desc: 'A copper spinner with a cranberry-red skirt. Clips onto a Master Angler rod: faster bites and better fish.' },
 ];

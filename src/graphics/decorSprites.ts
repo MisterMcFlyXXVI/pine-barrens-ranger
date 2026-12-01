@@ -585,6 +585,57 @@ function ledgerStand(): Canv {
 }
 
 /** A rusted leg-hold trap chained to a root, jaws open. */
+/** A brass post clock, the kind that stood on every C&O platform. */
+function stationClock(): Canv {
+  return art((p) => {
+    p.hline(5, 11, 15, SHADOW);
+    p.rect(7, 7, 2, 8, SHADOW); p.vline(7, 7, 14, PINE);
+    p.ellipse(8, 5, 4.5, 4.5, AMBER); p.ellipse(8, 5, 3.5, 3.5, FOG);
+    p.line(8, 5, 8, 2, VOID); p.line(8, 5, 10, 6, VOID); p.px(8, 5, RUST);
+    p.px(6, 1, LANTERN);
+  }, 16, 16, true);
+}
+
+/** Two brooms in an iron rack on the platform wall. */
+function broomRack(): Canv {
+  return art((p) => {
+    p.hline(2, 13, 15, SHADOW);
+    p.hline(2, 13, 4, RUST);
+    for (const x of [5, 10]) { p.vline(x, 2, 11, AMBER); p.rect(x - 2, 11, 5, 4, LANTERN); for (let k = 0; k < 5; k++) p.px(x - 2 + k, 14, k % 2 ? AMBER : RUST); }
+  }, 16, 16, true);
+}
+
+/** A canvas lean-to and a little cookfire (the second frame is the flame flicker). */
+function rangerCamp(f: number): Canv {
+  return art((p) => {
+    p.hline(1, 14, 15, SHADOW);
+    for (let k = 0; k < 9; k++) p.hline(1 + k, 10 - k, 4 + k, k % 3 ? MOSS : FOREST);
+    p.vline(10, 3, 13, RUST); p.px(10, 2, AMBER);
+    p.ellipse(13, 13, 2, 1, SHADOW); p.px(12, 12, RUST); p.px(14, 12, RUST);
+    p.px(13, 11 - f, f ? LANTERN : AMBER); p.px(13, 12, RED);
+  }, 16, 16, true);
+}
+
+/** A hand-painted board on two posts. */
+function toastBoard(): Canv {
+  return art((p) => {
+    p.hline(1, 14, 15, SHADOW);
+    for (const x of [3, 12]) p.vline(x, 8, 14, SHADOW);
+    p.rect(1, 3, 14, 6, FOG); p.hline(1, 14, 3, AMBER); p.hline(1, 14, 8, AMBER);
+    for (let x = 3; x < 13; x += 2) p.px(x, 5, CRAN); for (let x = 4; x < 12; x += 3) p.px(x, 6, RUST);
+  }, 16, 16, true);
+}
+
+/** A tall oak cabinet of shallow drawers, one pulled a little open. */
+function archiveDrawer(): Canv {
+  return art((p) => {
+    p.hline(2, 13, 15, SHADOW);
+    p.rect(3, 2, 10, 13, RUST);
+    for (let y = 3; y < 14; y += 3) { p.hline(4, 11, y + 2, CRAN); p.px(7, y + 1, AMBER); p.px(8, y + 1, AMBER); }
+    p.rect(4, 7, 8, 2, AMBER); p.px(7, 8, LANTERN);
+  }, 16, 16, true);
+}
+
 function oldTrap(): Canv {
   return art((p) => {
     p.hline(2, 13, 12, SHADOW); // shadow
@@ -710,6 +761,11 @@ export function bakeDecor(): void {
   PROP.radiorig = [radioRig(0), radioRig(1)];
   PROP.porchradio = [porchRadio(false), porchRadio(true)];
   PROP.oldtrap = [oldTrap()];
+  PROP.stationclock = [stationClock()];
+  PROP.broomrack = [broomRack()];
+  PROP.rangercamp = [rangerCamp(0), rangerCamp(1)];
+  PROP.toastboard = [toastBoard()];
+  PROP.drawer = [archiveDrawer()];
   PROP.gazebo = [gazebo(false), gazebo(true)];
   for (const k of ['ramp_feed', 'apple_butter', 'buckwheat', 'old_christmas']) PROP[`ev_${k}`] = [eventProp(k, 0), eventProp(k, 1)];
   PROP.ledger = [ledgerStand()];

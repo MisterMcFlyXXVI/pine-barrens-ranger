@@ -46,14 +46,14 @@ export interface CropDef {
 
 export const CROPS: readonly CropDef[] = [
   { id: 'clover', name: 'Wild Clover', seed: 'seed_clover', produce: 'wild_clover', days: 2, seedPrice: 15, sellPrice: 28, yield: [1, 2], lore: 'Jackalopes cannot resist it.' },
-  { id: 'catnip', name: 'Catnip Mint', seed: 'seed_catnip', produce: 'catnip_mint', days: 3, seedPrice: 25, sellPrice: 45, yield: [1, 1], lore: 'Calms the six-legged Wampus Cat.' },
+  { id: 'catnip', name: 'Catnip Mint', seed: 'seed_catnip', produce: 'catnip_mint', days: 3, seedPrice: 25, sellPrice: 45, yield: [1, 2], lore: 'Calms the six-legged Wampus Cat.' },
   { id: 'moss', name: 'Swamp Moss', seed: 'seed_moss', produce: 'swamp_moss', days: 3, seedPrice: 30, sellPrice: 52, bogOnly: true, yield: [1, 2], lore: 'Only roots in damp bog soil.' },
-  { id: 'corn', name: 'Sweet Corn', seed: 'seed_corn', produce: 'sweet_corn', days: 4, seedPrice: 35, sellPrice: 64, yield: [1, 1], lore: 'Bessie and the Pigman love it.' },
+  { id: 'corn', name: 'Sweet Corn', seed: 'seed_corn', produce: 'sweet_corn', days: 4, seedPrice: 35, sellPrice: 76, yield: [1, 1], lore: 'Bessie and the Pigman love it.' },
   { id: 'shroom', name: 'Glow-Shroom', seed: 'seed_shroom', produce: 'glow_shroom', days: 4, seedPrice: 45, sellPrice: 80, yield: [1, 2], lore: 'Glows faintly. The Dover Demon stares at it.' },
   { id: 'pepper', name: 'Ghost Pepper', seed: 'seed_pepper', produce: 'ghost_pepper', days: 5, seedPrice: 55, sellPrice: 98, yield: [1, 2], lore: 'Mothman is drawn to the heat.' },
   { id: 'cranberry', name: 'Cranberry Bush', seed: 'seed_cranberry', produce: 'cranberries', days: 5, seedPrice: 40, sellPrice: 26, regrow: 3, yield: [2, 4], lore: 'Regrows every 3 days.' },
   SORGHUM_CROP,
-  { id: 'moonberry', name: 'Moonberry', seed: 'seed_moonberry', produce: 'moonberry', days: 6, seedPrice: 80, sellPrice: 150, yield: [1, 1], lore: 'Ripens silver. Beloved by Nightcrawlers.' },
+  { id: 'moonberry', name: 'Moonberry', seed: 'seed_moonberry', produce: 'moonberry', days: 6, seedPrice: 80, sellPrice: 170, yield: [1, 1], lore: 'Ripens silver. Beloved by Nightcrawlers.' },
 ];
 
 export const CROP_BY_ID: Record<string, CropDef> = Object.fromEntries(CROPS.map((c) => [c.id, c]));
@@ -87,11 +87,11 @@ const base: ItemDef[] = [
   { id: 'wild_clover', name: 'Wild Clover', kind: 'crop', price: 28, stack: 99, edible: 6, desc: 'Sweet three-leaf clover. Lure: Jackalope.' },
   { id: 'catnip_mint', name: 'Catnip Mint', kind: 'crop', price: 45, stack: 99, edible: 8, desc: 'Pungent mint. Lure: Wampus Cat.' },
   { id: 'swamp_moss', name: 'Swamp Moss', kind: 'crop', price: 52, stack: 99, desc: 'Spongy bog moss. Lure: Loveland Frog, Chessie.' },
-  { id: 'sweet_corn', name: 'Sweet Corn', kind: 'crop', price: 64, stack: 99, edible: 15, desc: 'Golden ears. Lure: Bessie, Pigman.' },
+  { id: 'sweet_corn', name: 'Sweet Corn', kind: 'crop', price: 76, stack: 99, edible: 15, desc: 'Golden ears. Lure: Bessie, Pigman.' },
   { id: 'glow_shroom', name: 'Glow-Shroom', kind: 'crop', price: 80, stack: 99, desc: 'Faintly luminous cap. Lure: Dover Demon.' },
   { id: 'ghost_pepper', name: 'Ghost Pepper', kind: 'crop', price: 98, stack: 99, edible: 2, desc: 'Brutally hot. Lure: Mothman.' },
   { id: 'cranberries', name: 'Cranberries', kind: 'crop', price: 26, stack: 99, edible: 8, desc: 'Tart bog berries. Lure: Bog Polliwog.' },
-  { id: 'moonberry', name: 'Moonberry', kind: 'crop', price: 150, stack: 99, edible: 25, desc: 'Silver berry. Lure: Fresno Nightcrawler.' },
+  { id: 'moonberry', name: 'Moonberry', kind: 'crop', price: 170, stack: 99, edible: 25, desc: 'Silver berry. Lure: Fresno Nightcrawler.' },
 
   { id: 'pine_resin', name: 'Pine Resin', kind: 'forage', price: 18, stack: 99, desc: 'Sticky amber sap. Used in smoking & incense.' },
   { id: 'wild_acorn', name: 'Wild Acorn', kind: 'forage', price: 12, stack: 99, desc: 'Lure: Wampahoofus. Totem ingredient.' },

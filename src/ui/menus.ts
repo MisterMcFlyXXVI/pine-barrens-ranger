@@ -9,6 +9,7 @@ import { SkillsMenu } from './skillsMenu';
 import { unexplained } from '../engine/presence';
 import { voice } from '../data/voice';
 import { oriSummary } from '../engine/orientation';
+import { storyThreads } from '../engine/storyThreads';
 import { PhotoAlbum } from './album';
 import { goldCount } from '../engine/album';
 import { SettingsMenu } from './settingsMenu';
@@ -746,6 +747,17 @@ export class JournalMenu implements Overlay {
         const step = `- ${q.steps[Math.max(0, pr.stage(q.id) - 1)]}`;
         this.mores.push(drawClipped(g, step, lx, ly, w - 12, 2, 8, P.RUST, q.title));
         ly += 8 * Math.min(2, wrapText(step, w - 12).length);
+      }
+      // Story threads with a clock on them, or something in your pack waiting to be handed over.
+      const threads = storyThreads(game);
+      if (threads.length) {
+        ly += 2;
+        line('STORY THREADS', P.CRAN);
+        for (const t of threads.slice(0, 4)) {
+          const txt = `${t.hot ? '! ' : '- '}${t.text}`;
+          this.mores.push(drawClipped(g, txt, lx, ly, w - 12, 2, 8, t.hot ? P.RED : P.RUST, 'Story thread'));
+          ly += 8 * Math.min(2, wrapText(txt, w - 12).length);
+        }
       }
       ly += 2;
       line(`COMPLETED: ${done.length}/${QUESTS.length}   DONATIONS: ${pr.donations}/${CRYPTIDS.length}`, P.FOREST);

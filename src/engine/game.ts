@@ -63,6 +63,7 @@ import { talkTo } from './talk';
 import { pastLine } from './story';
 import { beatTick, readStoryMail, storyMail, storyOvernight, earlyLetter } from './storyBeats';
 import { storyRare, deerFollowed } from './storyMain';
+import { applyStoryProps, storyPropText } from './storyProps';
 import { finaleBeats, decideEnding, closingLine, listen, epilogueCards } from './storyFinale';
 import { pastEpilogue } from './storyPast';
 import { PASTS } from '../data/backstory';
@@ -2317,6 +2318,10 @@ export class Game {
         sfx.water();
         this.openOverlay(new Dialog(['The Founders Fountain. Coins glint at the bottom, along with a single antler.']));
         return true;
+      case 'story':
+        sfx.blip();
+        this.openOverlay(new Dialog(storyPropText(this, m.objects[i])));
+        return true;
       case 'poster':
         sfx.blip();
         this.openOverlay(new Dialog([m.id === 'DINER_INT' ? 'A poster: "PINE HOLLOW FOLKLORE FESTIVAL -- Sundays after donations reach 24! Merchants! Bonfire! Pie!"' : 'A faded poster of a red-eyed silhouette: "HAVE YOU SEEN ME? Report sightings to WKPB."']));
@@ -2628,6 +2633,7 @@ export class Game {
     const kids = rescueOvernight(this);
     if (kids) lines.push(kids);
     lines.push(...storyOvernight(this));
+    applyStoryProps(this);
     this.queueLetters();
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
     if (this.progress.days.memorial === this.clock.day) lines.push('Tonight: Memorial Night in the Town Park, 7 to 11 PM. Twelve lanterns for the men of the 1914 shift.');

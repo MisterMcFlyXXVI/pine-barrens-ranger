@@ -21,6 +21,7 @@ import { ELIAS_BEATS } from './storyElias';
 import { TOWN_BEATS, TOWN_LETTERS } from './storyTown';
 import { YEAR2_BEATS, YEAR2_LETTERS } from './storyYear2';
 import { MINE_BEATS } from './storyMine';
+import { missedOvernight } from './storyThreads';
 
 export interface Beat {
   id: string;
@@ -167,7 +168,7 @@ export function since(game: Game, key: string): number {
 /** Overnight story bookkeeping: deadlines, omens, slow consequences (morning summary lines). */
 export function storyOvernight(game: Game): string[] {
   wire();
-  return [...mainOvernight(game), ...OVERNIGHT.flatMap((f) => f(game))];
+  return [...mainOvernight(game), ...missedOvernight(game), ...OVERNIGHT.flatMap((f) => f(game))];
 }
 const OVERNIGHT: Array<(game: Game) => string[]> = [];
 /** Story modules add their own overnight steps. */

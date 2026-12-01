@@ -15,12 +15,13 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-choices-and-consequences',
-  kicker: 'CHOICES & CONSEQUENCES · DEC 2026',
+  id: '2026-12-loose-ends',
+  kicker: 'LOOSE ENDS · DEC 2026',
   notes: [
-    'Why did you come to Pine Holler? Barney asks again, and this time there\'s more to say: someone you lost, mistakes you made, or a world you had to get away from. Each story is your own, and it follows you through the whole year.',
-    'Real choices, with real costs: a TV producer wants the white one on camera, the county board has a deadline, a collector wants your rarest photograph, and a man in green offers you the short way. The town remembers what you chose.',
-    'The finale listens to everything you did. Learn the frequencies yourself, say what you mean, and see which dawn you get. Then: a town meeting, an apology, a tower vote, and a new ranger who answered the same ad you did.',
+    'Your QUEST LOG now has STORY THREADS: who is waiting for you and until when, an omen for tomorrow, a keepsake in your pack someone should see. NEXT STEPS points at them too.',
+    'If you miss a visitor or a date, the story moves on without you, and the town notices. Nothing quietly vanishes anymore.',
+    'Things people talk about are really there now: Elias\'s station clock, two brooms on the platform, Rowan\'s camp, your toast painted by the diner, and Agnes\'s drawer in the Archive.',
+    'Gideon lends you a hoe or watering can while yours is at the forge. Catnip, Sweet Corn and Moonberries pay a little better. Three new Encyclopedia entries.',
   ],
 };
 
