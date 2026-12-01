@@ -15,6 +15,7 @@
  */
 import { skillLevel, prof, gainXp } from './skills';
 import type { Game } from './game';
+import { storyHides, storyRare } from './storyMain';
 import type { CryptidDef, Variant } from '../data/cryptids';
 import type { MapId } from '../data/mapgen';
 import { T } from '../data/tiles';
@@ -160,8 +161,8 @@ export class Sightings {
       if (!water && m.blocked(x, y, true)) continue;
       const ctx = game.spawnCtx(x, y);
       const def = pickCryptid(ctx, Math.random);
-      if (!def) continue;
-      const variant = rollVariant(Math.random, game.rareMult(), ctx.pylonHere);
+      if (!def || storyHides(game, def.id)) continue;
+      const variant = rollVariant(Math.random, game.rareMult() * storyRare(game, def.id), ctx.pylonHere);
       // Swimmers surface in the nearest water; if there's none close by, they're not here after all.
       let sx = x, sy = y;
       if (SWIMMERS.has(def.id) && !water) {

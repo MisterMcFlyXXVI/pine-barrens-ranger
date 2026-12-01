@@ -4,6 +4,7 @@
  * `skillLevel` / `prof` for what it changes.
  */
 import type { Game } from './game';
+import { storyPrice } from './storyMain';
 import { SKILL_IDS, SKILL_NAME, XP_AT, PERKS, PROFESSIONS, type SkillId, type Profession } from '../data/skills';
 import { sfx } from '../audio/sfx';
 import { O } from '../data/tiles';
@@ -108,6 +109,7 @@ export function sellPrice(game: Game, id: string, base: number, q: Quality, kind
   if (FISH_IDS.has(id) && prof(game, 'angler')) k *= 1.25;
   if (ARTISAN.has(id) && prof(game, 'preserver')) k *= 1.25;
   if (kind === 'specimen' && prof(game, 'naturalist')) k *= 1.15;
+  k *= storyPrice(game);
   return Math.round(base * k);
 }
 

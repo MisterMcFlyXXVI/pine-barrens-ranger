@@ -18,6 +18,7 @@ import { ITEMS } from '../data/items';
 import { stars } from './dex';
 import { sfx } from '../audio/sfx';
 import { past } from './story';
+import { storyTalk } from './storyMain';
 import { hash2 } from '../util';
 import { collectFilm, dropFilm } from './film';
 import { churchService } from './church';
@@ -168,6 +169,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
     game.openOverlay(new Dialog([d.greet[Math.floor(hash2(game.clock.day, 3, 1) * d.greet.length)]]));
     return;
   }
+  if (storyTalk(game, d.id)) return;
   if (d.id === 'inspector') { inspectorTalk(game); return; }
   if (d.id === 'toby' && p.stage('toby') === 1) {
     if (!game.hasWaders()) { game.openOverlay(new Dialog(['Toby: "Help! I\'m stuck on this island!" (You need Bog Waders to reach him.)'])); return; }
@@ -408,7 +410,9 @@ function inspectorTalk(game: Game): void {
   if (game.isFestival() && !p.flags.has('funded')) {
     p.flags.add('funded');
     sfx.trustChime();
-    game.openOverlay(new Dialog([...INSPECTOR_FESTIVAL, '(Pine Hollow keeps its branch line, its school bus and its post office.)']));
+    game.openOverlay(new Dialog(p.flags.has('cut_bus')
+      ? [...INSPECTOR_FESTIVAL.slice(0, 1), 'PRUITT: "The branch line and the post office are safe for good now. The bus..." He sets down the pie. "The board already voted on the bus. I\'ll fight it. I promise you I\'ll fight it."', '(Pine Hollow keeps its branch line and its post office. The school bus is still cut, for now.)']
+      : [...INSPECTOR_FESTIVAL, '(Pine Hollow keeps its branch line, its school bus and its post office.)']));
     return;
   }
   game.openOverlay(new Dialog(['Pruitt: "Don\'t mind me. Just counting things."']));

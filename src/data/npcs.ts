@@ -13,7 +13,7 @@ import { ITEMS } from './items';
 import { HOME_SPOTS } from './homes';
 import { serviceHour, serviceVenue } from './church';
 
-export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett';
+export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett' | 'carver' | 'voss' | 'rowan' | 'marsh';
 
 export interface Stop {
   map: MapId;
@@ -103,6 +103,8 @@ const FEST: Record<string, Stop> = {
 
 /** Opa Walter goes up to the High Bald on Radio Ridge to pick herbs, Tuesdays and Fridays when it's dry. */
 export const herbDay = (c: { weekday: string; wet: boolean }) => (c.weekday === 'Tue' || c.weekday === 'Fri') && !c.wet;
+/** The High Bald burned in the last week (an omen you weren't there for). */
+const burned = (c: ScheduleCtx) => { const d = c.mark('bald_burned'); return d !== undefined && c.day - d < 7; };
 /** Omi Liesl's Saturday bakery stall in the Town Square. */
 export const bakeryStall = (c: { weekday: string; wet: boolean; minutes: number }) => c.weekday === 'Sat' && !c.wet && between(c.minutes, H(9), H(13));
 
@@ -541,7 +543,7 @@ export const NPCS: readonly NpcDef[] = [
       if (sundayBreakfast(c)) return diner(14, 9, 'right', 'sunday');
       if (m < H(6, 30)) return homeAm('walter');
       // Picking days: up the old grade to the High Bald on Radio Ridge, back down by mid-afternoon.
-      if (herbDay(c) && m < H(15, 30)) return at('RADIO_RIDGE_AND_CROSSROADS', 31, 17, 'down', 3, 'herbs');
+      if (herbDay(c) && m < H(15, 30) && !burned(c)) return at('RADIO_RIDGE_AND_CROSSROADS', 31, 17, 'down', 3, 'herbs');
       if (m < H(9)) return homeAm('walter');
       if (m < H(12) && !c.wet) return town(58, 55, 'down', 0, 'drying');
       // Noon at the station with Barney, arguing about railroads.
@@ -612,6 +614,9 @@ export const NPCS: readonly NpcDef[] = [
     look: { outfit: 'npc_county', hat: 'npc_county_cap' },
     where: (c) => {
       const m = c.minutes;
+      // He comes back up once more, on his own time, to see something real.
+      const back = c.mark('pruitt2');
+      if (back && c.day === back) return between(m, H(9), H(18)) ? town(65, 35, 'right', 0, 'station') : null;
       if (c.flag('funded')) return null;
       // He comes back to see the festival for himself.
       if (c.flag('inspector_done')) return c.festival && m >= H(18) ? town(45, 31, 'left', 0, 'festival') : null;
@@ -659,6 +664,71 @@ export const NPCS: readonly NpcDef[] = [
       'My journal? Keep it. You\'ve earned the pages more than I have.',
     ],
     rumor: 'Elias taps his old trackman\'s watch: "From the warden cabin I watched the {c}, {time}, near {place}. It always came for {lure}."',
+  },
+  /* ---------------- Visitors the story brings ---------------- */
+  {
+    id: 'carver', name: 'Del Carver', title: 'TV Producer, "Mountain State Monsters"', kind: 'person',
+    body: body('carver', P.LANTERN, P.AMBER, P.AMBER, P.RUST, P.SHADOW, 'short'),
+    look: { outfit: 'sunday_suit', hat: 'none' },
+    where: (c) => {
+      const a = c.mark('carver');
+      if (c.flag('carver_film') && c.festival && c.minutes >= H(18)) return town(41, 31, 'down', 1, 'festival');
+      if (!a || c.day < a || c.day > a + 3 || c.flag('carver_gone')) return null;
+      return between(c.minutes, H(9), H(17)) ? town(64, 34, 'right', 1, 'station') : null;
+    },
+    greet: ['Carver. "Mountain State Monsters." You\'ve seen it. Everybody\'s seen it.', 'Great light up here. Terrible signal. Great light.'],
+    chat: ['Nine seasons. Never once got a monster on camera. Got a lot of men in suits on camera.', 'My viewers want one thing: proof. And a little blood, if I\'m honest.'],
+    rumor: 'Carver checks a notepad: "Locals swear the {c} comes out {time}, near {place}. Something about {lure}. Doesn\'t matter. Fog machine does the rest."',
+  },
+  {
+    id: 'voss', name: 'Mr. Anton Voss', title: 'Private Collector', kind: 'person',
+    body: body('voss', P.FOG, P.MIST, P.FOG, P.MIST, P.VOID, 'short'),
+    look: { outfit: 'npc_pike', hat: 'none' },
+    where: (c) => {
+      const a = c.mark('voss');
+      if (!a || c.day < a || c.day > a + 3 || c.flag('voss_gone')) return null;
+      return between(c.minutes, H(10), H(16)) ? town(67, 35, 'left', 0, 'station') : null;
+    },
+    greet: ['Voss. I collect the singular.', 'Such a quiet town. One could hear a coin drop.'],
+    chat: ['There are perhaps four people alive who own a photograph of a true variant. I would like to be the fifth. Or the only.', 'I do not hunt. I acquire. The distinction matters to me.'],
+    rumor: 'Voss smooths his gloves: "My sources place the {c} {time} near {place}. It favours {lure}. Rarer ones even more so."',
+  },
+  {
+    id: 'rowan', name: 'Rowan Ash', title: 'The New Ranger', kind: 'person',
+    body: body('rowan', P.AMBER, P.RUST, P.VOID, P.SHADOW, P.TWILIGHT, 'ponytail'),
+    look: { outfit: 'ranger_jacket', hat: 'npc_explorer' },
+    where: (c) => {
+      const a = c.mark('rowan');
+      if (!a || c.day < a || c.flag('rowan_gone')) return null;
+      const m = c.minutes;
+      if (c.flag('rowan_mentor') || c.flag('rowan_rival')) {
+        if (m < H(8) || m >= H(21)) return null;
+        if (c.weekday === 'Sat' && m < H(11)) return diner(10, 9, 'left', 'diner');
+        return m < H(17) ? at('PINE_TRAIL_AND_ORCHARD', 40, 44, 'down', 4, 'field') : town(40, 40, 'down', 2, 'evening');
+      }
+      return c.day <= a + 6 && between(m, H(9), H(17)) ? town(64, 36, 'up', 1, 'station') : null;
+    },
+    greet: ['Hi! Rowan. I answered the same ad you did, I think. Overnight fire-watch, no questions asked?', 'You\'re the ranger. THE ranger. Can I ask you about a hundred things?'],
+    chat: ['I\'ve got a camp up past the orchard. It leaks. I like it.', 'Barney drove me up. He asked why I came. I told him. He didn\'t say anything for a whole mile.'],
+    lines: {
+      field: ['Out surveying. I\'ve got prints by the creek, I think they\'re Jackalope. Or a very determined rabbit.', 'Did you know the Hoop Snake actually rolls? I didn\'t believe it either.'],
+      diner: ['Saturday pancakes. Mabel says I\'m too skinny. She says it to everybody.'],
+      evening: ['Long day. Good day. Is it always like this here?'],
+    },
+    rumor: 'Rowan flips a battered notebook open: "I saw the {c}! Well, prints. {time}, out by {place}. It went for {lure}."',
+  },
+  {
+    id: 'marsh', name: 'Dana Marsh', title: 'Allegheny Wireless', kind: 'person',
+    body: body('marsh', P.LANTERN, P.AMBER, P.RUST, P.CRAN, P.SHADOW, 'bun'),
+    look: { outfit: 'npc_county', hat: 'none' },
+    where: (c) => {
+      const a = c.mark('marsh');
+      if (!a || c.day < a || c.flag('tower_decided')) return null;
+      return between(c.minutes, H(9), H(17)) ? town(37, 35, 'down', 1, 'square') : null;
+    },
+    greet: ['Dana Marsh, Allegheny Wireless. Have you got a minute? Everyone up here has a minute.', 'Imagine calling your mother from the diner. Just imagine it.'],
+    chat: ['One tower. Ninety feet. Your kids could do their homework online. Your diner could take cards.', 'I grew up two hollers over. No signal, no jobs. I\'m not the villain here, ranger.'],
+    rumor: 'Dana scrolls a dead phone out of habit: "Someone at the store said the {c} comes {time} near {place}. Likes {lure}. I\'ll take their word."',
   },
   {
     id: 'ezri', name: 'Old Ezri Vance-Kerr', title: 'Traveling Apothecary', kind: 'person',

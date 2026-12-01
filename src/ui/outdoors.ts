@@ -2,6 +2,8 @@
  * Fishing and hunting mini-games. Both are a GBC-style timing bar:
  * press A (or tap) while the marker is inside the sweet spot.
  */
+import { conduct } from '../engine/story';
+import { safeMap } from '../engine/risk';
 import { prof, skillLevel, rollQuality, gainXp, QNAME } from '../engine/skills';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
@@ -176,7 +178,7 @@ export class AimGame implements Overlay {
     this.done = true; this.hit = hit;
     if (fired) {
       g.inv.remove(this.weapon.ammo, 1);
-      if (this.weaponKind === 'rifle') { sfx.thunder(); g.gunshot(); }
+      if (this.weaponKind === 'rifle') { sfx.thunder(); g.gunshot(); if (!safeMap(g)) conduct(g, 'rifle'); }
       else sfx.swing();
       // Arrows can often be recovered.
       if (this.weapon.recover > 0 && Math.random() < (hit ? this.weapon.recover : this.weapon.recover * 0.55)) g.inv.add(this.weapon.ammo, 1);

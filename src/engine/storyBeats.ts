@@ -16,7 +16,7 @@ import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
 import { ITEMS } from '../data/items';
 import { PAST_BEATS, PAST_LETTERS } from './storyPast';
-import { MAIN_BEATS, MAIN_LETTERS } from './storyMain';
+import { MAIN_BEATS, MAIN_LETTERS, mainOvernight } from './storyMain';
 import { ELIAS_BEATS } from './storyElias';
 import { TOWN_BEATS, TOWN_LETTERS } from './storyTown';
 import { YEAR2_BEATS } from './storyYear2';
@@ -162,3 +162,12 @@ export function since(game: Game, key: string): number {
   const d = game.progress.days[key];
   return d === undefined ? -1 : game.clock.day - d;
 }
+
+/** Overnight story bookkeeping: deadlines, omens, slow consequences (morning summary lines). */
+export function storyOvernight(game: Game): string[] {
+  wire();
+  return [...mainOvernight(game), ...OVERNIGHT.flatMap((f) => f(game))];
+}
+const OVERNIGHT: Array<(game: Game) => string[]> = [];
+/** Story modules add their own overnight steps. */
+export function onOvernight(f: (game: Game) => string[]): void { OVERNIGHT.push(f); }

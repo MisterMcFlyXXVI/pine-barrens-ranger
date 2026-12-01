@@ -61,7 +61,8 @@ import { Progress } from './progress';
 import { Townsfolk, NpcRT } from './townsfolk';
 import { talkTo } from './talk';
 import { past, pastLine } from './story';
-import { beatTick, readStoryMail, storyMail } from './storyBeats';
+import { beatTick, readStoryMail, storyMail, storyOvernight } from './storyBeats';
+import { storyRare, deerFollowed } from './storyMain';
 import { PASTS } from '../data/backstory';
 import { HOMES, isHome } from '../data/homes';
 import { FESTIVAL_SPOTS, FESTIVAL_STALLS } from '../data/town';
@@ -1486,7 +1487,10 @@ export class Game {
     if (room < 2) { sfx.error(); this.notice('Make room in your bag first: a deer means venison and a hide to carry home.'); return; }
     const hit = this.wildlife.inSights(this, p.dir, w.range);
     if (!hit) { this.notice(`No deer in range. Face one within ${w.range} tiles.${tool === 'bow' ? ' Walk, don\'t run, to sneak close.' : ''}`); return; }
-    this.openOverlay(new AimGame(this, hit.deer, w, tool, hit.dist));
+    // Now and then the deer is being followed by something much bigger.
+    const shoot = () => this.openOverlay(new AimGame(this, hit.deer, w, tool, hit.dist));
+    if (deerFollowed(this, shoot)) return;
+    shoot();
   }
 
   /** Is this region's handcar stop repaired (Town's is the station: always)? */
@@ -2339,7 +2343,7 @@ export class Game {
     if (summon) {
       sfx.summon();
       this.summoned.add(`${m.id}:${summon.id}`);
-      const variant = rollVariant(Math.random, this.rareMult(), o === O.PYLON || m.countPlaced(O.PYLON) > 0);
+      const variant = rollVariant(Math.random, this.rareMult() * storyRare(this, summon.id), o === O.PYLON || m.countPlaced(O.PYLON) > 0);
       this.openOverlay(new Dialog([`The ${name} ${o === O.CHIME ? 'rings by itself in the fog' : o === O.ROD ? 'crackles as lightning arcs into it' : o === O.PYLON ? 'hums and arcs violet light' : 'creaks... the forest goes silent'}. Something answers.`], [
         { label: 'Investigate', fn: () => this.startEncounter(summon, variant, false, true) },
         { label: 'Back away', fn: () => this.summoned.delete(`${m.id}:${summon.id}`) },
@@ -2604,9 +2608,10 @@ export class Game {
     lines.push(...odditiesOvernight(this, stormy));
     const kids = rescueOvernight(this);
     if (kids) lines.push(kids);
+    lines.push(...storyOvernight(this));
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
     if (this.progress.days.memorial === this.clock.day) lines.push('Tonight: Memorial Night in the Town Park, 7 to 11 PM. Twelve lanterns for the men of the 1914 shift.');
-    if (this.unreadLetters().length) lines.push('There\'s a letter waiting in your mailbox.');
+    if (this.unreadLetters().length || storyMail(this)) lines.push('There\'s a letter waiting in your mailbox.');
     if (this.clock.weekday === 'Sun' && wm !== 'RAIN' && wm !== 'STORM') lines.push('Sunday: Reverend Garrett holds the eleven o\'clock service in the old churchyard.');
     if (this.progress.has('festival') && this.clock.weekday === 'Sun') lines.push('Tonight: the Pine Hollow Folklore Festival in the Town Park!');
     else if (this.dayWeather.evening === 'FOG') lines.push('Fog tonight: the Traveling Merchants may visit the Town Square.');

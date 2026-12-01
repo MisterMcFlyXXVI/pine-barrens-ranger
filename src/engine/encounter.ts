@@ -11,6 +11,8 @@ import { skillLevel, prof, calmActive } from './skills';
 import { afterEncounter, charges, noteStolen, shaken } from './risk';
 import { textRate, settings } from './settings';
 import { arcBonus } from './bonds';
+import { storyEncounter } from './storyMain';
+import { conduct } from './story';
 import type { Game } from './game';
 import type { Overlay } from '../ui/overlay';
 import { CryptidDef, STANCE_COUNTERS, Stance, Trait, Variant } from '../data/cryptids';
@@ -304,6 +306,12 @@ export class Encounter implements Overlay {
     if (shaken(this.game)) this.say('Your hands are still unsteady from earlier. It can tell. (SHAKEN: Startle builds faster.)');
     if (charges(this.game, this.def) && !this.game.progress.flags.has('tut_danger')) { this.game.progress.flags.add('tut_danger'); this.say('Careful: this one is dangerous. If its STARTLE fills, it will charge, and you will wake up somewhere else. Choose RUN to back away if it goes wrong.'); }
     if (this.setup.variant !== 'normal') this.say('A Rare Variant! Log it for a separate Dex entry.');
+    {
+      const sm = storyEncounter(this.game, d.id);
+      for (const l of sm.lines) this.say(l);
+      if (sm.startle) this.startle = Math.min(90, this.startle + sm.startle);
+      if (sm.trust) this.trust = Math.min(99, this.trust + sm.trust);
+    }
     const peace = arcBonus(this.game, d.id);
     if (peace) { this.trust = Math.min(99, this.trust + peace); this.say(`It remembers what you did for it. It isn't afraid of you. (+${peace} Trust)`); }
     {
@@ -627,6 +635,9 @@ export class Encounter implements Overlay {
     g.onLogged(this.def, v, before, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
     if (this.outcome === 'forced' && !charges(g, this.def)) g.stamina = Math.max(0, g.stamina - 15);
     afterEncounter(g, this.def, this.startled);
+    if (this.outcome === 'bolted') conduct(g, 'scared');
+    if (this.outcome === 'forced') conduct(g, 'forced');
+    if (this.outcome === 'logged' && this.startle < 40) conduct(g, 'gentle');
     if (this.outcome === 'bolted' || this.outcome === 'forced') g.progress.markWary(this.def.id, g.clock.day + 3);
     else if (this.outcome === 'logged') delete g.progress.wary[this.def.id];
     g.encounterEnded();

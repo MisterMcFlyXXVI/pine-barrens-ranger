@@ -16,6 +16,7 @@ import { Dialog } from '../ui/menus';
 import { ActCard } from '../ui/intro';
 import { sfx } from '../audio/sfx';
 import { bonfireToast } from './storyPast';
+import { boardLeft } from './storyMain';
 
 export interface Objective {
   text: string;
@@ -60,7 +61,9 @@ export function objectives(game: Game, act: number): Objective[] {
         { text: `18 donations: read Mabel's letter, see the park get ready (${Math.min(18, p.donations)}/18)`, done: p.flags.has('read_mabel18') },
         { text: `24 donations: the Folklore Festival in the Town Park (${Math.min(24, p.donations)}/24)`, done: p.flags.has('festival') },
       ];
-      if (list.every((o) => o.done)) list.push({ text: 'Find Agnes by the festival bonfire (festival nights, 6 PM)', done: false });
+      const left = boardLeft(game);
+      if (left !== null && left >= 0) list.push({ text: `  The county board meets Fall 28: ${left} day${left === 1 ? '' : 's'} to hold the festival`, done: p.flags.has('funded'), optional: true });
+      if (list.every((o) => o.done || o.optional)) list.push({ text: 'Find Agnes by the festival bonfire (festival nights, 6 PM)', done: false });
       return list;
     }
     case 3:
@@ -121,7 +124,7 @@ export function agnesStory(game: Game): boolean {
   // The Act II climax happens by the festival bonfire.
   if (!game.isFestival()) return false;
   const act2 = objectives(game, 2).filter((o) => !o.text.startsWith('Find Agnes'));
-  if (!act2.every((o) => o.done)) return false;
+  if (!act2.every((o) => o.done || o.optional)) return false;
   p.act = 3;
   p.flags.add('ridge_map');
   sfx.open();
