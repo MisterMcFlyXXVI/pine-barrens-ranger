@@ -7,7 +7,7 @@
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import { panel, inRect, type Rect } from './panel';
-import { drawText, drawTextRight, drawTextCentered, wrapText } from '../graphics/font';
+import { drawText, drawTextRight, drawTextCentered, wrapText, textWidth } from '../graphics/font';
 import { P, hex } from '../graphics/palette';
 import { sfx } from '../audio/sfx';
 import { ICON } from '../graphics/sprites';
@@ -91,7 +91,10 @@ export class EncyclopediaMenu implements Overlay {
       const on = k === this.tab;
       g.fillStyle = hex(on ? P.RUST : P.LANTERN); g.fillRect(r.x, r.y, r.w, r.h);
       g.fillStyle = hex(on ? P.CRAN : P.AMBER); g.fillRect(r.x, r.y + r.h - 1, r.w, 1);
-      drawTextCentered(g, t.short, r.x + r.w / 2, r.y + 2, on ? P.LANTERN : P.RUST);
+      // Narrow screens: trim a label that would spill past its pill.
+      let label = t.short;
+      while (label.length > 3 && textWidth(label) > r.w - 3) label = label.slice(0, -1);
+      drawTextCentered(g, label, r.x + r.w / 2, r.y + 2, on ? P.LANTERN : P.RUST);
       if (ENCYCLOPEDIA.some((e) => e.tab === t.id && unread(game, e))) { g.fillStyle = hex(P.RED); g.fillRect(r.x + r.w - 3, r.y + 1, 2, 2); }
       return r;
     });

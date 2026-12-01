@@ -21,6 +21,7 @@ export const UPDATE: GameUpdate = {
     'A new page in your Journal: the HOLLOW ENCYCLOPEDIA, 107 entries on the real history and culture behind the game.',
     'Where every legend comes from (from the Herrick brothers\' jackalope to Point Pleasant\'s Mothman), the foods (pepperoni rolls, ramps, stack cake, springerle), the old feast days, the Quiet Zone and the Cranberry Glades, the artifacts and minerals you dig up, and the plants, fish and hymns of the hollow.',
     'Every entry starts locked and opens the first time you meet it: spot the creature, eat or cook the dish, go to the gathering, catch the fish. Anything you have already found is unlocked for you.',
+    'Playing sideways on a phone or tablet? The touch controls now sit in grips on either side of the screen, so the D-pad, buttons and page pills never cover a menu, a conversation or the viewfinder.',
   ],
 };
 

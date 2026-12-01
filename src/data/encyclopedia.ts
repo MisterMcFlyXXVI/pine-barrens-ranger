@@ -16,7 +16,7 @@ import { O } from './tiles';
 export type EncTab = 'folklore' | 'food' | 'traditions' | 'landmarks' | 'artifacts' | 'flora';
 
 export const ENC_TABS: ReadonlyArray<{ id: EncTab; name: string; short: string }> = [
-  { id: 'folklore', name: 'Folklore & Legends', short: 'LEGENDS' },
+  { id: 'folklore', name: 'Folklore & Legends', short: 'LORE' },
   { id: 'food', name: 'Food & Hearth', short: 'FOOD' },
   { id: 'traditions', name: 'Traditions & Events', short: 'EVENTS' },
   { id: 'landmarks', name: 'Landmarks & History', short: 'PLACES' },

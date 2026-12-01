@@ -320,53 +320,74 @@ body {
   }
 }
 
-/* ---------- Touch ON: landscape = translucent thumb-arc overlay ---------- */
+/* ---------- Touch ON: landscape = handheld with side grips ----------
+   The D-pad, page pills and SND/PAD live in a left grip, A/B and DEX/BAG/MAP in a right grip,
+   and the screen sits between them, so no control ever covers the game or its menus. */
 @media (orientation: landscape) {
+  body.touch-on #app {
+    --dpad: min(30vh, 150px);
+    --btn: min(13vh, 64px);
+    --gap: min(3vw, 24px);
+    --grip-l: calc(env(safe-area-inset-left) + var(--gap) + max(var(--dpad), 74px) + 8px);
+    --grip-r: calc(env(safe-area-inset-right) + var(--gap) + max(var(--btn) * 2.1, 66px) + 8px);
+  }
+  body.touch-on #screen {
+    margin-left: calc(var(--grip-l) - env(safe-area-inset-left));
+    margin-right: calc(var(--grip-r) - env(safe-area-inset-right));
+  }
   body.touch-on #deck {
     display: block;
     position: absolute;
     inset: 0;
     pointer-events: none;
     background: transparent;
-    --dpad: min(34vh, 150px);
-    --btn: min(15vh, 64px);
     z-index: 10;
   }
   body.touch-on .ctl {
-    opacity: 0.5;
+    opacity: 0.85;
   }
   body.touch-on .ctl:active,
   body.touch-on .dpad.engaged {
-    opacity: 0.8;
+    opacity: 1;
   }
   body.touch-on .dpad {
-    left: calc(env(safe-area-inset-left) + 3vw);
+    left: calc(env(safe-area-inset-left) + var(--gap));
     bottom: calc(env(safe-area-inset-bottom) + 6vh);
   }
   body.touch-on .btn.a {
-    right: calc(env(safe-area-inset-right) + 3vw);
+    right: calc(env(safe-area-inset-right) + var(--gap));
     bottom: calc(env(safe-area-inset-bottom) + 6vh + var(--btn) * 0.9);
   }
   body.touch-on .btn.b {
-    right: calc(env(safe-area-inset-right) + 3vw + var(--btn) * 1.1);
+    right: calc(env(safe-area-inset-right) + var(--gap) + var(--btn) * 1.1);
     bottom: calc(env(safe-area-inset-bottom) + 6vh);
   }
+  /* DEX/BAG/MAP (and the mine's SHUT/TAP) stack down the right grip, above A/B. */
   body.touch-on .pills {
-    left: 50%;
-    top: calc(env(safe-area-inset-top) + 10px);
-    transform: translateX(-50%);
-  }
-  /* Landscape: the page buttons stack down the left edge, under SND/PAD, clear of the game's middle. */
-  body.touch-on .pills.pages {
-    left: calc(env(safe-area-inset-left) + 12px);
-    top: calc(env(safe-area-inset-top) + 58px);
-    transform: none;
+    right: calc(env(safe-area-inset-right) + var(--gap) + (var(--btn) * 2.1 - 58px) / 2);
+    top: calc(env(safe-area-inset-top) + 12px);
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+  }
+  body.touch-on .pills .pill {
+    transform: none;
+  }
+  body.touch-on .pills .pill::before {
+    inset: -4px -4px;
+  }
+  /* The page buttons stack down the left grip, under SND/PAD. */
+  body.touch-on .pills.pages {
+    right: auto;
+    left: calc(env(safe-area-inset-left) + var(--gap));
+    top: calc(env(safe-area-inset-top) + 50px);
+    transform: none;
+    gap: 8px;
   }
   body.touch-on .pills.pages .pill {
-    transform: none;
     width: 70px;
+  }
+  body.touch-on #corner {
+    left: calc(env(safe-area-inset-left) + var(--gap) - 4px);
   }
   body.touch-on .deck-label,
   body.touch-on .grille {

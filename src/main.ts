@@ -37,7 +37,9 @@ function layout(): void {
   const dpr = Math.max(1, window.devicePixelRatio || 1);
   const devW = Math.floor(box.width * dpr), devH = Math.floor(box.height * dpr);
   const portrait = box.height > box.width;
-  const minW = portrait ? 184 : 240;
+  // Landscape with the touch grips: the screen sits between them, so size it like the handheld view.
+  const grips = !portrait && document.body.classList.contains('touch-on');
+  const minW = portrait || grips ? 184 : 240;
   const minH = portrait ? 176 : 168;
   const scale = Math.max(1, Math.floor(Math.min(devW / minW, devH / minH)));
   const w = Math.floor(devW / scale), h = Math.floor(devH / scale);
