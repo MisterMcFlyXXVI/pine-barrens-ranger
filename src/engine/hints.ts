@@ -15,6 +15,7 @@ import { venueNow } from './church';
 import { MAP_NAMES } from '../data/maps';
 import { MANUAL } from '../data/manual';
 import { farmLead } from './farm';
+import { forgeLead } from './forge';
 
 export interface Lead {
   text: string;
@@ -67,6 +68,8 @@ export function leads(game: Game): Lead[] {
     out.push({ text: 'FILM: you are carrying film. A glint at the edge of cover (tracks, a rubbed tree, a nest) makes a good frame: face it and press A.' });
   }
 
+  const forge = forgeLead(game);
+  if (forge) out.push(forge);
   const farm = farmLead(game);
   if (farm) out.push(farm);
 

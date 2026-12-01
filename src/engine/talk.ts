@@ -13,7 +13,7 @@ import { Dialog, Choice } from '../ui/menus';
 import { DonateMenu, MerchantMenu, ShopMenu, StoreMenu } from '../ui/shops';
 import { QUESTS, QuestDef } from '../data/quests';
 import { rumorFor } from '../data/npcs';
-import { DINER_MENU, STORE_STOCK, UPGRADES, BAKERY_STOCK, HERB_STOCK } from '../data/economy';
+import { DINER_MENU, STORE_STOCK, BAKERY_STOCK, HERB_STOCK } from '../data/economy';
 import { ITEMS } from '../data/items';
 import { stars } from './dex';
 import { sfx } from '../audio/sfx';
@@ -26,6 +26,9 @@ import { INSPECTOR_OPEN, INSPECTOR_CHOICES, INSPECTOR_CLOSE, INSPECTOR_FESTIVAL 
 import { dailyChat, giftable, giftedToday, giveGift, hearts } from './friends';
 import { isFriend } from '../data/friends';
 import { ruthFarmChoices } from './farm';
+import { FORGE_NAMES } from '../data/gear';
+import { forgeChoices } from './forge';
+import { ForgeMenu, GearMenu } from '../ui/shops';
 
 /** Quest givers (Sam shares Pippa's club quests). */
 function giverMatches(q: QuestDef, npcId: string): boolean {
@@ -101,7 +104,7 @@ function completeQuest(game: Game, q: QuestDef): string[] {
     case 'gideon_slag': game.inv.remove('scrap_copper', 6); game.inv.remove('crushed_quartz', 3); break;
     case 'toby': {
       const lv = p.tools.machete;
-      if (lv < UPGRADES.machete.length - 1) { p.tools.machete = lv + 1; }
+      if (lv < FORGE_NAMES.machete.length - 1) { p.tools.machete = lv + 1; }
       break;
     }
   }
@@ -112,7 +115,7 @@ function completeQuest(game: Game, q: QuestDef): string[] {
   const items = (q.reward.items ?? []).map(([id, n]) => `${n} ${ITEMS[id].name}`).join(', ');
   const lines = [DONE_TEXT[q.id] ?? 'Thank you!', `QUEST COMPLETE: ${q.title}. +${q.reward.gold}g${items ? `, ${items}` : ''}.`];
   if (q.reward.note) lines.push(q.reward.note);
-  if (q.id === 'toby') lines.push(`Your Machete is now a ${UPGRADES.machete[p.tools.machete].name}!`);
+  if (q.id === 'toby') lines.push(`Your Scythe is now a ${FORGE_NAMES.machete[p.tools.machete]}!`);
   return lines;
 }
 
@@ -237,6 +240,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
       else pages.push(tag === 'break' ? '(Mabel\'s on her break. The kitchen opens back up at 2:30.)' : '(The diner\'s closed. Mabel cooks from 6:15 in the morning till 9 at night.)');
       break;
     case 'gideon':
+      choices.unshift(...forgeChoices(game, () => game.openOverlay(new ForgeMenu())));
       choices.push(...gideonChoices(game));
       // Shop at the counter, or while he's working the anvil out by the store.
       if (npc.map === 'STORE_INT' || tag === 'anvil') choices.push({ label: 'Shop', fn: () => game.openOverlay(new StoreMenu(STORE_STOCK)) });
@@ -290,6 +294,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
       choices.unshift(...ruthFarmChoices(game));
       break;
     case 'barnaby':
+      choices.push({ label: 'Boots & rods', fn: () => game.openOverlay(new GearMenu('barney')) });
       // After the seam is sealed: Sunday mine tours from the Lamp House.
       if (npc.map === 'LAMP_HOUSE') choices.unshift({ label: 'The tour?', fn: () => {
         const first = !p.flags.has('tour_souvenir');
@@ -337,6 +342,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
           ]));
         } });
       }
+      choices.push({ label: 'Camera bench', fn: () => game.openOverlay(new GearMenu('clara')) });
       break;
     }
     case 'garrett':

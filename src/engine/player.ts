@@ -12,6 +12,8 @@ export interface ToolAction {
   applied: boolean;
   tx: number;
   ty: number;
+  /** Charge level of a held swing (0 = a single tile). */
+  level?: number;
 }
 
 export class Player {

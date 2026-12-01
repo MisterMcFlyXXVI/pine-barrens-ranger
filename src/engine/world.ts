@@ -172,7 +172,7 @@ export class MapRuntime {
 
   /** Re-apply saved removals after load. */
   applyRemoved(list: number[]): void {
-    for (const i of list) { this.objects[i] = O.NONE; this.removed.add(i); }
+    for (const i of list) { if (this.def.sealed?.has(i)) continue; this.objects[i] = O.NONE; this.removed.add(i); }
   }
 
   /** New-day forage spawn from each forage group (deterministic per day & map). */

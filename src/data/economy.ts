@@ -4,6 +4,7 @@
  * donation milestones.
  */
 import { DECO_RECIPES } from './homestead';
+import { FORGE_LINES, type ForgeLine } from './gear';
 import { FARM_STORE_STOCK, WALTER_FARM_STOCK } from './farm';
 
 export interface Recipe {
@@ -51,6 +52,7 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'k_scramble', out: 'ramp_scramble', qty: 1, station: 'stove', kitchen: true, inputs: [['wild_onion', 2], ['foraged_egg', 2]] },
   { id: 'r_tap', out: 'tree_tap', qty: 2, inputs: [['scrap_copper', 1], ['iron_nail', 1]] },
   // ---- Homestead expansion: fertilizer and egg dishes ----
+  { id: 'r_spinner', out: 'cranberry_spinner', qty: 3, inputs: [['cranberries', 2], ['scrap_copper', 1]] },
   { id: 'r_compost', out: 'compost', qty: 2, inputs: [['plant_fiber', 3], ['wild_clover', 1]] },
   { id: 'r_ash', out: 'wood_ash', qty: 3, inputs: [['charred_wood', 2]] },
   { id: 'c_fried_eggs', out: 'fried_eggs', qty: 1, station: 'stove', inputs: [['foraged_egg', 2]] },
@@ -114,7 +116,10 @@ export const MERCHANT_GOODS: Readonly<Record<'ezri' | 'pike', ReadonlyArray<{ id
   pike: [{ id: 'scrap_copper', cost: 55 }, { id: 'crushed_quartz', cost: 70 }, { id: 'battery_pack', cost: 190 }],
 };
 
-export type ToolLine = 'machete' | 'waders' | 'lantern' | 'camera' | 'pack' | 'pockets';
+/** Gear sold over a counter (Outfitter, Clara, Barney). */
+export type ShopLine = 'waders' | 'lantern' | 'camera' | 'pack' | 'pockets' | 'boots' | 'rod';
+/** Every upgrade line kept in progress.tools: counter gear plus the five forge tools (data/gear.ts). */
+export type ToolLine = ShopLine | ForgeLine;
 
 export interface UpgradeTier {
   name: string;
@@ -123,15 +128,12 @@ export interface UpgradeTier {
   desc: string;
   /** Bag slots this tier gives (pack and pockets lines; they add together). */
   slots?: number;
+  /** Who sells this tier (default: Gideon's Outfitter counter). */
+  by?: 'clara' | 'barney';
 }
 
 /** Index 0 = starting level; buying moves to the next tier. */
-export const UPGRADES: Readonly<Record<ToolLine, UpgradeTier[]>> = {
-  machete: [
-    { name: 'Rusty Machete', cost: 0, mats: [], desc: 'Clears brush one hit at a time.' },
-    { name: 'Steel Machete', cost: 500, mats: [['iron_nail', 5]], desc: 'Double damage. Briars fall in one swing.' },
-    { name: 'Brush Hook', cost: 1500, mats: [['scrap_copper', 3], ['crushed_quartz', 2]], desc: 'Triple damage. Stumps & logs split fast.' },
-  ],
+export const UPGRADES: Readonly<Record<ShopLine, UpgradeTier[]>> = {
   waders: [
     { name: 'No Waders', cost: 0, mats: [], desc: 'Shallow bog water blocks your way.' },
     { name: 'Bog Waders', cost: 800, mats: [], desc: 'Wade shallow bog water and spring pools.' },
@@ -142,10 +144,23 @@ export const UPGRADES: Readonly<Record<ToolLine, UpgradeTier[]>> = {
     { name: 'Bright Lantern', cost: 600, mats: [['pine_resin', 3]], desc: 'Wider night light radius.' },
     { name: 'High-Beam Lantern', cost: 1500, mats: [['glow_shroom', 2], ['scrap_copper', 1]], desc: 'Widest beam. Mothman is drawn to it.' },
   ],
+  // Dr. Okafor's camcorder rig (sold by Clara).
   camera: [
-    { name: 'Box Camera', cost: 0, mats: [], desc: 'Gold photos need 75% Trust.' },
-    { name: 'Field Camera', cost: 900, mats: [['crushed_quartz', 2]], desc: 'Gold photos at 65% Trust.' },
-    { name: 'Telephoto Camera', cost: 2000, mats: [['silver_silk', 1], ['crushed_quartz', 2]], desc: 'Gold at 55%; flash Startle halved.' },
+    { name: 'Field Camcorder', cost: 0, mats: [], desc: 'Gold photos need 75% Trust.' },
+    { name: 'Telephoto Lens', cost: 900, mats: [['crushed_quartz', 2]], by: 'clara', desc: 'A wider zoom reticle (an easier focus beat), +15% Trust from quiet observation, Gold photos at 65%.' },
+    { name: 'Low-Light Night Lens', cost: 2000, mats: [['silver_silk', 1], ['crushed_quartz', 2]], by: 'clara', desc: 'No grain at dusk or night, flash Startle halved, Gold at 55%, and rare variants show up a quarter more often after dark.' },
+    { name: 'Master Naturalist Rig', cost: 3500, mats: [['silver_silk', 2], ['battery_pack', 1]], by: 'clara', desc: 'Burst framing: the best frame of the burst counts, so a near-miss focus still makes the shot. Gold at 45%.' },
+  ],
+  boots: [
+    { name: 'Worn Leather Boots', cost: 0, mats: [], desc: 'They got you here.' },
+    { name: 'Hobnailed Trail Boots', cost: 600, mats: [['iron_nail', 4], ['deer_hide', 1]], desc: 'Iron hobnails: a little faster on every trail, sure-footed on the ridge slopes, and quieter near wild clues.' },
+    { name: 'C&O Track-Walker Boots', cost: 1600, mats: [['deer_hide', 1], ['scrap_copper', 2]], by: 'barney', desc: 'Barney\'s old pattern, made for walking ties all night: faster still, barely slowed by slopes and rock, and quiet enough to creep right up on a clue.' },
+  ],
+  rod: [
+    { name: 'Bamboo Rod', cost: 0, mats: [], desc: 'A cane pole and a hope.' },
+    { name: 'Split-Cane Rod', cost: 500, mats: [['timber', 2], ['plant_fiber', 4]], desc: 'A wider catch zone and quicker bites.' },
+    { name: 'Brass-Reel Rod', cost: 1200, mats: [['scrap_copper', 3]], desc: 'Wider still, and quicker again.' },
+    { name: 'Master Angler Rod', cost: 2500, mats: [['silver_silk', 1], ['scrap_copper', 2]], by: 'barney', desc: 'The widest zone and fastest bites, plus a lure clip: carry Swamp Moss or a Cranberry Spinner and it goes on every cast for faster bites and better fish.' },
   ],
   // Carrying capacity = bag slots + pocket slots. Keep spares in the cabin Storage Crate.
   pack: [
@@ -162,7 +177,10 @@ export const UPGRADES: Readonly<Record<ToolLine, UpgradeTier[]>> = {
   ],
 };
 
-export const TOOL_LINES: readonly ToolLine[] = ['machete', 'waders', 'lantern', 'camera', 'pack', 'pockets'];
+/** Lines on the Outfitter counter's upgrade tab (tiers marked `by` are sold elsewhere). */
+export const TOOL_LINES: readonly ShopLine[] = ['waders', 'lantern', 'pack', 'pockets', 'boots', 'rod'];
+/** Every line saved in progress.tools. */
+export const ALL_TOOL_LINES: readonly ToolLine[] = ['waders', 'lantern', 'camera', 'pack', 'pockets', 'boots', 'rod', ...FORGE_LINES];
 
 export interface ShopEntry {
   id: string;

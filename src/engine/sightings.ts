@@ -240,7 +240,7 @@ export class Sightings {
         if (s.wary === 2) {
           game.particles.leaves(s.x * 16 + 8, s.y * 16 + 10); sfx.rustle();
           game.toast(`The ${s.def.name} has noticed you. Stop and stand still, or ease in slowly.`);
-        } else if (s.wary > 4 + (cap < 1 ? 2 : 0) + (skillLevel(game, 'tracking') >= 4 ? 1 : 0) + (prof(game, 'nightwalker') && game.clock.phase() !== 'day' ? 2 : 0)) this.spook(game, s);
+        } else if (s.wary > 4 + (game.progress.tools.boots ?? 0) + (cap < 1 ? 2 : 0) + (skillLevel(game, 'tracking') >= 4 ? 1 : 0) + (prof(game, 'nightwalker') && game.clock.phase() !== 'day' ? 2 : 0)) this.spook(game, s);
       }
     }
   }

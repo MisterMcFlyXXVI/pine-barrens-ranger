@@ -4,11 +4,12 @@ import { DECO_ITEMS } from './homestead';
 import { ARTISAN_ITEMS, SORGHUM_CROP } from './artisan';
 import { DIG_ITEMS } from './digs';
 import { PRIZE_ITEMS } from './townPrizes';
+import { GEAR_ITEMS } from './gear';
 import { FARM_ITEMS, CROP_SEASONS, seasonsLabel } from './farm';
 
 export type ItemKind = 'tool' | 'seed' | 'crop' | 'forage' | 'material' | 'bait' | 'gear' | 'placeable' | 'specimen' | 'food' | 'keepsake';
 export type Buff = 'stealth' | 'calm' | 'haul' | 'lucky';
-export type ToolKind = 'hoe' | 'can' | 'machete' | 'rod' | 'bow' | 'rifle';
+export type ToolKind = 'hoe' | 'can' | 'machete' | 'axe' | 'pick' | 'rod' | 'bow' | 'rifle';
 
 export interface ItemDef {
   id: string;
@@ -57,9 +58,9 @@ export const CROPS: readonly CropDef[] = [
 export const CROP_BY_ID: Record<string, CropDef> = Object.fromEntries(CROPS.map((c) => [c.id, c]));
 
 const base: ItemDef[] = [
-  { id: 'hoe', name: 'Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'Tills garden plots and breaks small rocks.' },
+  { id: 'hoe', name: 'Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'Tills garden beds. Gideon\'s forge can make it a Mattock that tills whole rows and squares (hold A to charge).' },
   { id: 'watering_can', name: 'Watering Can', kind: 'tool', tool: 'can', price: 0, stack: 1, desc: 'Waters crops. Refill at the creek or Rain Barrel.' },
-  { id: 'machete', name: 'Brush Machete', kind: 'tool', tool: 'machete', price: 0, stack: 1, desc: 'Clears brush, briars, stumps and tall grass.' },
+  { id: 'machete', name: 'Scythe', kind: 'tool', tool: 'machete', price: 0, stack: 1, desc: 'Cuts tall grass (hay), brush, briars and rhododendron. Stumps and logs are axe work now. Gideon\'s forge makes it a Brush Hook.' },
   // ---- Fishing, trapping & hunting ----
   { id: 'fishing_rod', name: 'Fishing Rod', kind: 'tool', tool: 'rod', price: 0, stack: 1, desc: 'Face a creek, the bog lake or the old canal and press A to cast. Different water, different fish.' },
   { id: 'hunting_bow', name: 'Hunting Bow', kind: 'tool', tool: 'bow', price: 0, stack: 1, desc: 'Quiet: cryptids never hear it. Short range (3 tiles) and a tighter shot, so sneak in close. Uses Arrows, which you can often recover.' },
@@ -119,7 +120,7 @@ const base: ItemDef[] = [
   { id: 'sulfur_crust', name: 'Sulfur Crust', kind: 'material', price: 28, stack: 99, desc: 'Yellow crust from the Sulphur Springs.' },
   { id: 'scrap_copper', name: 'Scrap Copper', kind: 'material', price: 25, stack: 99, desc: 'Salvaged copper wire and fittings.' },
   { id: 'field_pumpkin', name: 'Field Pumpkin', kind: 'material', price: 20, stack: 99, desc: 'A lopsided orange pumpkin from the Haddix patch. Carve it into a jack-o\'-lantern at the Workbench.' },
-  { id: 'field_stone', name: 'Fieldstone', kind: 'material', price: 4, stack: 99, desc: 'A flat grey stone, good for building. Break rocks with the hoe.' },
+  { id: 'field_stone', name: 'Fieldstone', kind: 'material', price: 4, stack: 99, desc: 'A flat grey stone, good for building. Break rocks with the pickaxe.' },
   { id: 'iron_nail', name: 'Iron Nail', kind: 'material', price: 8, stack: 99, desc: 'Square-cut sawmill nail. Lure: Snarly Yow.' },
 
   // ---- Crafted lures (mail-order until the Phase 3 workbench) ----
@@ -222,7 +223,7 @@ for (const c of CROPS) {
   });
 }
 
-base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS, ...PRIZE_ITEMS);
+base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS, ...PRIZE_ITEMS, ...GEAR_ITEMS);
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(base.map((i) => [i.id, i]));
 
@@ -251,7 +252,7 @@ export const CATALOG: readonly CatalogTab[] = [
 export const BAIT_KINDS: ReadonlySet<ItemKind> = new Set<ItemKind>(['crop', 'forage', 'bait', 'material']);
 
 export const STARTING_ITEMS: ReadonlyArray<[string, number]> = [
-  ['hoe', 1], ['watering_can', 1], ['machete', 1],
+  ['hoe', 1], ['watering_can', 1], ['machete', 1], ['felling_axe', 1], ['pickaxe', 1],
   ['seed_clover', 10], ['seed_catnip', 5], ['seed_moss', 3], ['seed_corn', 3],
   ['seed_shroom', 2], ['seed_pepper', 2], ['seed_cranberry', 2], ['seed_moonberry', 1],
   ['film_roll', 6],

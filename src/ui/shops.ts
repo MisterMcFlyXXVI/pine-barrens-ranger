@@ -18,7 +18,9 @@ import { sfx } from '../audio/sfx';
 import { ITEMS, CATALOG_SEEDS, CROP_BY_ID } from '../data/items';
 import { stars } from '../engine/dex';
 import { CRYPTID_BY_ID } from '../data/cryptids';
-import { BLUEPRINTS, MERCHANT_GOODS, MILESTONES, RECIPES, ShopEntry, TOOL_LINES, UPGRADES, Recipe } from '../data/economy';
+import { BLUEPRINTS, MERCHANT_GOODS, MILESTONES, RECIPES, ShopEntry, TOOL_LINES, UPGRADES, Recipe, type ShopLine } from '../data/economy';
+import { FORGE_LINES, FORGE_NAMES, FORGE_ITEM, FORGE_COST, FORGE_DESC } from '../data/gear';
+import { handIn } from '../engine/forge';
 import { CRYPTIDS } from '../data/cryptids';
 import { inRect, panel, Rect } from './panel';
 import { drawMoreTag, TextPopup } from './readMore';
@@ -219,11 +221,46 @@ export class StoreMenu extends ListMenu {
       const cur = tiers[lv];
       const next = tiers[lv + 1];
       if (!next) return { label: cur.name, sub: 'FULLY UPGRADED', right: 'MAX', dim: true, desc: cur.desc };
+      if (next.by) return { label: `${cur.name} > ${next.name}`, sub: next.by === 'barney' ? 'SOLD BY BARNEY AT THE STATION' : 'SOLD BY DR. OKAFOR', right: '--', dim: true, desc: next.desc };
       const mats = next.mats.map(([id, n]) => `${n} ${ITEMS[id].name} (${game.inv.count(id)})`).join(', ');
       return {
         label: `${cur.name} > ${next.name}`, sub: mats || 'NO MATERIALS', right: `${game.upgradePrice(next.cost)}G`,
         desc: next.desc, act: () => game.upgradeTool(line),
       };
+    });
+  }
+}
+
+/** Gideon's forge: hand in a tool for its next tier (ready the next morning). */
+export class ForgeMenu extends ListMenu {
+  title(): string { return "GIDEON'S FORGE"; }
+  override footer(): string { return 'A: HAND IT IN  B: CLOSE'; }
+  rows(game: Game): Row[] {
+    return FORGE_LINES.map((line) => {
+      const lv = game.progress.tools[line] ?? 0, names = FORGE_NAMES[line], item = FORGE_ITEM[line];
+      if (game.progress.forge?.line === line) return { icon: item, label: `${names[lv]} > ${names[lv + 1]}`, sub: 'ON THE ANVIL', right: 'TOMORROW', dim: true, desc: FORGE_DESC[line][lv + 1] };
+      if (lv >= 3) return { icon: item, label: names[lv], sub: 'MASTERWORK', right: 'MAX', dim: true, desc: FORGE_DESC[line][lv] };
+      const cost = FORGE_COST[lv + 1];
+      const mats = cost.mats.map(([id, n]) => `${n} ${ITEMS[id].name} (${game.inv.count(id)})`).join(', ');
+      return { icon: item, label: `${names[lv]} > ${names[lv + 1]}`, sub: mats, right: `${game.upgradePrice(cost.gold)}G`,
+        desc: `${FORGE_DESC[line][lv + 1]} Bring the tool in your bag; it's ready the next morning.`, act: () => { this.closed = true; handIn(game, line); } };
+    });
+  }
+}
+
+/** Gear sold by Clara (camera) or Barney (boots, rod): the next tier of each line they handle. */
+export class GearMenu extends ListMenu {
+  constructor(private readonly by: 'clara' | 'barney') { super(); }
+  title(): string { return this.by === 'clara' ? "DR. OKAFOR'S CAMERA BENCH" : "BARNEY'S TRACK SHED"; }
+  override footer(): string { return 'A: BUY  B: CLOSE'; }
+  rows(game: Game): Row[] {
+    const lines: ShopLine[] = this.by === 'clara' ? ['camera'] : ['boots', 'rod'];
+    return lines.map((line) => {
+      const lv = game.progress.tools[line], tiers = UPGRADES[line], cur = tiers[lv], next = tiers[lv + 1];
+      if (!next) return { label: cur.name, sub: 'FULLY UPGRADED', right: 'MAX', dim: true, desc: cur.desc };
+      if (next.by !== this.by) return { label: `${cur.name} > ${next.name}`, sub: next.by === 'clara' ? 'SEE DR. OKAFOR' : next.by === 'barney' ? 'SEE BARNEY' : 'AT THE OUTFITTER FIRST', right: '--', dim: true, desc: next.desc };
+      const mats = next.mats.map(([id, n]) => `${n} ${ITEMS[id].name} (${game.inv.count(id)})`).join(', ');
+      return { label: `${cur.name} > ${next.name}`, sub: mats || 'NO MATERIALS', right: `${game.upgradePrice(next.cost)}G`, desc: next.desc, act: () => game.upgradeTool(line) };
     });
   }
 }

@@ -65,7 +65,7 @@ import { FESTIVAL_SPOTS, FESTIVAL_STALLS } from '../data/town';
 import type { HomeId } from '../data/homes';
 import { hearts } from './friends';
 import { CraftMenu, BoardMenu, PedestalMenu, ShopMenu } from '../ui/shops';
-import { GIFT_STOCK, MILESTONES, Recipe, ToolLine, UPGRADES } from '../data/economy';
+import { GIFT_STOCK, MILESTONES, Recipe, ShopLine, UPGRADES } from '../data/economy';
 import { QUESTS } from '../data/quests';
 import { CRYPTIDS } from '../data/cryptids';
 import { hash2, touchOn } from '../util';
@@ -88,7 +88,9 @@ import { WorldMap, handcarUnlocked } from '../ui/worldmap';
 import { LINE_CLEARABLE, REPAIRS, STOPS, stopFlag } from '../data/handcar';
 import { craftedNeed, haveCount, Need, needsWatch } from './materials';
 import { renderWorld } from './render';
-import { digBed, canTill, inSeason, growPlots, fertQuality, farmOvernight, farmUse, farmInteract, farmHint, hayFromGrass } from './farm';
+import { digBed, canTill, inSeason, growPlots, fertQuality, farmOvernight, farmUse, farmInteract, farmHint } from './farm';
+import { areaTiles, chargedHoe, choppableTree, treeHp, tierShort, swingDamage, fellTree, pickBonus, hayFor, scytheReach, scytheHarvest, canCap, maxCharge, toolVerb, tier, forgeOvernight, ensureTools } from './forge';
+import { CHARGE_STEP } from '../data/gear';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
 import { mineTick, mineArrive, mineInteract, placeHemlock, placeTorch, mineBusy, crawlBlocked, mineStep, throwCoal, mineEmptyA, banked } from './mine';
@@ -104,6 +106,8 @@ import { AimGame, FishingGame } from '../ui/outdoors';
 
 const MAX_STAMINA = 100;
 const MAX_WATER = 20;
+const TOOL_NAME: Record<string, string> = { hoe: 'hoe', can: 'watering can', machete: 'scythe', axe: 'axe', pick: 'pickaxe' };
+const YARD_TREE: ReadonlySet<number> = new Set([O.PINE, O.OAK, O.MAPLE, O.BIRCH]);
 const START_GOLD = 500;
 
 interface Toast {
@@ -144,7 +148,7 @@ export class Game {
   stamina = MAX_STAMINA;
   readonly maxStamina = MAX_STAMINA;
   water = MAX_WATER;
-  readonly maxWater = MAX_WATER;
+  get maxWater(): number { return canCap(this); }
   sel = 0;
   look: Look = { outfit: 'ranger_jacket', hat: 'ranger_cap' };
   /** Name, body, skin, hair, facial hair (character creator). */
@@ -272,6 +276,7 @@ export class Game {
       for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !this.inv.count(it.id)) this.inv.add(it.id, 1);
     }
     applyUpgrades(this);
+    ensureTools(this);
     seedManual(this);
     // Start on the cabin porch (Act I), after the Firewatch-style intro.
     this.enterMap('CABIN_YARD', 29, 19, 'down');
@@ -373,6 +378,7 @@ export class Game {
     if (this.progress.has('grant')) this.progress.flags.add('proj_station');
     applyRestoration(this);
     applyUpgrades(this);
+    ensureTools(this);
     backfillAlbum(this);
     // Saves already past Act I skip the orientation errands.
     if (this.progress.act >= 2) this.progress.flags.add('ori_done');
@@ -543,6 +549,10 @@ export class Game {
   /** Step-time multiplier for the destination tile, after outfit & upgrade perks. */
   terrainMult(ground: number): number {
     let m = SLOW_GROUND[ground] ?? 1;
+    // Boots: slopes and rock slow you less, and every trail is a little quicker.
+    const boots = this.progress.tools.boots ?? 0;
+    if (m > 1 && (ground === T.SLOPE || ground === T.ROCKY)) m = 1 + (m - 1) * [1, 0.6, 0.3][boots];
+    if (!this.cur.def.indoor) m *= [1, 0.93, 0.86][boots];
     const wet = ground === T.BOG || ground === T.SHALLOW || ground === T.SPRING;
     if (wet && (this.look.outfit === 'frog_slicker' || this.progress.tools.waders >= 2)) m = 1;
     if (this.look.hat === 'jackalope_cap' && !this.cur.def.indoor) m *= 0.87;
@@ -558,6 +568,8 @@ export class Game {
     if (this.look.outfit === 'shimmer_suit') k *= 2;
     if (this.progress.buffs.lucky === this.clock.day) k *= 2;
     if (this.progress.flags.has('agnes_brooch')) k *= 1.5;
+    // The Low-Light Night Lens: a quarter more rare variants after dark.
+    if (this.progress.tools.camera >= 2 && this.clock.phase() !== 'day') k *= 1.25;
     k *= foresightMult(this);
     return k;
   }
@@ -650,7 +662,7 @@ export class Game {
     return (UPGRADES.pack[t.pack]?.slots ?? 18) + (UPGRADES.pockets[t.pockets]?.slots ?? 0);
   }
 
-  upgradeTool(line: ToolLine): void {
+  upgradeTool(line: ShopLine): void {
     const lv = this.progress.tools[line];
     const next = UPGRADES[line][lv + 1];
     if (!next) return;
@@ -1174,12 +1186,29 @@ export class Game {
     p.bumpCd = Math.max(0, p.bumpCd - dt);
     if (mineBusy()) return;
 
+    // Holding A with an upgraded hoe or can: charge up, then let go to work the whole area.
+    if (this.charge) {
+      const c = this.charge;
+      if (inp.held('a')) {
+        c.t += dt;
+        const lv = Math.min(maxCharge(this, c.tool), Math.floor(c.t / CHARGE_STEP));
+        if (lv > c.level) { c.level = lv; sfx.blip(); }
+        const d = inp.dir();
+        if (d && d !== p.dir) p.dir = d;
+        return;
+      }
+      this.charge = null;
+      const [cx2, cy2] = p.facing();
+      this.startTool(c.tool, cx2, cy2, c.level);
+      return;
+    }
+
     if (p.action) {
       const a = p.action;
       a.t += dt;
       if (!a.applied && a.t >= (TOOL_DURATION * 2) / 3) {
         a.applied = true;
-        this.applyTool(a.tool, a.tx, a.ty);
+        this.applyTool(a.tool, a.tx, a.ty, a.level ?? 0);
       }
       if (a.t >= TOOL_DURATION) {
         p.action = null;
@@ -1413,6 +1442,10 @@ export class Game {
     if (def.kind === 'tool' && def.tool) {
       if (this.cur.def.indoor && !(def.tool === 'rod' && this.cur.id === 'MINE_L4')) { if (!repeat) this.notice(`Better not swing the ${def.name} indoors.`); return; }
       if (def.tool === 'rod' || def.tool === 'bow' || def.tool === 'rifle') { if (!repeat) this.useOutdoorTool(def.tool, tx, ty); return; }
+      const atWater = this.cur.ground(tx, ty) === T.WATER || this.cur.obj(tx, ty) === O.RAIN_BARREL;
+      // The Blue-Steel can fills at the creek without a swing.
+      if (def.tool === 'can' && atWater && tier(this, 'can') >= 3 && this.cur.ground(tx, ty) === T.WATER) { if (!repeat) this.refill(tx * 16 + 8, ty * 16 + 10); return; }
+      if (maxCharge(this, def.tool) >= 1 && !(def.tool === 'can' && atWater)) { if (!repeat) this.charge = { tool: def.tool, t: 0, level: 0 }; return; }
       this.startTool(def.tool, tx, ty);
       return;
     }
@@ -1602,99 +1635,159 @@ export class Game {
     else this.toast(`${name} placed.`);
   }
 
-  private startTool(tool: ToolKind, tx: number, ty: number): void {
-    const cost = tool === 'can' || this.progress.buffs.haul === this.clock.day || ((tool === 'hoe' || tool === 'machete') && skillLevel(this, 'homestead') >= 8) ? 1 : 2;
+  private startTool(tool: ToolKind, tx: number, ty: number, level = 0): void {
+    const base = tool === 'can' || this.progress.buffs.haul === this.clock.day || ((tool === 'hoe' || tool === 'machete') && skillLevel(this, 'homestead') >= 8) ? 1 : 2;
+    const cost = base * (1 + level);
     if (this.stamina < cost) { sfx.error(); this.notice("You're too exhausted to work. Eat something or get some sleep."); return; }
     this.stamina -= cost;
     if (!this.lowStaminaWarned && this.stamina < 20) { this.lowStaminaWarned = true; this.toast(voice('tired')); }
-    this.player.action = { tool, t: 0, applied: false, tx, ty };
+    this.player.action = { tool, t: 0, applied: false, tx, ty, level };
     sfx.swing();
   }
 
-  private applyTool(tool: ToolKind, tx: number, ty: number): void {
+  /** Hold-to-charge (upgraded hoe and watering can): how far it has charged, if charging. */
+  charge: { tool: ToolKind; t: number; level: number } | null = null;
+
+  /** Tiles a charged swing would cover right now (for the highlight). */
+  chargeTiles(): Array<[number, number]> {
+    if (!this.charge) return [];
+    return areaTiles(this.player.tx, this.player.ty, this.player.dir, this.charge.level);
+  }
+
+  /** One tile of tilling. Quiet: no messages (charged swings). Returns true if the tile was worked. */
+  private tillAt(tx: number, ty: number, quiet: boolean): boolean {
+    const m = this.cur;
+    if (!m.inBounds(tx, ty)) return false;
+    const o = m.obj(tx, ty), pi = m.plotIndex(tx, ty);
+    const cx = tx * 16 + 8, cy = ty * 16 + 10;
+    // Garden anywhere: open ground in the yard becomes a new bed.
+    const bed = pi >= 0 ? pi : o === O.NONE ? digBed(this, m, tx, ty) : -1;
+    if (bed >= 0 && o === O.NONE) {
+      const plot = m.plots[bed];
+      if (!plot.tilled) {
+        plot.tilled = true;
+        this.stats.tilled++;
+        gainXp(this, 'homestead', 1);
+        this.particles.clods(cx, cy, plot.bog ? [3, 2, 1] : undefined);
+        plot.idle = 0;
+      } else this.particles.clods(cx, cy);
+      return true;
+    }
+    if (quiet) return false;
+    this.particles.clods(cx, cy, [4, 3, 9]);
+    const props = objProps(o);
+    if (props.tool && props.tool !== 'hoe') this.notice(`That's ${TOOL_NAME[props.tool]} work: ${props.name.toLowerCase()}.`);
+    else if (o === O.NONE && m.ground(tx, ty) !== T.SOIL) this.notice(m.id === 'CABIN_YARD' ? 'You can\'t dig a bed here: keep to open ground, off the paths, the porch and the barn paddock.' : 'Dig your garden beds at home, in the Cabin Yard.');
+    return false;
+  }
+
+  /** One tile of watering (the can's water is spent by the caller). */
+  private waterAt(tx: number, ty: number): boolean {
+    const m = this.cur, pi = m.plotIndex(tx, ty);
+    if (pi < 0 || !m.plots[pi].tilled || m.obj(tx, ty) !== O.NONE) return false;
+    if (!m.plots[pi].watered && m.plots[pi].crop) gainXp(this, 'homestead', 1);
+    m.plots[pi].watered = true;
+    this.particles.droplets(tx * 16 + 8, ty * 16 + 10);
+    return true;
+  }
+
+  private applyTool(tool: ToolKind, tx: number, ty: number, level = 0): void {
     const m = this.cur;
     const cx = tx * 16 + 8, cy = ty * 16 + 10;
     if (!m.inBounds(tx, ty)) return;
     const i = m.idx(tx, ty);
     const o = m.obj(tx, ty);
     const props = objProps(o);
-    const pi = m.plotIndex(tx, ty);
 
     if (tool === 'can') {
       if (m.ground(tx, ty) === T.WATER || o === O.RAIN_BARREL) { this.refill(cx, cy, o === O.RAIN_BARREL); return; }
       if (this.water <= 0) { sfx.error(); this.notice('The watering can is empty. Refill at the creek or the Rain Barrel.'); return; }
-      this.water--;
       sfx.water();
-      this.particles.droplets(cx, cy);
-      if (pi >= 0 && m.plots[pi].tilled && o === O.NONE) {
-        if (!m.plots[pi].watered && m.plots[pi].crop) gainXp(this, 'homestead', 1);
-        m.plots[pi].watered = true;
+      if (level > 0) {
+        let n = 0;
+        for (const [x, y] of areaTiles(this.player.tx, this.player.ty, this.player.dir, level)) { if (n >= this.water) break; if (this.waterAt(x, y)) n++; }
+        this.water -= Math.max(1, n);
+        return;
       }
-      return;
-    }
-
-    if (props.tool === tool && props.hp) {
-      this.hitObject(i, tx, ty, o);
+      this.water--;
+      this.particles.droplets(cx, cy);
+      this.waterAt(tx, ty);
       return;
     }
 
     if (tool === 'hoe') {
-      // Garden anywhere: open ground in the yard becomes a new bed.
-      const bed = pi >= 0 ? pi : o === O.NONE ? digBed(this, m, tx, ty) : -1;
-      if (bed >= 0 && o === O.NONE) {
-        const plot = m.plots[bed];
-        if (!plot.tilled) {
-          plot.tilled = true;
-          this.stats.tilled++;
-          gainXp(this, 'homestead', 1);
-          sfx.till();
-          this.particles.clods(cx, cy, plot.bog ? [3, 2, 1] : undefined);
-          plot.idle = 0;
-        } else {
-          this.particles.clods(cx, cy);
-          sfx.till();
-        }
-        return;
-      }
+      if (level > 0) { if (chargedHoe(this, areaTiles(this.player.tx, this.player.ty, this.player.dir, level), (x, y) => this.tillAt(x, y, true))) sfx.till(); return; }
       sfx.till();
-      this.particles.clods(cx, cy, [4, 3, 9]);
-      if (props.tool === 'machete') this.notice(`Use the Machete on the ${props.name.toLowerCase()}.`);
-      else if (o === O.NONE && m.ground(tx, ty) !== T.SOIL) this.notice(m.id === 'CABIN_YARD' ? 'You can\'t dig a bed here: keep to open ground, off the paths, the porch and the barn paddock.' : 'Dig your garden beds at home, in the Cabin Yard.');
+      this.tillAt(tx, ty, false);
       return;
     }
 
-    // machete
-    sfx.chop();
-    this.particles.leaves(cx, cy);
-    if (props.tool === 'hoe') { sfx.rockHit(); this.notice('Too hard for a blade. Break rocks with the Hoe.'); }
+    // Felling a tree in your own yard.
+    if (tool === 'axe' && choppableTree(this, m, tx, ty)) { this.hitObject(i, tx, ty, o, tool, treeHp); return; }
+
+    if (props.tool === tool && props.hp) {
+      const short = tierShort(this, tool, o);
+      if (short || m.def.sealed?.has(i) || ((o === O.BOULDER || o === O.OUTCROP) && isMineMap(m.id))) {
+        m.shake.set(i, this.time + 0.2);
+        if (tool === 'pick') { sfx.rockHit(); this.particles.chips(cx, cy); } else { sfx.chop(); this.particles.wood(cx, cy); }
+        this.notice(short ? `It barely marks the ${props.name.toLowerCase()}. Gideon could rework your tool into a ${short}.` : m.def.sealed?.has(i) ? 'This one has stood here longer than the town. Leave it be.' : 'That rock is holding the roof up. Leave it be.');
+        return;
+      }
+      this.hitObject(i, tx, ty, o, tool);
+    } else if (tool !== 'machete') {
+      if (tool === 'pick') { sfx.rockHit(); this.particles.chips(cx, cy); } else { sfx.chop(); this.particles.wood(cx, cy); }
+      if (props.tool && props.tool !== tool) this.notice(`That's ${TOOL_NAME[props.tool]} work: ${props.name.toLowerCase()}.`);
+      else if (YARD_TREE.has(o) && tool === 'axe') this.notice(m.id === 'CABIN_YARD' ? 'There\'s a tap in that tree. Take the tap out first.' : 'These woods aren\'t yours to cut. Fell trees in your own yard.');
+      return;
+    }
+
+    if (tool === 'machete') {
+      // The scythe: the facing tile, plus its wider arc at higher tiers.
+      const tiles: Array<[number, number]> = [[tx, ty], ...scytheReach(this, this.player.tx, this.player.ty, this.player.dir)];
+      let cut = 0;
+      for (const [x, y] of tiles) {
+        if (!m.inBounds(x, y)) continue;
+        const oo = m.obj(x, y), pp = objProps(oo);
+        if (pp.tool === 'machete' && pp.hp) { this.hitObject(m.idx(x, y), x, y, oo, tool); cut++; }
+      }
+      const swept = scytheHarvest(this, tiles, (x, y) => this.harvest(x, y), (x, y) => farmInteract(this, x, y));
+      if (!cut && !swept) {
+        sfx.chop();
+        this.particles.leaves(cx, cy);
+        if (props.tool && props.tool !== 'machete') { if (props.tool === 'pick') sfx.rockHit(); this.notice(`That's ${TOOL_NAME[props.tool]} work: ${props.name.toLowerCase()}.`); }
+      }
+    }
   }
 
-  private hitObject(i: number, tx: number, ty: number, o: number): void {
+  private hitObject(i: number, tx: number, ty: number, o: number, tool: ToolKind = 'machete', treeHpOverride = 0): void {
     const m = this.cur;
     const props = objProps(o);
     const cx = tx * 16 + 8, cy = ty * 16 + 10;
-    const dmg = props.tool === 'machete' ? 1 + this.progress.tools.machete : 1;
-    const hp = (m.hp.get(i) ?? props.hp ?? 1) - dmg;
+    const dmg = swingDamage(this, tool);
+    const hp = (m.hp.get(i) ?? (treeHpOverride || props.hp || 1)) - dmg;
     m.shake.set(i, this.time + 0.25);
-    const rocky = o === O.ROCK;
-    const woody = o === O.STUMP || o === O.LOG;
+    const rocky = tool === 'pick';
+    const woody = tool === 'axe';
     if (rocky) { sfx.rockHit(); this.particles.chips(cx, cy); }
     else if (woody) { sfx.chop(); this.particles.wood(cx, cy); }
     else { sfx.chop(); this.particles.leaves(cx, cy, o === O.BRIAR ? [9, 10, 3] : undefined); }
     if (hp > 0) { m.hp.set(i, hp); return; }
 
+    if (treeHpOverride) { m.hp.delete(i); fellTree(this, m, tx, ty); return; }
     m.removeObject(i);
     this.stats.cleared++;
-    if (o === O.TALLGRASS) hayFromGrass(this, tx, ty);
+    if (o === O.TALLGRASS) hayFor(this, tx, ty);
+    if (tool === 'pick') pickBonus(this, tx, ty);
     if (rocky || woody) sfx.crumble(); else sfx.rustle();
     this.particles.leaves(cx, cy, rocky ? [13, 6, 12] : woody ? [8, 9, 7] : undefined);
-    gainXp(this, 'fieldcraft', 1);
+    gainXp(this, 'fieldcraft', props.minTier ? 6 : 1);
+    if (props.minTier) this.toast(o === O.DEADFALL ? 'The deadfall splits and rolls aside. The old shortcut is open for good.' : o === O.BOULDER ? 'The boulder cracks apart. The way through is open for good.' : 'The outcrop gives way in a shower of slate.');
     const salvage = (prof(this, 'salvager') ? 0.3 : 0) + (skillLevel(this, 'fieldcraft') >= 9 ? 0.1 : 0);
     for (const d of props.drops ?? []) {
       if (Math.random() < d.chance) this.give(d.item, randInt(Math.random, d.min, d.max) + (SCRAP.has(d.item) && Math.random() < salvage ? 1 : 0), cx, cy);
     }
     const pi = m.plotIndex(tx, ty);
-    if (pi >= 0) {
+    if (pi >= 0 && pi < m.def.plots.length) {
       sfx.confirm();
       this.toast(`Garden plot cleared! (${m.plotsCleared()}/${m.def.plots.length})`);
     }
@@ -2397,12 +2490,13 @@ export class Game {
       return '';
     }
     if (def.tool === 'hoe') {
-      if (props.tool === 'hoe') return 'BREAK';
       if (pi >= 0 && o === O.NONE && !m.plots[pi].tilled) return 'TILL';
       if (pi < 0 && canTill(this, m, tx, ty)) return 'TILL';
       return '';
     }
     if (def.tool === 'machete') return props.tool === 'machete' ? 'CUT' : '';
+    if (def.tool === 'axe' && choppableTree(this, m, tx, ty)) return 'CHOP';
+    if ((def.tool === 'axe' || def.tool === 'pick') && props.tool === def.tool) return tierShort(this, def.tool, o) ? '' : toolVerb(def.tool);
     if (def.kind === 'seed' && pi >= 0 && m.plots[pi].tilled && !m.plots[pi].crop && o === O.NONE) return 'PLANT';
     const fh = farmHint(this, st.id, tx, ty);
     if (fh) return fh;
@@ -2498,6 +2592,7 @@ export class Game {
     lines.push(...upgradesOvernight(this));
     lines.push(...digsOvernight(this));
     lines.push(...farmOvernight(this));
+    lines.push(...forgeOvernight(this));
     lines.push(...porchOvernight(this));
     lines.push(...odditiesOvernight(this, stormy));
     const kids = rescueOvernight(this);

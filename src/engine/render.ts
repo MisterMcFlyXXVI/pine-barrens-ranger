@@ -340,6 +340,8 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.STUMP: return OBJ.stump[0];
     case O.LOG: return OBJ.log[0];
     case O.BOULDER: return OBJ.boulder[0];
+    case O.DEADFALL: return DS.deadfall[0];
+    case O.OUTCROP: return DS.outcrop[0];
     case O.FENCE: return OBJ.fence[fenceMask(m, x, y)];
     case O.TALLGRASS: return OBJ.tallgrass[rustling ? Math.floor(time * 16) % 2 : Math.floor(time * 1.2 + h * 3) % 2];
     case O.FERN: return OBJ.fern[0];
@@ -501,7 +503,13 @@ function drawTool(g: CanvasRenderingContext2D, tool: ToolKind, dir: Dir, f: numb
   const rad = (deg * Math.PI) / 180;
   const cx = Math.cos(rad), cy = Math.sin(rad);
   const ex = x + cx * len, ey = y + cy * len;
-  if (tool === 'hoe') {
+  if (tool === 'axe' || tool === 'pick') {
+    pen.line(x, y, ex, ey, P.RUST);
+    pen.line(x + 1, y, ex + 1, ey, P.AMBER);
+    const nx = -cy, ny = cx; // across the haft
+    if (tool === 'axe') { for (let k = -1; k <= 2; k++) pen.line(ex - cx * 2 + nx * k, ey - cy * 2 + ny * k, ex + nx * k, ey + ny * k, k === 2 ? P.FOG : P.MIST); }
+    else { pen.line(ex - nx * 4, ey - ny * 4, ex + nx * 4, ey + ny * 4, P.MIST); pen.px(ex - nx * 4, ey - ny * 4, P.FOG); pen.px(ex + nx * 4, ey + ny * 4, P.FOG); }
+  } else if (tool === 'hoe') {
     pen.line(x, y, ex, ey, P.RUST);
     pen.line(x + 1, y, ex + 1, ey, P.AMBER);
     pen.rect(ex - 2, ey - 2, 4, 4, P.SHADOW);
@@ -625,8 +633,16 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   g.globalAlpha = 1;
   if (m.id === 'PINE_HOLLOW_TOWN') drawTownPrints(game, g, cx, cy);
 
-  // ---- Facing-tile cursor (when holding a tool or seed) ----
+  // ---- Charged swing: the whole area it will work, brighter with each step ----
   const p = game.player;
+  if (game.charge) {
+    const lv = game.charge.level;
+    g.globalAlpha = 0.28 + 0.1 * lv + (Math.floor(time * 6) % 2) * 0.08;
+    g.fillStyle = hex(lv >= 3 ? P.LANTERN : lv === 2 ? P.FERN : lv === 1 ? P.MIST : P.FOG);
+    for (const [ax, ay] of game.chargeTiles()) if (m.inBounds(ax, ay)) g.fillRect(ax * 16 - cx + 1, ay * 16 - cy + 1, 14, 14);
+    g.globalAlpha = 1;
+  }
+  // ---- Facing-tile cursor (when holding a tool or seed) ----
   const st = game.selected;
   if (st && !p.moving && !game.overlays.length) {
     const [fx, fy] = p.facing();

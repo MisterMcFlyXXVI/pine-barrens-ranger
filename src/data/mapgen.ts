@@ -111,6 +111,8 @@ export interface MapDef {
   battleColors: [number, number];
   /** Per-tile tags (museum case -> cryptid id, survey table -> ritual...). */
   meta?: Map<number, string>;
+  /** Trees planted to seal a shortcut's bypass (data/shortcuts.ts): never removed by a save. */
+  sealed?: Set<number>;
   /** Someone's home: every object with text in `signs` reads it when inspected. */
   home?: boolean;
 }

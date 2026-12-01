@@ -264,6 +264,8 @@ export class Encounter implements Overlay {
     if (n > 0) {
       if (calmActive(this.game)) n = Math.round(n * (skillLevel(this.game, 'folklore') >= 8 ? 1.3 : 1.2));
       if ((this.curCat === 'document' || this.curCat === 'stealth') && prof(this.game, 'patient')) n = Math.round(n * 1.2);
+      // Telephoto Lens and up: quiet observation earns 15% more Trust.
+      if ((this.curCat === 'document' || this.curCat === 'stealth') && this.game.progress.tools.camera >= 1) n = Math.round(n * 1.15);
       if (this.has('mistShield') && !this.gear('thermal_lens') && this.game.look.hat !== 'mothman_goggles') n = Math.round(n / 2);
       this.gainThisTurn += n;
       if (this.has('crouch3') && this.crouchCount < 3) { this.trust = Math.min(this.trust + n, Math.max(this.trust, 60)); return; }
@@ -461,7 +463,7 @@ export class Encounter implements Overlay {
     if (this.has('flashLove')) { this.addTrust(25); this.obs.photo = true; this.say(`The ${n} basks in the flash! GOLD PHOTO captured!`); return; }
     if (!this.focusSharp) { this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
     const camLv = this.game.progress.tools.camera;
-    const need = ([75, 65, 55][camLv] ?? 75) - (prof(this.game, 'naturalist') ? 10 : 0);
+    const need = ([75, 65, 55, 45][camLv] ?? 75) - (prof(this.game, 'naturalist') ? 10 : 0);
     if (chronos || this.trust >= need) {
       this.obs.photo = true; this.addStartle(chronos ? 0 : 5);
       this.say('Click! A crisp, perfectly lit GOLD PHOTO!');
@@ -839,8 +841,9 @@ export class Encounter implements Overlay {
         const x = this.focusPos > 1 ? 2 - this.focusPos : this.focusPos;
         if (inp.pressed('b')) { this.phase = 'menu'; sfx.cancel(); return; }
         if (inp.pressed('a') || inp.taps.length) {
-          const half = 0.07 + this.trust * 0.0016;
-          this.focusSharp = Math.abs(x - 0.5) <= half;
+          const half = this.focusHalf();
+          // Master Naturalist Rig: burst framing, so the best frame of the burst counts (a near miss still lands).
+          this.focusSharp = Math.abs(x - 0.5) <= half * (this.game.progress.tools.camera >= 3 ? 1.8 : 1);
           this.doMove('document', 'flash_photo');
         }
         return;
@@ -1016,6 +1019,7 @@ export class Encounter implements Overlay {
 
     // Region-matched foreground (pine boughs, cattails, rocks), weather on the lens, and the camcorder's OSD.
     this.drawForeground(game, g, W, arenaH, time);
+    this.drawGrain(game, g, W, arenaH, time);
     this.drawOsd(game, g, W, arenaH, cx, cy, s, time);
     this.drawIntent(g, W);
 
@@ -1056,7 +1060,7 @@ export class Encounter implements Overlay {
       drawTextCentered(g, 'HOLD FOCUS: PRESS A IN THE GREEN   (B: BACK)', W / 2, boxY + 6, P.LANTERN);
       g.fillStyle = hex(P.VOID); g.fillRect(bx - 1, byF - 1, bw + 2, 9);
       g.fillStyle = hex(P.SHADOW); g.fillRect(bx, byF, bw, 7);
-      const half = 0.07 + this.trust * 0.0016;
+      const half = this.focusHalf();
       g.fillStyle = hex(P.FERN); g.fillRect(Math.round(bx + bw * (0.5 - half)), byF, Math.round(bw * half * 2), 7);
       const mx = this.focusPos > 1 ? 2 - this.focusPos : this.focusPos;
       g.fillStyle = hex(P.LANTERN); g.fillRect(Math.round(bx + bw * mx) - 1, byF - 2, 3, 11);
@@ -1084,6 +1088,23 @@ export class Encounter implements Overlay {
       const fx = cx - 14 * s, fy = cy - 24 * s, fw = 28 * s, fh = 28 * s;
       for (const [x, y, w, h] of [[fx, fy, 8, 2], [fx, fy, 2, 8], [fx + fw - 8, fy, 8, 2], [fx + fw - 2, fy, 2, 8], [fx, fy + fh - 2, 8, 2], [fx, fy + fh - 8, 2, 8], [fx + fw - 8, fy + fh - 2, 8, 2], [fx + fw - 2, fy + fh - 8, 2, 8]]) g.fillRect(x, y, w, h);
     }
+  }
+
+  /** The focus beat's green zone (half-width, 0..1): wider with Trust and with the Telephoto Lens. */
+  private focusHalf(): number { return 0.07 + this.trust * 0.0016 + (this.game.progress.tools.camera >= 1 ? 0.025 : 0); }
+
+  /** Low light: the camcorder's sensor grain at dusk and night, until the Low-Light Night Lens. */
+  private drawGrain(game: Game, g: CanvasRenderingContext2D, W: number, arenaH: number, time: number): void {
+    if (game.progress.tools.camera >= 2 || game.clock.phase() === 'day') return;
+    const n = game.clock.phase() === 'dusk' ? 60 : 140, seed = Math.floor(time * 12);
+    for (let k = 0; k < n; k++) {
+      const h = Math.sin((k + 1) * 12.9898 + seed * 78.233) * 43758.5453, r = h - Math.floor(h);
+      const h2 = Math.sin((k + 1) * 93.989 + seed * 17.13) * 24634.6345, r2 = h2 - Math.floor(h2);
+      g.fillStyle = hex(k % 3 ? P.SHADOW : P.MIST);
+      g.globalAlpha = 0.45;
+      g.fillRect(Math.floor(r * W), Math.floor(r2 * arenaH), 1, 1);
+    }
+    g.globalAlpha = 1;
   }
 
   /** What's in front of the lens: boughs, reeds or rocks for the region, and rain or snow on the glass. */
@@ -1176,7 +1197,7 @@ export class Encounter implements Overlay {
     // Focus reticle on the subject; it tightens (zooms) as Trust grows.
     const zoom = 1 + this.shownTrust / 100;
     // The cryptid is drawn 24*s square from (cx - 12s, cy - 22s): centre the reticle on it.
-    const half = Math.round((14 * s) / zoom);
+    const half = Math.round((14 * s * (game.progress.tools.camera >= 1 ? 1.25 : 1)) / zoom);
     const fx = cx, fy = cy - 10 * s;
     const lock = this.shownTrust >= 75;
     for (const [x, y, dx, dy] of [[fx - half, fy - half, 1, 1], [fx + half, fy - half, -1, 1], [fx - half, fy + half, 1, -1], [fx + half, fy + half, -1, -1]] as Array<[number, number, number, number]>) bracket(x, y, dx, dy, 5, lock ? P.FERN : P.FOG);

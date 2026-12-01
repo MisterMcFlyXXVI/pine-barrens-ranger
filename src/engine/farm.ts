@@ -505,13 +505,8 @@ function barnMorning(game: Game): string[] {
   const names = f.animals.map((a) => a.name).join(' and ');
   if (graze) out.push(`${names} spent the night out on the summer grass.`);
   else if (ate) out.push(`${names} ate from the loft (${f.hay} hay left).`);
-  if (hungry) out.push(`The barn is out of hay: ${hungry === 1 ? 'one animal' : 'the animals'} went hungry and gave no milk. Cut tall grass for hay.`);
+  if (hungry) out.push(`The barn is out of hay: ${hungry === 1 ? 'one animal' : 'the animals'} went hungry and gave no milk. Cut tall grass with the Scythe for hay.`);
   return out;
-}
-
-/** Cutting tall grass once there's a barn: some of it is hay. */
-export function hayFromGrass(game: Game, x: number, y: number): void {
-  if (barnBuilt(game) && Math.random() < 0.6) game.give('hay', 1, x * 16 + 8, y * 16 + 8);
 }
 
 /* ================================================================== */
@@ -559,7 +554,7 @@ export function farmOvernight(game: Game): string[] {
 /** One NEXT STEPS line about the homestead, most urgent first. */
 export function farmLead(game: Game): { text: string; hot?: boolean } | null {
   const f = game.progress.farm, day = game.clock.day;
-  if (barnBuilt(game) && f.animals.length && f.hay < f.animals.length && game.clock.season !== 'Summer') return { hot: true, text: `BARN: the loft is ${f.hay ? 'nearly' : ''} out of hay. Cut tall grass with the Machete and fork it in, or buy hay at the Outfitter.`.replace('  ', ' ') };
+  if (barnBuilt(game) && f.animals.length && f.hay < f.animals.length && game.clock.season !== 'Summer') return { hot: true, text: `BARN: the loft is ${f.hay ? 'nearly' : ''} out of hay. Cut tall grass with the Scythe and fork it in, or buy hay at the Outfitter.`.replace('  ', ' ') };
   const due = f.animals.filter((a) => a.milk || a.petted !== day);
   if (due.length) return { text: `BARN: ${due.map((a) => a.name).join(' and ')} ${due.length === 1 ? 'wants' : 'want'} a scratch${due.some((a) => a.milk) ? ' and milking' : ''}.` };
   if (barnBuilt(game) && !f.animals.length && !f.order) return { text: 'BARN: the stalls are empty. Ask Ruth Haddix about a goat.' };

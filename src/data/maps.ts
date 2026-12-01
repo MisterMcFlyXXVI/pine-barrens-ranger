@@ -3,6 +3,7 @@
  * a seeded layout script, so saves only need to store *changes* (cleared
  * brush, crops, forage) rather than whole tile arrays.
  */
+import { sealShortcuts } from './shortcuts';
 import { T, O } from './tiles';
 import type { Dir } from '../util';
 import { mulberry32, valueNoise, hash2 } from '../util';
@@ -390,6 +391,7 @@ export function getMapDef(id: MapId): MapDef {
     decorate(m);
     placeStop(m);
     plantMaples(m);
+    sealShortcuts(m);
     cache.set(id, m);
   }
   return m;

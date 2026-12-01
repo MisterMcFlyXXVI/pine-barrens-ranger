@@ -419,7 +419,7 @@ export function buildRadioRidge(): MapDef {
     const roll = r();
     if (g === T.GRASS && valueNoise(x / 5, y / 5, 64) > 0.6 && roll < 0.6) b.setO(x, y, O.TALLGRASS);
     else if (roll < (g === T.GRASS ? 0.08 : 0.04)) b.setO(x, y, O.PINE);
-    else if (roll < 0.1) b.setO(x, y, O.BOULDER);
+    else if (roll < 0.1) b.setO(x, y, g === T.ROCKY && hash2(x, y, 77) < 0.35 ? O.OUTCROP : O.BOULDER); // slate and iron outcrops need a tempered pick
     else if (roll < 0.12) b.setO(x, y, O.ROCK);
     else if (roll < 0.13) b.setO(x, y, O.DEAD_TREE);
     else if (roll < 0.15) b.setO(x, y, O.BRUSH);

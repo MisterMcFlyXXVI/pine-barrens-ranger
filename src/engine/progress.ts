@@ -6,7 +6,8 @@ import { freshArtisan, type ArtisanSave } from './artisan';
 import { freshDigs, type DigSave } from './digs';
 import { freshFarm, loadFarm, type FarmSave } from './farm';
 import { PET_KINDS } from '../data/pets';
-import { MILESTONES, Milestone, ToolLine, TOOL_LINES } from '../data/economy';
+import { FORGE_LINES, type ForgeLine } from '../data/gear';
+import { MILESTONES, Milestone, ToolLine, ALL_TOOL_LINES } from '../data/economy';
 import { QUESTS, TRAILS, TrailSpec } from '../data/quests';
 import { getMapDef } from '../data/maps';
 import { SOLID_GROUND, WADE_GROUND, objProps } from '../data/tiles';
@@ -31,6 +32,7 @@ export interface ProgressSave {
   claimed: number[];
   blueprints: string[];
   tools: Partial<Record<ToolLine, number>>;
+  forge?: { line: ForgeLine; ready: number } | null;
   buffs: { stealth: number; calm: number; haul?: number; lucky?: number };
   boardDay: number;
   displays: Record<string, string>;
@@ -81,7 +83,9 @@ export class Progress {
   donated = new Set<string>();
   claimed = new Set<number>();
   blueprints = new Set<string>();
-  tools: Record<ToolLine, number> = { machete: 0, waders: 0, lantern: 0, camera: 0, pack: 0, pockets: 0 };
+  tools: Record<ToolLine, number> = { machete: 0, waders: 0, lantern: 0, camera: 0, pack: 0, pockets: 0, boots: 0, rod: 0, hoe: 0, can: 0, axe: 0, pick: 0 };
+  /** A tool at Gideon's forge: which line, and the morning it's ready. */
+  forge: { line: ForgeLine; ready: number } | null = null;
   buffs = { stealth: 0, calm: 0, haul: 0, lucky: 0 };
   boardDay = 0;
   /** "MAP:tileIndex" -> displayed specimen item id (cabin pedestals). */
@@ -153,7 +157,7 @@ export class Progress {
       act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], friends: JSON.parse(JSON.stringify(this.friends)),
       reason: this.reason ?? undefined, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
-      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
+      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, forge: this.forge ? { ...this.forge } : null, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
       film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })) },
     };
@@ -166,7 +170,8 @@ export class Progress {
     p.donated = new Set((d.donated ?? []).filter((id) => CRYPTIDS.some((c) => c.id === id)));
     p.claimed = new Set(d.claimed ?? []);
     p.blueprints = new Set(d.blueprints ?? []);
-    for (const t of TOOL_LINES) p.tools[t] = d.tools?.[t] ?? 0;
+    for (const t of ALL_TOOL_LINES) p.tools[t] = Math.max(0, Math.min(3, d.tools?.[t] ?? 0));
+    p.forge = d.forge && (FORGE_LINES as readonly string[]).includes(d.forge.line) ? { line: d.forge.line, ready: d.forge.ready | 0 } : null;
     p.buffs = { stealth: d.buffs?.stealth ?? 0, calm: d.buffs?.calm ?? 0, haul: d.buffs?.haul ?? 0, lucky: d.buffs?.lucky ?? 0 };
     p.boardDay = d.boardDay ?? 0;
     p.displays = { ...(d.displays ?? {}) };

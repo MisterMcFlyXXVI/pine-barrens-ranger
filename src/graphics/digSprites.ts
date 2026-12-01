@@ -88,6 +88,20 @@ export function bakeDigs(): void {
   DS.artcase = [caseBase(RUST, AMBER)];
   DS.mincase = [caseBase(TWILIGHT, MIST)];
   DS.plaque = [0, 1, 2, 3, 4].map(plaque);
+  // Shortcut blocks: a heavy fallen trunk across the trail, and a rusty slate-and-iron outcrop.
+  DS.deadfall = [art((p) => {
+    p.ellipse(8, 14, 8, 1.6, SHADOW);
+    p.rect(0, 7, 16, 6, RUST); p.hline(0, 15, 7, AMBER); p.hline(0, 15, 12, CRAN);
+    for (const x of [3, 9, 13]) p.vline(x, 8, 11, CRAN);
+    p.ellipse(1, 10, 1.5, 3, AMBER); p.px(1, 10, RUST);
+    p.line(5, 7, 3, 2, RUST); p.line(11, 7, 14, 3, RUST); p.px(3, 2, MOSS); p.px(14, 3, MOSS); p.px(8, 6, MOSS); p.px(9, 6, FERN);
+  }, 16, 16)];
+  DS.outcrop = [art((p) => {
+    p.ellipse(8, 14, 7, 1.6, SHADOW);
+    p.rect(2, 5, 12, 9, TWILIGHT); p.rect(4, 2, 8, 4, TWILIGHT); p.hline(2, 13, 9, SHADOW); p.hline(3, 12, 6, MIST);
+    p.px(5, 4, MIST); p.px(9, 3, MIST);
+    for (const [x, y] of [[4, 8], [10, 7], [7, 11], [12, 11]]) { p.px(x, y, RUST); p.px(x + 1, y, CRAN); }
+  }, 16, 16)];
   const icons: Record<string, Canv> = {
     // Artifacts
     chert_point: art((p) => { p.line(8, 2, 4, 12, SHADOW); p.line(8, 2, 12, 12, SHADOW); for (let y = 4; y < 12; y++) p.hline(8 - Math.floor((y - 2) / 2.5), 8 + Math.floor((y - 2) / 2.5), y, MIST); p.rect(7, 12, 2, 2, TWILIGHT); }),
@@ -117,6 +131,9 @@ export function bakeDigs(): void {
     heritage_medal: art((p) => { p.line(6, 2, 8, 7, RED); p.line(10, 2, 8, 7, TWILIGHT); p.ellipse(8, 11, 3.5, 3.5, AMBER); p.px(8, 11, LANTERN); }),
     gideon_loupe: art((p) => { p.ellipse(8, 7, 4, 4, SHADOW); p.ellipse(8, 7, 2.5, 2.5, MIST); p.rect(7, 11, 2, 3, RUST); }),
     crystal_lamp: art((p) => { p.ellipse(8, 10, 5, 4, SHADOW); p.ellipse(8, 9, 3.5, 2.5, VIOLET); p.px(8, 8, LANTERN); p.px(7, 9, MOON); }),
+    felling_axe: art((p) => { p.line(4, 14, 11, 4, RUST); p.line(5, 14, 12, 4, AMBER); p.rect(9, 2, 5, 5, MIST); p.px(13, 2, FOG); p.vline(14, 3, 6, FOG); }),
+    pickaxe: art((p) => { p.line(5, 14, 10, 5, RUST); p.line(6, 14, 11, 5, AMBER); for (let k = 0; k < 9; k++) p.px(4 + k, 4 - Math.round(Math.sin((k / 8) * Math.PI) * 2), k === 0 || k === 8 ? FOG : MIST); }),
+    cranberry_spinner: art((p) => { p.line(3, 3, 8, 8, MIST); p.ellipse(10, 9, 3, 2, AMBER); p.px(9, 8, LANTERN); for (const x of [8, 10, 12]) p.vline(x, 11, 13, RED); }),
     golden_trowel: art((p) => { p.line(3, 13, 8, 8, AMBER); p.rect(8, 3, 5, 6, LANTERN); p.px(10, 5, MOSS); p.px(11, 4, MOSS); p.px(12, 3, FOG); }),
     copper_ladle: art((p) => { p.line(12, 2, 7, 9, AMBER); p.ellipse(6, 11, 3.5, 2.5, RUST); p.ellipse(6, 10, 2, 1, LANTERN); p.rect(2, 14, 12, 1, SHADOW); }),
     pewter_bell: art((p) => { p.rect(7, 2, 2, 3, AMBER); p.ellipse(8, 9, 4, 4, MIST); p.rect(4, 9, 9, 3, MIST); p.hline(3, 12, 12, FOG); p.px(8, 13, SHADOW); }),

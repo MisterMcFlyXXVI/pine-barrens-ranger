@@ -46,15 +46,24 @@ export class FishingGame implements Overlay {
   private misses = 0;
   private msg = 'Casting...';
   private doneT = 0;
+  /** Lure used on this cast (Master Angler rod). */
+  private lure: string | null = null;
 
   constructor(game: Game, private readonly water: Water, private readonly bx: number, private readonly by: number) {
     const tags = timeTags(game.clock.minutes);
     const f = pickFish(water, tags.includes('NIGHT') || tags.includes('DUSK'));
     // Stillwater Caster: a wider green zone.
-    this.fish = prof(game, 'stillwater') ? { ...f, zone: Math.min(0.6, f.zone * 1.35) } : f;
+    // Master Angler: a lure on the clip (Cranberry Spinner first, else Swamp Moss) brings a better fish, faster.
+    const rod = game.progress.tools.rod ?? 0;
+    this.lure = rod >= 3 ? (['cranberry_spinner', 'swamp_moss'].find((id) => game.inv.count(id) > 0) ?? null) : null;
+    let pick = f;
+    if (this.lure) { game.inv.remove(this.lure, 1); const g2 = pickFish(water, tags.includes('NIGHT') || tags.includes('DUSK')); if (g2.hits > pick.hits) pick = g2; }
+    const zoneMul = [1, 1.15, 1.3, 1.45][rod] * (prof(game, 'stillwater') ? 1.35 : 1);
+    this.fish = { ...pick, zone: Math.min(0.65, pick.zone * zoneMul) };
     const lv = skillLevel(game, 'fishing');
     // Barney's fishing secrets (4 hearts): bites come twice as fast. Fishing levels 2 and 6 speed them too.
-    this.waitFor = (1.5 + Math.random() * 3) * (game.progress.flags.has('barney_fishing') ? 0.5 : 1) * (lv >= 6 ? 0.7 : lv >= 2 ? 0.85 : 1);
+    this.waitFor = (1.5 + Math.random() * 3) * (game.progress.flags.has('barney_fishing') ? 0.5 : 1) * (lv >= 6 ? 0.7 : lv >= 2 ? 0.85 : 1) * [1, 0.85, 0.7, 0.6][rod] * (this.lure ? 0.5 : 1);
+    if (this.lure) this.msg = `Casting with a ${ITEMS[this.lure].name.toLowerCase()} on the clip...`;
     this.maxMiss = lv >= 4 ? 4 : 3;
     sfx.swing();
   }

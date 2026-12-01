@@ -48,7 +48,7 @@ export const ORIENTATION: readonly OriStep[] = [
   {
     id: 'craft', who: 'gideon', where: 'The General Store & Outfitter',
     intro: [
-      'GIDEON: "That Porch Workbench of yours. Three handfuls of plant fiber and one nail makes a pair of snares. Fiber comes off tall grass and brush when you swing the Machete."',
+      'GIDEON: "That Porch Workbench of yours. Three handfuls of plant fiber and one nail makes a pair of snares. Fiber comes off tall grass and brush when you swing the Scythe."',
       'GIDEON: "The bench pulls from your bag and your storage crate both. Go make something with your hands."',
     ],
     task: 'Craft a pair of Snares at your Porch Workbench (3 Plant Fiber + 1 Iron Nail).',

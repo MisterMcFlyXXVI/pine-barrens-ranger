@@ -337,6 +337,9 @@ export const O = {
   BARN: 209,
   BUTTER_CHURN: 210,
   CHEESE_PRESS: 211,
+  // ---- Tool tiers: shortcut blocks ----
+  DEADFALL: 212,
+  OUTCROP: 213,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -373,6 +376,8 @@ export interface ObjProps {
   hp?: number;
   drops?: Drop[];
   interact?: Interact;
+  /** Lowest forge tier of the tool that can break it (0 = any). */
+  minTier?: number;
   /** Footprint width in tiles (anchor = bottom-left). */
   fw?: number;
   /** Footprint height in tiles. */
@@ -384,10 +389,12 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.PINE]: { name: 'Pitch Pine', solid: true },
   [O.OAK]: { name: 'Scrub Oak', solid: true },
   [O.BRUSH]: { name: 'Brush', solid: true, tool: 'machete', hp: 1, drops: [{ item: 'plant_fiber', chance: 0.7, min: 1, max: 2 }, { item: 'wild_acorn', chance: 0.12, min: 1, max: 1 }] },
-  [O.ROCK]: { name: 'Rock', solid: true, tool: 'hoe', hp: 3, drops: [{ item: 'field_stone', chance: 0.75, min: 1, max: 2 }, { item: 'crushed_quartz', chance: 0.3, min: 1, max: 1 }, { item: 'mineral_salt', chance: 0.12, min: 1, max: 1 }] },
-  [O.STUMP]: { name: 'Stump', solid: true, tool: 'machete', hp: 4, drops: [{ item: 'timber', chance: 0.5, min: 1, max: 2 }, { item: 'pine_resin', chance: 0.8, min: 1, max: 2 }, { item: 'charred_wood', chance: 0.25, min: 1, max: 1 }] },
-  [O.LOG]: { name: 'Fallen Log', solid: true, tool: 'machete', hp: 5, drops: [{ item: 'timber', chance: 0.5, min: 1, max: 2 }, { item: 'charred_wood', chance: 0.5, min: 1, max: 2 }, { item: 'pine_resin', chance: 0.4, min: 1, max: 1 }] },
-  [O.BOULDER]: { name: 'Boulder', solid: true },
+  [O.ROCK]: { name: 'Rock', solid: true, tool: 'pick', hp: 3, drops: [{ item: 'field_stone', chance: 0.75, min: 1, max: 2 }, { item: 'crushed_quartz', chance: 0.3, min: 1, max: 1 }, { item: 'mineral_salt', chance: 0.12, min: 1, max: 1 }] },
+  [O.STUMP]: { name: 'Stump', solid: true, tool: 'axe', hp: 4, drops: [{ item: 'timber', chance: 0.5, min: 1, max: 2 }, { item: 'pine_resin', chance: 0.8, min: 1, max: 2 }, { item: 'charred_wood', chance: 0.25, min: 1, max: 1 }] },
+  [O.LOG]: { name: 'Fallen Log', solid: true, tool: 'axe', hp: 5, drops: [{ item: 'timber', chance: 0.5, min: 1, max: 2 }, { item: 'charred_wood', chance: 0.5, min: 1, max: 2 }, { item: 'pine_resin', chance: 0.4, min: 1, max: 1 }] },
+  [O.BOULDER]: { name: 'Boulder', solid: true, tool: 'pick', hp: 12, minTier: 1, drops: [{ item: 'field_stone', chance: 1, min: 2, max: 4 }, { item: 'crushed_quartz', chance: 0.4, min: 1, max: 1 }] },
+  [O.DEADFALL]: { name: 'Heavy Deadfall', solid: true, tool: 'axe', hp: 12, minTier: 1, drops: [{ item: 'timber', chance: 1, min: 2, max: 3 }, { item: 'charred_wood', chance: 0.5, min: 1, max: 2 }, { item: 'pine_resin', chance: 0.4, min: 1, max: 1 }] },
+  [O.OUTCROP]: { name: 'Iron Outcrop', solid: true, tool: 'pick', hp: 12, minTier: 2, drops: [{ item: 'field_stone', chance: 1, min: 2, max: 3 }, { item: 'bog_iron', chance: 0.5, min: 1, max: 1 }, { item: 'crushed_quartz', chance: 0.5, min: 1, max: 2 }] },
   [O.FENCE]: { name: 'Fence', solid: true },
   [O.TALLGRASS]: { name: 'Tall Grass', solid: false, tool: 'machete', hp: 1, drops: [{ item: 'plant_fiber', chance: 0.45, min: 1, max: 1 }] },
   [O.FERN]: { name: 'Fern', solid: false, tool: 'machete', hp: 1, drops: [{ item: 'plant_fiber', chance: 0.3, min: 1, max: 1 }] },
@@ -422,9 +429,9 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.HEMLOCK_TREE]: { name: 'Ancient Hemlock', solid: true },
   [O.HOLLOW_LOG]: { name: 'Hollow Log', solid: true, interact: 'hollow' },
   [O.RUIN_WALL]: { name: 'Sawmill Ruin', solid: true },
-  [O.LUMBER]: { name: 'Rotting Lumber', solid: true, tool: 'machete', hp: 3, drops: [{ item: 'timber', chance: 0.5, min: 1, max: 2 }, { item: 'iron_nail', chance: 0.6, min: 1, max: 2 }, { item: 'charred_wood', chance: 0.3, min: 1, max: 1 }] },
+  [O.LUMBER]: { name: 'Rotting Lumber', solid: true, tool: 'axe', hp: 3, drops: [{ item: 'timber', chance: 0.5, min: 1, max: 2 }, { item: 'iron_nail', chance: 0.6, min: 1, max: 2 }, { item: 'charred_wood', chance: 0.3, min: 1, max: 1 }] },
   [O.SAW_BLADE]: { name: 'Rusted Saw Blade', solid: true, interact: 'sawblade' },
-  [O.SLAG]: { name: 'Slag Heap', solid: true, tool: 'hoe', hp: 4, drops: [{ item: 'scrap_copper', chance: 0.7, min: 1, max: 2 }, { item: 'crushed_quartz', chance: 0.3, min: 1, max: 1 }] },
+  [O.SLAG]: { name: 'Slag Heap', solid: true, tool: 'pick', hp: 4, drops: [{ item: 'scrap_copper', chance: 0.7, min: 1, max: 2 }, { item: 'crushed_quartz', chance: 0.3, min: 1, max: 1 }] },
   [O.DEAD_TREE]: { name: 'Lightning-Struck Snag', solid: true },
   [O.CRAN_BUSH]: { name: 'Wild Cranberry', solid: false },
   [O.RED_SPRUCE]: { name: 'Red Spruce', solid: true },

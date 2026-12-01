@@ -40,6 +40,18 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'tools', title: 'TOOLS, THE FORGE & GEAR',
+    announce: true,
+    body: [
+      'Five tools now: the Hoe tills, the Watering Can waters, the Scythe cuts tall grass (for hay), brush and briars, the Felling Axe takes stumps, logs and trees in your own yard, and the Pickaxe breaks rocks.',
+      'GIDEON\'S FORGE (talk to him: Upgrade tools) reworks one tool at a time, ready the next morning. Wrought Iron: Bog Iron, 2 Charred Wood, 250g. Tempered Steel: Smoky Quartz, 2 Scrap Copper, 650g. Masterwork Blue-Steel: Banded Agate, 1,500g. The minerals come from geodes.',
+      'HOLD A with an upgraded Hoe or Watering Can to charge it: the highlighted tiles (a 1x3 row, then a 3x3 square, then a 3x6 plot) are all worked when you let go. The can holds 20, 40, 70, then 120.',
+      'The Axe fells yard trees in 6, 4, 2, then 1 swings; the Pickaxe works through bigger stone tier by tier. Old shortcuts in the Pine Trail and the Old Growth are blocked by Heavy Deadfall (a Wrought-Iron Axe or better) or a Boulder (a Wrought-Iron Pickaxe or better). Iron outcrops on Radio Ridge need Tempered Steel. Once cleared, they stay cleared.',
+      'The Scythe\'s upgrades cut a wider arc, then sweep ripe crops (and, at Blue-Steel, ripe berry canes) into your bag.',
+      'GEAR: Dr. Okafor upgrades your camcorder (Telephoto Lens, Low-Light Night Lens, Master Naturalist Rig). Boots and fishing rods start at the Outfitter, and Barney sells the top pair and the top rod.',
+    ],
+  },
+  {
     id: 'garden', title: 'THE GARDEN',
     announce: true,
     body: [
@@ -68,7 +80,7 @@ export const MANUAL: readonly ManualEntry[] = [
     body: [
       'Eggs are real food now: eat them, gift them, or cook them at the stove (Fried Eggs, Deviled Eggs, Spring Ramp Scramble, Biscuits & Gravy). Build a Chicken Coop and Ruth brings you hens with names; a second coop brings three more.',
       'The SMALL BARN is built from the Workbench HOME tab, on the open ground west of the garden, with a fenced paddock. Then ask Ruth Haddix about a goat; a week later, a cow.',
-      'Animals eat a forkful of hay from the loft every night (press A on the barn to fork hay in), or graze the paddock all summer. Cutting tall grass with the Machete gives hay once you have a barn; the Outfitter sells it too.',
+      'Animals eat a forkful of hay from the loft every night (press A on the barn to fork hay in), or graze the paddock all summer. Cutting tall grass with the Scythe gives hay; the Outfitter sells it too.',
       'Press A on an animal once a day to give it a scratch: a fed animal gives milk each morning, and a well-loved one gives better milk. When they are in the barn (night, rain, snow), tend them from the barn door.',
       'The barn\'s manure pile is fertilizer. A Butter Churn turns two milk into butter; a Cheese Press turns three into a cheese, which ages on the root cellar racks.',
     ],
