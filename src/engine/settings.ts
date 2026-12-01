@@ -16,10 +16,12 @@ export interface Settings {
   sfx: number;
   shake: boolean;
   mineMode: MineMode;
+  /** Dialogue text: normal, or large (double size, more pages). */
+  textSize: 'normal' | 'large';
 }
 
 const KEY = 'pbr_settings';
-export const DEFAULT_SETTINGS: Settings = { textSpeed: 'normal', music: 80, sfx: 80, shake: true, mineMode: 'standard' };
+export const DEFAULT_SETTINGS: Settings = { textSpeed: 'normal', music: 80, sfx: 80, shake: true, mineMode: 'standard', textSize: 'normal' };
 export const TEXT_SPEEDS: readonly TextSpeed[] = ['slow', 'normal', 'fast', 'instant'];
 
 let current: Settings = load();
@@ -38,6 +40,7 @@ function sanitize(s: Partial<Settings> | null | undefined): Settings {
     sfx: clamp(s?.sfx, d.sfx),
     shake: typeof s?.shake === 'boolean' ? s.shake : d.shake,
     mineMode: MINE_MODES.includes(s?.mineMode as MineMode) ? (s!.mineMode as MineMode) : d.mineMode,
+    textSize: s?.textSize === 'large' ? 'large' : 'normal',
   };
 }
 

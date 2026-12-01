@@ -705,6 +705,11 @@ export class Game {
     else if (p.act >= 3) pages = d % 2 ? RADIO_ELIAS[p.reason ?? 'belong'] : RADIO_STATIC[d % RADIO_STATIC.length];
     else if (p.donations >= 12) pages = d % 3 === 0 ? RADIO_STATIC[d % RADIO_STATIC.length] : RADIO_EARLY[d % RADIO_EARLY.length];
     else pages = RADIO_EARLY[d % RADIO_EARLY.length];
+    // Weekends have their own programming on the same dial.
+    if (!unaired.length) {
+      if (this.clock.weekday === 'Sat') pages = ['CLARA (WKPB): "Saturday night on the Quiet Zone\'s only station. Requests go through the diner, the Whistle-Stop jukebox has the playlist, and nobody is allowed to ask for anything with a synthesizer in it."', ...pages];
+      else if (this.clock.weekday === 'Sun') pages = ['CLARA (WKPB): "Sunday evening. Reverend Garrett says the hymn singing carried clear down the hollow this morning. Hum along if you know it."', ...pages];
+    }
     sfx.radioStatic();
     // With Elias's brass key you can answer him in Morse, the way he and Agnes used to.
     const key = this.keepsake('radio_key') && !p.flags.has('finale')
@@ -2355,9 +2360,21 @@ export class Game {
       this.toast(this.progress.act >= 3 && !this.progress.flags.has('finale') ? 'The porch radio crackles. A faint voice, far up the ridge.' : 'The porch radio crackles. Someone is checking in.');
     }
     const wNow = this.weatherNow();
-    if (!m.def.indoor && (wNow === 'RAIN' || wNow === 'STORM')) {
+    if (wNow === 'RAIN' || wNow === 'STORM') {
       this.rainT -= dt;
-      if (this.rainT <= 0) { this.rainT = 0.35; sfx.rain(); }
+      if (this.rainT <= 0) {
+        this.rainT = 0.35;
+        // Outdoors it's a hiss; the roofed chapel drums on tin; other rooms hear it through the walls.
+        if (!m.def.indoor) sfx.rain();
+        else if (m.id === 'CHAPEL_INT' && funded(this, 'chapel')) sfx.rainTin();
+        else if (!isMineMap(m.id)) sfx.rainIndoors();
+      }
+    }
+    // The call to service: the chapel bell carries over the hollow on Sundays at five to eleven.
+    const mins = this.clock.minutes;
+    if (this.clock.weekday === 'Sun' && mins >= 10 * 60 + 55 && mins < 11 * 60 && this.progress.days.bellcall !== this.clock.day && funded(this, 'chapel')) {
+      this.progress.days.bellcall = this.clock.day;
+      if (m.id !== 'CHAPEL_INT' && !isMineMap(m.id)) sfx.bellFar(m.id === 'PINE_HOLLOW_TOWN' ? 0.35 : m.def.indoor ? 0.12 : 0.2);
     }
     this.ambientT -= dt;
     if (this.ambientT <= 0) {

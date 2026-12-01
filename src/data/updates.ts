@@ -15,14 +15,14 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-chapel-nave-wild-hunches',
-  kicker: 'THE CHAPEL NAVE, WILD HUNCHES & THE LEDGER LIST · DEC 2026',
+  id: '2026-12-record-prints-weather-sound',
+  kicker: "THE RANGER'S RECORD, FRAMED PRINTS & WEATHER YOU CAN HEAR · DEC 2026",
   notes: [
-    'THE CHAPEL IS OPEN. Fund the Chapel Roof & Bell and you can walk right in: pews, a lectern, a hymn board, the bell rope by the door, a brass plaque, and the memorial stone for the ones who were never brought up. Pull the rope up to four times a day. Sit in a pew to rest, or to wait out the rain.',
-    'The Sunday service now meets indoors in any weather once the roof is on. Outdoors only for a reason: a graveside service for the twelve after the Deep Seam is sealed, Decoration Day (Spring 21), and Homecoming (Summer 14).',
-    'WILD FRAMES have four looks now (tracks, a rubbed tree, a flattened nest, creek prints) and each frame carries a hunch. Log the animal later and the hunch pays off with a free roll of film.',
-    'NEXT STEPS nudges you when you carry film but have never shot a wild frame, and counts new Field Manual pages. A toast tells you when a new page opens.',
-    'The Restoration Ledger can add a project\'s missing materials to your Materials List, and NEXT STEPS flags projects you can fund right now.',
+    "A new Journal page: the RANGER'S RECORD, a pencilled tally of days, sightings, specimens, prints, film, sermons and the miners you have brought up.",
+    'FRAMED PRINTS. Craft one at the Workbench (HOME tab) and hang it on the cabin wall: each frame shows a different Gold print from your Photo Album, with its field note.',
+    'Weather has a voice indoors now: rain muffled through the cabin walls, drumming on the chapel tin roof, and on Sundays the chapel bell carries over the hollow at five to eleven.',
+    'Hymns have tunes: pick one at the service and you hear its opening phrase. Clara has a Saturday-night and a Sunday-evening line on the porch radio.',
+    'Settings: TEXT SIZE. Large text doubles the dialogue size and splits long speeches across more pages.',
   ],
 };
 

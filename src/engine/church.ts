@@ -34,7 +34,7 @@ function closeService(game: Game, hymn: Hymn | null, venue: Venue, sermonTitle: 
     const left = game.inv.add('order_of_service', 1);
     if (left > 0) game.storage.add('order_of_service', 1);
   }
-  sfx.trustChime();
+  if (hymn) sfx.hymnTune(hymn.id); else sfx.trustChime();
   if (venue.reason === 'graveside') tollBell(4); else if (roofed) sfx.churchBell();
   game.openOverlay(new Dialog([
     ...(hymn ? hymn.lines : [indoors

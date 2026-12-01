@@ -309,6 +309,7 @@ export const O = {
   HYMN_BOARD: 184,
   CHAPEL_PLAQUE: 185,
   MEMORIAL_STONE: 186,
+  WALL_PRINT: 187,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -435,6 +436,7 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.PLANTER]: { name: 'Flower Planter', solid: true, interact: 'deco' },
   [O.WALL_PAINTING]: { name: 'Painting', solid: true, interact: 'deco' },
   [O.WALL_PHOTO]: { name: 'Family Photo', solid: true, interact: 'deco' },
+  [O.WALL_PRINT]: { name: 'Framed Print', solid: true, interact: 'deco' },
   [O.WALL_MAP]: { name: 'Park Map', solid: true, interact: 'deco' },
   [O.WALL_SAMPLER]: { name: 'Sampler', solid: true, interact: 'deco' },
   [O.WALL_QUILT]: { name: 'Wall Quilt', solid: true, interact: 'deco' },

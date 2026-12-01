@@ -142,6 +142,16 @@ function photo(): Canv {
   }, 16, 16, false);
 }
 
+/** A framed Gold print: a mat, a dark frame, and a pale shape in the lens-glow. */
+function framedPrint(): Canv {
+  return art((p) => {
+    frameBox(p, 2, 1, 12, 13, SHADOW, AMBER);
+    p.rect(4, 3, 8, 9, VOID); p.rect(5, 4, 6, 7, TWILIGHT);
+    p.ellipse(8, 8, 2, 2.5, FOG); p.px(7, 7, RED); p.px(9, 7, RED);
+    p.rect(4, 3, 8, 1, MIST);
+  }, 16, 16, false);
+}
+
 function parkMap(): Canv {
   return art((p) => {
     p.rect(0, 2, 16, 12, SHADOW); p.rect(1, 3, 14, 10, LANTERN);
@@ -575,6 +585,7 @@ export function bakeHomestead(): void {
   HS.pethouse_cat = [catTower()];
   HS.pethouse_raven = [ravenPerch()];
   HS.wild = [0, 1, 2, 3].map(wildFrame);
+  HS.print = [framedPrint()];
   HS.pew = [pewTile()]; HS.lectern = [lectern()]; HS.bellrope = [bellRope()]; HS.hymnboard = [hymnBoard()];
   HS.plaque = [chapelPlaque()]; HS.memorial = [memorialStone()];
   HS.porchswing = [porchSwing(0), porchSwing(1)];
@@ -598,7 +609,7 @@ export function bakeHomestead(): void {
   const icons: Record<string, Canv> = {
     deco_fire_pit: HS.firepit[1], deco_log_bench: HS.bench[0], deco_coop: HS.coop[1], deco_picnic: HS.picnic[0],
     deco_lantern_post: HS.lanternpost[1], deco_birdhouse: HS.birdhouse[1], deco_scarecrow: HS.scarecrow[0], deco_planter: HS.planter[1],
-    deco_painting: HS.painting[0], deco_family_photo: HS.photo[0], deco_park_map: HS.parkmap[0], deco_sampler: HS.sampler[0],
+    deco_framed_print: HS.print[0], deco_painting: HS.painting[0], deco_family_photo: HS.photo[0], deco_park_map: HS.parkmap[0], deco_sampler: HS.sampler[0],
     deco_quilt: HS.quilt[0], deco_banjo: HS.banjo[0], deco_antlers: HS.antlers[0], deco_clock: HS.cuckoo[2],
     deco_armchair: HS.armchair[0], deco_floor_lamp: HS.floorlamp[1], deco_fern: HS.fern[0],
     deco_porch_swing: HS.porchswing[0], deco_bee_skep: HS.skep[0], deco_smokehouse: HS.smokehouse[0], deco_root_cellar: HS.cellar[0],

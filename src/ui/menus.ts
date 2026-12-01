@@ -8,7 +8,7 @@ import { LEDGER, MINERS, ALMANAC } from '../data/mine';
 import { seasonIndex, dayOfSeason, eventOn, birthdaysOn, friendName } from '../engine/calendar';
 import { PETS } from '../data/pets';
 import { bondWord } from '../engine/pet';
-import { textRate } from '../engine/settings';
+import { textRate, settings } from '../engine/settings';
 import { speakerOf, speakerSprite, speakerName, voiceOf, stripLabel } from './speaker';
 import type { SpeakerId } from './speaker';
 import { fillName } from '../data/appearance';
@@ -24,7 +24,7 @@ import { playerFrame } from '../graphics/playerSprite';
 import { sfx } from '../audio/sfx';
 import { ITEMS, CATALOG, CROP_BY_ID } from '../data/items';
 import { moonPhase, WEATHER_LABEL } from '../data/weather';
-import { dexTotals } from '../engine/dex';
+import { dexTotals, stars } from '../engine/dex';
 import { moveName } from '../engine/encounter';
 import { QUESTS } from '../data/quests';
 import { ACT_TITLES, JOURNAL_PAGES } from '../data/campaign';
@@ -89,7 +89,7 @@ export class Dialog implements Overlay {
   private choice = 0;
   private blipAcc = 0;
 
-  private readonly pages: string[];
+  private pages: string[];
   private readonly choices?: Choice[];
 
   constructor(pages: string[], choices?: Choice[]) {
@@ -98,9 +98,19 @@ export class Dialog implements Overlay {
     this.choices = choices?.map((c) => ({ ...c, label: fillName(c.label) }));
     this.speakers = filled.map(speakerOf);
     this.pages = filled.map((pg, i) => (this.speakers[i] ? stripLabel(pg) : pg));
+    // Large text: double-size glyphs, so long pages are cut into several short ones (same speaker each).
+    if (settings().textSize === 'large') {
+      const pages: string[] = [], speakers: Array<SpeakerId | null> = [];
+      this.pages.forEach((pg, i) => {
+        const lines = wrapText(pg, 95);
+        for (let k = 0; k < lines.length; k += 4) { pages.push(lines.slice(k, k + 4).join(' ')); speakers.push(this.speakers[i]); }
+      });
+      this.pages = pages;
+      this.speakers = speakers;
+    }
   }
   /** Who says each page (null = narration). */
-  private readonly speakers: Array<SpeakerId | null>;
+  private speakers: Array<SpeakerId | null>;
 
   update(game: Game, dt: number): void {
     const inp = game.input;
@@ -148,8 +158,9 @@ export class Dialog implements Overlay {
     const w = Math.min(game.w - 8, 236);
     // Room for the speaker's portrait on the left.
     const pad = this.speakers[this.page] && speakerSprite(game, this.speakers[this.page]!, 0) ? PORTRAIT + 6 : 0;
-    const lines = wrapText(this.pages[this.page], w - 12 - pad);
-    const h = Math.max(pad ? 4 : 3, lines.length) * 7 + 10;
+    const big = settings().textSize === 'large';
+    const lines = wrapText(this.pages[this.page], big ? Math.floor((w - 12 - pad) / 2) : w - 12 - pad);
+    const h = big ? Math.max(pad ? 4 : 3, lines.length) * 12 + 10 : Math.max(pad ? 4 : 3, lines.length) * 7 + 10;
     return { x: Math.floor((game.w - w) / 2), y: game.h - h - 26, w, h, lines, pad };
   }
 
@@ -172,7 +183,8 @@ export class Dialog implements Overlay {
       if (left <= 0) return;
       const vis = line.slice(0, left);
       left -= line.length + 1;
-      drawText(g, vis, b.x + 6 + b.pad, b.y + 6 + k * 7, P.FOG);
+      if (settings().textSize === 'large') drawText(g, vis, b.x + 6 + b.pad, b.y + 6 + k * 12, P.FOG, P.VOID, 2);
+      else drawText(g, vis, b.x + 6 + b.pad, b.y + 6 + k * 7, P.FOG);
     });
     const done = this.shown >= this.pages[this.page].length;
     const last = this.page === this.pages.length - 1;
@@ -474,7 +486,7 @@ export class JournalMenu implements Overlay {
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'next', 'manual', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'next', 'manual', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
     return JournalMenu.IDS.filter((id) => (id !== 'mineledger' && id !== 'minealmanac') || game.progress.mine.kit);
@@ -531,7 +543,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -541,6 +553,27 @@ export class JournalMenu implements Overlay {
     const line = (s: string, c: number = P.RUST) => { drawText(g, s, lx, ly, c); ly += 8; };
     const id = ids[this.page];
     if (id === 'calendar') { this.drawCalendar(game, g, x, y, w, h); return; }
+    if (id === 'record') {
+      const p = game.progress;
+      const all = Object.values(game.dex);
+      const rare = all.reduce((n, e) => n + (e.albino ? 1 : 0) + (e.static ? 1 : 0), 0);
+      const out = MINERS.filter((m) => p.mine.tags[m.id] === 'out').length;
+      const rows: Array<[string, string]> = [
+        ['DAYS IN PINE HOLLOW', String(game.clock.day)],
+        ['CRYPTIDS SIGHTED', `${all.filter((e) => e.seen).length}/${all.length}`],
+        ['LOGGED (SPECIMENS)', String(all.filter((e) => e.logged).length)],
+        ['THREE-STAR ENTRIES', String(all.filter((e) => stars(e) === 3).length)],
+        ['RARE VARIANTS', String(rare)],
+        ['GOLD PRINTS', String(goldCount(game))],
+        ['MUSEUM DONATIONS', String(p.donated.size)],
+        ['FILM DEVELOPED', String(p.film.developed)],
+        ['SERMONS HEARD', String(p.sermons.length)],
+        ...(p.flags.has('finale') ? [['MINERS BROUGHT UP', `${out}/${MINERS.length}`] as [string, string]] : []),
+      ];
+      line('A RANGER\'S TALLY, KEPT IN PENCIL.', P.CRAN);
+      for (const [k, v] of rows) { drawText(g, k, lx, ly, P.RUST); drawTextRight(g, v, x + w - 8, ly, P.CRAN); ly += 9; }
+      return;
+    }
     if (id === 'minealmanac') {
       const s = game.progress.mine;
       const keys = Object.keys(ALMANAC);

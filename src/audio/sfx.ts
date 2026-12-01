@@ -289,6 +289,36 @@ class Sfx {
     this.noise(0.9, 0.18, 'lowpass', 900, 120, 1, 0.08);
   }
 
+  /** The opening phrase of a hymn, sung low and soft (all below G4). Public-domain tunes: Amazing Grace, Wayfaring Stranger, Shall We Gather. */
+  hymnTune(id: string): void {
+    const TUNES: Record<string, ReadonlyArray<readonly [number, number]>> = {
+      amazing_grace: [[196, 0.5], [262, 0.9], [330, 0.3], [262, 0.3], [330, 0.9], [294, 0.5], [262, 1.0]],
+      wayfaring_stranger: [[220, 0.5], [220, 0.5], [262, 0.5], [330, 0.9], [330, 0.4], [294, 0.4], [262, 0.5], [220, 1.0]],
+      shall_we_gather: [[262, 0.5], [262, 0.5], [330, 0.5], [392, 0.9], [330, 0.4], [262, 0.5], [294, 0.5], [262, 1.0]],
+    };
+    let t = 0;
+    for (const [f, d] of TUNES[id] ?? []) { this.tone('triangle', f, f, d * 0.9, 0.05, t); this.tone('sine', f / 2, f / 2, d * 0.9, 0.03, t); t += d * 0.62; }
+  }
+
+  /** Rain heard through walls: a soft, low patter. */
+  rainIndoors(): void {
+    for (let i = 0; i < 3; i++) this.noise(0.06, 0.018, 'lowpass', 1400 + Math.random() * 500, 900, 1, Math.random() * 0.3);
+  }
+
+  /** Rain on a tin roof: quick, ringing ticks over a low drum. */
+  rainTin(): void {
+    for (let i = 0; i < 6; i++) { const f = 1900 + Math.random() * 1400; this.tone('triangle', f, f * 0.8, 0.025, 0.012, Math.random() * 0.33); }
+    this.noise(0.3, 0.02, 'bandpass', 1800, 1500, 1.2);
+  }
+
+  /** The chapel bell from far off: only the low partials, soft, with a thin echo. */
+  bellFar(v = 0.3): void {
+    for (const [f, d, g] of [[196, 0, 0.5], [293, 0.01, 0.25]] as const) {
+      this.tone('sine', f, f, 2.2, v * g, d);
+      this.tone('sine', f, f, 2.2, v * g * 0.35, d + 0.55);
+    }
+  }
+
   rain(): void {
     for (let i = 0; i < 4; i++) this.noise(0.05, 0.03, 'highpass', 4000 + Math.random() * 2000, 3000, 1, Math.random() * 0.4);
   }

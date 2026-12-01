@@ -17,6 +17,8 @@ import { StorageMenu } from '../ui/storage';
 import type { DecoDef } from '../data/homestead';
 import { HS } from '../graphics/homeSprites';
 import { Dialog } from '../ui/menus';
+import { stampOf, captionOf } from './album';
+import { CRYPTID_BY_ID } from '../data/cryptids';
 import { WorldMap } from '../ui/worldmap';
 import { sfx } from '../audio/sfx';
 import { DAY_END } from './clock';
@@ -227,6 +229,13 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
     case O.JACK_O_LANTERN: lines.push(d.look); break;
     case O.CARVING_MOTHMAN: case O.CARVING_SHEEPSQUATCH: lines.push(d.look); break;
     case O.WALL_PHOTO: lines.push(familyPhoto(game)); break;
+    case O.WALL_PRINT: {
+      const golds = game.progress.album.filter((p) => p.variant === 'normal');
+      if (!golds.length) { lines.push(d.look); break; }
+      const pr = golds[(x * 5 + y * 3) % golds.length];
+      lines.push(`${CRYPTID_BY_ID[pr.id].name.toUpperCase()}. ${stampOf(pr).join(' ')}`, captionOf(pr));
+      break;
+    }
     case O.WALL_MAP:
       lines.push(d.look);
       opts.push({ label: 'Study the map', fn: () => { sfx.open(); game.openOverlay(new WorldMap(game)); } });
@@ -339,6 +348,7 @@ export function decoSprite(game: Game, o: number, x: number, y: number, time: nu
     case O.PLANTER: return HS.planter[season];
     case O.WALL_PAINTING: return HS.painting[0];
     case O.WALL_PHOTO: return HS.photo[0];
+    case O.WALL_PRINT: return HS.print[0];
     case O.WALL_MAP: return HS.parkmap[0];
     case O.WALL_SAMPLER: return HS.sampler[0];
     case O.WALL_QUILT: return HS.quilt[0];
