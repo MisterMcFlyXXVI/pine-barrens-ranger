@@ -8,6 +8,7 @@ import type { Dir } from '../util';
 import type { Look } from '../graphics/playerSprite';
 import type { Dex, Kit } from './dex';
 import type { ProgressSave } from './progress';
+import type { RailPass, Trip, RegionalKit, StopStamps } from './rail';
 
 export const SAVE_KEY = 'pbr_save_v1';
 export const SAVE_VERSION = 1;
@@ -74,6 +75,15 @@ export interface SaveData {
   pantry?: Array<Stack | null>;
   /** Materials list (recipe id + how many wanted). */
   needs?: Array<{ recipe: string; qty: number }>;
+  // The Ranger's Rail Pass (engine/rail.ts): all optional, so older saves load unchanged.
+  railPass?: Partial<RailPass>;
+  /** The trip under way (a save made in the Hutte restores it). */
+  activeTrip?: Trip | null;
+  /** The Regional Dex: kept apart from the 37-species Holler Dex. */
+  regionalDex?: Partial<Dex>;
+  /** The regional kit tray and its Specimen Satchel (only while away). */
+  regionalKit?: RegionalKit | null;
+  railStamps?: Record<string, StopStamps>;
   /** When this save was written (ms since epoch). */
   savedAt?: number;
 }

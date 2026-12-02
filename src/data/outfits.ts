@@ -57,6 +57,7 @@ export const OUTFITS: readonly OutfitDef[] = [
   { id: 'camo_blaze', name: 'Camo & Blaze Orange', style: 'camo', main: 3, shade: 2, trim: 9, accent: 8, starter: true, source: 'Deer-season best: woodland camo under a blaze-orange vest.', legs: { kind: 'pants', main: 3, shade: 2, boot: 9 } },
   { id: 'cruiser_flannel', name: "Timber Cruiser's Flannel", style: 'flannel', main: 11, shade: 0, trim: 8, accent: 7, starter: false, source: 'Found in the great hollow stump, in a grassy clearing in the Old Growth\'s southwest.' },
   { id: 'oilskins', name: 'Bog-Wader Oilskins', style: 'slicker', main: 8, shade: 9, trim: 1, accent: 7, starter: false, source: 'Found on a lonely hummock in the Glades\' southeast marsh.', legs: { kind: 'pants', main: 3, shade: 2, boot: 2 } },
+  { id: 'loden_coat', name: 'Allgaeu Loden Coat', style: 'slicker', main: 3, shade: 2, trim: 9, accent: 6, starter: false, source: 'Rail Pass, the High Barrens: from Omi Liesl, by way of Opa Walter\'s hut.', legs: { kind: 'pants', main: 1, shade: 0, boot: 9 } },
   { id: 'elias_coat', name: "Elias's Wool Coat", style: 'jacket', main: 9, shade: 10, trim: 6, accent: 8, starter: false, source: 'From Mabel, at 4 hearts. Patched at both elbows.' },
   { id: 'frog_slicker', name: 'Loveland Frog Slicker', style: 'slicker', main: 4, shade: 3, trim: 8, accent: 7, starter: false, source: 'Historical Society: 10 donations.' },
   { id: 'yow_cloak', name: 'Snarly Yow Shadow Cloak', style: 'cloak', main: 0, shade: 1, trim: 12, accent: 11, starter: false, source: 'Historical Society: 15 donations.' },
@@ -134,6 +135,7 @@ export const HATS: readonly HatDef[] = [
   { id: 'brakeman_cap', name: "C&O Brakeman's Cap & Kerchief", style: 'brakeman', main: 6, shade: 12, accent: 11, starter: false, source: 'Found in the trackman\'s chest at the dead end of the town tracks, past the station.' },
   { id: 'tinfoil_hat', name: 'Tin-Foil Quiet Zone Hat', style: 'foil', main: 6, shade: 13, accent: 15, starter: false, source: 'Found behind the generator shed at the Radio Tower.' },
   { id: 'mothman_mask', name: 'Mothman Festival Mask', style: 'mask', mask: 'moth', main: 0, shade: 1, accent: 11, starter: false, source: 'Found in a gap in the orchard wall: the Junior Cryptid Club\'s stash.' },
+  { id: 'tyrolean_hat', name: 'Tyrolean Felt Hat', style: 'alpine', main: 2, shade: 1, accent: 8, starter: false, source: 'Rail Pass, the High Barrens: from the depot agent, for logging all six.' },
   { id: 'ranger_mask', name: "Ranger's Mask", style: 'mask', mask: 'stag', main: 3, shade: 2, accent: 7, starter: false, source: 'Carved for you by Matthias, at 4 hearts.' },
 ];
 

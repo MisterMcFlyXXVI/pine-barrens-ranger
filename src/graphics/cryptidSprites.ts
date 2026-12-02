@@ -7,6 +7,7 @@ import { makeCanvas, Pen, outline, recolor, Canv } from './canvas';
 import { P } from './palette';
 import { ICON } from './sprites';
 import { CRYPTIDS, Variant } from '../data/cryptids';
+import { REGIONAL } from '../data/regional';
 import { hash2 } from '../util';
 import { CRYPTID_ART, artRamps } from './cryptidArt';
 import { Paint } from './cryptidPaint';
@@ -365,6 +366,82 @@ const DRAW: Record<string, Draw> = {
     p.px(17, 7 - f, SHADOW); p.px(18, 6 - f, SHADOW); p.px(16, 7, SHADOW);
     p.line(4, 15, 1, 12 + f, RUST);
   },
+  // ---------------- The High Barrens (Rail Pass regionals) ----------------
+  wolpertinger(p, f) {
+    // A hare with little roe antlers, pheasant wings and two fangs; the wings flick open on the second frame.
+    const b = f ? -1 : 0;
+    E(p, 11, 17 + b, 6, 4.2, AMBER); E(p, 11, 19 + b, 4, 1.6, LANTERN);
+    if (f) { p.line(8, 13, 3, 8, RUST); p.line(9, 13, 4, 9, MOSS); p.line(9, 14, 5, 11, FOREST); p.px(3, 8, FERN); }
+    else { E(p, 8, 15, 3.5, 2, RUST); p.hline(6, 10, 15, MOSS); }
+    E(p, 16, 12 + b, 3.5, 3, AMBER);
+    p.rect(13, 7 + b, 2, 4, AMBER); p.px(13, 8 + b, RUST);
+    p.line(16, 9 + b, 15, 5 + b, LANTERN); p.px(14, 5 + b, LANTERN);
+    p.line(18, 9 + b, 19, 5 + b, LANTERN); p.px(20, 5 + b, LANTERN);
+    p.px(17, 12 + b, VOID); p.px(19, 13 + b, RED);
+    p.px(18, 15 + b, FOG); p.px(19, 15 + b, FOG);
+    p.rect(4, 15 + b, 2, 2, FOG);
+    p.rect(14, 20 + b, 3, 2, RUST); p.rect(6, 20, 5, 2, RUST);
+  },
+  elwetritsch(p, f) {
+    // A plump hen-goose with a long neck, stubby antlers and scaled legs; it bobs its head.
+    const d = f ? 1 : 0;
+    p.vline(10, 17, 21, AMBER); p.vline(14, 17, 21, AMBER); p.px(9, 21, RUST); p.px(15, 21, RUST);
+    for (const y of [18, 20]) { p.px(10, y, RUST); p.px(14, y, RUST); }
+    E(p, 12, 14, 6.5, 4.5, FOG); E(p, 11, 15, 4.5, 3, MIST);
+    for (const [x, y] of [[8, 13], [11, 12], [14, 14], [9, 16], [13, 16]]) p.px(x, y, TWILIGHT);
+    p.line(5, 12, 7, 14, FOG); p.px(4, 11, MIST);
+    p.line(16, 12, 18, 7 + d, FOG); p.line(17, 12, 19, 7 + d, MIST);
+    E(p, 19, 6 + d, 2.4, 2, FOG); p.px(20, 5 + d, VOID); p.rect(21, 6 + d, 2, 1, AMBER);
+    p.px(18, 3 + d, RUST); p.px(18, 2 + d, AMBER); p.px(20, 3 + d, RUST); p.px(21, 2 + d, AMBER);
+  },
+  moosleute(p, f) {
+    // A tiny grey woman furred with moss, a spindle turning in her hand.
+    const s = f ? 1 : 0;
+    E(p, 12, 22, 5, 1.2, SHADOW);
+    E(p, 12, 16, 5, 6, MOSS); E(p, 12, 17, 4, 4.5, FOREST);
+    for (const [x, y] of [[9, 13], [14, 12], [10, 18], [15, 17], [12, 20], [8, 16]]) p.px(x, y, FERN);
+    E(p, 12, 9, 3.2, 3.2, MIST); E(p, 12, 10, 2.2, 2, FOG);
+    p.px(11, 9, VOID); p.px(13, 9, VOID);
+    E(p, 12, 6, 4, 2, MOSS); p.px(9, 6, FERN); p.px(15, 7, FERN);
+    p.vline(17, 12 + s, 19 + s, AMBER); p.px(16 + s * 2, 15, LANTERN); p.px(18 - s * 2, 15, FOG);
+    p.line(16, 14, 17, 13 + s, FOG);
+  },
+  tatzelwurm(p, f) {
+    // A thick, stubby lizard with a cat's round face and only two front paws; the tail curls and lashes.
+    const t = f ? 1 : 0;
+    E(p, 12, 16, 8, 4, FOREST); E(p, 12, 17, 6, 2.2, MOSS);
+    for (let x = 6; x < 18; x += 3) p.px(x, 13, PINE);
+    p.line(4, 17, 1, 13 + t * 2, FOREST); p.line(4, 18, 2, 14 + t * 2, PINE); p.px(1, 12 + t * 2, PINE);
+    p.rect(15, 19, 2, 3, FOREST); p.rect(18, 19, 2, 3, FOREST); p.px(15, 22, FOG); p.px(19, 22, FOG);
+    E(p, 19, 11, 4, 3.6, FOREST); E(p, 19, 12, 3, 2.2, MOSS);
+    p.px(17, 8, PINE); p.px(21, 8, PINE); p.px(17, 7, FOREST); p.px(21, 7, FOREST);
+    p.px(18, 11, LANTERN); p.px(20, 11, LANTERN); p.px(18, 11 - t, VOID);
+    p.hline(18, 20, 13 + t, SHADOW); if (t) { p.px(22, 13, RED); p.px(23, 13, RED); }
+  },
+  bergmonch(p, f) {
+    // A towering hooded monk in grey, a miner's lamp held out; the flame breathes.
+    const g = f ? 1 : 0;
+    p.rect(7, 6, 10, 17, TWILIGHT); p.rect(8, 6, 8, 16, MIST);
+    p.vline(12, 9, 22, TWILIGHT); p.hline(7, 16, 22, SHADOW);
+    E(p, 12, 5, 4, 4, TWILIGHT); E(p, 12, 6, 2.6, 2.6, VOID);
+    p.px(11, 6, FOG); p.px(13, 6, FOG);
+    p.rect(16, 11, 3, 2, MIST);
+    p.rect(18, 13, 3, 4, AMBER); p.rect(19, 14, 1, 2, LANTERN);
+    p.px(19, 12 - g, LANTERN); if (g) p.px(19, 10, FOG);
+    p.vline(19, 11, 12, RUST);
+  },
+  nachtkrapp(p, f) {
+    // A raven the size of a man, eyes only holes; the wings sweep up and down.
+    const w = f ? -3 : 0;
+    p.line(2, 10 + w, 9, 13, VOID); p.line(2, 11 + w, 9, 14, SHADOW); p.line(1, 12 + w, 8, 15, VOID);
+    p.line(22, 10 + w, 15, 13, VOID); p.line(22, 11 + w, 15, 14, SHADOW); p.line(23, 12 + w, 16, 15, VOID);
+    E(p, 12, 15, 4.5, 6, VOID); E(p, 12, 15, 3, 4.5, SHADOW);
+    E(p, 12, 7, 3.2, 3, VOID);
+    p.px(11, 7, TWILIGHT); p.px(13, 7, TWILIGHT);
+    p.line(14, 8, 17, 9, SHADOW); p.px(17, 9, MIST);
+    p.vline(11, 21, 23, SHADOW); p.vline(13, 21, 23, SHADOW);
+    p.px(10, 23, MIST); p.px(14, 23, MIST);
+  },
 };
 
 const ALBINO_SWAP: Array<[number, number]> = [
@@ -447,7 +524,7 @@ export function cryptidSilhouette(id: string, color: number = SHADOW, eyes = fal
 }
 
 export function bakeCryptids(): void {
-  for (const cr of CRYPTIDS) {
+  for (const cr of [...CRYPTIDS, ...REGIONAL]) {
     for (let f = 0; f < cryptidFrames(cr.id); f++) cryptidFrame(cr.id, 'normal', f);
     // Specimen icon: a shrunken portrait on a paper tag
     const { c, g } = makeCanvas(16, 16);

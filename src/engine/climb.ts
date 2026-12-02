@@ -12,6 +12,7 @@ import { Dialog } from '../ui/menus';
 import { gainXp } from './skills';
 import { note } from './mine';
 import { isMineMap } from '../data/mine';
+import { cramponsOn } from './rail';
 
 export const ROPE = 'climbing_rope';
 
@@ -76,10 +77,12 @@ export function climbInteract(game: Game, tx: number, ty: number): boolean {
   const dest = up ? c.top : c.bottom;
   if (m.blocked(c.x, dest, false) || game.townsfolk.at(m.id, c.x, dest)) { sfx.bump(); return true; }
   const wet = ['RAIN', 'STORM', 'SNOW'].includes(game.weatherNow());
-  const cost = (up ? 4 : 2) * (wet && !c.free ? 2 : 1);
+  // Alpine Crampons (the Rail Pass kit): half the energy, and no slick-rock penalty.
+  const crampons = cramponsOn(game);
+  const cost = Math.max(1, Math.round((up ? 4 : 2) * (wet && !c.free && !crampons ? 2 : 1) * (crampons ? 0.5 : 1)));
   if (game.stamina < cost) { game.notice('Your arms are shaking. Rest or eat something before you climb.'); sfx.error(); return true; }
   game.stamina -= cost;
-  if (wet && !game.progress.flags.has('climb_wet')) { game.progress.flags.add('climb_wet'); game.toast('The rock is slick. Climbing in the wet takes twice the energy.'); }
+  if (wet && !crampons && !game.progress.flags.has('climb_wet')) { game.progress.flags.add('climb_wet'); game.toast('The rock is slick. Climbing in the wet takes twice the energy.'); }
   p.dir = up ? 'up' : 'down';
   if (c.free === 'ladder') sfx.creak(); else if (c.free === 'roots') sfx.rustle(); else sfx.chain();
   p.beginClimb(c.x, dest, Math.abs(dest - p.ty), !!c.free);

@@ -22,6 +22,7 @@ import { candleSeason } from '../data/calendar';
 import { StorageMenu } from '../ui/storage';
 import type { DecoDef } from '../data/homestead';
 import { HS } from '../graphics/homeSprites';
+import { BS } from '../graphics/barrensSprites';
 import { Dialog } from '../ui/menus';
 import { stampOf, captionOf } from './album';
 import { CRYPTID_BY_ID } from '../data/cryptids';
@@ -46,7 +47,7 @@ function spotFor(game: Game, d: DecoDef, tx: number, ty: number): [number, numbe
   const m = game.cur;
   if (d.where === 'eaves') {
     if (m.id !== YARD) return 'String these along your cabin\'s eaves, out in the yard.';
-    if (game.progress.flags.has('xmas_lights')) return 'Your cabin already has its lights.';
+    if (game.progress.flags.has(eavesFlag(d.item))) return d.item === 'deco_pennants' ? 'Your cabin already flies its pennants.' : 'Your cabin already has its lights.';
     const cab = m.def.structures.find((s) => s.kind === 'cabin');
     const ok = !!cab && tx >= cab.x && tx < cab.x + cab.w && ty >= cab.y && ty < cab.y + cab.h;
     return ok ? [tx, ty] : 'Face the cabin to hang the lights along the eaves.';
@@ -85,6 +86,13 @@ export function placeDeco(game: Game, item: string, tx: number, ty: number): boo
   const spot = spotFor(game, d, tx, ty);
   if (typeof spot === 'string') { sfx.error(); game.notice(spot); return true; }
   const m = game.cur;
+  if (d.where === 'eaves' && d.item === 'deco_pennants') {
+    game.progress.flags.add('pennants');
+    game.inv.removeAt(game.sel, 1);
+    sfx.chimes();
+    game.toast('You string the pennants along the eaves. Red, white, gold and green, snapping in the wind like the Hutte\'s porch.');
+    return true;
+  }
   if (d.where === 'eaves') {
     game.progress.flags.add('xmas_lights');
     game.inv.removeAt(game.sel, 1);
@@ -242,7 +250,7 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
     case O.RECORD_PLAYER: {
       const now = days.record ?? 0;
       lines.push(now ? `${RECORDS[now - 1][0]} is on the turntable. Change the record?` : 'A stack of records in paper sleeves. Put one on?');
-      RECORDS.forEach(([label], k) => { if (k + 1 !== now) opts.push({ label: label.replace(/"/g, ''), fn: () => { days.record = k + 1; sfx.blip(); game.toast(`You drop the needle on ${label}.`); } }); });
+      RECORDS.forEach(([label], k) => { if (label.includes('Zither') && !game.progress.flags.has('rail_record')) return; if (k + 1 !== now) opts.push({ label: label.replace(/"/g, ''), fn: () => { days.record = k + 1; sfx.blip(); game.toast(`You drop the needle on ${label}.`); } }); });
       if (now) opts.push({ label: 'Lift the needle', fn: () => { days.record = 0; sfx.blip(); } });
       break;
     }
@@ -383,6 +391,8 @@ export function decoSprite(game: Game, o: number, x: number, y: number, time: nu
     case O.WALL_PAINTING: return HS.painting[0];
     case O.WALL_PHOTO: return HS.photo[0];
     case O.WALL_PRINT: return HS.print[0];
+    case O.WALL_POSTCARD: return BS.postcard[0];
+    case O.WOLPERTINGER_CARVING: return BS.wolpertinger[0];
     case O.WALL_MAP: return HS.parkmap[0];
     case O.WALL_SAMPLER: return HS.sampler[0];
     case O.WALL_QUILT: return HS.quilt[0];
@@ -468,10 +478,32 @@ export function recordTrack(game: Game): string | null {
   return RECORDS[r - 1]?.[1] ?? null;
 }
 
+/** Which flag an eaves decoration sets. */
+const eavesFlag = (item: string) => (item === 'deco_pennants' ? 'pennants' : 'xmas_lights');
+
+/** The Alpine Pennant Line along the cabin eaves (year-round; the Christmas lights take the eaves in their season). */
+function pennantLine(game: Game, time: number, cx: number, cy: number): { y: number; fn: (g: CanvasRenderingContext2D) => void } | null {
+  const m = game.cur;
+  if (m.id !== YARD || !game.progress.flags.has('pennants')) return null;
+  const cab = m.def.structures.find((s) => s.kind === 'cabin');
+  if (!cab) return null;
+  const cols = ['#c44545', '#d8e8c8', '#f4e4b8', '#2d5a4c'];
+  const x0 = cab.x * 16, ey = (cab.y + cab.h) * 16 - 96 + 52;
+  return { y: (cab.y + cab.h) * 16 + 0.5, fn: (g) => {
+    for (let k = 0, x = x0 + 2; x < x0 + cab.w * 16 - 4; x += 6, k++) {
+      const sag = Math.round(Math.sin((x - x0) * 0.3) * 1.2) + 1;
+      const flap = Math.sin(time * 4 + k) > 0.6 ? 1 : 0;
+      g.fillStyle = '#16262e'; g.fillRect(x - cx, ey + sag - cy - 1, 6, 1);
+      g.fillStyle = cols[k % cols.length];
+      g.fillRect(x - cx + 1, ey + sag - cy, 4, 2); g.fillRect(x - cx + 2, ey + sag - cy + 2, 2 + flap, 1); g.fillRect(x - cx + 2, ey + sag - cy + 3, 1, 1);
+    }
+  } };
+}
+
 /** Christmas lights along the cabin eaves (late fall through Old Christmas, from dusk). */
 export function eaveLights(game: Game, time: number, cx: number, cy: number): { y: number; fn: (g: CanvasRenderingContext2D) => void } | null {
   const m = game.cur;
-  if (m.id !== YARD || !game.progress.flags.has('xmas_lights') || !candleSeason(seasonIdx(game), game.clock.dayOfSeason)) return null;
+  if (m.id !== YARD || !game.progress.flags.has('xmas_lights') || !candleSeason(seasonIdx(game), game.clock.dayOfSeason)) return pennantLine(game, time, cx, cy);
   const cab = m.def.structures.find((s) => s.kind === 'cabin');
   if (!cab) return null;
   const on = game.clock.minutes >= 16 * 60 + 30;

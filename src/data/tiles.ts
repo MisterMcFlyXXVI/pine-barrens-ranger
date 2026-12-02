@@ -364,10 +364,19 @@ export const O = {
   LOOSE_EARTH: 226,
   SURVEY_SATCHEL: 227,
   SAW_BOILER: 228,
+  // ---- The Ranger's Rail Pass: the High Barrens (data/barrens.ts) ----
+  WALL_POSTCARD: 229,
+  WOLPERTINGER_CARVING: 230,
+  RAIL_BOARD: 231,
+  CAIRN: 232,
+  FLAG_SPRUCE: 233,
+  BLUEBERRY: 234,
+  ALPHORN_STAND: 235,
+  CHEESE_WHEEL: 236,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
-export const COVER_OBJECTS: ReadonlySet<number> = new Set<number>([O.TALLGRASS, O.REEDS, O.FERN, O.CRAN_BUSH, O.SKUNK_CABBAGE]);
+export const COVER_OBJECTS: ReadonlySet<number> = new Set<number>([O.TALLGRASS, O.REEDS, O.FERN, O.CRAN_BUSH, O.SKUNK_CABBAGE, O.BLUEBERRY]);
 
 /** Placeable lure-mount item id -> object id. */
 export const MOUNT_OBJECT: Readonly<Record<string, number>> = {
@@ -383,7 +392,7 @@ export type Interact =
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
   | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot'
-  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern' | 'farm' | 'story' | 'secret';
+  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern' | 'farm' | 'story' | 'secret' | 'rail';
 
 export interface Drop {
   item: string;
@@ -613,6 +622,14 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.LOOSE_EARTH]: { name: 'Turned Earth', solid: false, interact: 'secret' },
   [O.SURVEY_SATCHEL]: { name: 'Canvas Satchel', solid: true, interact: 'secret' },
   [O.SAW_BOILER]: { name: 'Donkey Boiler', solid: true, interact: 'secret' },
+  [O.WALL_POSTCARD]: { name: 'Framed Postcard', solid: true, interact: 'deco' },
+  [O.WOLPERTINGER_CARVING]: { name: 'Wooden Wolpertinger', solid: true, interact: 'deco' },
+  [O.RAIL_BOARD]: { name: 'Rail Board', solid: true, interact: 'rail' },
+  [O.CAIRN]: { name: 'Surveyor\'s Cairn', solid: true, interact: 'rail' },
+  [O.FLAG_SPRUCE]: { name: 'Flag Spruce', solid: true },
+  [O.BLUEBERRY]: { name: 'Lowbush Blueberry', solid: false },
+  [O.ALPHORN_STAND]: { name: 'Alphorn Stand', solid: true, interact: 'rail' },
+  [O.CHEESE_WHEEL]: { name: 'Cheese Rack', solid: true, interact: 'rail' },
   [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
   [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },
   [O.PANTRY]: { name: 'Pantry', solid: true, interact: 'pantry' },

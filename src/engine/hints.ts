@@ -16,6 +16,7 @@ import { MAP_NAMES } from '../data/maps';
 import { MANUAL } from '../data/manual';
 import { farmLead } from './farm';
 import { forgeLead } from './forge';
+import { railLead } from './rail';
 import { storyLeads } from './storyThreads';
 
 export interface Lead {
@@ -74,6 +75,8 @@ export function leads(game: Game): Lead[] {
   if (forge) out.push(forge);
   const farm = farmLead(game);
   if (farm) out.push(farm);
+  const rail = railLead(game);
+  if (rail) out.push(rail);
 
   const ori = oriSummary(game);
   if (ori) out.push({ text: ori });

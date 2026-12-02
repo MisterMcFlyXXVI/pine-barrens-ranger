@@ -21,6 +21,7 @@ import { ELIAS_BEATS } from './storyElias';
 import { TOWN_BEATS, TOWN_LETTERS } from './storyTown';
 import { YEAR2_BEATS, YEAR2_LETTERS } from './storyYear2';
 import { MINE_BEATS } from './storyMine';
+import { RAIL_BEATS } from './rail';
 import { missedOvernight } from './storyThreads';
 
 export interface Beat {
@@ -52,7 +53,7 @@ let wired = false;
 function wire(): void {
   if (wired) return;
   wired = true;
-  BEATS.push(...PAST_BEATS, ...MAIN_BEATS, ...ELIAS_BEATS, ...TOWN_BEATS, ...MINE_BEATS, ...YEAR2_BEATS);
+  BEATS.push(...PAST_BEATS, ...MAIN_BEATS, ...ELIAS_BEATS, ...TOWN_BEATS, ...MINE_BEATS, ...YEAR2_BEATS, ...RAIL_BEATS);
   LETTERS.push(...PAST_LETTERS, ...MAIN_LETTERS, ...TOWN_LETTERS, ...YEAR2_LETTERS);
 }
 

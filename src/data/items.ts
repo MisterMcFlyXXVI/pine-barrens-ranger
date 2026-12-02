@@ -2,6 +2,7 @@
 import { STORY_ITEMS } from './storyItems';
 import { SECRET_ITEMS } from './secrets';
 import { CRYPTIDS } from './cryptids';
+import { REGIONAL, REGIONAL_ITEMS, RAIL_ITEMS } from './regional';
 import { DECO_ITEMS } from './homestead';
 import { ARTISAN_ITEMS, SORGHUM_CROP } from './artisan';
 import { DIG_ITEMS } from './digs';
@@ -210,9 +211,9 @@ const base: ItemDef[] = [
   { id: 'ghost_chili', name: 'Ghost Pepper Chili', kind: 'food', price: 40, stack: 20, edible: 50, buff: 'calm', desc: '+50 energy. Steady Nerves: +20% Trust gains today.' },
 ];
 
-for (const c of CRYPTIDS) {
+for (const c of [...CRYPTIDS, ...REGIONAL]) {
   if (base.some((b) => b.id === c.drop.id)) continue;
-  base.push({ id: c.drop.id, name: c.drop.name, kind: 'specimen', price: c.drop.price, stack: 99, desc: `${c.drop.desc} (Specimen: ${c.name})` });
+  base.push({ id: c.drop.id, name: c.drop.name, kind: 'specimen', price: c.drop.price, stack: 99, desc: `${c.drop.desc} (${REGIONAL.includes(c) ? 'High Barrens souvenir' : 'Specimen'}: ${c.name})` });
 }
 
 for (const c of CROPS) {
@@ -227,7 +228,7 @@ for (const c of CROPS) {
   });
 }
 
-base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS, ...PRIZE_ITEMS, ...GEAR_ITEMS, ...STORY_ITEMS, ...SECRET_ITEMS);
+base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS, ...PRIZE_ITEMS, ...GEAR_ITEMS, ...STORY_ITEMS, ...SECRET_ITEMS, ...REGIONAL_ITEMS, ...RAIL_ITEMS);
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(base.map((i) => [i.id, i]));
 

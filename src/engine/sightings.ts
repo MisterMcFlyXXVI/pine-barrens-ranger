@@ -18,7 +18,8 @@ import type { Game } from './game';
 import { storyHides, storyRare } from './storyMain';
 import type { CryptidDef, Variant } from '../data/cryptids';
 import type { MapId } from '../data/mapgen';
-import { T } from '../data/tiles';
+import { T, O } from '../data/tiles';
+import { isBarrens } from '../data/barrens';
 import { pickCryptid, rollVariant, encounterChance, eligible } from './spawn';
 import { sfx } from '../audio/sfx';
 import { DIR_VEC } from '../util';
@@ -159,7 +160,9 @@ export class Sightings {
       const nearDeep = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => m.ground(x + dx, y + dy) === T.WATER);
       const water = WATERY.has(g);
       // The same places the old rustling-grass rolls favoured, plus open water near the bank.
-      const suit = water ? (g === T.WATER && !this.shore(game, x, y) ? 0 : 0.06) : encounterChance(g, o, w, nearDeep);
+      let suit = water ? (g === T.WATER && !this.shore(game, x, y) ? 0 : 0.06) : encounterChance(g, o, w, nearDeep);
+      // The High Barrens: blueberry heath and laurel are cover, and the open rock and grass hide things too.
+      if (isBarrens(m.id) && !water) suit = Math.max(suit, o === O.BLUEBERRY || o === O.RHODODENDRON ? 0.06 : (g === T.ROCKY || g === T.GRASS || g === T.BOG) && o === O.NONE ? 0.025 : 0);
       if (suit <= 0 || Math.random() > suit * 10) continue;
       if (!water && m.blocked(x, y, true)) continue;
       const ctx = game.spawnCtx(x, y);

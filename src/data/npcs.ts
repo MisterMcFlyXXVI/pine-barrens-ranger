@@ -538,6 +538,8 @@ export const NPCS: readonly NpcDef[] = [
     look: { outfit: 'npc_loden', hat: 'npc_alpine' },
     where: (c) => {
       const m = c.minutes;
+      // Rail Pass: whenever you're up the mountain, so is he: at his forager's hut on the plateau by day (he sleeps on its cot).
+      if (c.flag('rail_away')) return m >= H(6, 30) && m < H(20) ? at('BARRENS_PLATEAU', 17, 55, 'left', 1, 'hut') : null;
       if (c.festival && m >= H(18)) return FEST.walter;
       if (atService(c)) return churchStop('walter', c);
       if (m < H(5, 30)) return asleep('walter');
@@ -568,6 +570,7 @@ export const NPCS: readonly NpcDef[] = [
     rumor: 'Opa Walter taps his pipe out: "Up on the ridge, {time}, I saw the {c}. By {place}. It wanted {lure}, I think. Or my lunch."',
     lines: {
       herbs: ['Pick only one in five. That is the rule. The mountain keeps four, you take one, and next year there are more.', 'Bee balm! The hummingbirds and I are fighting over this patch. They are winning.', 'You climbed all the way up here? Good legs. Here, chew this. Mountain mint. Now you can climb back down.'],
+      hut: ['Up here I am twenty years younger. My knees do not agree.', 'Gentian for the stomach, edelweiss for the heart. That second one, my mother said. I have no evidence.', 'Listen. No cars, no radio, no mine. Only the wind and the brook. Josef wrote: the quiet up here has a sound. He was right.', 'When you go down, say hello to Liesl. Tell her I am eating. Tell her I am wearing the scarf.'],
       drying: ['Hang them upside down, in the shade, never the sun. The sun steals the oil.', 'Smell. ...Ja. That is what July smells like, in February.'],
       station: ['Barney says the Shay engines were ugly. I say they were beautiful. We have been having this fight since 1963.', 'If the old line ever runs to the high country again, Barney drives and I pick. We have it all planned. We have had it planned for thirty years.'],
       home: ['Liesl\'s chair is the comfortable one. Mine is the one with the view. A good marriage is knowing which chair.'],

@@ -15,6 +15,7 @@ import { buildTown, buildDiner, buildStore, buildMuseum, buildBasement, buildCha
 import { placeStop } from './handcar';
 import { decorate } from './decor';
 import { buildLampHouse, buildMineL1, buildMineL2, buildMineL3, buildMineL4 } from './mine';
+import { buildBarrensVillage, buildBarrensLodge, buildBarrensShop, buildBarrensHall, buildBarrensPlateau, buildBarrensCrags } from './barrens';
 import { buildVance, buildFinch, buildMiller, buildCalloway, buildRuth, buildLoft, buildDinerRoom, buildMeissgeier } from './homes';
 
 export type { MapDef, MapId, Portal, Structure, PlotDef, ZoneRect, ForageGroup } from './mapgen';
@@ -25,6 +26,7 @@ export const BUILT_MAPS: ReadonlySet<MapId> = new Set<MapId>([
   'PINE_HOLLOW_TOWN', 'DINER_INT', 'STORE_INT', 'MUSEUM_INT', 'MUSEUM_BASEMENT', 'CHAPEL_INT', 'CABIN_KITCHEN', 'CABIN_STUDY', 'CABIN_CELLAR', 'ARTISAN_SHED',
   'HOUSE_VANCE', 'HOUSE_FINCH', 'HOUSE_MILLER', 'HOUSE_CALLOWAY', 'HOUSE_RUTH', 'STORE_LOFT', 'DINER_ROOM', 'HOUSE_MEISSGEIER',
   'LAMP_HOUSE', 'MINE_L1', 'MINE_L2', 'MINE_L3', 'MINE_L4',
+  'BARRENS_VILLAGE', 'BARRENS_LODGE', 'BARRENS_SHOP', 'BARRENS_HALL', 'BARRENS_PLATEAU', 'BARRENS_CRAGS',
 ]);
 
 export const MAP_NAMES: Record<MapId, string> = {
@@ -59,6 +61,12 @@ export const MAP_NAMES: Record<MapId, string> = {
   MINE_L3: 'The Deep Seam: Level 3',
   MINE_L4: 'The Old Works',
   EXPANSION_RAIL: 'Rail Line',
+  BARRENS_VILLAGE: 'High Barrens Village',
+  BARRENS_LODGE: 'The Barrens Hutte',
+  BARRENS_SHOP: 'Kaeserei & Baeckerei',
+  BARRENS_HALL: 'The Mountain Hall',
+  BARRENS_PLATEAU: 'The High Barrens',
+  BARRENS_CRAGS: 'The Crags',
 };
 
 /* ------------------------------------------------------------------ */
@@ -386,6 +394,12 @@ export function getMapDef(id: MapId): MapDef {
     else if (id === 'MINE_L2') m = buildMineL2();
     else if (id === 'MINE_L3') m = buildMineL3();
     else if (id === 'MINE_L4') m = buildMineL4();
+    else if (id === 'BARRENS_VILLAGE') m = buildBarrensVillage();
+    else if (id === 'BARRENS_LODGE') m = buildBarrensLodge();
+    else if (id === 'BARRENS_SHOP') m = buildBarrensShop();
+    else if (id === 'BARRENS_HALL') m = buildBarrensHall();
+    else if (id === 'BARRENS_PLATEAU') m = buildBarrensPlateau();
+    else if (id === 'BARRENS_CRAGS') m = buildBarrensCrags();
     else if (id === 'CABIN_KITCHEN' || id === 'CABIN_STUDY' || id === 'CABIN_CELLAR' || id === 'ARTISAN_SHED') m = buildCabinRoom(id);
     else throw new Error(`Region ${id} is not built yet`);
     decorate(m);

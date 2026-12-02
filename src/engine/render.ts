@@ -1,5 +1,6 @@
 /** World renderer: ground autotiles → y-sorted objects/actors → particles → lighting. */
 import { SS } from '../graphics/secretSprites';
+import { BS } from '../graphics/barrensSprites';
 import { DS, caseWith } from '../graphics/digSprites';
 import { plaqueStars } from './digs';
 import { AS, withPail } from '../graphics/artisanSprites';
@@ -239,7 +240,7 @@ let mineGame: Game | null = null;
 let radioCalling = false;
 
 /** Things that wear a cap of snow in winter. */
-const SNOWCAP: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.MAPLE, O.BIRCH, O.ROCK, O.BOULDER, O.STUMP, O.LOG, O.HEMLOCK_TREE, O.RED_SPRUCE, O.DEAD_TREE,
+const SNOWCAP: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.MAPLE, O.BIRCH, O.ROCK, O.BOULDER, O.STUMP, O.LOG, O.HEMLOCK_TREE, O.RED_SPRUCE, O.FLAG_SPRUCE, O.CAIRN, O.DEAD_TREE,
   O.WILLOW, O.APPLE_TREE, O.RHODODENDRON, O.BRUSH, O.FENCE, O.STONE_WALL, O.SLAG, O.HOLLOW_LOG, O.LUMBER, O.MAILBOX, O.WOODPILE, O.SHIP_BIN,
   O.STOP_SIGN, O.HANDCAR, O.CROSSBUCK, O.TRAILHEAD, O.HEDGE, O.BENCH, O.TRASH_CAN, O.NEWS_BOX, O.MILK_CANS, O.FLOWERBED, O.FOUNTAIN, O.STATUE, O.WATER_TOWER, O.TIPPLE, O.MINE_CART, O.LAMP_HOUSE, O.GUMBALL,
   O.UTILITY_POLE, O.HYDRANT, O.COAL_BIN, O.GRAVESTONE]);
@@ -484,6 +485,15 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.LOOSE_EARTH: return SS.earth;
     case O.SURVEY_SATCHEL: return SS.satchel;
     case O.SAW_BOILER: return SS.boiler;
+    // ---- The High Barrens (Rail Pass) ----
+    case O.FLAG_SPRUCE: return pick(BS.flagSpruce, h);
+    case O.BLUEBERRY: return BS.blueberry[season === 2 ? 1 : 0];
+    case O.RAIL_BOARD: return BS.board[0];
+    case O.CAIRN: return BS.cairn[homeGame?.progress.flags.has('rail_bob') ? 1 : 0];
+    case O.ALPHORN_STAND: return BS.alphorn[0];
+    case O.CHEESE_WHEEL: return BS.cheese[0];
+    case O.WALL_POSTCARD: return BS.postcard[0];
+    case O.WOLPERTINGER_CARVING: return BS.wolpertinger[0];
     case O.PORCH_RADIO: return PROP.porchradio[radioCalling && Math.floor(time * 2) % 2 === 0 ? 1 : 0];
     case O.TOTEM: return OBJ.totem[0];
     case O.ROD: return OBJ.rod[Math.floor(time * 3) % 2];

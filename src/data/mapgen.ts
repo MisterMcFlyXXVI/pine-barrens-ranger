@@ -34,7 +34,13 @@ export type MapId =
   | 'CABIN_KITCHEN'
   | 'CABIN_STUDY'
   | 'CABIN_CELLAR'
-  | 'ARTISAN_SHED';
+  | 'ARTISAN_SHED'
+  | 'BARRENS_VILLAGE'
+  | 'BARRENS_LODGE'
+  | 'BARRENS_SHOP'
+  | 'BARRENS_HALL'
+  | 'BARRENS_PLATEAU'
+  | 'BARRENS_CRAGS';
 
 export interface Portal {
   x: number; y: number; w: number; h: number;

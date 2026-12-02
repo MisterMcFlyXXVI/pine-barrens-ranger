@@ -1,4 +1,5 @@
 /** Overworld HUD: hotbar, clock/gold panel, energy bar, prompts, toasts, banners. */
+import { drawKitTray } from './train';
 import { calmActive } from '../engine/skills';
 import type { Game } from '../engine/game';
 import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
@@ -135,6 +136,8 @@ export function drawHud(game: Game, g: CanvasRenderingContext2D): void {
   if (game.progress.buffs.stealth === c.day) extras.push(['STEALTH', P.FERN]);
   if (calmActive(game)) extras.push(['NERVES', P.LANTERN]);
   extras.forEach(([t, col], k) => drawText(g, t, px, ey + 21 + k * 7, col, P.VOID));
+  // The Rail Pass regional kit tray (only while you're away from the Holler).
+  if (game.rail.kit) drawKitTray(game, g, px, ey + 21 + extras.length * 7 + 2);
 
   // ---- Location banner ----
   if (game.banner.t > 0) {

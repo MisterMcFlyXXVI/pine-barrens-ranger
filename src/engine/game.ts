@@ -43,6 +43,10 @@ import { Player, TOOL_DURATION } from './player';
 import { SaveData, Stats, clearResume, writeSave, writeResume, SAVE_VERSION, MapSave } from './save';
 import { accountEmail, uploadSave } from './account';
 import { BUILT_MAPS, BED_SPAWN, MapId, MAP_NAMES } from '../data/maps';
+import { RailState, loadRail, saveRail, railTick, railInteract, railOpen, railOvernight, bedSpawn, cramponsOn, satchelTake } from './rail';
+import { KitMenu, kitTrayHit } from '../ui/train';
+import { isBarrens } from '../data/barrens';
+import { REGIONAL_ITEM_IDS } from '../data/regional';
 import { O, T, objProps, Interact, SLOW_GROUND, WADE_GROUND, COVER_OBJECTS, MOUNT_OBJECT } from '../data/tiles';
 import { CROP_BY_ID, ITEMS, STARTING_ITEMS, ToolKind } from '../data/items';
 import { CRYPTID_BY_ID, CryptidDef, Variant } from '../data/cryptids';
@@ -194,6 +198,8 @@ export class Game {
   // ---- Phase 2: weather, Dex, Field Kit, encounters ----
   dayWeather: DayWeather = { morning: 'CLEAR', evening: 'CLEAR' };
   dex: Dex = newDex();
+  /** The Ranger's Rail Pass (engine/rail.ts): stops, the trip under way, the Regional Dex, the kit, stamps. */
+  rail = new RailState();
   kit: Kit = defaultKit();
   /** Day numbers on which Wisp-Light Oil / Lunar Dew were used (effects last that night). */
   wispNight = 0;
@@ -274,6 +280,7 @@ export class Game {
     this.stats = freshStats();
     this.mailRead = 0;
     this.dex = newDex();
+    this.rail = new RailState();
     this.kit = defaultKit();
     this.wispNight = 0;
     this.lunarNight = 0;
@@ -363,6 +370,7 @@ export class Game {
     this.stats = { ...freshStats(), ...d.stats };
     this.mailRead = d.mailRead ?? 0;
     this.dex = loadDex(d.dex);
+    this.rail = loadRail(d);
     this.kit = { ...defaultKit(), ...d.kit };
     this.wispNight = d.wispNight ?? 0;
     this.lunarNight = d.lunarNight ?? 0;
@@ -410,7 +418,7 @@ export class Game {
     }
     this.summoned.clear();
     this.rollDayWeather();
-    const map = BUILT_MAPS.has(d.map) ? d.map : BED_SPAWN.map;
+    const map = BUILT_MAPS.has(d.map) && (!isBarrens(d.map) || this.rail.trip) ? d.map : BED_SPAWN.map;
     this.enterMap(map, d.px, d.py, d.dir);
     this.mode = 'play';
     this.overlays = [];
@@ -460,6 +468,7 @@ export class Game {
       mailRead: this.mailRead,
       progress: this.progress.toSave(),
       dex: this.dex,
+      ...saveRail(this.rail),
       kit: { ...this.kit },
       wispNight: this.wispNight,
       lunarNight: this.lunarNight,
@@ -578,6 +587,8 @@ export class Game {
     if (wet && (this.look.outfit === 'frog_slicker' || this.progress.tools.waders >= 2)) m = 1;
     if (this.look.hat === 'jackalope_cap' && !this.cur.def.indoor) m *= 0.87;
     if (prof(this, 'ridge') && !this.cur.def.indoor && this.clock.phase() !== 'day') m *= 0.87;
+    // Alpine Crampons (the Rail Pass kit): sure footing on wet rock, scree and steps.
+    if (m > 1 && cramponsOn(this) && (ground === T.SLOPE || ground === T.ROCKY || ground === T.STEPS)) m = 1;
     return m;
   }
 
@@ -1073,6 +1084,7 @@ export class Game {
       }
       this.campaignT -= dt;
       if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); rainTick(this); }
+      railTick(this, dt);
       this.updatePlayer(dt);
       mineTick(this, dt);
       homesteadTick(this);
@@ -1162,6 +1174,7 @@ export class Game {
     if (m.id === 'CABIN_YARD') return 'cabin';
     if (m.id === 'CRANBERRY_BOG_AND_SPRINGS') return 'bog';
     if (m.id === 'RADIO_RIDGE_AND_CROSSROADS') return 'ridge';
+    if (isBarrens(m.id)) return 'barrens';
     return 'woods';
   }
 
@@ -1208,6 +1221,7 @@ export class Game {
       const hit = hotbarHit(this, t.x, t.y);
       if (hit >= 0) this.selectSlot(hit);
     }
+    if (this.rail.kit && (inp.pressed('tap') || inp.taps.some((t) => kitTrayHit(t.x, t.y)))) { sfx.open(); this.openOverlay(new KitMenu()); return; }
     if (inp.pressed('bag')) { sfx.open(); this.openOverlay(new BagMenu()); }
     else if (inp.pressed('dex')) { sfx.open(); this.openOverlay(new DexMenu()); }
     else if (inp.pressed('map')) { sfx.open(); this.openOverlay(isMineMap(this.cur.id) ? new MineMap() : new WorldMap(this)); }
@@ -1318,6 +1332,11 @@ export class Game {
         if (this.msgCd <= 0) { this.msgCd = 1.2; sfx.knock(); this.openOverlay(new Dialog(shut)); }
         return;
       }
+    }
+    if (portal && portal.to === 'EXPANSION_RAIL' && railOpen(this)) {
+      p.chain = false;
+      if (this.msgCd <= 0) { this.msgCd = 1.2; railInteract(this, nx, ny, 'railcar'); }
+      return;
     }
     if (portal && (!BUILT_MAPS.has(portal.to) || locked)) {
       this.notice(locked ? 'The basement door is locked. Agnes: "The Archive opens for researchers with 6 donations, dear."'
@@ -2046,6 +2065,7 @@ export class Game {
     if (this.cur.id === 'PINE_HOLLOW_TOWN' && this.isFestival() && tx === FESTIVAL_SPOTS.bonfire[0] && ty === FESTIVAL_SPOTS.bonfire[1]) { this.bonfireRoll(); return true; }
     if (this.stallAt(tx, ty)) { sfx.blip(); this.openOverlay(new Dialog([this.stallNote(tx, ty)])); return true; }
     const kind = this.interactKind(tx, ty);
+    if (kind && railInteract(this, tx, ty, kind)) return true;
     if (!kind) return crossroadsRitual(this, 'coin');
     const m = this.cur;
     const i = m.idx(tx, ty);
@@ -2053,6 +2073,17 @@ export class Game {
     switch (kind) {
       case 'forage': {
         const id = m.forage.get(i)!;
+        // Up the mountain, regional finds go in the Specimen Satchel (never the bag).
+        if (REGIONAL_ITEM_IDS.has(id) && satchelTake(this, id, 1)) {
+          m.forage.delete(i);
+          this.stats.foraged++;
+          sfx.harvest();
+          const icon = ICON[id];
+          if (icon) this.particles.pop(cx, cy, icon);
+          gainXp(this, 'fieldcraft', 3);
+          this.toast(`Found ${ITEMS[id].name}! (In your Specimen Satchel.)`);
+          return true;
+        }
         const fq = rollQuality(this, 'forage');
         if (!this.inv.canFit(id, fq)) { this.notice('Your bag is full. Store things in the cabin crate, or get a bigger bag at the Outfitter.'); sfx.error(); return true; }
         m.forage.delete(i);
@@ -2360,6 +2391,7 @@ export class Game {
         wishFountain(this);
         return true;
       case 'secret':
+      case 'rail':
         return false;
       case 'story':
         sfx.blip();
@@ -2580,7 +2612,7 @@ export class Game {
     this.transition(() => {
       const summary = this.overnight(passOut);
       this.progress.days.slept = this.clock.day;
-      this.enterMap(BED_SPAWN.map, BED_SPAWN.x, BED_SPAWN.y, BED_SPAWN.dir);
+      { const bs = bedSpawn(this); this.enterMap(bs.map, bs.x, bs.y, bs.dir); }
       this.banner.t = 0;
       this.openOverlay(new SleepSummary(summary.title, summary.lines));
       sfx.morning();
@@ -2594,7 +2626,7 @@ export class Game {
   wakeAfterKnockout(): void {
     const summary = this.overnight(false);
     this.progress.days.slept = this.clock.day;
-    this.enterMap(BED_SPAWN.map, BED_SPAWN.x, BED_SPAWN.y, BED_SPAWN.dir);
+    { const bs = bedSpawn(this); this.enterMap(bs.map, bs.x, bs.y, bs.dir); }
     this.clock.minutes = DAY_START + 150;
     this.banner.t = 0;
     this.openOverlay(new SleepSummary(summary.title, summary.lines));
@@ -2615,6 +2647,7 @@ export class Game {
     }
     this.shipped = [];
 
+    lines.push(...railOvernight(this));
     const { grew, ready, thirsty, slow } = growPlots(this);
     if (grew) lines.push(`${grew} crop${grew === 1 ? '' : 's'} grew overnight${slow ? ` (${slow} out of season, at half speed)` : ''}.`);
     if (ready) lines.push(`${ready} crop${ready === 1 ? ' is' : 's are'} ready to harvest!`);
@@ -2675,8 +2708,9 @@ export class Game {
     const gift = petOvernight(this);
     if (gift) lines.push(gift);
     lines.push(...homesteadOvernight(this));
-    this.player.place(BED_SPAWN.x, BED_SPAWN.y, BED_SPAWN.dir);
-    this.cur = this.getMap(BED_SPAWN.map);
+    const bed = bedSpawn(this);
+    this.player.place(bed.x, bed.y, bed.dir);
+    this.cur = this.getMap(bed.map);
     lines.push(this.saveGame() ? 'Field journal saved.' : 'Warning: could not save.');
     return { title: `${this.clock.season} ${this.clock.dayOfSeason} - ${this.clock.weekday}`, lines };
   }

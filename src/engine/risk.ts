@@ -12,6 +12,7 @@
  * Town and the cabin yard are always safe. The Field Risk setting (Gentle /
  * Standard / Wild) scales all of it; Gentle keeps the old polite retreat.
  */
+import { isBarrens } from '../data/barrens';
 import type { Game } from './game';
 import type { CryptidDef } from '../data/cryptids';
 import type { MapId } from '../data/mapgen';
@@ -45,7 +46,8 @@ export function isDangerous(id: string): boolean {
 /** Home ground: nothing out there follows you here. */
 export function safeMap(game: Game, id: MapId = game.cur.id): boolean {
   const def = game.getMap(id).def;
-  return id === 'CABIN_YARD' || id === 'PINE_HOLLOW_TOWN' || !def.wild || def.indoor;
+  // The High Barrens too: you're a guest up there, and the knockout rescue runs are a Holler thing.
+  return id === 'CABIN_YARD' || id === 'PINE_HOLLOW_TOWN' || !def.wild || def.indoor || isBarrens(id);
 }
 
 export function riskOn(): boolean { return settings().risk !== 'gentle'; }

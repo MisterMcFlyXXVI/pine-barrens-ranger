@@ -16,11 +16,14 @@ import { panel, inRect, Rect } from './panel';
 import { JournalMenu } from './menus';
 import { touchOn } from '../util';
 import { LORE } from '../data/lore';
+import { REGIONAL, REGIONAL_LORE } from '../data/regional';
+import { dexEntry, regionalTotals, railOpen } from '../engine/rail';
 
 const VARIANTS: Variant[] = ['normal', 'albino', 'static'];
 const SHORT_MAP: Record<string, string> = {
   CABIN_YARD: 'Cabin Yard', PINE_TRAIL_AND_ORCHARD: 'Pine Trail', CRANBERRY_BOG_AND_SPRINGS: 'Cranberry Glades',
   OLD_GROWTH_AND_SAWMILL: 'Old Growth', RADIO_RIDGE_AND_CROSSROADS: 'Radio Ridge',
+  BARRENS_PLATEAU: 'High Barrens', BARRENS_CRAGS: 'The Crags',
 };
 
 function habitat(c: CryptidDef): string {
@@ -48,6 +51,16 @@ export class DexMenu implements Overlay {
   /** The LORE button on the detail page (for taps). */
   private loreBtn: Rect | null = null;
   private variant = 0;
+  /** HOLLER (the 37) or REGIONAL (the Rail Pass stops' creatures, kept apart). */
+  private tab: 'holler' | 'regional' = 'holler';
+  private tabRects: Rect[] = [];
+  private list(): readonly CryptidDef[] { return this.tab === 'regional' ? REGIONAL : CRYPTIDS; }
+  private regionalOn(game: Game): boolean { return railOpen(game) || REGIONAL.some((c) => game.rail.dex[c.id]?.seen); }
+  private num(c: CryptidDef): string { return this.tab === 'regional' ? `R${c.num}` : String(c.num).padStart(2, '0'); }
+  private switchTab(game: Game, t: 'holler' | 'regional'): void {
+    if (t === this.tab || (t === 'regional' && !this.regionalOn(game))) return;
+    this.tab = t; this.idx = 0; this.scroll = 0; this.mode = 'list'; sfx.open();
+  }
 
   private box(game: Game): Rect {
     const w = Math.min(game.w - 6, 300), h = Math.min(game.h - 30, 200);
@@ -60,8 +73,14 @@ export class DexMenu implements Overlay {
 
   update(game: Game): void {
     const inp = game.input;
-    const n = CRYPTIDS.length;
+    const LIST = this.list();
+    const n = LIST.length;
     if (inp.pressed('dex')) { this.closed = true; sfx.open(); game.openOverlay(new JournalMenu()); return; }
+    if (inp.pressed('tap')) { this.switchTab(game, this.tab === 'holler' ? 'regional' : 'holler'); return; }
+    for (const t of inp.taps) {
+      const hit = this.tabRects.findIndex((r) => inRect(r, t.x, t.y));
+      if (hit >= 0) { this.switchTab(game, hit === 0 ? 'holler' : 'regional'); return; }
+    }
     if (this.mode === 'list') {
       const prev = this.idx;
       if (inp.repeat('up')) this.idx = (this.idx + n - 1) % n;
@@ -91,7 +110,7 @@ export class DexMenu implements Overlay {
       if (inp.repeat('up')) { this.idx = (this.idx + n - 1) % n; this.variant = 0; sfx.blip(); }
       if (inp.repeat('down')) { this.idx = (this.idx + 1) % n; this.variant = 0; sfx.blip(); }
       if (inp.repeat('left')) { this.variant = (this.variant + 2) % 3; sfx.blip(); }
-      if (inp.pressed('a') && game.dex[CRYPTIDS[this.idx].id].seen) openLore();
+      if (inp.pressed('a') && dexEntry(game, LIST[this.idx].id).seen) openLore();
       else if (inp.taps.some((t) => this.loreBtn && inRect(this.loreBtn, t.x, t.y))) openLore();
       else if (inp.repeat('right') || inp.taps.length) { this.variant = (this.variant + 1) % 3; sfx.blip(); }
       if (inp.pressed('b')) { this.mode = 'list'; sfx.cancel(); }
@@ -105,27 +124,50 @@ export class DexMenu implements Overlay {
     const B = this.box(game);
     panel(g, B.x, B.y, B.w, B.h, 'paper');
     const tot = dexTotals(game.dex);
+    this.drawTabs(game, g, B);
     if (this.mode === 'list') this.drawList(game, g, B, tot);
     else if (this.mode === 'lore') this.drawLore(game, g, B);
     else this.drawDetail(game, g, B);
   }
 
+  /** HOLLER / REGIONAL pills above the panel. */
+  private drawTabs(game: Game, g: CanvasRenderingContext2D, B: Rect): void {
+    this.tabRects = [];
+    if (!this.regionalOn(game)) return;
+    const tabs: Array<['holler' | 'regional', string]> = [['holler', 'HOLLER DEX'], ['regional', 'REGIONAL DEX']];
+    let x = B.x + 4;
+    for (const [id, label] of tabs) {
+      const w = label.length * 4 + 8, r = { x, y: Math.max(0, B.y - 9), w, h: 9 };
+      this.tabRects.push(r);
+      g.fillStyle = hex(id === this.tab ? P.CRAN : P.RUST); g.fillRect(r.x, r.y, r.w, r.h);
+      drawText(g, label, r.x + 4, r.y + 2, id === this.tab ? P.LANTERN : P.AMBER);
+      x += w + 2;
+    }
+  }
+
   private drawList(game: Game, g: CanvasRenderingContext2D, B: Rect, tot: ReturnType<typeof dexTotals>): void {
-    drawText(g, 'CRYPTID-DEX', B.x + 5, B.y + 5, P.CRAN);
-    drawTextRight(g, `LOGGED ${tot.logged}/${CRYPTIDS.length}  RARE ${tot.rare}/${CRYPTIDS.length}  ${tot.entries}/${CRYPTIDS.length * 2}`, B.x + B.w - 5, B.y + 5, P.RUST);
+    const LIST = this.list();
+    if (this.tab === 'regional') {
+      const rt = regionalTotals(game);
+      drawText(g, 'REGIONAL DEX: HIGH BARRENS', B.x + 5, B.y + 5, P.CRAN);
+      drawTextRight(g, `LOGGED ${rt.logged}/${LIST.length}  RARE ${rt.rare}/${LIST.length}`, B.x + B.w - 5, B.y + 5, P.RUST);
+    } else {
+      drawText(g, 'CRYPTID-DEX', B.x + 5, B.y + 5, P.CRAN);
+      drawTextRight(g, `LOGGED ${tot.logged}/${CRYPTIDS.length}  RARE ${tot.rare}/${CRYPTIDS.length}  ${tot.entries}/${CRYPTIDS.length * 2}`, B.x + B.w - 5, B.y + 5, P.RUST);
+    }
     const rows = this.rows(game);
     for (let r = 0; r < rows; r++) {
       const i = this.scroll + r;
-      if (i >= CRYPTIDS.length) break;
-      const c = CRYPTIDS[i];
-      const e = game.dex[c.id];
+      if (i >= LIST.length) break;
+      const c = LIST[i];
+      const e = dexEntry(game, c.id);
       const y = B.y + 16 + r * 13;
       const sel = i === this.idx;
       if (sel) { g.fillStyle = hex(P.AMBER); g.fillRect(B.x + 3, y - 1, B.w - 6, 13); }
       const spr = e.logged ? cryptidFrame(c.id, 'normal', Math.floor(game.time * 2) % 2) : e.seen ? cryptidSilhouette(c.id) : null;
       if (spr) g.drawImage(spr, B.x + 5, y - 1, 12, 12);
       else { g.fillStyle = hex(P.RUST); g.fillRect(B.x + 7, y + 1, 8, 8); drawText(g, '?', B.x + 10, y + 2, P.LANTERN); }
-      drawText(g, `${String(c.num).padStart(2, '0')}`, B.x + 20, y + 3, sel ? P.VOID : P.RUST);
+      drawText(g, this.num(c), B.x + 20, y + 3, sel ? P.VOID : P.RUST);
       drawText(g, e.seen ? c.name : e.rumor ? '(RUMORED)' : '?????', B.x + 32, y + 3, sel ? P.VOID : e.logged ? P.CRAN : P.RUST);
       const st = stars(e);
       for (let k = 0; k < 3; k++) drawStar(g, B.x + B.w - 46 + k * 7, y + 3, k < st, P.RED, sel ? P.LANTERN : P.AMBER);
@@ -134,19 +176,20 @@ export class DexMenu implements Overlay {
       drawText(g, `T${c.tier}`, B.x + B.w - 11, y + 3, P.VIOLET);
     }
     // scrollbar
-    const track = rows * 13, th = Math.max(6, Math.floor((track * rows) / CRYPTIDS.length));
+    const track = rows * 13, th = Math.min(track, Math.max(6, Math.floor((track * rows) / LIST.length)));
     g.fillStyle = hex(P.RUST);
-    g.fillRect(B.x + B.w - 3, B.y + 16 + Math.floor(((track - th) * this.scroll) / Math.max(1, CRYPTIDS.length - rows)), 1, th);
-    drawText(g, touchOn() ? 'A: DETAILS  L/R: PAGE  DEX: JOURNAL  B: CLOSE' : 'A: DETAILS  L/R: PAGE  TAB: JOURNAL  B: CLOSE', B.x + 5, B.y + B.h - 9, P.RUST);
+    g.fillRect(B.x + B.w - 3, B.y + 16 + Math.floor(((track - th) * this.scroll) / Math.max(1, LIST.length - rows)), 1, th);
+    const tabHint = this.regionalOn(game) && !touchOn() ? '  T: TAB' : '';
+    drawText(g, touchOn() ? 'A: DETAILS  L/R: PAGE  DEX: JOURNAL  B: CLOSE' : `A: DETAILS  L/R: PAGE  TAB: JOURNAL${tabHint}  B: CLOSE`, B.x + 5, B.y + B.h - 9, P.RUST);
   }
 
   private drawDetail(game: Game, g: CanvasRenderingContext2D, B: Rect): void {
-    const c = CRYPTIDS[this.idx];
-    const e = game.dex[c.id];
+    const c = this.list()[this.idx];
+    const e = dexEntry(game, c.id);
     const st = stars(e);
     const v = VARIANTS[this.variant];
     const loggedV = v === 'normal' ? e.logged : e[v];
-    drawText(g, `NO.${String(c.num).padStart(2, '0')} ${e.seen ? c.name : '?????'}`, B.x + 5, B.y + 5, P.CRAN);
+    drawText(g, `NO.${this.num(c)} ${e.seen ? c.name : '?????'}`, B.x + 5, B.y + 5, P.CRAN);
     drawTextRight(g, `TIER ${c.tier}`, B.x + B.w - 5, B.y + 5, P.VIOLET);
     // Portrait frame
     const s = B.h >= 170 ? 3 : 2;
@@ -175,8 +218,10 @@ export class DexMenu implements Overlay {
       for (const l of lines) { if (ny > B.y + B.h - 18) return; drawText(g, l, nx, ny, color); ny += 7; }
       ny += 2;
     };
-    const archived = game.progress.archiveRead && c.tier === 4;
-    if (!e.seen) {
+    const archived = game.progress.archiveRead && c.tier === 4 && this.tab === 'holler';
+    if (!e.seen && this.tab === 'regional') {
+      para('', 'Not seen yet. Up the Spruce Knob branch: the heath, the spruce, the bogs, the Crags, at different hours. Opa Walter and the village know more than they let on, and the Alphorn Call draws the shy ones out.');
+    } else if (!e.seen) {
       if (e.rumor || archived) {
         para('RUMOR: ', `Townsfolk speak of something ${habitat(c).toLowerCase()} way.`, P.CRAN);
         para('ACTIVE: ', when(c));
@@ -190,7 +235,7 @@ export class DexMenu implements Overlay {
       para('LURE: ', st >= 2 ? c.lures.map((l) => ITEMS[l]?.name ?? l).join(', ') : '??? (observe its behavior)');
       para('STANCES: ', st >= 2 ? c.stances.join(', ') : '???');
       para('NOTES: ', st >= 2 ? c.notes : 'Earn a 2-Star entry (favorite bait, a stance counter, or a Plaster Cast) to learn more.');
-      if (e.logged) para('SPECIMEN: ', c.drop.name, P.FOREST);
+      if (e.logged) para(this.tab === 'regional' ? 'SOUVENIR: ' : 'SPECIMEN: ', c.drop.name, P.FOREST);
       para('ENCOUNTERS: ', String(e.encounters), P.AMBER);
     }
     // LORE button (A), once you've seen it.
@@ -206,11 +251,11 @@ export class DexMenu implements Overlay {
 
   /** The legend (2 stars) and what Pine Holler says about it (3 stars), paged if long. */
   private drawLore(game: Game, g: CanvasRenderingContext2D, B: Rect): void {
-    const c = CRYPTIDS[this.idx];
-    const e = game.dex[c.id];
+    const c = this.list()[this.idx];
+    const e = dexEntry(game, c.id);
     const st = stars(e);
-    const lore = LORE[c.id];
-    drawText(g, `NO.${String(c.num).padStart(2, '0')} ${e.seen ? c.name.toUpperCase() : '?????'}: LORE`, B.x + 5, B.y + 5, P.CRAN);
+    const lore = this.tab === 'regional' ? REGIONAL_LORE[c.id] : LORE[c.id];
+    drawText(g, `NO.${this.num(c)} ${e.seen ? c.name.toUpperCase() : '?????'}: LORE`, B.x + 5, B.y + 5, P.CRAN);
     for (let k = 0; k < 3; k++) drawStar(g, B.x + B.w - 26 + k * 7, B.y + 5, k < st, P.RED, P.AMBER);
     const w = B.w - 12;
     const lines: Array<[string, number]> = [];
@@ -225,7 +270,7 @@ export class DexMenu implements Overlay {
       section('THE LEGEND', st >= 2 && lore ? lore.legend : 'Earn a 2-Star entry (favorite bait, a stance counter, or a Plaster Cast) to piece together the legend.', st >= 2 ? P.SHADOW : P.RUST);
       let local = lore?.local ?? '';
       if (c.id === 'sheepsquatch' && game.progress.flags.has('carving')) local = local.replace(/Its case in the museum waits for the carving he never finished\./, 'Since he came home, his finished carving stands in its museum case.');
-      section('IN PINE HOLLER', st >= 3 && lore ? local : 'Earn a Gold entry (photo + specimen) to hear what the town says about it.', st >= 3 ? P.FOREST : P.RUST);
+      section(this.tab === 'regional' ? 'ON THE BARRENS' : 'IN PINE HOLLER', st >= 3 && lore ? local : 'Earn a Gold entry (photo + specimen) to hear what the town says about it.', st >= 3 ? P.FOREST : P.RUST);
     }
     const per = Math.max(4, Math.floor((B.h - 30) / 7));
     this.lorePages = Math.max(1, Math.ceil(lines.length / per));

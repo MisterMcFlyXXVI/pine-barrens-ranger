@@ -81,6 +81,22 @@ export function storyThreads(g: Game): Thread[] {
   return out.sort((a, b) => Number(b.hot) - Number(a.hot));
 }
 
+/** A timed story moment that falls within `within` days (the Rail Pass won't sell a ticket over one), or null. */
+export function timedSoon(g: Game, within: number): string | null {
+  const p = g.progress, d = g.clock.day;
+  const near = (day: number | undefined) => day !== undefined && day - d <= within && day >= d;
+  const open = (day: number | undefined, last: number | undefined) => day !== undefined && d >= day - within && last !== undefined && d <= last;
+  if (p.days.carver !== undefined && !st(g, 'iron') && open(p.days.carver, p.days.carver + 3)) return 'the TV producer on the station platform';
+  if (p.days.voss !== undefined && !st(g, 'voss') && open(p.days.voss, p.days.voss + 3)) return 'the collector on the station platform';
+  if (p.days.pruitt2 !== undefined && !st(g, 'pruitt') && near(p.days.pruitt2)) return 'Harlan Pruitt\'s visit';
+  if (p.days.rowan !== undefined && !st(g, 'rowan') && open(p.days.rowan, p.days.rowan + 6)) return 'the new ranger waiting on the platform';
+  const left = boardLeft(g);
+  if (left !== null && left >= 0 && left <= within) return 'the county board meeting';
+  if (st(g, 'omen') && near(p.days.omen)) return 'Indrid\'s omen';
+  if (p.days.tower_vote !== undefined && !p.flags.has('tower_decided') && near(p.days.tower_vote)) return 'the tower vote';
+  return null;
+}
+
 /** Threads worth doing today, for NEXT STEPS. */
 export function storyLeads(g: Game): Array<{ text: string; hot: boolean }> {
   return storyThreads(g).slice(0, 2).map((t) => ({ text: `STORY: ${t.text}`, hot: t.hot }));

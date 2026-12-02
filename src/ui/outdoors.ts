@@ -2,6 +2,7 @@
  * Fishing and hunting mini-games. Both are a GBC-style timing bar:
  * press A (or tap) while the marker is inside the sweet spot.
  */
+import { satchelTake } from '../engine/rail';
 import { wishToday } from '../engine/secrets';
 import { conduct } from '../engine/story';
 import { safeMap } from '../engine/risk';
@@ -100,6 +101,12 @@ export class FishingGame implements Overlay {
           if (this.hits >= this.fish.hits) {
             const name = ITEMS[this.fish.id].name;
             const q = rollQuality(game, 'fish');
+            if (satchelTake(game, this.fish.id, 1)) {
+              gainXp(game, 'fishing', 8 + this.fish.hits * 4);
+              sfx.harvest();
+              this.end(`A ${name}! Into the Specimen Satchel it goes.`);
+              return;
+            }
             if (!game.inv.canFit(this.fish.id, q)) { sfx.error(); this.end(`A ${name}! But your bag is full, so you let it go.`); return; }
             game.inv.add(this.fish.id, 1, q);
             gainXp(game, 'fishing', 8 + this.fish.hits * 4);

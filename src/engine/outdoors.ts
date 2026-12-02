@@ -25,7 +25,7 @@ export function checkSnares(m: MapRuntime): void {
 /* Fishing                                                             */
 /* ------------------------------------------------------------------ */
 
-export type Water = 'creek' | 'lake' | 'deep' | 'cave';
+export type Water = 'creek' | 'lake' | 'deep' | 'cave' | 'alpine';
 
 export interface FishDef { id: string; weight: number; hits: number; speed: number; zone: number; night?: boolean }
 
@@ -46,6 +46,12 @@ export const FISH: Record<Water, FishDef[]> = {
     { id: 'muskie', weight: 1, hits: 4, speed: 1.7, zone: 0.17 },
   ],
   // The black lake of the Old Works, under the Deep Seam.
+  // The High Barrens' brook and the snowmelt pool under the Crags (Rail Pass: these go in the Specimen Satchel).
+  alpine: [
+    { id: 'brook_trout', weight: 4, hits: 2, speed: 1.2, zone: 0.26 },
+    { id: 'golden_trout', weight: 4, hits: 2, speed: 1.4, zone: 0.23 },
+    { id: 'alpine_char', weight: 2, hits: 3, speed: 1.5, zone: 0.2 },
+  ],
   cave: [
     { id: 'cave_crayfish', weight: 5, hits: 1, speed: 1.0, zone: 0.3 },
     { id: 'blind_cavefish', weight: 2, hits: 3, speed: 1.5, zone: 0.2 },
@@ -58,6 +64,7 @@ export function waterAt(m: MapRuntime, x: number, y: number): Water | null {
   const g = m.ground(x, y);
   if (g !== T.WATER && g !== T.SHALLOW) return null;
   if (m.id === 'MINE_L4') return 'cave';
+  if (m.id === 'BARRENS_PLATEAU' || m.id === 'BARRENS_CRAGS') return 'alpine';
   const zones = m.zonesAt(x, y);
   if (zones.includes('deep')) return 'deep';
   if (zones.includes('lake') || zones.includes('canal')) return 'lake';

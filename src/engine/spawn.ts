@@ -1,5 +1,6 @@
 /** Cryptid spawn rules: which cryptids can appear on a given tile right now. */
 import { CRYPTIDS, CryptidDef, TIER_WEIGHT, Variant, Zone } from '../data/cryptids';
+import { REGIONAL } from '../data/regional';
 import type { MapId } from '../data/mapgen';
 import { timeTags, Weather } from '../data/weather';
 import { O, T } from '../data/tiles';
@@ -50,7 +51,8 @@ export function spawnWeight(c: CryptidDef, ctx: SpawnCtx): number {
 }
 
 export function pickCryptid(ctx: SpawnCtx, rnd: () => number): CryptidDef | null {
-  const pool = CRYPTIDS.filter((c) => eligible(c, ctx)).map((c) => ({ c, w: spawnWeight(c, ctx) }));
+  // The Holler's 37 plus the Rail Pass regionals (each list only lives on its own maps).
+  const pool = [...CRYPTIDS, ...REGIONAL].filter((c) => eligible(c, ctx)).map((c) => ({ c, w: spawnWeight(c, ctx) }));
   const total = pool.reduce((a, p) => a + p.w, 0);
   if (total <= 0) return null;
   let x = rnd() * total;

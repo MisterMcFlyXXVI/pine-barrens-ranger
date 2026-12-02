@@ -5,12 +5,16 @@
  */
 import type { MapId } from './mapgen';
 import type { TimeTag, Weather } from './weather';
+import { REGIONAL } from './regional';
 
 export type Stance = 'AGITATED' | 'CURIOUS' | 'SPECTRAL' | 'PRIDEFUL' | 'SHY';
 export type Temperament = 'skittish' | 'neutral' | 'predator' | 'territorial' | 'spectral';
+
 export type Zone =
   | 'orchard' | 'springs' | 'lake' | 'deep' | 'canal' | 'sawmill' | 'roof' | 'timber'
-  | 'crossroads' | 'cliffs' | 'slope' | 'summit';
+  | 'crossroads' | 'cliffs' | 'slope' | 'summit'
+  // The High Barrens (Rail Pass)
+  | 'heath' | 'spruce' | 'fins' | 'adit';
 export type Summon = 'totems' | 'chime' | 'rod';
 
 /** Special encounter mechanics, resolved in src/engine/encounter.ts. */
@@ -19,7 +23,9 @@ export type Trait =
   | 'bellBreath' | 'dodgeBait' | 'timer4' | 'slopeCrouch' | 'radioCalm' | 'odor' | 'foodImmune'
   | 'surfacing' | 'acoustic' | 'pukwudgie' | 'howl' | 'sulfur' | 'loudSpook' | 'fastStartle'
   | 'bellWeak' | 'stillness' | 'slowStartle' | 'crouch3' | 'scentDraw' | 'crouchHate' | 'flashLove'
-  | 'feedFirst' | 'mistShield' | 'radioTune' | 'beast' | 'wendigo' | 'proud' | 'phaseOut' | 'vocal';
+  | 'feedFirst' | 'mistShield' | 'radioTune' | 'beast' | 'wendigo' | 'proud' | 'phaseOut' | 'vocal'
+  /** Answers the Carved Alphorn Call (Rail Pass regional kit). */
+  | 'alpine';
 
 export interface CryptidDrop {
   id: string;
@@ -325,7 +331,8 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
 ];
 
-export const CRYPTID_BY_ID: Record<string, CryptidDef> = Object.fromEntries(CRYPTIDS.map((c) => [c.id, c]));
+/** Every creature by id, the Holler's 37 and the Rail Pass regionals (which live in their own Regional Dex). */
+export const CRYPTID_BY_ID: Record<string, CryptidDef> = Object.fromEntries([...CRYPTIDS, ...REGIONAL].map((c) => [c.id, c]));
 
 export type Variant = 'normal' | 'albino' | 'static';
 

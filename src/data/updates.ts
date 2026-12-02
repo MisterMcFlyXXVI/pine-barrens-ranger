@@ -15,14 +15,15 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-sell-and-rain',
-  kicker: 'SELLING & RAINY DAYS · DEC 2026',
+  id: '2026-12-rail-pass-barrens',
+  kicker: "THE RANGER'S RAIL PASS · STOP 1: THE HIGH BARRENS",
   notes: [
-    'The Shipping Bin opens now: press A on it, then tap anything in your bag to put the whole stack in. Changed your mind? Take it back out any time before bed. Payment still arrives at dawn.',
-    'Gideon buys too. Choose SELL at his counter and he pays on the spot, at the same price; anything you sold him today you can buy back for what he paid.',
-    'Rain waters the whole garden whenever it falls, even beds you till or plant while it\'s raining, and rain that starts in the evening.',
-    'Fixes: Buster really does run home when you find him, the fishing messages no longer get cut off, and some old signs and lines that still talked about the Machete now say Scythe.',
+    'The old line runs again. Once the station is restored and the Grant has fixed the rail car (Act III on), Opa Walter has somewhere to take you: the High Barrens, eleven miles up the Spruce Knob branch. Tickets at the depot booth.',
+    'Up top: a little Swiss mountain village, a windswept plateau of blueberry heath, bogs and flagged spruce, and the sandstone Crags. Stay as long as you like and sleep at the Hutte; you get a regional kit (crampons, a loden cape, an alphorn and a specimen satchel) that stays on the mountain when you go home.',
+    'Six creatures from real German and Alpine folklore, logged in their own Regional Dex (the Dex\'s new tab). Walter has a story to tell you about his Uncle Josef, and why he stayed.',
+    'Everything you earn comes home: a Tyrolean hat, an Allgaeu loden coat, a carved Wolpertinger for the yard, a postcard, pennants for the porch, a record, and two recipes. While you\'re away, Gideon feeds the animals for 1g each a day, and beds no sprinkler reaches can dry out.',
   ],
+  preview: ['wolpertinger', 'elwetritsch', 'moosleute', 'tatzelwurm', 'bergmonch', 'nachtkrapp'],
 };
 
 export const UPDATE_SEEN_KEY = 'pbr_update_seen';

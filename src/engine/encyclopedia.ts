@@ -5,12 +5,13 @@
  * entries gets them silently the first time (flag `ency_seeded`); after that each new
  * unlock says "Encyclopedia updated: <title>".
  */
+import { isRegional } from '../data/regional';
 import type { Game } from './game';
 import { ENCYCLOPEDIA, type EncEntry, type Unlock, type EncTab } from '../data/encyclopedia';
 import { eventNow } from './calendar';
 
 function holds(game: Game, id: string): boolean {
-  if (game.inv.count(id) + game.storage.count(id) + game.cellar.count(id) + game.pantry.count(id) > 0) return true;
+  if (game.inv.count(id) + game.storage.count(id) + game.cellar.count(id) + game.pantry.count(id) + (game.rail.kit?.satchel[id] ?? 0) > 0) return true;
   const d = game.progress.digs;
   return d.artifacts.includes(id) || d.minerals.includes(id) || d.shipped.includes(id) || d.crafted.includes(id);
 }
@@ -18,7 +19,7 @@ function holds(game: Game, id: string): boolean {
 function met(game: Game, u: Unlock): boolean {
   const p = game.progress;
   if ('any' in u) return u.any.some((x) => met(game, x));
-  if ('dex' in u) { const e = game.dex[u.dex]; return !!e && (e.seen || e.logged); }
+  if ('dex' in u) { const e = isRegional(u.dex) ? game.rail.dex[u.dex] : game.dex[u.dex]; return !!e && (e.seen || e.logged); }
   if ('items' in u) return u.items.some((id) => holds(game, id));
   if ('event' in u) return p.days[`event_${u.event}`] !== undefined || (eventNow(game)?.id === u.event && game.cur.id === 'PINE_HOLLOW_TOWN');
   if ('visit' in u) return p.visited.has(u.visit) || game.cur.id === u.visit;

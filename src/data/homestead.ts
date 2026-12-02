@@ -38,6 +38,8 @@ export interface DecoDef {
   stack?: number;
   /** An artisan machine: goes in the yard or the Artisan Shed. */
   machine?: boolean;
+  /** A souvenir (Rail Pass): never crafted, only given. */
+  reward?: boolean;
 }
 
 export const DECOS: readonly DecoDef[] = [
@@ -207,6 +209,16 @@ export const DECOS: readonly DecoDef[] = [
     inputs: [['scrap_copper', 2], ['crushed_quartz', 1], ['glow_shroom', 1]],
     desc: 'A string of colored bulbs for the cabin eaves. Face the cabin in the yard and hang them: they come on every year from late fall through Old Christmas.',
     look: '' },
+  // ---- Rail Pass souvenirs (never crafted) ----
+  { item: 'deco_postcard', obj: O.WALL_POSTCARD, name: 'Framed Dolly Sods Postcard', where: 'wall', reward: true, inputs: [],
+    desc: 'A hand-tinted postcard of the Sods in a pine frame: blueberry heath, flagged spruce, a sky the size of Ohio. Hangs on the cabin wall.',
+    look: '"GREETINGS FROM THE HIGH BARRENS, W. VA." Hand-tinted heath, a flagged spruce, three tiny sheep. On the back, in pencil: "Wish you were here. You were. -- the Ranger."' },
+  { item: 'deco_wolpertinger', obj: O.WOLPERTINGER_CARVING, name: 'Wooden Wolpertinger', where: 'yard', reward: true, inputs: [],
+    desc: 'A Wolpertinger whittled from a spruce knot by the Hutte\'s innkeeper: antlers, wings, fangs and all. For the yard.',
+    look: 'A hare with antlers, pheasant wings and two little fangs, carved in spruce and set on a stump. The Junior Cryptid Club will want to know where you logged a real one.' },
+  { item: 'deco_pennants', obj: O.NONE, name: 'Alpine Pennant Line', where: 'eaves', reward: true, inputs: [],
+    desc: 'A line of little cloth pennants (red, white, gold and green) off the Hutte\'s porch. Face the cabin in the yard to string them along the eaves.',
+    look: '' },
   { item: 'deco_record_player', obj: O.RECORD_PLAYER, name: 'Record Player', where: 'floor',
     inputs: [['timber', 2], ['scrap_copper', 2], ['crushed_quartz', 1]],
     desc: 'A suitcase turntable and a stack of records for inside the cabin. Pick what plays while you\'re home.',
@@ -229,7 +241,7 @@ export const WALL_DECOS: ReadonlySet<number> = new Set(DECOS.filter((d) => d.whe
 export const FLAT_DECOS: ReadonlySet<number> = new Set(DECOS.filter((d) => d.where === 'wall' || d.flat).map((d) => d.obj));
 
 export const DECO_ITEMS: readonly ItemDef[] = DECOS.map((d) => ({ id: d.item, name: d.name, kind: 'placeable', price: 0, stack: d.stack ?? 9, desc: d.desc }));
-export const DECO_RECIPES: readonly Recipe[] = DECOS.map((d) => ({ id: `h_${d.item.slice(5)}`, out: d.item, qty: d.qty ?? 1, inputs: d.inputs, homestead: true, dex: d.dex }));
+export const DECO_RECIPES: readonly Recipe[] = DECOS.filter((d) => !d.reward).map((d) => ({ id: `h_${d.item.slice(5)}`, out: d.item, qty: d.qty ?? 1, inputs: d.inputs, homestead: true, dex: d.dex }));
 
 /** Flags you can run up the pole (index kept in progress.days.flag). */
 export const POLE_FLAGS = ['West Virginia', 'the Mothman', 'the Junior Cryptid Club pennant', 'Old Glory'];
@@ -237,6 +249,8 @@ export const POLE_FLAGS = ['West Virginia', 'the Mothman', 'the Junior Cryptid C
 export const RECORDS: ReadonlyArray<[string, string]> = [
   ['"Cabin Fever Waltz"', 'cabin'], ['"Main Street Saturday"', 'town'], ['"Buckwheat Festival Live"', 'festival'],
   ['"Under the Hemlocks"', 'woods'], ['"Radio Ridge Nocturne"', 'ridge'],
+  // From the Barrens Hall band (Rail Pass): only once you've danced there (flag rail_record).
+  ['"Allgaeu Zither Waltz"', 'barrens'],
 ];
 /** Raw things the smokehouse takes, and what they come out as. */
 export const SMOKES: Readonly<Record<string, string>> = {

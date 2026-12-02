@@ -434,6 +434,12 @@ class Sfx {
   clatter(): void { for (let k = 0; k < 4; k++) this.noise(0.05, 0.08 - k * 0.015, 'bandpass', 2200 - k * 200, 1200, 2, k * 0.09); }
   /** The blasting box's crank, then the shot. */
   crank(): void { for (let k = 0; k < 6; k++) this.tone('square', 220 + k * 60, 200 + k * 60, 0.06, 0.05, k * 0.09); }
+  /** The Carved Alphorn Call: one long, low, wavering note that rolls away over the heath. */
+  alphorn(): void { this.tone('sawtooth', 147, 147, 1.6, 0.035); this.tone('triangle', 220, 221, 1.6, 0.05, 0.05); this.tone('sine', 294, 293, 1.2, 0.03, 0.4); this.noise(1.4, 0.012, 'bandpass', 600, 500, 2); }
+  /** A rubber stamp on the Rail Pass card. */
+  stamp(): void { this.noise(0.06, 0.12, 'lowpass', 900, 300, 1); this.tone('sine', 180, 120, 0.08, 0.06); }
+  /** Rail joints under the wheels: clack-clack. */
+  clack(): void { this.noise(0.03, 0.06, 'bandpass', 1500, 900, 3); this.noise(0.03, 0.05, 'bandpass', 1300, 800, 3, 0.11); this.tone('square', 140, 120, 0.03, 0.015); }
   trustChime(): void { [784, 988, 1175].forEach((f, i) => this.tone('triangle', f, f, 0.2, 0.08, i * 0.07)); }
   fanfare(): void {
     [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => this.tone('square', f, f, i === 7 ? 0.5 : 0.11, 0.07, i * 0.11));

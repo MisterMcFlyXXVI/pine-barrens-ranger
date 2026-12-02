@@ -4,6 +4,7 @@
  * they have forgotten it, so nothing important lives only in a toast that has
  * already faded.
  */
+import { railOpen } from '../engine/rail';
 import type { Game } from '../engine/game';
 
 export interface ManualEntry {
@@ -123,6 +124,33 @@ export const MANUAL: readonly ManualEntry[] = [
       'The valley keeps fourteen secrets: five things to wear, four lost letters, and five little rituals and stashes. Look for anything that seems out of place (a chest at the end of the tracks, a loose stone in a wall, a patch of turned earth) and press A on it. A hoe digs, an axe works on a certain stump.',
       'The Journal\'s LOST LETTERS & SECRETS page lists them all with a hint for each one you haven\'t found, and lets you read the letters again. Some letters are worth showing to the right person.',
       'Working outdoors in the rain costs one extra energy per swing unless you\'re dressed for it (the Frog Slicker, or something waxed you might find in the Glades).',
+    ],
+  },
+  {
+    id: 'railtrips', title: 'RAIL TRIPS', announce: true,
+    show: (g) => railOpen(g) || g.rail.pass.stops.length > 0,
+    body: [
+      'Once the station is restored, the Grant has fixed the rail car and the story is well along (Act III), Opa Walter has somewhere to take you: the High Barrens, eleven miles up the old Spruce Knob branch. Tickets at the depot\'s ticket booth (or the rail car): 150g the first time, 100g after, your bed at the Hutte included. Trains run 7 AM to 5 PM.',
+      'Stay as long as you like. The clock keeps running, you sleep and save at the Hutte, and you catch a train home from the departure board on the village platform whenever you\'re ready.',
+      'The days pass at home while you\'re gone. Rain and sprinklers still water the garden; a bed with neither goes dry, and a crop that has three dry nights in a row withers. Nothing in the story happens on Radio Ridge while you\'re away, and Barney won\'t sell you a ticket when something timed is a day off.',
+      'Up there you keep a REGIONAL DEX (the Dex\'s second tab, T to switch) of six creatures from German and Alpine folklore. They have nothing to do with the museum or the Holler Dex, and what you earn for them comes home with you: things to wear, things for the cabin and the yard, a record, and recipes. The Journal\'s RAIL PASS page is your stamp card.',
+    ],
+  },
+  {
+    id: 'regionalkit', title: 'REGIONAL KITS', announce: true,
+    show: (g) => g.rail.pass.stops.length > 0,
+    body: [
+      'Each stop hands you a regional kit when you step off the train, and takes it back when you leave. It sits in its own tray under your energy bar (T or a tap opens it) and never mixes with your bag, the crate, the cellar, the shipping bin or gifts. Your own tools and bag go with you as always.',
+      'THE HIGH BARRENS: ALPINE CRAMPONS (no slowdown on wet rock, scree and steps; rope pitches cost half the energy, wet or dry). HEAVY WOOL LODEN CAPE (the plateau wind drains energy without it; Opa Walter has it at his hut). CARVED ALPHORN CALL (from the stand on the village green: blow it from the tray on the plateau or the Crags, once an hour, and a shy alpine creature comes out to listen; also a signal in encounters). HERBALIST\'S SPECIMEN SATCHEL.',
+      'THE SATCHEL: blueberries, peat, gentian, edelweiss, golden trout and alpine char go in the satchel, not your bag. You can throw them as bait up there. The Kaeserei on the green buys them at full price; on the train home the conductor buys whatever is left at 80%. None of it comes down the mountain.',
+    ],
+  },
+  {
+    id: 'caretaker', title: "GIDEON'S CARETAKER SERVICE", announce: true,
+    show: (g) => g.rail.pass.stops.length > 0,
+    body: [
+      'While you\'re away on a rail trip, Gideon looks in on everything with a heartbeat: the hens, the barn goat and cow, and your companion. He feeds them, fills the hay loft if it runs low, and keeps them safe.',
+      'He charges 1g per animal per night, and the bill comes out of your purse when you get off the train at home (if you come up short, he waves off the rest). Eggs and milk keep coming; your animals just won\'t grow any fonder of you while you\'re gone. That takes you.',
     ],
   },
   {

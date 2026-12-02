@@ -85,6 +85,9 @@ export const RECIPES: readonly Recipe[] = [
   { id: 't_mask_bear', out: 'mask_bear', qty: 1, inputs: [['timber', 1], ['charred_wood', 2]], taught: { flag: 'taught_masks', by: 'MATTHIAS' } },
   { id: 't_barnstar', out: 'barn_star', qty: 1, inputs: [['timber', 2], ['pine_resin', 1], ['cranberries', 1]], taught: { flag: 'taught_barnstar', by: 'OMI LIESL' } },
   { id: 'c_tea', out: 'alpine_tea', qty: 2, station: 'stove', inputs: [['mountain_mint', 1], ['bee_balm', 1]], taught: { flag: 'taught_tea', by: 'OPA WALTER' } },
+  // ---- Rail Pass: taught up on the High Barrens, cooked at home from Holler ingredients ----
+  { id: 'c_rosti', out: 'rosti_egg', qty: 1, station: 'stove', inputs: [['field_potato', 2], ['foraged_egg', 1], ['wild_onion', 1]], taught: { flag: 'taught_rosti', by: 'OPA WALTER' } },
+  { id: 'c_kuchen', out: 'blueberry_kuchen', qty: 2, station: 'stove', inputs: [['dried_blueberries', 2], ['foraged_egg', 1], ['wild_honeycomb', 1]], taught: { flag: 'taught_kuchen', by: 'THE BARRENS BAKER' } },
   // Merchant blueprints
   { id: 'bp_lunar', out: 'lunar_dew', qty: 1, inputs: [['moonberry', 2], ['silver_silk', 1], ['mineral_salt', 1]], blueprint: 'bp_lunar' },
   { id: 'bp_incense', out: 'brimstone_incense', qty: 1, inputs: [['pine_resin', 2], ['sulfur_crust', 1], ['catnip_mint', 1]], blueprint: 'bp_incense' },
@@ -194,7 +197,7 @@ export interface ShopEntry {
 export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'seed_clover', cost: 15 }, { id: 'seed_catnip', cost: 25 }, { id: 'seed_moss', cost: 30 }, { id: 'seed_corn', cost: 35 },
   { id: 'seed_pepper', cost: 55 }, { id: 'seed_cranberry', cost: 40 }, { id: 'seed_sorghum', cost: 40 }, { id: 'darkroom_chems', cost: 12 }, { id: 'tree_tap', cost: 60 },
-  { id: 'mineral_salt', cost: 45 }, { id: 'bird_seed', cost: 10, qty: 5 }, { id: 'iron_nail', cost: 18 }, { id: 'timber', cost: 25 }, { id: 'field_stone', cost: 12 }, { id: 'field_pumpkin', cost: 40 }, { id: 'pine_resin', cost: 40 }, { id: 'smoked_fish', cost: 70 },
+  { id: 'mineral_salt', cost: 45 }, { id: 'bird_seed', cost: 10, qty: 5 }, { id: 'iron_nail', cost: 18 }, { id: 'timber', cost: 25 }, { id: 'field_stone', cost: 12 }, { id: 'field_pumpkin', cost: 40 }, { id: 'field_potato', cost: 16 }, { id: 'pine_resin', cost: 40 }, { id: 'smoked_fish', cost: 70 },
   { id: 'fishing_rod', cost: 250 }, { id: 'hunting_bow', cost: 700 }, { id: 'arrow', cost: 30, qty: 5 },
   { id: 'deer_rifle', cost: 1400 }, { id: 'rifle_cartridge', cost: 40, qty: 5 },
   { id: 'film_roll', cost: 40, qty: 6 },
@@ -211,6 +214,8 @@ export const GIFT_STOCK: readonly ShopEntry[] = [
 /** Omi Liesl's bakery (Saturday stall in the square, weekday mornings at the diner, or at home). */
 export const BAKERY_STOCK: readonly ShopEntry[] = [
   { id: 'fastnacht_donut', cost: 45 }, { id: 'springerle', cost: 55 }, { id: 'lebkuchen', cost: 65 }, { id: 'stollen', cost: 100 },
+  // Dried Barrens blueberries, for the Kuchen: always in Liesl's jar (from the Rail Pass on).
+  { id: 'dried_blueberries', cost: 30 },
 ];
 /** Opa Walter's dried herbs (on his porch, up on the bald, or at home). */
 export const HERB_STOCK: readonly ShopEntry[] = [

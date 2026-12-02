@@ -1,4 +1,5 @@
 /** Modal menus: dialog boxes, bag, seed catalog, wardrobe, journal/dex, sleep summary. */
+import { railPassLines } from '../engine/rail';
 import { EncyclopediaMenu } from './encyclopedia';
 import { counts as encCounts } from '../engine/encyclopedia';
 import { ENC_TABS } from '../data/encyclopedia';
@@ -501,7 +502,7 @@ export class JournalMenu implements Overlay {
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'firstweek', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'firstweek', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'railpass', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
     return JournalMenu.IDS.filter((id) =>
@@ -571,7 +572,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', firstweek: 'FIRST WEEK', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', firstweek: 'FIRST WEEK', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', railpass: "THE RANGER'S RAIL PASS", skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -729,6 +730,18 @@ export class JournalMenu implements Overlay {
         ly += 7;
       });
       drawText(g, 'U/D: PICK   A: READ   < >: PAGES', lx, y + h - 10, P.RUST);
+      return;
+    }
+    if (id === 'railpass') {
+      // The stamp card: one line per stamp, wrapped to the page.
+      const maxC = Math.floor((w - 12) / 4);
+      railPassLines(game).slice(1).forEach((t) => {
+        if (ly > y + h - 12) return;
+        if (!t) { ly += 2; return; }
+        // Stamps: one line each (the full how-to is in the popup on tap).
+        if (t.startsWith('[')) { line(t.length > maxC ? t.slice(0, maxC - 2) + '..' : t, t.startsWith('[X]') ? P.FOREST : P.MIST); return; }
+        wrapText(t, w - 12).forEach((l) => line(l, t.startsWith('STOP') ? P.CRAN : P.RUST));
+      });
       return;
     }
     if (id === 'manual') {

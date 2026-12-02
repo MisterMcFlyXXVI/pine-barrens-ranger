@@ -17,6 +17,8 @@ import type { Game } from './game';
 import type { Overlay } from '../ui/overlay';
 import { CryptidDef, STANCE_COUNTERS, Stance, Trait, Variant } from '../data/cryptids';
 import { ITEMS, BAIT_KINDS } from '../data/items';
+import { dexEntry, baitCount, takeBait, satchelBaits, hasKit, railLogged } from './rail';
+import { isRegional } from '../data/regional';
 import { cryptidFrame } from '../graphics/cryptidSprites';
 import { drawCryptidFx } from '../graphics/cryptidFx';
 import { ICON } from '../graphics/sprites';
@@ -140,11 +142,15 @@ const SIGNATURES: Record<string, Signature> = {
 export function availableBaits(game: Game): string[] {
   const out: string[] = [];
   for (const s of game.inv.slots) if (s && BAIT_KINDS.has(ITEMS[s.id].kind) && !out.includes(s.id)) out.push(s.id);
+  // Up the mountain, the Specimen Satchel's finds can be thrown too.
+  for (const id of satchelBaits(game)) if (!out.includes(id)) out.push(id);
   return out;
 }
 
 export function availableSignals(game: Game): string[] {
-  return SIGNALS.filter((s) => !SIGNAL_GEAR[s] || game.inv.count(SIGNAL_GEAR[s]) > 0);
+  const out: string[] = SIGNALS.filter((s) => !SIGNAL_GEAR[s] || game.inv.count(SIGNAL_GEAR[s]) > 0);
+  if (hasKit(game, 'kit_alphorn')) out.push('alphorn_call');
+  return out;
 }
 
 function options(game: Game, cat: Category): string[] {
@@ -292,7 +298,7 @@ export class Encounter implements Overlay {
 
   private intro(): void {
     const d = this.def;
-    const entry = this.game.dex[d.id];
+    const entry = dexEntry(this.game, d.id);
     const firstTime = !entry.seen;
     entry.seen = true;
     entry.encounters++;
@@ -369,9 +375,9 @@ export class Encounter implements Overlay {
   private doBait(id: string): boolean {
     const n = this.def.name;
     const it = ITEMS[id];
-    if (!it || this.game.inv.count(id) <= 0) { this.say(`You're out of ${it?.name ?? 'bait'}! Pick another with KIT.`); return false; }
+    if (!it || baitCount(this.game, id) <= 0) { this.say(`You're out of ${it?.name ?? 'bait'}! Pick another with KIT.`); return false; }
     if (prof(this.game, 'outfitter') && this.rnd() < 0.5) this.say(`You toss the ${it.name}, and get it back after. (Master Outfitter)`);
-    else { this.game.inv.remove(id, 1); this.say(`You toss the ${it.name}.`); }
+    else { takeBait(this.game, id); this.say(`You toss the ${it.name}.`); }
     if (id === 'brimstone_incense') {
       this.incenseTurns = 5;
       this.say('Cedar smoke curls around you. Predator Startle spikes are halved for 5 turns.');
@@ -431,6 +437,10 @@ export class Encounter implements Overlay {
     if (this.has('proud') && (id === 'brass_bell' || id === 'parabolic_dish')) return win(25, `You stand your ground. The ${n} respects that.`);
     if (this.has('vocal') && id === 'parabolic_dish') return win(30, `The dish catches its calls perfectly. The ${n} seems flattered.`);
     if (this.has('howl') && (id === 'static_radio' || id === 'parabolic_dish')) { this.howlSuppressed = true; this.say('Your signal drowns out its howling!'); }
+    if (id === 'alphorn_call') {
+      if (this.has('alpine')) return win(30, `The long, low note rolls out over the mountain. The ${n} lifts its head as if it has heard it all its life.`, 10);
+      this.addStartle(15); this.say(`The alphorn's blare bounces off the rock. The ${n} does not care for it at all.`); return;
+    }
     if (STANCE_COUNTERS[this.stance].includes(id)) {
       this.addTrust(20); this.addStartle(-10); this.obs.behavior = true; sfx.trustChime();
       this.say(`It works! The ${this.stance} ${n} settles down.`);
@@ -601,7 +611,7 @@ export class Encounter implements Overlay {
   }
 
   private reward(): void {
-    const g = this.game, d = this.def, e = g.dex[d.id];
+    const g = this.game, d = this.def, e = dexEntry(g, d.id);
     const firstLog = !e.logged;
     const firstVariant = this.setup.variant !== 'normal' && !e[this.setup.variant];
     const before = stars({ ...e, ...this.mergedObs(e) });
@@ -628,7 +638,7 @@ export class Encounter implements Overlay {
 
   /** Commit observations and outcome to game state (runs once, as the wipe-out starts). */
   private finish(): void {
-    const g = this.game, e = g.dex[this.def.id];
+    const g = this.game, e = dexEntry(g, this.def.id);
     const before = stars(e), wasLogged = e.logged;
     const v = this.setup.variant, hadVariant = v === 'albino' ? e.albino : v === 'static' ? e.static : true;
     Object.assign(e, this.mergedObs(e));
@@ -637,7 +647,8 @@ export class Encounter implements Overlay {
       if (this.setup.variant === 'albino') e.albino = true;
       if (this.setup.variant === 'static') e.static = true;
     }
-    g.onLogged(this.def, v, before, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
+    if (isRegional(this.def.id)) railLogged(g, this.def, v, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
+    else g.onLogged(this.def, v, before, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
     if (this.outcome === 'forced' && !charges(g, this.def)) g.stamina = Math.max(0, g.stamina - 15);
     afterEncounter(g, this.def, this.startled);
     if (this.outcome === 'logged' && this.def.id === 'sheepsquatch') g.progress.days.sheep_met = g.clock.day;
@@ -661,7 +672,7 @@ export class Encounter implements Overlay {
 
   /** A spent roll carries an exposure home; the first one names the darkroom. */
   private exposeFrame(): void {
-    if (exposeFilm(this.game, this.def.id)) this.say('Frame exposed. Dr. Okafor develops film in the darkroom over the diner.');
+    if (!isRegional(this.def.id) && exposeFilm(this.game, this.def.id)) this.say('Frame exposed. Dr. Okafor develops film in the darkroom over the diner.');
   }
 
   /** Roll the creature's next move: a signature tell every third turn for mythics, else a temperament-weighted intent. */
@@ -829,7 +840,7 @@ export class Encounter implements Overlay {
         if (pick < 4) {
           const cat = CATS[pick];
           const id = this.game.kit[cat];
-          if (cat === 'bait' && (!id || this.game.inv.count(id) <= 0)) {
+          if (cat === 'bait' && (!id || baitCount(this.game, id) <= 0)) {
             const alts = availableBaits(this.game);
             if (!alts.length) { this.say('You have no bait! Forage or grow some lures.'); this.nextMsg(); return; }
             this.game.kit.bait = alts[0];
@@ -1055,7 +1066,7 @@ export class Encounter implements Overlay {
     bar(g, bx + 36, by + 21, bw - 60, 5, this.shownStartle / 100, P.RED);
     drawTextRight(g, `${Math.round(this.shownStartle)}%`, bx + bw - 5, by + 21, P.RED);
     drawText(g, `STANCE: ${this.stanceKnown ? this.stance : '???'}`, bx + 5, by + 30, P.MIST);
-    const st = stars(game.dex[this.def.id]);
+    const st = stars(dexEntry(game, this.def.id));
     for (let i = 0; i < 3; i++) drawStar(g, bx + bw - 24 + i * 7, by + 30, i < st);
 
     // Text box / menu
@@ -1234,7 +1245,7 @@ export class Encounter implements Overlay {
   private cellLabel(c: Category): [string, string] {
     const id = this.game.kit[c];
     if (c === 'bait') {
-      const n = this.game.inv.count(id);
+      const n = baitCount(this.game, id);
       return [CAT_LABEL[c], n > 0 ? `${moveName(id)} x${n}` : '(choose in KIT)'];
     }
     return [CAT_LABEL[c], moveName(id)];
@@ -1275,9 +1286,9 @@ export class Encounter implements Overlay {
       if (sel) { g.fillStyle = hex(P.FOREST); g.fillRect(r.x, r.y, r.w, r.h); }
       const icon = ICON[id];
       if (icon) g.drawImage(icon, 4, 4, 8, 8, r.x + 1, r.y + 1, 8, 8);
-      const cnt = cat === 'bait' ? ` x${game.inv.count(id)}` : '';
+      const cnt = cat === 'bait' ? ` x${baitCount(game, id)}` : '';
       drawText(g, `${moveName(id)}${cnt}`, r.x + 12, r.y + 2, sel ? P.LANTERN : P.FOG);
-      if (cat === 'bait' && this.game.dex[this.def.id].behavior && this.def.lures.includes(id)) drawTextRight(g, 'FAVORITE', r.x + r.w - 3, r.y + 2, P.FERN);
+      if (cat === 'bait' && dexEntry(this.game, this.def.id).behavior && this.def.lures.includes(id)) drawTextRight(g, 'FAVORITE', r.x + r.w - 3, r.y + 2, P.FERN);
     });
     const id = opts[this.kitIdx];
     const desc = MOVE_DESC[id] ?? ITEMS[id]?.desc ?? '';
