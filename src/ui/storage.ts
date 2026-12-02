@@ -9,9 +9,9 @@ import type { Overlay } from './overlay';
 import type { Inventory } from '../engine/inventory';
 import { drawText, drawTextRight } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
-import { ICON } from '../graphics/sprites';
+import { toolIcon } from '../graphics/sprites';
+import { itemDesc, itemName } from './hud';
 import { sfx } from '../audio/sfx';
-import { ITEMS } from '../data/items';
 import { inRect, panel, slotBox, Rect } from './panel';
 import { drawClipped, More, tapMore } from './readMore';
 
@@ -141,7 +141,7 @@ export class StorageMenu implements Overlay {
         slotBox(g, r.x, r.y, r.w, sel, game.time);
         const st = gr.inv.slots[idx];
         if (st) {
-          const icon = ICON[st.id];
+          const icon = toolIcon(st.id, game.progress.tools);
           if (icon) g.drawImage(icon, r.x + 1, r.y + 1);
           if (st.n > 1) drawTextRight(g, String(st.n), r.x + r.w - 1, r.y + r.h - 6, P.FOG, P.VOID);
           if (st.q) qualityBadge(g, r.x + 1, r.y + r.h - 5, st.q);
@@ -152,10 +152,9 @@ export class StorageMenu implements Overlay {
     g.fillStyle = hex(P.PINE); g.fillRect(L.x + 4, iy - 2, L.w - 8, 1);
     const st = (this.side === 0 ? this.box(game) : game.inv).slots[this.cursor];
     if (st) {
-      const def = ITEMS[st.id];
-      drawText(g, `${def.name}${st.n > 1 ? ` x${st.n}` : ''}`, L.x + 5, iy + 1, P.LANTERN);
+      drawText(g, `${itemName(game, st.id)}${st.n > 1 ? ` x${st.n}` : ''}`, L.x + 5, iy + 1, P.LANTERN);
       drawTextRight(g, `BAG ${game.inv.count(st.id)}  ${this.cellar === 'pantry' ? 'PANTRY' : this.cellar ? 'CELLAR' : 'CRATE'} ${this.box(game).count(st.id)}`, L.x + L.w - 5, iy + 1, P.AMBER);
-      this.mores = [drawClipped(g, def.desc, L.x + 5, iy + 9, L.w - 10, 2, 7, P.MIST, def.name, [P.FOREST, P.LANTERN])];
+      this.mores = [drawClipped(g, itemDesc(game, st.id), L.x + 5, iy + 9, L.w - 10, 2, 7, P.MIST, itemName(game, st.id), [P.FOREST, P.LANTERN])];
     } else {
       this.mores = [];
       drawText(g, 'EMPTY SLOT', L.x + 5, iy + 1, P.MIST);

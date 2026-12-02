@@ -60,7 +60,7 @@ export const CROPS: readonly CropDef[] = [
 export const CROP_BY_ID: Record<string, CropDef> = Object.fromEntries(CROPS.map((c) => [c.id, c]));
 
 const base: ItemDef[] = [
-  { id: 'hoe', name: 'Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'Tills garden beds. Gideon\'s forge can make it a Mattock that tills whole rows and squares (hold A to charge).' },
+  { id: 'hoe', name: 'Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'Tills garden beds. Gideon\'s forge can widen its swing to whole rows and squares (hold A to charge).' },
   { id: 'watering_can', name: 'Watering Can', kind: 'tool', tool: 'can', price: 0, stack: 1, desc: 'Waters crops. Refill at the creek or Rain Barrel.' },
   { id: 'machete', name: 'Scythe', kind: 'tool', tool: 'machete', price: 0, stack: 1, desc: 'Cuts tall grass (hay), brush, briars and rhododendron. Stumps and logs are axe work now. Gideon\'s forge makes it a Brush Hook.' },
   // ---- Fishing, trapping & hunting ----

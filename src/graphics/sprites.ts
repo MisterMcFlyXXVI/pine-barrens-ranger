@@ -17,6 +17,7 @@ import { bakeDecor } from './decorSprites';
 import { bakeSecrets } from './secretSprites';
 import { bakeMine } from './mineSprites';
 import { bakeHomestead } from './homeSprites';
+import { bakeTools } from './toolSprites';
 
 export const TILE = 16;
 
@@ -853,20 +854,6 @@ function bakeShed(): Canv {
 /* ------------------------------------------------------------------ */
 
 const ICON_ART: Record<string, string[]> = {
-  hoe: [
-    '........1111',
-    '.......1ddd1',
-    '......1d6dd1',
-    '.......11d1.',
-    '.......191..',
-    '......191...',
-    '.....191....',
-    '....191.....',
-    '...191......',
-    '..191.......',
-    '.181........',
-    '.11.........',
-  ],
   watering_can: [
     '............',
     '...11111....',
@@ -880,20 +867,6 @@ const ICON_ART: Record<string, string[]> = {
     '1ccccccccc1.',
     '.1ccccccc1..',
     '..1111111...',
-  ],
-  machete: [
-    '..........11',
-    '.........161',
-    '........16d1',
-    '.......16d1.',
-    '......16d1..',
-    '.....16d1...',
-    '....16d1....',
-    '...16d1.....',
-    '..111d1.....',
-    '..1891......',
-    '.1891.......',
-    '.111........',
   ],
   wild_clover: [
     '............',
@@ -1342,4 +1315,31 @@ export function bakeAll(): void {
   bakeSecrets();
   bakeFarm();
   bakeCryptids();
+  // Tool icons last: one per forge tier, keyed by the tool's item id below.
+  Object.assign(ICON, bakeTools());
+  ICON.hoe = ICON.hoe_0;
+  ICON.watering_can = ICON.can_0;
+  ICON.felling_axe = ICON.axe_0;
+  ICON.pickaxe = ICON.pick_0;
+  ICON.machete = ICON.machete_0;
+  ICON.fishing_rod = ICON.rod_0;
+}
+
+/** Which forge line an item's tier lives on (progress.tools[line]). */
+const TOOL_LINE: Record<string, string> = {
+  hoe: 'hoe', watering_can: 'can', felling_axe: 'axe', pickaxe: 'pick', machete: 'machete', fishing_rod: 'rod',
+};
+
+/** ICON key for a tool at the tier saved in progress.tools (the Machete is a scythe, then a brush hook). */
+export function toolIconId(id: string, tools: Readonly<Record<string, number>> = {}): string {
+  const line = TOOL_LINE[id];
+  if (!line) return id;
+  const lv = Math.max(0, Math.min(3, tools[line] ?? 0));
+  if (line === 'machete' && lv >= 2) return `brush_${lv}`;
+  return `${line}_${lv}`;
+}
+
+/** The icon a held tool should show, at the tier it has been reworked to. */
+export function toolIcon(id: string, tools: Readonly<Record<string, number>> = {}): Canv | undefined {
+  return ICON[toolIconId(id, tools)] ?? ICON[id];
 }

@@ -14,10 +14,10 @@ export const FORGE_ITEM: Record<ForgeLine, string> = { hoe: 'hoe', can: 'waterin
 export const TIER_METAL = ['Tin', 'Wrought Iron', 'Coke-Fired Steel', 'Masterwork Blue-Steel'] as const;
 
 export const FORGE_NAMES: Record<ForgeLine, readonly string[]> = {
-  hoe: ['Tin Hoe', 'Wrought-Iron Hoe', 'Coke-Fired Mattock', 'Blue-Steel Mattock'],
+  hoe: ['Tin Hoe', 'Wrought-Iron Hoe', 'Coke-Fired Hoe', 'Blue-Steel Hoe'],
   can: ['Tin Watering Can', 'Copper Watering Can', 'Coke-Fired Watering Can', 'Blue-Steel Watering Can'],
   axe: ['Rusted Felling Axe', 'Wrought-Iron Axe', 'Coke-Fired Axe', 'Blue-Steel Felling Axe'],
-  pick: ['Rusted Pickaxe', 'Wrought-Iron Pickaxe', 'Coke-Fired Pick', 'Blue-Steel Pickaxe'],
+  pick: ['Rusted Pickaxe', 'Wrought-Iron Pickaxe', 'Coke-Fired Pickaxe', 'Blue-Steel Pickaxe'],
   machete: ['Rusty Scythe', 'Wrought-Iron Scythe', 'Coke-Fired Brush Hook', 'Blue-Steel Brush Hook'],
 };
 

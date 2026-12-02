@@ -46,6 +46,7 @@ import { DECOR, PROP, DECAL } from '../graphics/decorSprites';
 import { TOWN_ART } from '../graphics/townSprites';
 import type { MapDef, MapId, Structure } from '../data/mapgen';
 import { drawAmbient, drawFireflies } from '../graphics/ambient';
+import { drawCameo } from './cameo';
 import type { View } from '../graphics/ambient';
 import { SEASONS } from './clock';
 import { makeCanvas, recolor } from '../graphics/canvas';
@@ -1085,6 +1086,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   const view: View = { x0, x1, y0, y1, cx, cy, season, time };
   drawAmbient(game, g, view);
   game.particles.draw(g, cx, cy);
+  drawCameo(game, g, cx, cy);
   if (festival || prep >= 0 || tev) {
     const S = TOWN_SQUARE;
     for (const yy of [S.y, S.y + S.h - 1]) for (let xx = S.x; xx < S.x + S.w; xx++) g.drawImage(MISC.bunting, xx * 16 - cx, yy * 16 - 14 - cy);

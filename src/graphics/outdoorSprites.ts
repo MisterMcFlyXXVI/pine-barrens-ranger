@@ -226,9 +226,7 @@ export function bakeOutdoors(): void {
   ICON.mask_owl = maskIcon(RUST, CRAN, LANTERN, 'owl');
   ICON.mask_bear = maskIcon(SHADOW, VOID, RUST, 'bear');
   // ---- tools & ammo ----
-  ICON.fishing_rod = icon((p) => { p.line(3, 14, 13, 2, RUST); p.line(4, 14, 14, 2, AMBER); p.rect(3, 11, 2, 2, SHADOW); p.line(14, 2, 14, 9, FOG); p.px(14, 10, RED); });
-  ICON.hunting_bow = icon((p) => { for (let y = 2; y <= 14; y++) p.px(Math.round(5 + Math.sin(((y - 2) / 12) * Math.PI) * 5), y, RUST); p.vline(5, 2, 14, FOG); p.rect(8, 7, 3, 3, AMBER); });
-  ICON.deer_rifle = icon((p) => { p.line(2, 12, 14, 4, SHADOW); p.line(2, 13, 9, 9, RUST); p.rect(2, 11, 4, 3, RUST); p.px(9, 9, PINE); p.px(10, 8, MIST); });
+  // (Tool icons come from bakeTools() in toolSprites.ts.)
   ICON.arrow = icon((p) => { p.line(3, 13, 12, 4, AMBER); p.px(13, 3, MIST); p.px(12, 3, MIST); p.px(13, 4, MIST); p.px(3, 12, RED); p.px(2, 13, RED); p.px(4, 14, RED); });
   ICON.rifle_cartridge = icon((p) => { p.rect(6, 6, 4, 8, AMBER); p.rect(7, 3, 2, 3, RUST); p.hline(6, 9, 12, LANTERN); });
   ICON.snare = icon((p) => { p.vline(4, 3, 14, RUST); for (let a = 0; a < Math.PI * 2; a += 0.4) p.px(Math.round(10 + Math.cos(a) * 3.5), Math.round(9 + Math.sin(a) * 3.5), MIST); p.line(4, 4, 8, 7, MIST); });
