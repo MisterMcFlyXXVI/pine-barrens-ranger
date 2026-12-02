@@ -50,6 +50,7 @@ import { DayWeather, rollWeather, weatherAt, moonPhase, timeTags, Weather, WEATH
 import { Dex, Kit, newDex, loadDex, defaultKit } from './dex';
 import { rollVariant, eligible, SpawnCtx } from './spawn';
 import { Sightings } from './sightings';
+import { Cameo } from './cameo';
 import type { Approach } from './sightings';
 import { Encounter } from './encounter';
 import { music, TrackId } from '../audio/music';
@@ -199,6 +200,8 @@ export class Game {
   readonly weatherFx = new WeatherFx();
   /** Cryptids out in the wilds as visible clues (eyes, rustling, ripples, tracks). */
   readonly sightings = new Sightings();
+  /** Rare crossings overhead and along the treeline: atmosphere only, never a sighting. */
+  readonly cameo = new Cameo();
   private rainT = 0;
   // ---- Phase 3: town progression & townsfolk ----
   progress = new Progress();
@@ -1049,6 +1052,7 @@ export class Game {
       this.townsfolk.update(this, dt);
       this.companion.update(this, dt);
       this.sightings.update(this, dt);
+      this.cameo.update(this, dt);
       this.stalker.update(this, dt);
       this.ghost.update(this, dt);
       this.wetT = Math.max(0, this.wetT - dt * (this.cur.def.indoor ? 3 : 1));

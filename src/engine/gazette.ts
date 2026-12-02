@@ -8,6 +8,8 @@ import { EVENTS } from '../data/calendar';
 import { WEATHER_LABEL } from '../data/weather';
 import { PRESENCE } from '../data/presence';
 import { CRYPTIDS } from '../data/cryptids';
+import { MAP_NAMES } from '../data/maps';
+import type { TimeTag, Weather } from '../data/weather';
 import { hash2 } from '../util';
 import { storyHeadlines } from './storyBarks';
 
@@ -29,6 +31,34 @@ const RUMORS_GENERIC: readonly string[] = [
   'The radio tower light skipped a blink Tuesday night. Three people called it in. The tower people say it did not.',
   'Mrs. Haddix reports her hens laid nothing for two days and then all at once laid twenty. She is not asking questions.',
 ];
+
+const TIME_WORD: Record<TimeTag, string> = {
+  DAWN: 'around dawn', DAY: 'around daylight', DUSK: 'around dusk', NIGHT: 'after dark', WITCHING: 'in the witching hour',
+};
+const AIR_WORD: Record<Weather, string> = {
+  CLEAR: 'clear weather', FOG: 'fog', RAIN: 'rain', STORM: 'storms', SNOW: 'snow',
+};
+
+/**
+ * A field lead, not a name: where and when the least-logged tier of species is
+ * being seen, so the last few entries in the Dex are findable rather than
+ * guesswork. Summons and entries locked behind other three-star entries are
+ * left out, since those have their own rules.
+ */
+export function fieldLead(game: Game): string | null {
+  const unlogged = CRYPTIDS.filter((c) => !game.dex[c.id]?.logged && !c.summon && !c.requires?.length);
+  if (!unlogged.length) return null;
+  const lowest = Math.min(...unlogged.map((c) => c.tier));
+  const pool = unlogged.filter((c) => c.tier === lowest);
+  const day = game.clock.day;
+  const c = pool[Math.floor(hash2(day, 23, 7) * pool.length)];
+  const map = c.maps[Math.floor(hash2(day, 31, 11) * c.maps.length)];
+  const time = c.times === 'ANY' ? 'at any hour' : TIME_WORD[c.times[Math.floor(hash2(day, 37, 13) * c.times.length)]];
+  const air = c.weather === 'ANY'
+    ? 'any weather'
+    : AIR_WORD[c.weather[Math.floor(hash2(day, 41, 17) * c.weather.length)]];
+  return `Nobody in town has a photograph of it, but something has been working the ${MAP_NAMES[map]} ${time}, and it does not mind ${air}. A lens would settle the argument.`;
+}
 
 export function gazettePages(game: Game): string[] {
   const day = game.clock.day, season = game.clock.season, dos = ((day - 1) % 28) + 1, p = game.progress;
@@ -57,6 +87,9 @@ export function gazettePages(game: Game): string[] {
     : unlogged.length && hash2(day, 9, 3) < 0.6 ? `HEARD AROUND TOWN: ${PRESENCE[pick(unlogged, 4)].call}`
     : pick(RUMORS_GENERIC, 5);
   out.push(`RUMOR & HEARSAY. ${rumor}`);
+  // Most days, a usable lead toward a species still missing from the Dex.
+  const lead = fieldLead(game);
+  if (lead && hash2(day, 53, 19) < 0.7) out.push(`FIELD NOTES. ${lead}`);
   return out;
 }
 

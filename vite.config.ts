@@ -39,6 +39,23 @@ export default defineConfig(({ mode }) => {
       target: 'es2020',
       assetsInlineLimit: 0,
       sourcemap: false,
+      rollupOptions: {
+        output: {
+          /**
+           * Keep the big, self-contained bodies of content out of the first
+           * chunk: the encyclopedia text, the five cryptid art batches, the
+           * Deep Seam (post-epilogue only) and the Supabase client.
+           */
+          manualChunks(id: string) {
+            if (id.includes('node_modules/@supabase')) return 'supabase';
+            if (id.endsWith('/src/data/encyclopedia.ts')) return 'encyclopedia';
+            if (id.includes('/src/graphics/cryptidArt')) return 'cryptid-art';
+            if (id.endsWith('/src/data/mine.ts')) return 'deep-seam-data';
+            if (id.endsWith('/src/graphics/mineSprites.ts')) return 'deep-seam-art';
+            return undefined;
+          },
+        },
+      },
     },
     server: { host: true },
   };

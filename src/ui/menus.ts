@@ -40,6 +40,7 @@ import { dexTotals, stars } from '../engine/dex';
 import { moveName } from '../engine/encounter';
 import { QUESTS } from '../data/quests';
 import { ACT_TITLES, JOURNAL_PAGES } from '../data/campaign';
+import { WEEK_STEPS, weekComplete, weekDone } from '../data/firstweek';
 import { objectives } from '../engine/campaign';
 import { OUTFIT_PERKS } from '../data/outfits';
 import { OUTFITS, HATS, outfitById, hatById } from '../data/outfits';
@@ -500,10 +501,12 @@ export class JournalMenu implements Overlay {
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'firstweek', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
-    return JournalMenu.IDS.filter((id) => (id !== 'mineledger' && id !== 'minealmanac') || game.progress.mine.kit);
+    return JournalMenu.IDS.filter((id) =>
+      ((id !== 'mineledger' && id !== 'minealmanac') || game.progress.mine.kit) &&
+      (id !== 'firstweek' || (!weekComplete(game) && game.clock.day <= 14)));
   }
   /** The page's action button (Photo Album, Settings), for A and taps. */
   private action: { rect: Rect; open: () => void } | null = null;
@@ -568,7 +571,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', firstweek: 'FIRST WEEK', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -681,6 +684,21 @@ export class JournalMenu implements Overlay {
       const last = [...game.progress.album].filter((p) => p.day).sort((a, b) => b.day - a.day || b.minutes - a.minutes)[0];
       if (last) { ly += 2; line(`LATEST: ${CRYPTIDS.find((c) => c.id === last.id)?.name.toUpperCase() ?? ''}`, P.FOREST); }
       this.button(g, 'OPEN THE ALBUM (A)', x, y + h - 26, w, () => game.openOverlay(new PhotoAlbum()));
+      return;
+    }
+    if (id === 'firstweek') {
+      // The opening routine, ticked off from what the save already records.
+      const n = weekDone(game);
+      line(`DAY ${game.clock.day} IN THE HOLLOW.  ${n}/${WEEK_STEPS.length} DONE`, P.CRAN);
+      const firstOpen = WEEK_STEPS.findIndex((s) => !s.done(game));
+      for (const [i, s] of WEEK_STEPS.entries()) {
+        if (ly > y + h - 16) break;
+        const got = s.done(game), sel = i === firstOpen;
+        drawText(g, `${got ? '[X]' : '[ ]'} ${s.title}`, lx, ly, got ? P.FOREST : sel ? P.CRAN : P.MIST);
+        ly += 8;
+        if (sel) for (const t of wrapText(`  ${s.hint}`, w - 14)) { drawText(g, t, lx, ly, P.RUST); ly += 7; }
+      }
+      if (!firstOpen) drawText(g, 'WEEK ONE, DONE. THE HOLLOW KNOWS YOUR BOOTS NOW.', lx, ly + 2, P.FOREST);
       return;
     }
     if (id === 'next') {

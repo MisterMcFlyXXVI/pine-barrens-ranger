@@ -15,16 +15,14 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-tool-shapes',
-  kicker: 'TOOLS & HIGH GROUND · DEC 2026',
+  id: '2026-12-field-notes',
+  kicker: 'FIELD NOTES & FIRST WEEK · DEC 2026',
   notes: [
-    'The Cranberry Glades and the Old Growth have hills now, like Radio Ridge. The Sulphur Springs sit on a rock shelf above the bog, with stone steps up and warm travertine ledges to hop down inside.',
-    "Climb the old ladder up the Glades Rim for a view over the whole bog, or Grandfather Hemlock's roots up its knoll in the Old Growth. No rope needed for either.",
-    "The sawmill and the mine foothills stand on benches above the woods, and there's a rockhouse overhang in the west where hunters have sheltered for a very long time.",
-    "Deep Seam: an old manway ladder on Level 1 (the things down there can't climb) and gob slumps on Level 2 you can hop down but not climb back up.",
-    'Every tool has been redrawn, with a look for each tier Gideon reworks it to: pale tin, dark wrought iron with rust freckles, bright coke-fired steel with a copper fitting, then blue-steel with a moonlit edge and a chip of quartz in the butt.',
-    'The PICKAXE has two opposed spikes now instead of a curved head that read as a scythe, the AXE a real wedge, the HOE a flat blade set across its handle, and the WATERING CAN a body, an arched handle, a long spout and a rose at the end of it.',
-    "The Machete line is drawn for what Gideon calls it: a long-handled SCYTHE with a swept blade at Rusty and Wrought-Iron, then a copper-banded BRUSH HOOK at Coke-Fired and Blue-Steel. Your bag names the tier you're carrying and the forge shows the next tier's shape before you hand the tool over; Barney's rods run from a plain cane pole to the Master Angler, and the bow and Deer Rifle got the same pass.",
+    'The Photo Album can save a print now. Open any print and press F, or tap SAVE THIS PRINT: the framed photograph, its stamp and its field note go to your files as a picture, or straight to your phone\'s share sheet. Every print is its own photograph, so every one is worth keeping.',
+    "The Gazette's rumor column carries FIELD NOTES most mornings now: which part of the valley something unlogged has been working, at what hour, and in what weather. No names. A lens would settle it.",
+    'A new FIRST WEEK page in the Journal (D) sets out the opening eight jobs -- sleep, till a bed, plant a lure crop, meet someone, log a creature, donate a specimen, get a roll developed, have Gideon rework a tool -- and ticks them off from what your save already knows. It retires once the week is done; NEXT STEPS still takes over after that.',
+    'And every few days, on the right map at the right hour, something crosses the country ahead of you: a shape over the treeline, a pair of pale legs in the gap, eyes at the orchard edge. It is not a clue and you cannot photograph it. Stand still and watch it go.',
+    'Under the hood the game now loads its content in pieces (the encyclopedia, the cryptid art, the Deep Seam) so browsers can cache them separately instead of re-downloading one big file.',
   ],
 };
 
