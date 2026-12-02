@@ -58,10 +58,12 @@ function fittings(p: Pen, t: Tier): void {
 // ---- Hoe: a flat blade set across a straight handle -------------------------
 function hoe(p: Pen, t: Tier): void {
   const [hi, body] = STEEL[t];
+  // A thin flat plate set across the end of the handle and tipped down: a hoe, not a hammer.
   p.blob(16, 16,
-    (x, y) => y >= 2 && y <= 5 && x >= 3 && x <= 11 - Math.round((y - 2) * 1.1),
-    (_x, y, edge) => (edge ? P.SHADOW : y >= 4 ? hi : body));
-  p.rect(8, 3, 3, 4, P.TWILIGHT);
+    (x, y) => (y === 2 && x >= 4 && x <= 12) || (y === 3 && x >= 3 && x <= 11) || (y === 4 && x >= 2 && x <= 10),
+    (_x, y, edge) => (edge ? P.SHADOW : y === 2 ? hi : body));
+  p.px(9, 2, hi); p.px(10, 3, hi); p.px(9, 4, P.TWILIGHT);
+  p.rect(9, 3, 2, 3, P.TWILIGHT);
   p.px(9, 4, t >= 2 ? P.LANTERN : P.MIST);
   handle(p, 10, 5, 4, 13, t);
   fittings(p, t);
