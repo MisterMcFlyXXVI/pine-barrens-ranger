@@ -404,7 +404,7 @@ function deadrise(): Canv {
   }, 32, 24);
 }
 
-/* ---------- shore props (SHORE_PROP, by meta key) ---------- */
+/* ---------- shore props (SCENERY, by meta key) ---------- */
 function props(): void {
   CS.prop_riprap = [0, 1].map((k) => art((p) => {
     const r = mulberry32(620 + k);

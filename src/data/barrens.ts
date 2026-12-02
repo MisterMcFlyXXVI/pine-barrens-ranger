@@ -23,7 +23,7 @@ import { P } from '../graphics/palette';
 import { shell, wrap } from './town';
 
 /** Every map of the stop (the trip engine checks this). */
-export const BARRENS_MAPS: ReadonlySet<MapId> = new Set<MapId>(['BARRENS_VILLAGE', 'BARRENS_LODGE', 'BARRENS_SHOP', 'BARRENS_HALL', 'BARRENS_PLATEAU', 'BARRENS_CRAGS']);
+export const BARRENS_MAPS: ReadonlySet<MapId> = new Set<MapId>(['BARRENS_VILLAGE', 'BARRENS_LODGE', 'BARRENS_SHOP', 'BARRENS_HALL', 'BARRENS_PLATEAU', 'BARRENS_CRAGS', 'BARRENS_STILL']);
 export const isBarrens = (id: MapId): boolean => BARRENS_MAPS.has(id);
 /** The open, windswept maps where the cold wind drains you without the Loden Cape. */
 export const WINDY_MAPS: ReadonlySet<MapId> = new Set<MapId>(['BARRENS_PLATEAU', 'BARRENS_CRAGS']);
@@ -36,6 +36,14 @@ export const WALTER_HUT = { x: 14, y: 52, w: 3, h: 3 };
 export const WALTER_SPOT = { map: 'BARRENS_PLATEAU' as MapId, x: 17, y: 55, dir: 'left' as const };
 /** Uncle Josef's surveyor cairn on Bald Knob. */
 export const CAIRN_AT: [number, number] = [36, 8];
+/** The moonshiner's hut, hidden in a laurel hell in the plateau's southeast corner (its footprint), and the middle of the thicket. */
+export const STILL_HUT = { x: 61, y: 59, w: 3, h: 3 };
+export const STILL_HELL: [number, number] = [62, 61];
+
+/** Put a scenery prop (O.SCENERY, drawn and described by its key) on a tile. */
+function prop(b: Builder, x: number, y: number, key: string): void {
+  b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), key);
+}
 
 function wild(b: Builder, base: Omit<MapDef, 'ground' | 'objects' | 'anchors' | 'structAt' | 'structures' | 'signs' | 'zones' | 'indoor' | 'wild' | 'plots' | 'w' | 'h'>): MapDef {
   return {
@@ -79,26 +87,35 @@ export function buildBarrensVillage(): MapDef {
 
   // The green: a plaza with a fountain trough and the cheese racks set out to air.
   b.rectG(17, 23, 7, 5, T.PLAZA);
-  b.setO(20, 25, O.FOUNTAIN);
+  prop(b, 20, 25, 'brunnen');
+  prop(b, 22, 23, 'maibaum');
   b.setO(18, 24, O.FLOWERBED); b.setO(22, 24, O.FLOWERBED);
   b.setO(17, 27, O.BENCH);
   b.setO(23, 27, O.ALPHORN_STAND);
   b.sign(16, 22, 'THE GREEN. Founded 1869 by Swiss and German families who came up the mountain from the Valley of the Buckhannon. Fasnacht in February, the Fair in August, a dance at the Hall most Saturdays.');
 
   // The lodge (west), the creamery & bakery (east), the mountain hall with its little bell-cote (southeast).
-  b.structure({ kind: 'house', x: 8, y: 13, w: 6, h: 5, door: { x: 11, y: 17 }, open: true, variant: 1, windows: [[18, 40], [70, 40]], chimney: [80, -14] });
-  b.structure({ kind: 'house', x: 28, y: 13, w: 6, h: 5, door: { x: 31, y: 17 }, open: true, variant: 2, windows: [[18, 40], [70, 40]], chimney: [14, -14] });
-  b.structure({ kind: 'church', x: 37, y: 22, w: 6, h: 6, door: { x: 40, y: 27 }, open: true, windows: [[24, 48], [64, 48]] });
+  // Art: alpineSprites.ts (house20 the chalet Hutte, house21 the half-timbered Kaeserei, house24 the onion-domed Hall).
+  b.structure({ kind: 'house', x: 8, y: 13, w: 6, h: 5, door: { x: 11, y: 17 }, open: true, variant: 20, windows: [[19, 7], [77, 7], [21, 52], [79, 52]], chimney: [74, -38] });
+  b.structure({ kind: 'house', x: 28, y: 13, w: 6, h: 5, door: { x: 31, y: 17 }, open: true, variant: 21, windows: [[36, 17], [60, 17], [24, 56]], chimney: [17, -36] });
+  b.structure({ kind: 'house', x: 37, y: 22, w: 6, h: 6, door: { x: 40, y: 27 }, open: true, variant: 24, windows: [[19, 51], [77, 51], [48, 4]] });
   b.sign(14, 18, 'THE BARRENS HUTTE. Rooms for rail travelers -- your Rail Pass includes a bed. Supper is roesti.');
   b.sign(34, 18, 'KAESEREI & BAECKEREI. Cheese, bread, and we buy what you pick on the Sods.');
   b.sign(36, 28, 'THE MOUNTAIN HALL. Dances Saturdays. Chapel Sundays. Wipe your boots.');
   // A couple of old houses, shut for the season, and a cheese cellar cut into the bank.
-  b.structure({ kind: 'house', x: 3, y: 23, w: 5, h: 4, door: { x: 5, y: 26 }, open: false, variant: 0, windows: [[16, 32]], lockedMsg: 'A tidy house with geraniums in the window boxes. Nobody answers: a note says "GONE TO ELKINS, BACK THURSDAY."' });
-  b.structure({ kind: 'house', x: 39, y: 11, w: 5, h: 4, door: { x: 41, y: 14 }, open: false, variant: 2, windows: [[16, 32]], lockedMsg: 'Shutters painted with red and white hearts. Locked: the family winters down in Buckhannon.' });
+  b.structure({ kind: 'house', x: 3, y: 23, w: 5, h: 4, door: { x: 5, y: 26 }, open: false, variant: 22, windows: [[17, 15]], chimney: [61, -26], lockedMsg: 'A tidy Swiss cottage with geraniums in the window boxes. Nobody answers: a note says "GONE TO ELKINS, BACK THURSDAY."' });
+  b.structure({ kind: 'house', x: 39, y: 11, w: 5, h: 4, door: { x: 41, y: 14 }, open: false, variant: 23, windows: [[17, 11], [17, 37], [63, 37]], chimney: [19, -36], lockedMsg: 'Green shutters with hearts cut in them, a red door, wood shingle on every wall the way they do it in the Allgaeu, and a painted sun between the windows. Locked: the family winters down in Buckhannon.' });
 
   // Gardens, fences, woodpiles: a village that has been here a long time.
   for (let x = 3; x <= 8; x++) b.setO(x, 29, O.FENCE);
-  for (const [x, y] of [[15, 14], [26, 14], [36, 16], [7, 28], [44, 20]]) b.setO(x, y, O.WOODPILE);
+  for (const [x, y] of [[26, 14], [7, 28], [44, 20]]) b.setO(x, y, O.WOODPILE);
+  // Round woodstacks, painted hives, the cheese cellar in the bank, a wayside shrine at the top of the lane,
+  // and hay drying on its racks in the little meadow under the woods.
+  for (const [x, y] of [[15, 14], [36, 16]]) prop(b, x, y, 'beige');
+  prop(b, 9, 25, 'bienen');
+  prop(b, 34, 13, 'keller');
+  prop(b, 26, 6, 'shrine');
+  for (const x of [30, 32, 34, 36]) prop(b, x, 7, 'heinzen');
   for (const [x, y] of [[4, 11], [44, 30], [27, 29]]) b.setO(x, y, O.FLOWER_POT);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (b.g(x, y) !== T.GRASS || b.o(x, y) !== O.NONE || b.structAt.has(b.i(x, y)) || y >= 30) continue;
@@ -179,6 +196,23 @@ export function buildBarrensHall(): MapDef {
   });
 }
 
+/** The moonshiner's hut inside: a cold firebox, the copper still, a cot, a shelf of jugs, a ledger nailed to the wall. */
+export function buildBarrensStill(): MapDef {
+  const W = 9, H = 7;
+  const b = shell(W, H, T.FLOOR, 4);
+  b.setO(2, 1, O.WINDOW);
+  prop(b, 6, 3, 'still');
+  prop(b, 7, 3, 'jugs');
+  b.place(1, 3, O.BED, 1, 2);
+  b.setO(3, 3, O.TABLE);
+  b.setO(7, 5, O.SHELF);
+  b.setO(1, 5, O.WOODPILE);
+  return wrap(b, 'BARRENS_STILL', "The Moonshiner's Hut", {
+    indoor: true, battleColors: [P.AMBER, P.RUST],
+    portals: [{ x: 4, y: 6, w: 1, h: 1, to: 'BARRENS_PLATEAU', tx: STILL_HUT.x + 1, ty: STILL_HUT.y + 3, dir: 'down', closedMsg: '' }],
+  });
+}
+
 /* ================================================================== */
 /* BARRENS_PLATEAU — 72x72                                             */
 /* ================================================================== */
@@ -216,6 +250,16 @@ export function buildBarrensPlateau(): MapDef {
     const yy = face(x);
     for (let k = 0; k < 3; k++) { b.setG(x, yy + k, T.CLIFF); b.setO(x, yy + k, O.NONE); }
     for (let k = 3; k < 6; k++) if (valueNoise(x / 4, (yy + k) / 4, 84) > 0.48) { b.setG(x, yy + k, T.ROCKY); b.setO(x, yy + k, O.NONE); }
+  }
+  // The Front is not a clean line: buttresses jut out below it and bays bite into the heath above,
+  // except where the trail, the brook, the scree chute and Raven Rock need it as it is.
+  const plainFront = (x: number) => (x >= 4 && x <= 14) || (x >= 23 && x <= 32) || (x >= 49 && x <= 56) || (x >= 57 && x <= 67);
+  for (let x = 1; x < W - 1; x++) {
+    if (plainFront(x)) continue;
+    const yy = face(x), n = valueNoise(x / 2.5, 3, 88);
+    if (n > 0.58) { b.setG(x, yy + 3, T.CLIFF); b.setO(x, yy + 3, O.NONE); }
+    if (n > 0.74) { b.setG(x, yy + 4, T.CLIFF); b.setO(x, yy + 4, O.NONE); }
+    if (valueNoise(x / 3, 9, 89) > 0.66) { b.setG(x, yy - 1, T.CLIFF); b.setO(x, yy - 1, O.NONE); }
   }
   // Bald Knob: a rocky knob in the north with a short face round its south side.
   for (let y = 3; y <= 12; y++) for (let x = 28; x <= 44; x++) if (((x - 36) / 8.5) ** 2 + ((y - 8) / 5.2) ** 2 <= 1) { b.setG(x, y, T.ROCKY); b.setO(x, y, O.NONE); }
@@ -267,6 +311,53 @@ export function buildBarrensPlateau(): MapDef {
   b.zone('heath', 1, 1, 70, 30);
   b.zone('spruce', 1, 36, 70, 34);
 
+  // Sandstone outcrops: the Sods' pavement heaves up in clusters, tors of stacked beds, weathered
+  // pinnacles and tumbled slabs, never on a path or right beside one.
+  const nearWay = (x: number, y: number) => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 2; dx++) {
+      const g = b.g(x + dx, y + dy);
+      if (g === T.PATH || g === T.STEPS || g === T.LEDGE || g === T.WATER || g === T.BOG) return true;
+      if (b.signs.has(b.i(x + dx, y + dy))) return true;
+    }
+    return false;
+  };
+  const rocky = (x: number, y: number) => {
+    const g = b.g(x, y), o = b.o(x, y);
+    return (g === T.ROCKY || g === T.GRASS) && (o === O.NONE || o === O.ROCK || o === O.BOULDER || o === O.TALLGRASS) && !b.structAt.has(b.i(x, y));
+  };
+  for (let y = 4; y < H - 5; y++) for (let x = 4; x < W - 5; x++) {
+    if (valueNoise(x / 5, y / 5, 87) < 0.64 || !rocky(x, y) || nearWay(x, y)) continue;
+    if (Math.abs(y - face(x)) < 5 && !plainFront(x)) continue;
+    const roll = r();
+    if (roll < 0.12 && rocky(x + 1, y) && b.g(x, y) === T.ROCKY) b.place(x, y, O.TOR, 2, 1);
+    else if (roll < 0.22) prop(b, x, y, 'pinnacle');
+    else if (roll < 0.4) prop(b, x, y, 'slab');
+  }
+
+  // A wayside shrine where the trail forks for the crags.
+  for (const [x, y] of [[31, 23], [32, 22], [34, 22], [31, 25]]) if (b.g(x, y) !== T.PATH && b.g(x, y) !== T.CLIFF) { b.setG(x, y, T.GRASS); prop(b, x, y, 'shrine'); break; }
+  // The Dahle hay barn on the lower heath, with hay drying on its racks beside it.
+  for (let y = 61; y <= 65; y++) for (let x = 41; x <= 48; x++) if (b.g(x, y) !== T.PATH) { b.setG(x, y, T.GRASS); b.setO(x, y, O.NONE); }
+  b.place(42, 62, O.HEUSTADEL, 3, 2);
+  for (const [x, y] of [[46, 63], [47, 64], [46, 65]]) prop(b, x, y, 'heinzen');
+
+  // The moonshiner's hut, in a laurel hell: a ring of rhododendron with one way in, round the back from the south.
+  const [hx, hy] = STILL_HELL;
+  for (let y = hy - 6; y <= hy + 6; y++) for (let x = hx - 6; x <= hx + 6; x++) {
+    const d = ((x - hx) / 5.5) ** 2 + ((y - hy) / 5) ** 2;
+    if (d > 1.25 || x < 4 || x > W - 4) continue;
+    b.setG(x, y, T.GRASS); b.setO(x, y, O.NONE);
+    if (d < 0.42 || ((x === hx || x === hx - 1) && y > hy)) continue;
+    // Laurel close round the clearing, red spruce outside it: from the trail it is just a dark copse.
+    if (d <= 0.72) b.setO(x, y, O.RHODODENDRON);
+    else if (d <= 1.2) b.setO(x, y, hash2(x, y, 44) < 0.8 ? O.RED_SPRUCE : O.RHODODENDRON);
+  }
+  for (let x = hx - 3; x <= hx + 2; x++) for (const y of [hy + 5, hy + 6]) if (b.g(x, y) !== T.PATH) { b.setG(x, y, T.GRASS); if (b.o(x, y) !== O.RHODODENDRON) b.setO(x, y, O.NONE); }
+  b.structure({ kind: 'house', x: STILL_HUT.x, y: STILL_HUT.y, w: STILL_HUT.w, h: STILL_HUT.h, door: { x: STILL_HUT.x + 1, y: STILL_HUT.y + 2 }, open: true, variant: 25, windows: [], chimney: [38, -10] });
+  prop(b, hx - 2, hy + 1, 'still');
+  prop(b, hx + 2, hy + 1, 'jugs');
+  b.setO(hx + 2, hy - 1, O.NONE); b.setO(hx - 1, hy + 1, O.NONE); b.setO(hx, hy + 1, O.NONE);
+
   chute(52); chute(53);
   ledgeRow(48, 28, 38); ledgeRow(18, 46, 56); ledgeRow(60, 46, 54);
   // Rope pitches: up the Front to Raven Rock, a lookout shelf; and the knob's west face.
@@ -306,6 +397,7 @@ export function buildBarrensPlateau(): MapDef {
     portals: [
       { x: 31, y: 71, w: 7, h: 1, to: 'BARRENS_VILLAGE', tx: 24, ty: 1, dir: 'down', closedMsg: '' },
       { x: 71, y: 22, w: 1, h: 8, to: 'BARRENS_CRAGS', tx: 1, ty: 32, dir: 'right', closedMsg: '' },
+      { x: STILL_HUT.x + 1, y: STILL_HUT.y + 2, w: 1, h: 1, to: 'BARRENS_STILL', tx: 4, ty: 5, dir: 'up', closedMsg: '' },
     ],
     forage: [
       { spots: heath, count: 6, table: ['wild_blueberry', 'wild_blueberry', 'wild_blueberry', 'alpine_gentian', 'mountain_mint'] },
@@ -334,9 +426,13 @@ export function buildBarrensCrags(): MapDef {
   const fins: Array<[number, number, number]> = [[18, 14, 26], [27, 16, 52], [38, 16, 40], [47, 20, 58], [55, 15, 34]];
   for (const [fx, y0, y1] of fins) {
     for (let y = y0; y <= y1; y++) {
-      const x = fx + Math.round(Math.sin(y * 0.3 + fx) * 0.8);
-      for (const dx of [0, 1]) { b.setG(x + dx, y, T.CLIFF); b.setO(x + dx, y, O.NONE); }
+      // Fins wander, thicken and thin; a few stand three wide where a bed of harder rock held.
+      const x = fx + Math.round(Math.sin(y * 0.3 + fx) * 1.2 + (valueNoise(fx, y / 4, 93) - 0.5) * 2);
+      const thick = valueNoise(fx * 3, y / 3, 94) > 0.62 ? 3 : 2;
+      for (let dx = 0; dx < thick; dx++) { b.setG(x + dx, y, T.CLIFF); b.setO(x + dx, y, O.NONE); }
     }
+    // Broken ends: a detached pillar or two past each end of the fin.
+    for (const [yy, dir] of [[y0, -1], [y1, 1]] as const) for (let k = 2; k <= 3; k++) if (hash2(fx, yy + k * dir, 95) < 0.6) { b.setG(fx, yy + k * dir * 2, T.CLIFF); b.setO(fx, yy + k * dir * 2, O.NONE); }
   }
   // Gaps through the fins (the trail threads them), and a high bench in the north behind a face.
   const gap = (x: number, y: number) => { for (let dx = -1; dx <= 2; dx++) for (const dy of [0, 1]) { b.setG(x + dx, y + dy, T.GRASS); b.setO(x + dx, y + dy, O.NONE); } };
@@ -386,7 +482,10 @@ export function buildBarrensCrags(): MapDef {
     if ((g !== T.GRASS && g !== T.ROCKY) || b.o(x, y) !== O.NONE || b.structAt.has(b.i(x, y))) continue;
     const roll = r();
     if (roll < 0.05) b.setO(x, y, spruce(x, y, true));
-    else if (roll < 0.09) b.setO(x, y, g === T.ROCKY && hash2(x, y, 9) < 0.3 ? O.OUTCROP : O.BOULDER);
+    else if (roll < 0.07) b.setO(x, y, g === T.ROCKY && hash2(x, y, 9) < 0.3 ? O.OUTCROP : O.BOULDER);
+    else if (roll < 0.085) prop(b, x, y, 'pinnacle');
+    else if (roll < 0.1) prop(b, x, y, 'slab');
+    else if (roll < 0.105 && g === T.ROCKY && b.g(x + 1, y) === T.ROCKY && b.o(x + 1, y) === O.NONE && !b.structAt.has(b.i(x + 1, y))) b.place(x, y, O.TOR, 2, 1);
     else if (roll < 0.11) b.setO(x, y, O.ROCK);
     else if (roll < 0.14 && g === T.GRASS) b.setO(x, y, O.TALLGRASS);
     else if (roll < 0.16) b.setO(x, y, O.RHODODENDRON);

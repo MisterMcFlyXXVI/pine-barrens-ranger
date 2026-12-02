@@ -3,8 +3,10 @@ import { SS } from '../graphics/secretSprites';
 import { BS } from '../graphics/barrensSprites';
 import { TS } from '../graphics/tideSprites';
 import { TIDE, FLAT_DRY, BAR_DRY } from './tideState';
+import { AL } from '../graphics/alpineSprites';
 import { CS } from '../graphics/coastSprites';
 import { shoreDrawables } from './shore';
+import { alpineDrawables } from './alpineLife';
 import { tideFog, rowing } from './tidewater';
 import { DS, caseWith } from '../graphics/digSprites';
 import { plaqueStars } from './digs';
@@ -252,8 +254,11 @@ let mineGame: Game | null = null;
 /** Set each frame: someone is calling on the porch radio tonight. */
 let radioCalling = false;
 
+/** Scenery that animates (frames cycle) rather than picking a look by tile hash. */
+const ANIMATED_SCENERY: ReadonlySet<string> = new Set(['brunnen', 'shrine', 'still']);
+
 /** Things that wear a cap of snow in winter. */
-const SNOWCAP: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.MAPLE, O.BIRCH, O.ROCK, O.BOULDER, O.STUMP, O.LOG, O.HEMLOCK_TREE, O.RED_SPRUCE, O.FLAG_SPRUCE, O.CAIRN, O.DEAD_TREE,
+const SNOWCAP: ReadonlySet<number> = new Set<number>([O.PINE, O.OAK, O.MAPLE, O.BIRCH, O.ROCK, O.BOULDER, O.STUMP, O.LOG, O.HEMLOCK_TREE, O.RED_SPRUCE, O.FLAG_SPRUCE, O.CAIRN, O.DEAD_TREE, O.TOR, O.HEUSTADEL,
   O.WILLOW, O.APPLE_TREE, O.RHODODENDRON, O.BRUSH, O.FENCE, O.STONE_WALL, O.SLAG, O.HOLLOW_LOG, O.LUMBER, O.MAILBOX, O.WOODPILE, O.SHIP_BIN,
   O.STOP_SIGN, O.HANDCAR, O.CROSSBUCK, O.TRAILHEAD, O.HEDGE, O.BENCH, O.TRASH_CAN, O.NEWS_BOX, O.MILK_CANS, O.FLOWERBED, O.FOUNTAIN, O.STATUE, O.WATER_TOWER, O.TIPPLE, O.MINE_CART, O.LAMP_HOUSE, O.GUMBALL,
   O.UTILITY_POLE, O.HYDRANT, O.COAL_BIN, O.GRAVESTONE]);
@@ -520,11 +525,13 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.SKIFF: return TS.skiff[0];
     case O.BEACH_WRECK: return CS.bugeye[0];
     case O.DEADRISE: return CS.deadrise[0];
-    case O.SHORE_PROP: {
+    case O.SCENERY: {
       const key = m.def.meta?.get(m.idx(x, y)) ?? 'riprap';
-      const fr = CS[`prop_${key}`] ?? CS.prop_riprap;
-      return key.startsWith('clothes') ? fr[Math.floor(time * 2.2 + x) % fr.length] : fr[Math.floor(h * fr.length) % fr.length];
+      const fr = CS[`prop_${key}`] ?? AL[`prop_${key}`] ?? CS.prop_riprap;
+      return key.startsWith('clothes') || ANIMATED_SCENERY.has(key) ? fr[Math.floor(time * 2.2 + x) % fr.length] : fr[Math.floor(h * fr.length) % fr.length];
     }
+    case O.TOR: return AL.tor[Math.floor(h * 3) % 3];
+    case O.HEUSTADEL: return AL.stadel[0];
     case O.WALL_LIGHTHOUSE: return TS.print[0];
     case O.TIDE_BELL: return TS.tidebell[0];
     case O.WOLPERTINGER_CARVING: return BS.wolpertinger[0];
@@ -1128,6 +1135,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   mineDrawables(game, g, cx, cy, time, list);
   for (const hd of henDrawables(game, time, cx, cy)) list.push({ y: hd.y, fn: () => hd.fn(g) });
   for (const sd of shoreDrawables(game, time, cx, cy)) list.push({ y: sd.y, fn: () => sd.fn(g) });
+  for (const ad of alpineDrawables(game, time, cx, cy)) list.push({ y: ad.y, fn: () => ad.fn(g) });
   for (const fd of farmDrawables(game, time, cx, cy)) list.push({ y: fd.y, fn: () => fd.fn(g) });
   const eaves = eaveLights(game, time, cx, cy);
   if (eaves) { list.push({ y: eaves.y, fn: () => eaves.fn(g) }); lights.push(...eaveLightSources(game, cx, cy)); }

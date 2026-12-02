@@ -83,9 +83,9 @@ export function buildTideVillage(): MapDef {
   // Riprap round the point's seaward edge, keeping the harbor off the lighthouse.
   for (let x = 43; x < W; x++) {
     const { sandTo } = shore(x);
-    b.setO(x, sandTo - 1, O.SHORE_PROP); b.meta.set(b.i(x, sandTo - 1), 'riprap');
+    b.setO(x, sandTo - 1, O.SCENERY); b.meta.set(b.i(x, sandTo - 1), 'riprap');
   }
-  for (let y = shore(43).sandTo; y < shore(44).sandTo - 1; y++) { b.setO(44, y, O.SHORE_PROP); b.meta.set(b.i(44, y), 'riprap'); }
+  for (let y = shore(43).sandTo; y < shore(44).sandTo - 1; y++) { b.setO(44, y, O.SCENERY); b.meta.set(b.i(44, y), 'riprap'); }
   // The ruined C&O coal pier: a trestle of black pilings marching out into the harbor, its deck long gone in the middle.
   for (let y = 32; y < H; y++) for (const x of [19, 22]) if (y % 2 === 0) { b.setO(x, y, O.PILING); }
   for (let y = 32; y < 37; y++) for (const x of [20, 21]) { b.setG(x, y, T.BOARDWALK); b.setO(x, y, O.NONE); }
@@ -120,18 +120,18 @@ export function buildTideVillage(): MapDef {
   b.structure({ kind: 'house', x: 42, y: 9, w: 5, h: 4, door: { x: 44, y: 12 }, open: false, variant: 14, windows: [[16, 24], [65, 24], [40, -8]], chimney: [40, -36],
     lockedMsg: 'Blue-grey clapboard and a red door. The Tylers: Captain Ben works the deadrise on the beach; Junie keeps the window boxes and, she\'ll tell you, the whole waterfront.' });
   b.trail([[44, 13], [44, 23]], 1);
-  for (const [x, y, k] of [[48, 11, 'clothes'], [49, 11, 'clothes_end'], [41, 12, 'buoytree']] as const) { b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), k); }
+  for (const [x, y, k] of [[48, 11, 'clothes'], [49, 11, 'clothes_end'], [41, 12, 'buoytree']] as const) { b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), k); }
   // A soft-crab shanty out over the harbor on its own pilings, and the dock down its west side.
   for (let y = 32; y < 41; y++) for (const x of [36, 37]) { b.setG(x, y, T.BOARDWALK); b.setO(x, y, O.NONE); }
   for (let y = 36; y < 40; y++) for (let x = 38; x < 42; x++) { b.setG(x, y, T.WATER); b.setO(x, y, O.NONE); }
   b.structure({ kind: 'house', x: 38, y: 37, w: 4, h: 3, door: { x: 39, y: 39 }, open: false, variant: 13, windows: [[36, -10], [49, -2]],
     lockedMsg: 'The shedding shanty. Under the bare bulb, rows of floats hold peeler crabs waiting to slip their shells: a soft crab has to come out of the water within hours. Nobody\'s here but the crabs.' });
-  b.setO(38, 32, O.SHORE_PROP); b.meta.set(b.i(38, 32), 'shanty_sign');
+  b.setO(38, 32, O.SCENERY); b.meta.set(b.i(38, 32), 'shanty_sign');
   // Crab pots, a beached skiff, a deadrise on blocks, driftwood and an old anchor along the waterfront.
   for (const [x, y] of [[4, 29], [12, 29], [19, 29], [31, 29], [40, 29]]) b.setO(x, y, O.CRAB_POTS);
   b.setO(25, 33, O.SKIFF);
   b.place(28, 32, O.DEADRISE, 2, 1);
-  for (const [x, y, k] of [[13, 33, 'driftwood'], [33, 32, 'anchor'], [16, 32, 'driftwood']] as const) if (b.g(x, y) === T.SAND) { b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), k); }
+  for (const [x, y, k] of [[13, 33, 'driftwood'], [33, 32, 'anchor'], [16, 32, 'driftwood']] as const) if (b.g(x, y) === T.SAND) { b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), k); }
   b.sign(25, 29, 'TIDE BOARD. Low water uncovers the flats and the bars; high water floods them. Your skiff rows anywhere there\'s water: walk off the dock and you\'re rowing.');
   b.zone('marsh', 0, 34, W, 10);
 
@@ -280,10 +280,10 @@ export function buildTideMarsh(): MapDef {
   // Driftwood fetched up along the bay edge, and a buoy tree by the gauge house.
   for (let i = 0, k = 0; i < 7 && k < 600; k++) {
     const x = 3 + Math.floor(r() * (W - 6)), y = 46 + Math.floor(r() * 6);
-    if (b.g(x, y) !== T.GRASS || b.o(x, y) === O.SHORE_PROP || b.g(x, y + 1) === T.BOARDWALK) continue;
-    b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), 'driftwood'); i++;
+    if (b.g(x, y) !== T.GRASS || b.o(x, y) === O.SCENERY || b.g(x, y + 1) === T.BOARDWALK) continue;
+    b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), 'driftwood'); i++;
   }
-  b.setO(30, 5, O.SHORE_PROP); b.meta.set(b.i(30, 5), 'buoytree');
+  b.setO(30, 5, O.SCENERY); b.meta.set(b.i(30, 5), 'buoytree');
   b.zone('marsh', 0, 0, W, H);
 
   const marsh = b.collect((x, y) => b.g(x, y) === T.GRASS && b.free(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => b.g(x + dx, y + dy) === T.FLAT));
@@ -337,7 +337,7 @@ export function buildTideBay(): MapDef {
   // Gull Rock: a granite knob off the mainland, white with birds.
   for (let y = 31; y < 38; y++) for (let x = 20; x < 28; x++) {
     const d = Math.hypot((x - 23.5) / 2.6, (y - 34) / 2.1);
-    if (d <= 0.75) { b.setG(x, y, T.SAND); b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), 'riprap'); }
+    if (d <= 0.75) { b.setG(x, y, T.SAND); b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), 'riprap'); }
     else if (d <= 1.25) b.setG(x, y, T.FLAT);
   }
   // Sandbars: a causeway out to the island at low water, and a chain to the outer bar where the Hinton lies.
@@ -360,7 +360,7 @@ export function buildTideBay(): MapDef {
   // The Ida May, a bugeye driven up the beach in '33: bow ribs in the sand, stern in the surf.
   b.place(8, 41, O.BEACH_WRECK, 6, 3);
   // The jetty off Sandy Hook's tip: riprap marching into the bay.
-  for (let x = 29; x < 34; x++) { const y = 58 + Math.round((x - 29) * 0.3); b.setG(x, y, T.SAND); b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), 'riprap'); }
+  for (let x = 29; x < 34; x++) { const y = 58 + Math.round((x - 29) * 0.3); b.setG(x, y, T.SAND); b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), 'riprap'); }
   // Deep water to the south, the bell buoy on the channel edge, tide pools along the beach.
   b.zone('deep', 0, 50, W, 14);
   b.zone('shoal', 48, 36, 22, 14);
@@ -381,18 +381,18 @@ export function buildTideBay(): MapDef {
   // Keep the beach path clear (the trail laid SAND over SAND, so clear its line again).
   for (let y = 8; y < H; y++) for (const x of [5, 6]) if (b.g(x, y) === T.SAND && b.o(x, y) === O.DUNE_GRASS) b.setO(x, y, O.NONE);
   // Sand fences along the dunes, driftwood and an old anchor on the beach.
-  for (let y = 4; y < H - 2; y++) if (b.g(3, y) === T.SAND && (y < 6 || y > 14) && Math.floor(y / 6) % 3 !== 2 && y % 6 !== 0) { b.setO(3, y, O.SHORE_PROP); b.meta.set(b.i(3, y), 'fence'); }
+  for (let y = 4; y < H - 2; y++) if (b.g(3, y) === T.SAND && (y < 6 || y > 14) && Math.floor(y / 6) % 3 !== 2 && y % 6 !== 0) { b.setO(3, y, O.SCENERY); b.meta.set(b.i(3, y), 'fence'); }
   for (let i = 0, k = 0; i < 9 && k < 400; k++) {
     const x = 7 + Math.floor(r() * 6), y = 2 + Math.floor(r() * (H - 6));
     if (b.g(x, y) !== T.SAND || b.o(x, y) !== O.NONE || b.anchors.has(b.i(x, y)) || x === 5 || x === 6) continue;
-    b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), i === 4 ? 'anchor' : 'driftwood'); i++;
+    b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), i === 4 ? 'anchor' : 'driftwood'); i++;
   }
   // The old life-saving station on Cedar Island, boarded up, its lookout still watching the bar.
   for (let y = 16; y < 25; y++) for (let x = 41; x < 52; x++) if (b.g(x, y) === T.GRASS) b.setO(x, y, O.NONE);
   b.structure({ kind: 'house', x: 44, y: 19, w: 5, h: 4, door: { x: 46, y: 22 }, open: false, variant: 15, windows: [],
     lockedMsg: 'U.S. LIFE-SAVING STATION, CEDAR ISLAND. Boarded since the Coast Guard closed it. A crew of seven lived here and walked the beach all night in winter; when a ship struck the bar they rowed the surfboat out through the breakers. The Hinton went down in fog too far out for them to hear.' });
   b.trail([[46, 23], [46, 28]], 1, T.SAND, T.SAND);
-  for (const [x, y, k] of [[42, 23, 'driftwood'], [50, 22, 'anchor']] as const) { b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), k); }
+  for (const [x, y, k] of [[42, 23, 'driftwood'], [50, 22, 'anchor']] as const) { b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), k); }
   b.sign(4, 14, 'THE BAY SHORE. Tide pools at low water. The bar runs out to the island when the tide is all the way out, and comes back under fast. The bell buoys mark the channel.');
   b.sign(40, 25, 'CEDAR ISLAND. Wild ponies once, a life-saving station once, now just the wind. The Hinton lies on the outer bar, southeast: you can walk to her at dead low, or row.');
   b.sign(60, 46, 'Rusted into a rib, a brass plate: "S.S. HINTON. C&O RY. NEWPORT NEWS. 1911."');

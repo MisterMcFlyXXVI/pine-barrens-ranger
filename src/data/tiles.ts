@@ -395,8 +395,10 @@ export const O = {
   TIDE_BELL: 248,
   SKIFF: 249,
   BEACH_WRECK: 250,
-  /** Tidewater shore dressing; which one (riprap, driftwood, sand fence, clothesline, buoy tree, anchor, sign) is in def.meta. */
-  SHORE_PROP: 251,
+  /** Scenery by def.meta key: Tidewater shore dressing (riprap, driftwood, fence, clothesline...) and High Barrens props (maibaum, brunnen, shrine, heinzen, still...). */
+  SCENERY: 251,
+  TOR: 253,
+  HEUSTADEL: 254,
   DEADRISE: 252,
 } as const;
 
@@ -669,7 +671,9 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.TIDE_BELL]: { name: 'Brass Tide-Bell', solid: true, interact: 'deco' },
   [O.SKIFF]: { name: 'Skiff', solid: true, interact: 'rail' },
   [O.BEACH_WRECK]: { name: 'Beached Bugeye', solid: true, interact: 'rail', fw: 6, fh: 3 },
-  [O.SHORE_PROP]: { name: 'Shore', solid: true, interact: 'rail' },
+  [O.SCENERY]: { name: 'Scenery', solid: true, interact: 'rail' },
+  [O.TOR]: { name: 'Sandstone Tor', solid: true, interact: 'rail', fw: 2 },
+  [O.HEUSTADEL]: { name: 'Hay Barn', solid: true, interact: 'rail', fw: 3, fh: 2 },
   [O.DEADRISE]: { name: 'Deadrise Workboat', solid: true, interact: 'rail', fw: 2 },
   [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
   [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },

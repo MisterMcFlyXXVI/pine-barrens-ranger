@@ -15,7 +15,7 @@ import { buildTown, buildDiner, buildStore, buildMuseum, buildBasement, buildCha
 import { placeStop } from './handcar';
 import { decorate } from './decor';
 import { buildLampHouse, buildMineL1, buildMineL2, buildMineL3, buildMineL4 } from './mine';
-import { buildBarrensVillage, buildBarrensLodge, buildBarrensShop, buildBarrensHall, buildBarrensPlateau, buildBarrensCrags } from './barrens';
+import { buildBarrensVillage, buildBarrensLodge, buildBarrensShop, buildBarrensHall, buildBarrensPlateau, buildBarrensCrags, buildBarrensStill } from './barrens';
 import { buildTideVillage, buildTideInn, buildTideShop, buildTideLight, buildTideMarsh, buildTideBay } from './tidewater';
 import { buildVance, buildFinch, buildMiller, buildCalloway, buildRuth, buildLoft, buildDinerRoom, buildMeissgeier } from './homes';
 
@@ -27,7 +27,7 @@ export const BUILT_MAPS: ReadonlySet<MapId> = new Set<MapId>([
   'PINE_HOLLOW_TOWN', 'DINER_INT', 'STORE_INT', 'MUSEUM_INT', 'MUSEUM_BASEMENT', 'CHAPEL_INT', 'CABIN_KITCHEN', 'CABIN_STUDY', 'CABIN_CELLAR', 'ARTISAN_SHED',
   'HOUSE_VANCE', 'HOUSE_FINCH', 'HOUSE_MILLER', 'HOUSE_CALLOWAY', 'HOUSE_RUTH', 'STORE_LOFT', 'DINER_ROOM', 'HOUSE_MEISSGEIER',
   'LAMP_HOUSE', 'MINE_L1', 'MINE_L2', 'MINE_L3', 'MINE_L4',
-  'BARRENS_VILLAGE', 'BARRENS_LODGE', 'BARRENS_SHOP', 'BARRENS_HALL', 'BARRENS_PLATEAU', 'BARRENS_CRAGS',
+  'BARRENS_VILLAGE', 'BARRENS_LODGE', 'BARRENS_SHOP', 'BARRENS_HALL', 'BARRENS_PLATEAU', 'BARRENS_CRAGS', 'BARRENS_STILL',
   'TIDEWATER_VILLAGE', 'TIDEWATER_INN', 'TIDEWATER_SHOP', 'TIDEWATER_LIGHT', 'TIDEWATER_MARSH', 'TIDEWATER_BAY',
 ]);
 
@@ -69,6 +69,7 @@ export const MAP_NAMES: Record<MapId, string> = {
   BARRENS_HALL: 'The Mountain Hall',
   BARRENS_PLATEAU: 'The High Barrens',
   BARRENS_CRAGS: 'The Crags',
+  BARRENS_STILL: "The Moonshiner's Hut",
   TIDEWATER_VILLAGE: 'Tidewater',
   TIDEWATER_INN: "Mrs. Pearce's Boarding House",
   TIDEWATER_SHOP: 'Oyster Shanty & Chandlery',
@@ -408,6 +409,7 @@ export function getMapDef(id: MapId): MapDef {
     else if (id === 'BARRENS_HALL') m = buildBarrensHall();
     else if (id === 'BARRENS_PLATEAU') m = buildBarrensPlateau();
     else if (id === 'BARRENS_CRAGS') m = buildBarrensCrags();
+    else if (id === 'BARRENS_STILL') m = buildBarrensStill();
     else if (id === 'TIDEWATER_VILLAGE') m = buildTideVillage();
     else if (id === 'TIDEWATER_INN') m = buildTideInn();
     else if (id === 'TIDEWATER_SHOP') m = buildTideShop();

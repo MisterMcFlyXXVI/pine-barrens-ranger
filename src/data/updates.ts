@@ -23,6 +23,7 @@ export const UPDATE: GameUpdate = {
     'A ragged coastline with surf lapping the beaches, ghost crabs and fiddlers that scuttle off to their burrows when you come near, sandpipers working the tide line, and the bones of an oyster bugeye driven up the beach in the storm of \'33. The houses are bay houses: a boarding house with a glassed-in storm-window porch and a widow\'s walk, a cottage up on stilts above the flood line, a soft-crab shanty out over the water, and the old life-saving station on Cedar Island.',
     'Captain Maeve Callahan, keeper of the Point Light, has a sixty-year-old mystery about a lost collier full of Pine Hollow coal. Five new coastal creatures for the Regional Dex, from sea-serpent sightings to selkie tales.',
     'Bring home a sou\'wester and a cable-knit sweater, a ship in a bottle, a lighthouse print, the Hinton\'s bell for your porch, a shanty record and two recipes, plus an Honorary C&O Rail Pass: half fare on every repeat trip.',
+    'Back up the line, the High Barrens village gets its Alpine look: a Swiss chalet Hutte, a half-timbered cheese house with a pretzel sign, an onion-domed Mountain Hall and a Maibaum on the green. Sandstone tors and pinnacles across the Sods, a summer flock of sheep, groundhogs and ravens, and somewhere in the laurel, a moonshiner\'s hut from the dry years.',
   ],
   preview: ['gloucester_serpent', 'phantom_schooner', 'tide_mermaid', 'teach_light', 'selkie'],
 };

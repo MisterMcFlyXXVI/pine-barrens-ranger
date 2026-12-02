@@ -28,7 +28,7 @@ import { REGIONAL, REGIONAL_BY_ID, REGIONAL_ITEM_IDS, BARRENS_KIT, TIDE_KIT, LEF
 import type { KitDef } from '../data/regional';
 import { TIDE_ARRIVE, INN_BED, isTidewater } from '../data/tidewater';
 import { tideInteract, tidewaterTick, tideLead } from './tidewater';
-import { LODGE_BED, WALTER_HUT, WALTER_SPOT, CAIRN_AT, WINDY_MAPS, isBarrens } from '../data/barrens';
+import { LODGE_BED, WALTER_HUT, WALTER_SPOT, CAIRN_AT, STILL_HELL, WINDY_MAPS, isBarrens } from '../data/barrens';
 import { ITEMS, CROP_BY_ID } from '../data/items';
 import { O, T } from '../data/tiles';
 import { Dialog } from '../ui/menus';
@@ -473,6 +473,17 @@ export function railTick(game: Game, dt: number): void {
   const f = game.progress.flags;
   if (f.has('climbed_BARRENS_CRAGS_38_4')) mark(game, 'chimney');
   if ([...f].some((k) => k.startsWith('climbed_BARRENS_PLATEAU_62_'))) mark(game, 'raven');
+  // The moonshiner's hut: found by walking into the laurel hell round it (or through its door).
+  if (!f.has('rail_still')) {
+    const px = game.player.x / 16, py = game.player.y / 16;
+    if (m.id === 'BARRENS_STILL' || (m.id === 'BARRENS_PLATEAU' && Math.hypot(px - STILL_HELL[0], py - STILL_HELL[1]) < 3.6)) {
+      f.add('rail_still');
+      sfx.trustChime();
+      game.toast('A hut in the laurel, slab walls gone green, a stovepipe through the roof: somebody\'s hidden still, from the dry years.');
+      gainXp(game, 'fieldcraft', 40);
+      mark(game, 'still');
+    }
+  }
   // The Saturday dance at the Mountain Hall.
   if (m.id === 'BARRENS_HALL' && game.clock.weekday === 'Sat' && game.clock.minutes >= 18 * 60 && game.clock.minutes < 22 * 60 && !f.has('rail_dance') && !game.overlays.length) {
     f.add('rail_dance');
@@ -572,6 +583,7 @@ export const STAMPS: ReadonlyArray<{ id: string; name: string; how: string }> = 
   { id: 'dance', name: 'LAENDLER', how: 'Dance at the Mountain Hall on a Saturday night.' },
   { id: 'chimney', name: 'CHIMNEY FIN', how: 'Climb the iron ladder up the Chimney Fin, in the Crags.' },
   { id: 'raven', name: 'RAVEN ROCK', how: 'Rope up Raven Rock, above the Allegheny Front.' },
+  { id: 'still', name: 'THE DRY YEARS', how: 'Somebody ran a still on the Sods once. Nobody ever found where.' },
   { id: 'dex3', name: 'THREE LOGGED', how: 'Log three creatures in the Regional Dex.' },
   { id: 'dex6', name: 'ALL SIX', how: 'Log all six.' },
 ];
@@ -673,14 +685,41 @@ export function railInteract(game: Game, tx: number, ty: number, kind: string): 
       game.openOverlay(new KaesereiMenu());
       return true;
   }
-  const text = BARRENS_TEXT[`${m.id}:${kind}`] ?? BARRENS_TEXT[kind];
+  const ao = m.objects[m.anchorIdx(m.idx(tx, ty))];
+  if (o === O.SCENERY || ao === O.TOR || ao === O.HEUSTADEL) {
+    const key = o === O.SCENERY ? m.def.meta?.get(m.idx(tx, ty)) ?? '' : ao === O.TOR ? 'tor' : 'stadel';
+    const t = ALPINE_TEXT[`${m.id}:${key}`] ?? ALPINE_TEXT[key];
+    if (t) { sfx.blip(); game.openOverlay(new Dialog(t)); return true; }
+  }
+  const text = BARRENS_TEXT[`${m.id}:${kind}`] ?? ALPINE_TEXT[`${m.id}:${kind}`] ?? BARRENS_TEXT[kind];
   if (text) { sfx.blip(); game.openOverlay(new Dialog(text)); return true; }
   if (kind === 'pew') { sfx.blip(); game.openOverlay(new Dialog(['A plain pine bench along the wall, worn smooth by a hundred and fifty years of Saturday nights and Sunday mornings.'])); return true; }
   return false;
 }
 
+/** The village's and the Sods' scenery (O.SCENERY by meta key, tors and the hay barn). */
+const ALPINE_TEXT: Readonly<Record<string, string[]>> = {
+  brunnen: ['The village Brunnen: a spruce log hollowed into a trough, a spring pipe running into it day and night, ice-cold even in August. A tin cup hangs on a chain. Somebody has carved "1869" in the lip.'],
+  maibaum: ['The Maibaum: a peeled spruce pole painted in a spiral, a wreath near the top and the trades of the village on boards up its sides: the cheese house, the bakery, the sheep on the Sods, a miner\'s pick for the boys who went down to the coal. A new one goes up every May, and the young men sit up all night to guard it from the next village over.'],
+  shrine: ['A wayside shrine, the kind that stands at every fork in the Allgaeu: a little roofed niche on a stone post, a painted panel faded almost to nothing, a candle in a jar and somebody\'s wildflowers. A card tucked in the niche reads, in pencil, "For the ones who walked up here and didn\'t walk down."'],
+  heinzen: ['Hay drying on Heinzen, poles with pegs driven through them, the way they do it in the Alps where the ground is too wet to cure hay on. The Kaeserei\'s cows eat it all winter.'],
+  beige: ['A Holzbeige: split firewood stacked in a round tower, bark side out, with its own little shingle roof. It takes a whole afternoon and a good eye. Nobody here would dream of just making a pile.'],
+  bienen: ['Bee hives painted red, green and yellow so the bees can find their own door. The Kaeserei sells the honey; the bees work the blueberry and laurel on the Sods.'],
+  keller: ['The cheese cellar, dug into the bank where the ground stays cold all year. Through the gap in the door: wheels of cheese on spruce boards, rows and rows of them, and the smell.'],
+  'BARRENS_PLATEAU:still': ['A copper pot still on a stone firebox, the worm running off to a barrel. Ashes in the box, cold a long time. Gentian root in a sack beside it, gone to dust: the moonshiner up here made Enzian, the bitter schnapps they distill from gentian root in the Alps.'],
+  'BARRENS_STILL:still': ['The big still, the one the outside pot only fed. Hammered copper, patched in three places, a cap shaped like an onion. Scratched into the copper: "U.K. 1916". West Virginia went dry in 1914, six years before the rest of the country.'],
+  jugs: ['Stoneware jugs and a little cask. One jug still sloshes. It smells like gentian and a winter that went on too long.'],
+  'BARRENS_STILL:table': ['A tally book nailed to the table by its corner, so it would not blow away. Every page is birds: owls and wrens and finches in rows, the way a man keeps accounts when he does not want them read.', 'One line in plain letters, near the back: "I.V. -- PINE HOLLOW -- 6. Paid coffee." Somebody from home came all the way up the branch for this.'],
+  'BARRENS_STILL:bed': ['A cot of spruce poles and a straw tick. Long enough for a tall man. A window over it, so he could watch the trail.'],
+  'BARRENS_STILL:shelf': ['Empty bottles, a funnel, a hydrometer in a tin tube, and a cheese-house order slip from 1919 used as a bookmark in an almanac.'],
+  'BARRENS_STILL:woodpile': ['Laurel wood, cut small. It burns hot and makes little smoke, which was the point.'],
+  pinnacle: ['A weathered pinnacle of Pottsville sandstone, layered like a stack of books, crusted with orange lichen. The wind has been carving it for a long time.'],
+  slab: ['Sandstone slabs heaved up through the heath, bedded like the pages of a book. The rock up here is hard and pale: it is why the Sods are flat on top.'],
+  tor: ['A tor: beds of hard sandstone stacked one on another, the softer layers weathered out between them until the whole thing looks balanced by hand. Frost, wind and ten thousand winters.'],
+  stadel: ['The Dahles\' old hay barn (Heustadel): logs laid with gaps between them so the wind cures the hay, a shingle roof held down with stones. The Dahles\' sheep are long gone, but the village still summers a flock up on the Sods and puts hay up in here for the spring.'],
+};
+
 const BARRENS_TEXT: Readonly<Record<string, string[]>> = {
-  fountain: ['A long stone trough fed by a spring pipe, ice-cold even in August. A tin cup hangs on a chain. Somebody has carved "1869" in the lip.'],
   'BARRENS_LODGE:bookshelf': ['The Hutte\'s guest book, a century of it. "Saw the Wolpertinger! (Fritz says it was a rabbit.)" "Fog for three days. Ate roesti for three days. No complaints." And, in 1962, in a careful hand: "W. Meissgeier, Pine Hollow. Up to the hut."'],
   'BARRENS_LODGE:table': ['A scrubbed pine table with a pot of geraniums and a dish of salt. The innkeeper leaves a plate of bread and cheese out for whoever comes in late.'],
   'BARRENS_LODGE:fireplace': ['A tile stove, green glazed, warm all the way round. You could sit with your back against it for a week.'],
@@ -689,7 +728,7 @@ const BARRENS_TEXT: Readonly<Record<string, string[]>> = {
   'BARRENS_HALL:poster': ['"DANCE SATURDAY 6 TO 10. BARRENS HALL BAND. ALL WELCOME. NO HOBNAILS ON THE FLOOR."'],
   'BARRENS_HALL:crate': ['Folding chairs, a box of Fasnacht masks wrapped in newspaper, and the alphorn case, empty: the horn is out on its stand.'],
   'BARRENS_VILLAGE:signal': ['The end-of-line signal, a red lantern on a post. It burns all night, every night, for a train that used to come at 2 AM and hasn\'t since 1979.'],
-  'BARRENS_VILLAGE:board': ['The village board: a dance on Saturday, a lost goat (answers to Heidi), and the Kaeserei\'s prices for berries by the pint.'],
+  'BARRENS_VILLAGE:board': ['The village board: a dance on Saturday, a lost goat (answers to Heidi), and the Kaeserei\'s prices for berries by the pint.', 'And an old clipping under the tacks, from the Buckhannon paper, 1921: "REVENUE MEN SEARCH THE SODS. STILL NOT FOUND." Somebody has written underneath: "Still not."'],
 };
 
 function cairn(game: Game): void {

@@ -165,7 +165,7 @@ export function tideInteract(game: Game, tx: number, ty: number, kind: string): 
       sfx.blip();
       game.openOverlay(new Dialog(['A deadrise workboat up on blocks for her spring paint: a sharp V at the bow flattening aft, the cabin forward and the open work deck behind it, the way every bay waterman\'s boat is built. A can of copper bottom paint sits by the stern, lid off.']));
       return true;
-    case O.SHORE_PROP: {
+    case O.SCENERY: {
       const key = m.def.meta?.get(m.idx(tx, ty)) ?? '';
       const t = SHORE_TEXT[key];
       if (t) { sfx.blip(); game.openOverlay(new Dialog([t])); return true; }
