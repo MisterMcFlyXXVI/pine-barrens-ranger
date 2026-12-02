@@ -442,6 +442,57 @@ const DRAW: Record<string, Draw> = {
     p.vline(11, 21, 23, SHADOW); p.vline(13, 21, 23, SHADOW);
     p.px(10, 23, MIST); p.px(14, 23, MIST);
   },
+  // ---------------- Tidewater (Rail Pass regionals) ----------------
+  gloucester_serpent(p, f) {
+    // Dark humps rising out of the swell in a row, the head lifted at the front; the humps roll forward.
+    const o = f ? 2 : 0;
+    p.hline(0, 23, 20, MIST); p.hline(0, 23, 22, TWILIGHT);
+    for (let i = 0; i < 3; i++) { const x = 3 + i * 6 + o; E(p, x, 19, 2.6, 3 - i * 0.3, SHADOW); p.px(x - 1, 17, PINE); }
+    p.line(20, 19, 21, 9, SHADOW); p.line(21, 19, 22, 9, VOID);
+    E(p, 20, 8, 3, 2, SHADOW); p.px(19, 7, RED); p.px(23, 8, VOID);
+    for (const x of [6 + o, 12 + o, 18]) p.px(x, 21, FOG);
+  },
+  phantom_schooner(p, f) {
+    // A two-masted schooner, rigging glowing pale green, sailing on a glassy calm.
+    const g = f ? FERN : MOSS;
+    p.hline(1, 22, 21, TWILIGHT); p.hline(3, 20, 22, SHADOW);
+    p.rect(4, 17, 16, 3, SHADOW); p.hline(3, 20, 17, g); p.px(21, 16, g);
+    p.vline(9, 3, 16, g); p.vline(15, 5, 16, g);
+    p.line(9, 4, 4, 15, g); p.line(15, 6, 20, 15, g);
+    for (let y = 5; y < 15; y += 2) { p.px(10 + (y % 3), y, FOG); p.px(16, y + 1, FOG); }
+    p.px(9, 2, f ? LANTERN : FOG); p.line(15, 6, 9, 3, MOSS);
+  },
+  tide_mermaid(p, f) {
+    // On a sandbar, combing long eelgrass-green hair; the tail flicks.
+    const c = f ? 1 : 0;
+    E(p, 12, 21, 10, 2, AMBER); p.hline(2, 22, 22, LANTERN);
+    p.line(14, 19, 21, 17 - c, FOREST); p.line(14, 20, 21, 18 - c, MOSS); p.px(22, 15 - c, MOSS); p.px(22, 19 - c, MOSS);
+    E(p, 11, 18, 4, 2.5, FOREST);
+    p.rect(8, 10, 5, 7, LANTERN); E(p, 10, 8, 2.6, 2.6, LANTERN);
+    p.rect(6, 6, 2, 12, MOSS); p.rect(12, 6, 2, 8, FOREST); E(p, 10, 6, 3, 2, MOSS);
+    p.px(9, 8, VOID); p.px(11, 8, VOID);
+    p.line(13, 11, 15, 8 - c, LANTERN); p.rect(15, 6 - c, 2, 3, FOG);
+  },
+  teach_light(p, f) {
+    // A lantern swinging at masthead height with nothing under it; a faint wake of light below.
+    const s = f ? 2 : -2;
+    p.line(12, 2, 12 + s, 8, SHADOW);
+    p.rect(9 + s, 8, 6, 7, SHADOW); p.rect(10 + s, 9, 4, 5, LANTERN); p.rect(11 + s, 10, 2, 3, MOON);
+    p.hline(9 + s, 14 + s, 15, RUST);
+    for (let y = 17; y < 23; y += 2) p.hline(11 - (y - 17) / 2, 13 + (y - 17) / 2, y, f ? AMBER : LANTERN);
+  },
+  selkie(p, f) {
+    // A grey seal hauled out on the bar; on the second frame, a pale figure stands beside the folded pelt.
+    E(p, 12, 21, 10, 2, AMBER);
+    if (!f) {
+      E(p, 12, 17, 8, 3.5, MIST); E(p, 12, 16, 6, 2, FOG); E(p, 18, 14, 3, 2.6, MIST);
+      p.px(19, 13, VOID); p.px(20, 15, SHADOW); for (const x of [8, 11, 14]) p.px(x, 16, TWILIGHT);
+    } else {
+      E(p, 7, 19, 4, 1.6, SHADOW); p.hline(4, 10, 18, TWILIGHT);
+      p.rect(13, 9, 5, 10, MOON); E(p, 15, 7, 2.4, 2.4, MOON); p.rect(13, 5, 5, 3, SHADOW); p.vline(13, 7, 13, SHADOW);
+      p.px(14, 7, VOID); p.px(16, 7, VOID); p.rect(13, 19, 2, 2, MOON); p.rect(16, 19, 2, 2, MOON);
+    }
+  },
 };
 
 const ALBINO_SWAP: Array<[number, number]> = [

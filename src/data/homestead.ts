@@ -219,6 +219,12 @@ export const DECOS: readonly DecoDef[] = [
   { item: 'deco_pennants', obj: O.NONE, name: 'Alpine Pennant Line', where: 'eaves', reward: true, inputs: [],
     desc: 'A line of little cloth pennants (red, white, gold and green) off the Hutte\'s porch. Face the cabin in the yard to string them along the eaves.',
     look: '' },
+  { item: 'deco_lighthouse_print', obj: O.WALL_LIGHTHOUSE, name: 'Framed Tidewater Lighthouse Print', where: 'wall', reward: true, inputs: [],
+    desc: 'A print of Tidewater Point Light in a driftwood frame, from the chandlery. Hangs on the cabin wall.',
+    look: 'Tidewater Point Light at dusk, the beam just catching, a skipjack under sail in the corner. Pencilled on the mat: "For the mountain ranger. -- M.C."' },
+  { item: 'deco_tide_bell', obj: O.TIDE_BELL, name: 'Brass Tide-Bell', where: 'yard', reward: true, inputs: [],
+    desc: 'The Hinton\'s bell, cleaned up and hung from a cedar post. For the yard, by the porch.',
+    look: 'The collier Hinton\'s brass bell on its post by the porch: "S.S. HINTON 1911." When the wind comes up the hollow it rings, once, the way a bell buoy does.' },
   { item: 'deco_record_player', obj: O.RECORD_PLAYER, name: 'Record Player', where: 'floor',
     inputs: [['timber', 2], ['scrap_copper', 2], ['crushed_quartz', 1]],
     desc: 'A suitcase turntable and a stack of records for inside the cabin. Pick what plays while you\'re home.',
@@ -251,6 +257,8 @@ export const RECORDS: ReadonlyArray<[string, string]> = [
   ['"Under the Hemlocks"', 'woods'], ['"Radio Ridge Nocturne"', 'ridge'],
   // From the Barrens Hall band (Rail Pass): only once you've danced there (flag rail_record).
   ['"Allgaeu Zither Waltz"', 'barrens'],
+  // From Mrs. Pearce's Friday shanty night at Tidewater (flag tide_record).
+  ['"Chesapeake Capstan Shanty"', 'tidewater'],
 ];
 /** Raw things the smokehouse takes, and what they come out as. */
 export const SMOKES: Readonly<Record<string, string>> = {

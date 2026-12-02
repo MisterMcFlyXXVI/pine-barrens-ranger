@@ -2,6 +2,7 @@
 import { getMapDef, MapDef, MapId, Portal, Structure } from '../data/maps';
 import { O, T, SOLID_GROUND, WADE_GROUND, objProps } from '../data/tiles';
 import type { Zone } from '../data/cryptids';
+import { TIDE, FLAT_DRY, BAR_DRY } from './tideState';
 
 export interface PlotState {
   tilled: boolean;
@@ -142,6 +143,9 @@ export class MapRuntime {
     const g = this.ground(x, y);
     if (SOLID_GROUND.has(g)) return true;
     if (!waders && WADE_GROUND.has(g)) return true;
+    // Tidal ground: under water when the tide is in.
+    if (g === T.FLAT && TIDE.level > FLAT_DRY) return true;
+    if (g === T.BAR && TIDE.level > BAR_DRY) return true;
     if (objProps(this.obj(x, y)).solid) return true;
     return false;
   }

@@ -40,7 +40,13 @@ export type MapId =
   | 'BARRENS_SHOP'
   | 'BARRENS_HALL'
   | 'BARRENS_PLATEAU'
-  | 'BARRENS_CRAGS';
+  | 'BARRENS_CRAGS'
+  | 'TIDEWATER_VILLAGE'
+  | 'TIDEWATER_INN'
+  | 'TIDEWATER_SHOP'
+  | 'TIDEWATER_LIGHT'
+  | 'TIDEWATER_MARSH'
+  | 'TIDEWATER_BAY';
 
 export interface Portal {
   x: number; y: number; w: number; h: number;

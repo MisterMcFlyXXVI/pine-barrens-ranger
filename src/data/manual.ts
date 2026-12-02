@@ -137,6 +137,17 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'tides', title: 'TIDEWATER: TIDES, SKIFF & FOG', announce: true,
+    show: (g) => g.rail.pass.stops.includes('tidewater'),
+    body: [
+      'Stop 2 of the Rail Pass: Tidewater, the C&O\'s terminus on the Chesapeake. Barney opens it once you\'ve finished Walter\'s story on the Barrens (or in Act IV). 250g the first trip, 150g after; Mrs. Pearce\'s boarding house is in the fare.',
+      'THE TIDE runs about 12 hours 25 minutes, low to low, so it comes about fifty minutes later each day. LOW uncovers the tidal flats, mud channels and tide pools and the sandbars out in the bay; HIGH floods the flats and puts the bars under. The Mariner\'s Tide Table under the kit tray shows the tide now and the next low and high.',
+      'THE SKIFF: walk off a dock or a beach into open water and you\'re rowing, a little slower than walking. You can row the bay, the deep channels and flooded flats at any tide; the bars and flats are for walking only when they\'re dry.',
+      'OYSTER TONGS work an oyster bed at low or mid tide, once a day a bed. SEA FOG closes in on foggy days and most early mornings: blow the BRASS FOGHORN from the kit tray to push it back for two hours, and something coastal may come to see who called. The foghorn is also an encounter signal the coastal creatures answer.',
+      'Your catch (oysters, crabs, rockfish, toadfish, glasswort, sea glass) goes in the Waterman\'s Bushel Basket, never your bag. The chandlery buys at full price, the conductor buys what\'s left at 80% on the way home. Finish Captain Callahan\'s story for the Honorary C&O Rail Pass: half fare on every repeat trip.',
+    ],
+  },
+  {
     id: 'regionalkit', title: 'REGIONAL KITS', announce: true,
     show: (g) => g.rail.pass.stops.length > 0,
     body: [

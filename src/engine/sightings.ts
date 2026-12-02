@@ -20,6 +20,7 @@ import type { CryptidDef, Variant } from '../data/cryptids';
 import type { MapId } from '../data/mapgen';
 import { T, O } from '../data/tiles';
 import { isBarrens } from '../data/barrens';
+import { isTidewater } from '../data/tidewater';
 import { pickCryptid, rollVariant, encounterChance, eligible } from './spawn';
 import { sfx } from '../audio/sfx';
 import { DIR_VEC } from '../util';
@@ -55,7 +56,7 @@ export interface Sign {
 
 const WATERY = new Set<number>([T.WATER, T.SHALLOW, T.SPRING]);
 /** Creatures of the water show themselves as ripples, never as rustling on the bank. */
-const SWIMMERS = new Set<string>(['polliwog', 'altamaha', 'chessie', 'bessie']);
+const SWIMMERS = new Set<string>(['polliwog', 'altamaha', 'chessie', 'bessie', 'gloucester_serpent', 'phantom_schooner']);
 /** How many clues can be out at once, and seconds between new ones. */
 const CAP = 3;
 const SPAWN_MIN = 5, SPAWN_JITTER = 6;
@@ -162,6 +163,8 @@ export class Sightings {
       // The same places the old rustling-grass rolls favoured, plus open water near the bank.
       let suit = water ? (g === T.WATER && !this.shore(game, x, y) ? 0 : 0.06) : encounterChance(g, o, w, nearDeep);
       // The High Barrens: blueberry heath and laurel are cover, and the open rock and grass hide things too.
+      // Tidewater: cordgrass, dune grass, sand and the bars all hide things.
+      if (isTidewater(m.id) && !water) suit = Math.max(suit, o === O.CORDGRASS || o === O.DUNE_GRASS ? 0.07 : (g === T.SAND || g === T.BAR || g === T.FLAT || g === T.GRASS) && o === O.NONE ? 0.025 : 0);
       if (isBarrens(m.id) && !water) suit = Math.max(suit, o === O.BLUEBERRY || o === O.RHODODENDRON ? 0.06 : (g === T.ROCKY || g === T.GRASS || g === T.BOG) && o === O.NONE ? 0.025 : 0);
       if (suit <= 0 || Math.random() > suit * 10) continue;
       if (!water && m.blocked(x, y, true)) continue;

@@ -23,7 +23,7 @@ const ALIASES: Record<string, SpeakerId> = {
   ezri: 'ezri', pike: 'pike', indrid: 'indrid', you: 'player',
   omi: 'liesl', liesl: 'liesl', matthias: 'matthias', opa: 'walter', walter: 'walter',
   reverend: 'garrett', garrett: 'garrett', amos: 'garrett',
-  carver: 'carver', del: 'carver', voss: 'voss', rowan: 'rowan', marsh: 'marsh', dana: 'marsh',
+  carver: 'carver', del: 'carver', voss: 'voss', rowan: 'rowan', marsh: 'marsh', dana: 'marsh', maeve: 'maeve', callahan: 'maeve',
 };
 
 const LABEL = /^(?:(?:<3\s*)+(?:1\/2)?\s*)?([A-Za-z][A-Za-z ."'-]{0,30}?):\s/;
@@ -74,7 +74,7 @@ const VOICES: Partial<Record<SpeakerId, [Wave, number, number]>> = {
   ruth: ['triangle', 620, 0.05], vance: ['square', 260, 0.04], inspector: ['square', 470, 0.02], ezri: ['triangle', 520, 0.12],
   liesl: ['triangle', 740, 0.11], matthias: ['triangle', 380, 0.04], walter: ['square', 300, 0.09],
   garrett: ['triangle', 205, 0.03],
-  carver: ['square', 560, 0.12], voss: ['sine', 340, 0.01], rowan: ['triangle', 1040, 0.1], marsh: ['square', 820, 0.05],
+  carver: ['square', 560, 0.12], voss: ['sine', 340, 0.01], rowan: ['triangle', 1040, 0.1], marsh: ['square', 820, 0.05], maeve: ['triangle', 560, 0.07],
   pike: ['square', 1240, 0.09], indrid: ['sine', 700, 0.0], player: ['triangle', 760, 0.07],
 };
 

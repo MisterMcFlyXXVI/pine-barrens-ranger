@@ -24,8 +24,11 @@ import type { MapId } from '../data/maps';
 import type { Beat } from './storyBeats';
 import type { Dex, DexEntry } from './dex';
 import { emptyEntry, stars } from './dex';
-import { REGIONAL, REGIONAL_BY_ID, REGIONAL_ITEM_IDS, BARRENS_KIT, LEFTOVER_RATE, isRegional } from '../data/regional';
-import { BARRENS_ARRIVE, LODGE_BED, WALTER_HUT, WALTER_SPOT, CAIRN_AT, WINDY_MAPS, isBarrens } from '../data/barrens';
+import { REGIONAL, REGIONAL_BY_ID, REGIONAL_ITEM_IDS, BARRENS_KIT, TIDE_KIT, LEFTOVER_RATE, isRegional, stopOfCreature } from '../data/regional';
+import type { KitDef } from '../data/regional';
+import { TIDE_ARRIVE, INN_BED, isTidewater } from '../data/tidewater';
+import { tideInteract, tidewaterTick, tideLead } from './tidewater';
+import { LODGE_BED, WALTER_HUT, WALTER_SPOT, CAIRN_AT, WINDY_MAPS, isBarrens } from '../data/barrens';
 import { ITEMS, CROP_BY_ID } from '../data/items';
 import { O, T } from '../data/tiles';
 import { Dialog } from '../ui/menus';
@@ -40,7 +43,29 @@ import type { Dir } from '../util';
 import { timeTags } from '../data/weather';
 import { TrainRide, TripSummary, TicketBoard, KaesereiMenu } from '../ui/train';
 
-export type StopId = 'barrens';
+export type StopId = 'barrens' | 'tidewater';
+
+/** What differs from stop to stop. */
+interface StopInfo {
+  name: string;
+  /** Fare the first trip, and repeat trips (halved again by the Honorary C&O Rail Pass). */
+  fare: [number, number];
+  arrive: { map: MapId; x: number; y: number; dir: Dir };
+  bed: { map: MapId; x: number; y: number; dir: Dir };
+  /** Kit handed out at the platform every trip (plus anything earned there, in `railPass.kit`). */
+  kitBase: string[];
+  kitDefs: readonly KitDef[];
+  shop: string;
+  bedName: string;
+}
+export const STOPS: Readonly<Record<StopId, StopInfo>> = {
+  barrens: { name: 'THE HIGH BARRENS', fare: [150, 100], arrive: { map: 'BARRENS_VILLAGE', x: 12, y: 33, dir: 'up' }, bed: LODGE_BED, kitBase: ['kit_satchel', 'kit_crampons'], kitDefs: BARRENS_KIT, shop: 'the Kaeserei', bedName: 'the Hutte' },
+  tidewater: { name: 'TIDEWATER', fare: [250, 150], arrive: TIDE_ARRIVE, bed: INN_BED, kitBase: ['kit_basket', 'kit_skiff', 'kit_tongs', 'kit_foghorn', 'kit_tides'], kitDefs: TIDE_KIT, shop: 'the chandlery', bedName: 'Mrs. Pearce\'s boarding house' },
+};
+/** Any map of any stop. */
+export const isRailMap = (id: MapId): boolean => isBarrens(id) || isTidewater(id);
+/** The kit pieces for the stop you're at. */
+export const kitDefsNow = (game: Game): readonly KitDef[] => STOPS[game.rail.trip?.stop ?? 'barrens'].kitDefs;
 
 export interface RailPass {
   /** Stops opened so far. */
@@ -124,7 +149,12 @@ export function railOpen(game: Game): boolean {
 
 export function stopOpen(game: Game, stop: StopId): boolean { return game.rail.pass.stops.includes(stop); }
 
-export function fareFor(game: Game, stop: StopId): number { return (game.rail.stamps[stop]?.trips ?? 0) > 0 ? 100 : 150; }
+export function fareFor(game: Game, stop: StopId): number {
+  const [first, repeat] = STOPS[stop].fare;
+  if (!(game.rail.stamps[stop]?.trips ?? 0)) return first;
+  // The Honorary C&O Rail Pass (Tidewater): half fare on every repeat trip.
+  return game.keepsake('honorary_pass') ? Math.round(repeat / 2) : repeat;
+}
 
 /** Animals Gideon looks after while you're away. */
 export function animalsAtHome(game: Game): number {
@@ -179,13 +209,16 @@ export function beginDeparture(game: Game, stop: StopId): void {
   const block = departureBlock(game);
   if (block) { sfx.error(); game.openOverlay(new Dialog([block])); return; }
   const fare = fareFor(game, stop);
-  if (game.gold < fare) { sfx.error(); game.openOverlay(new Dialog([`A ticket to the High Barrens is ${fare}g. You have ${game.gold}g.`])); return; }
+  const S = STOPS[stop];
+  if (game.gold < fare) { sfx.error(); game.openOverlay(new Dialog([`A ticket to ${S.name} is ${fare}g. You have ${game.gold}g.`])); return; }
   const animals = animalsAtHome(game);
   const lines = [
-    `THE HIGH BARRENS: ${fare}g, the Hutte included. Stay as long as you like and catch any train home from the platform up top.`,
+    stop === 'tidewater'
+      ? `TIDEWATER: ${fare}g, ${S.bedName} included. Clear across the state and down to the Chesapeake. Stay as long as you like and catch any train home from the terminus.`
+      : `THE HIGH BARRENS: ${fare}g, the Hutte included. Stay as long as you like and catch any train home from the platform up top.`,
     'While you\'re away the days pass at home. Beds that no sprinkler reaches get no water but the rain, and a crop that goes three dry nights in a row withers.',
     animals ? `Gideon will look in on the animals (${animals}): fed and safe, 1g each a day, billed when you get back. They won't grow any fonder of you while you're gone.` : 'You have no animals at home for Gideon to look after.',
-    'The Signal won\'t wait on you up there, and it won\'t come to you either: nothing on Radio Ridge happens while you\'re away.',
+    'The Signal won\'t wait on you while you\'re gone, and it won\'t come to you either: nothing on Radio Ridge happens while you\'re away.',
   ];
   game.openOverlay(new Dialog(lines, [
     { label: `Buy a ticket (${fare}g)`, fn: () => depart(game, stop, fare) },
@@ -197,21 +230,37 @@ function depart(game: Game, stop: StopId, fare: number): void {
   game.gold -= fare;
   const first = !(game.rail.stamps[stop]?.trips);
   game.rail.trip = { stop, left: game.clock.day, owed: 0, nights: 0, dry: {}, withered: 0, logged: [], earned: [], sold: 0 };
-  game.rail.kit = { items: [...new Set(['kit_satchel', 'kit_crampons', ...game.rail.pass.kit])], satchel: {} };
+  const S = STOPS[stop];
+  const earned = game.rail.pass.kit.filter((k) => S.kitDefs.some((d) => d.id === k));
+  game.rail.kit = { items: [...new Set([...S.kitBase, ...earned])], satchel: {} };
   game.progress.flags.add('rail_away');
+  game.progress.flags.add(`rail_at_${stop}`);
   // The companion stays home with Gideon (it doesn't ride the train).
   if (game.progress.pet) game.progress.pet.along = false;
   const st = game.rail.stamps[stop] ?? (game.rail.stamps[stop] = { trips: 0, marks: [] });
   if (st.first === undefined) st.first = game.clock.day;
   sfx.whistle();
   {
-    game.openOverlay(new TrainRide('up', first, () => {
+    game.openOverlay(new TrainRide('up', stop, first && stop === 'barrens', () => {
       game.transition(() => {
-        game.clock.minutes = Math.min(game.clock.minutes + 150, 20 * 60);
-        game.enterMap(BARRENS_ARRIVE.map, BARRENS_ARRIVE.x, BARRENS_ARRIVE.y, BARRENS_ARRIVE.dir);
+        game.clock.minutes = Math.min(game.clock.minutes + (stop === 'tidewater' ? 240 : 150), 20 * 60);
+        game.enterMap(S.arrive.map, S.arrive.x, S.arrive.y, S.arrive.dir);
         game.banner.t = 0;
-        mark(game, 'ride');
-        const kit = game.rail.kit!.items.map((k) => BARRENS_KIT.find((d) => d.id === k)?.name ?? k);
+        mark(game, 'ride', stop);
+        const kit = game.rail.kit!.items.map((k) => S.kitDefs.find((d) => d.id === k)?.name ?? k);
+        if (stop === 'tidewater') {
+          game.openOverlay(new Dialog(first ? [
+            'The train comes out of the pines and the world goes flat and wide and silver: salt marsh, then the bay. Gulls. Woodsmoke and low tide. At the end of the line a bell buoy is ringing somewhere in the fog.',
+            'A boy in rubber boots meets the car with a handcart. "You\'re Barney Finch\'s ranger? Captain Callahan said to give you the waterman\'s kit." He runs through it like a catechism.',
+            `REGIONAL KIT: ${kit.join(', ')}. (Press T or tap the tray. The tide table shows under it. The kit stays here when you go home.)`,
+            'What you catch, tong or pick up goes in the bushel basket, not your bag: the chandlery buys it. Your bed is at Mrs. Pearce\'s. The captain is at the lighthouse on the point, east along the waterfront.',
+          ] : [
+            'Salt air, gulls, the bell buoy in the fog. The boy with the handcart grins and hands over your waterman\'s kit.',
+            `REGIONAL KIT: ${kit.join(', ')}.`,
+          ]));
+          game.saveGame();
+          return;
+        }
         game.openOverlay(new Dialog(first ? [
           'The car shudders to a stop at the end of the line. The air is thin and cold and smells of spruce and woodsmoke. Somebody is ringing a cowbell on the green.',
           'The depot agent, a lean woman in a loden vest, looks you up and down. "Walter\'s ranger. He went up to his hut on the Sods already. He left these for you."',
@@ -235,12 +284,14 @@ export function beginReturn(game: Game): void {
   const t = game.rail.trip;
   if (!t) return;
   const m = game.clock.minutes;
-  if (m < 7 * 60 || m >= 17 * 60) { sfx.error(); game.openOverlay(new Dialog(['The board: "NEXT TRAIN DOWN THE MOUNTAIN, 7 AM." Trains run 7 AM to 5 PM. Your bed at the Hutte is waiting.'])); return; }
+  const S = STOPS[t.stop], tide = t.stop === 'tidewater';
+  if (m < 7 * 60 || m >= 17 * 60) { sfx.error(); game.openOverlay(new Dialog([tide ? 'The board: "NEXT TRAIN WEST, 7 AM." Trains run 7 AM to 5 PM. Mrs. Pearce has your room.' : 'The board: "NEXT TRAIN DOWN THE MOUNTAIN, 7 AM." Trains run 7 AM to 5 PM. Your bed at the Hutte is waiting.'])); return; }
   const sat = game.rail.kit?.satchel ?? {};
   const left = Object.values(sat).reduce((a, n) => a + n, 0);
+  const holder = tide ? 'basket' : 'satchel';
   game.openOverlay(new Dialog([
-    'The departure board, chalked fresh: "PINE HOLLOW AND ALL POINTS DOWN THE MOUNTAIN."',
-    left ? `Your satchel still holds ${left} find${left === 1 ? '' : 's'}. The conductor buys leftovers at ${Math.round(LEFTOVER_RATE * 100)}% (the Kaeserei pays full price).` : 'Your satchel is empty. The kit stays up here: the agent will take it back at the door.',
+    tide ? 'The departure board at the terminus: "WESTBOUND. ALL STOPS TO PINE HOLLOW."' : 'The departure board, chalked fresh: "PINE HOLLOW AND ALL POINTS DOWN THE MOUNTAIN."',
+    left ? `Your ${holder} still holds ${left} find${left === 1 ? '' : 's'}. The conductor buys leftovers at ${Math.round(LEFTOVER_RATE * 100)}% (${S.shop} pays full price).` : `Your ${holder} is empty. The kit stays here: they'll take it back at the door.`,
   ], [
     { label: 'Take the train home', fn: () => goHome(game) },
     { label: 'Stay a while longer', fn: () => undefined },
@@ -270,12 +321,12 @@ function goHome(game: Game): void {
   st.trips++;
   const firstHome = st.trips === 1;
   // The Hutte's farewell gift on your first trip home: the pennant line off its porch.
-  if (firstHome) { giveItem(game, 'deco_pennants'); t.earned.push('Alpine Pennant Line (porch trim)'); }
+  if (firstHome && t.stop === 'barrens') { giveItem(game, 'deco_pennants'); t.earned.push('Alpine Pennant Line (porch trim)'); }
   const logged = t.logged.map((id) => REGIONAL_BY_ID[id]?.name ?? id);
   const summary = [
     `${nights} night${nights === 1 ? '' : 's'} away.`,
     logged.length ? `Logged in the Regional Dex: ${logged.join(', ')}.` : 'Nothing new in the Regional Dex this time.',
-    t.sold ? `Sold at the Kaeserei: ${t.sold}g.` : '',
+    t.sold ? `Sold at ${STOPS[t.stop].shop}: ${t.sold}g.` : '',
     leftover ? `Leftovers bought on the train: +${leftover}g (${sold.slice(0, 3).join(', ')}${sold.length > 3 ? ', ...' : ''}).` : '',
     t.owed ? `Gideon's caretaker bill: -${fee}g${forgiven ? ` (he waved off the last ${forgiven}g)` : ''}.` : '',
     t.withered ? `${t.withered} unwatered crop${t.withered === 1 ? '' : 's'} withered at home.` : '',
@@ -284,16 +335,19 @@ function goHome(game: Game): void {
   game.rail.trip = null;
   game.rail.kit = null;
   game.progress.flags.delete('rail_away');
+  game.progress.flags.delete(`rail_at_${t.stop}`);
   sfx.whistle();
   {
-    game.openOverlay(new TrainRide('down', false, () => {
+    game.openOverlay(new TrainRide('down', t.stop, false, () => {
       game.transition(() => {
-        game.clock.minutes = Math.min(game.clock.minutes + 150, 20 * 60);
+        game.clock.minutes = Math.min(game.clock.minutes + (t.stop === 'tidewater' ? 240 : 150), 20 * 60);
         game.enterMap('PINE_HOLLOW_TOWN', 66, 36, 'right');
         game.banner.t = 0;
-        game.openOverlay(new TripSummary('THE HIGH BARRENS', summary));
+        game.openOverlay(new TripSummary(STOPS[t.stop].name, summary));
         game.openOverlay(new Dialog([
-          firstHome
+          firstHome && t.stop === 'tidewater'
+            ? 'BARNEY: "You smell like the bay! Good Lord, I\'d forgotten. Coal smoke and low tide, that was Newport News." He turns the brass pass over in his fingers if you show it to him, and has to sit down on the bench. "Well. Well, well. Go on, tell me everything. Slowly."'
+            : firstHome
             ? 'BARNEY: "There they are! Buster heard the whistle a mile off." He takes your bag off the step before you can stop him. "Well? Is it still cold up there in July? Walter will tell me it is. Walter tells me everything twice."'
             : 'BARNEY: "Welcome home, Ranger. Buster\'s been sitting on this platform since the noon train, like he knew."',
           t.owed ? 'BARNEY: "Gideon left a note on the booth: \'Animals fed. Goat ate the note I left before this one.\' Make of that what you will."' : 'BARNEY: "The cabin\'s right where you left it. I checked."',
@@ -319,7 +373,7 @@ export function railOvernight(game: Game): string[] {
   // Dry beds at home (the rain and the sprinklers water them; nobody else does).
   let gone = 0;
   for (const m of game.maps.values()) {
-    if (m.def.indoor || isBarrens(m.id)) continue;
+    if (m.def.indoor || isRailMap(m.id)) continue;
     for (const plot of m.plots) {
       const crop = plot.crop ? CROP_BY_ID[plot.crop] : null;
       const key = `${m.id}:${plot.x ?? 0},${plot.y ?? 0}`;
@@ -341,7 +395,7 @@ export function railOvernight(game: Game): string[] {
 
 /** Where you wake: the Hutte while you're up the mountain, else your own bed. */
 export function bedSpawn(game: Game): { map: MapId; x: number; y: number; dir: Dir } {
-  return game.rail.trip ? LODGE_BED : BED_SPAWN;
+  return game.rail.trip ? STOPS[game.rail.trip.stop].bed : BED_SPAWN;
 }
 
 /* ------------------------------------------------------------------ */
@@ -414,6 +468,7 @@ export function railTick(game: Game, dt: number): void {
       if (game.progress.days.wind_warn !== game.clock.day) { game.progress.days.wind_warn = game.clock.day; game.toast('The wind across the Sods goes straight through your jacket. (It drains a little energy. Walter has something warmer at his hut.)'); }
     }
   }
+  if (game.rail.trip.stop === 'tidewater') { tidewaterTick(game); return; }
   // Stamps for the high places (the climbs record themselves).
   const f = game.progress.flags;
   if (f.has('climbed_BARRENS_CRAGS_38_4')) mark(game, 'chimney');
@@ -438,9 +493,11 @@ export function railTick(game: Game, dt: number): void {
 /* Logging the regionals                                               */
 /* ------------------------------------------------------------------ */
 
-export function regionalTotals(game: Game): { seen: number; logged: number; rare: number; gold: number } {
-  let seen = 0, logged = 0, rare = 0, gold = 0;
+export function regionalTotals(game: Game, stop?: StopId): { seen: number; logged: number; rare: number; gold: number; of: number } {
+  let seen = 0, logged = 0, rare = 0, gold = 0, of = 0;
   for (const c of REGIONAL) {
+    if (stop && stopOfCreature(c) !== stop) continue;
+    of++;
     const e = game.rail.dex[c.id];
     if (!e) continue;
     if (e.seen) seen++;
@@ -448,7 +505,7 @@ export function regionalTotals(game: Game): { seen: number; logged: number; rare
     if (e.albino || e.static) rare++;
     if (stars(e) === 3) gold++;
   }
-  return { seen, logged, rare, gold };
+  return { seen, logged, rare, gold, of };
 }
 
 /** The encounter's close for a regional creature (no album, museum or Holler milestones). */
@@ -457,8 +514,24 @@ export function railLogged(game: Game, def: CryptidDef, variant: Variant, firstL
   if (rareNew && variant !== 'normal') game.toast(`${variant === 'albino' ? 'Albino' : 'Static-Charged'} ${def.name} logged in the Regional Dex!`);
   if (!firstLog) return;
   game.rail.trip?.logged.push(def.id);
-  const n = regionalTotals(game).logged;
-  game.toast(`${def.name} logged in the REGIONAL DEX (${n}/${REGIONAL.length}).`);
+  const stop = stopOfCreature(def);
+  const tot = regionalTotals(game, stop), n = tot.logged;
+  game.toast(`${def.name} logged in the REGIONAL DEX (${STOPS[stop].name}: ${n}/${tot.of}).`);
+  if (stop === 'tidewater') {
+    if (n >= 3 && !game.progress.flags.has('tide_dex3')) {
+      game.progress.flags.add('tide_dex3');
+      mark(game, 'dex3', 'tidewater');
+      game.wardrobe.add('souwester_hat');
+      game.rail.trip?.earned.push('Yellow Oilskin Sou\'wester (wardrobe)');
+      game.afterOverlays(() => say(game, ['Mrs. Pearce meets you at the door of the boarding house with a yellow oilskin hat, its brim long at the back to shed the rain off your collar.', '"Three of them, the chandlery says. My late husband\'s. He went out forty years and never saw a one. Go on, it suits you." (The Yellow Oilskin Sou\'wester is in your wardrobe.)']));
+    }
+    if (n >= tot.of && !game.progress.flags.has('tide_dex5')) {
+      game.progress.flags.add('tide_dex5');
+      mark(game, 'dex5', 'tidewater');
+      game.toast('All five of the bay\'s logged. The tongers will be telling this one for years.');
+    }
+    return;
+  }
   if (n >= 3 && !game.progress.flags.has('rail_dex3')) {
     game.progress.flags.add('rail_dex3');
     mark(game, 'dex3');
@@ -466,7 +539,7 @@ export function railLogged(game: Game, def: CryptidDef, variant: Variant, firstL
     game.rail.trip?.earned.push('Hand-Carved Wooden Wolpertinger (yard decor)');
     game.afterOverlays(() => say(game, ['Back at the Hutte that evening, the innkeeper sets something on your table: a Wolpertinger whittled from a spruce knot, antlers, wings, fangs and all.', '"Three of them logged, the agent says. Nobody believes us down the mountain. Put this in your yard and let them wonder." (A Wooden Wolpertinger for the yard is in your bag.)']));
   }
-  if (n >= REGIONAL.length && !game.progress.flags.has('rail_dex6')) {
+  if (n >= tot.of && !game.progress.flags.has('rail_dex6')) {
     game.progress.flags.add('rail_dex6');
     mark(game, 'dex6');
     game.wardrobe.add('tyrolean_hat');
@@ -478,6 +551,18 @@ export function railLogged(game: Game, def: CryptidDef, variant: Variant, firstL
 /* ------------------------------------------------------------------ */
 /* Stamps                                                              */
 /* ------------------------------------------------------------------ */
+
+export const TIDE_STAMPS: ReadonlyArray<{ id: string; name: string; how: string }> = [
+  { id: 'ride', name: 'TO THE BAY', how: 'Ride the C&O east to Tidewater, the end of the line.' },
+  { id: 'maeve', name: 'THE KEEPER', how: 'Meet Captain Maeve Callahan at the Point Light.' },
+  { id: 'hinton', name: 'THE OUTER BAR', how: 'Dig out what the Hinton kept, at dead low water.' },
+  { id: 'keeper', name: 'ELEVEN LIVING', how: 'Bring the bell and the tin to Maeve.' },
+  { id: 'tongs', name: 'TONGER', how: 'Tong an oyster bed.' },
+  { id: 'foghorn', name: 'FOGHORN', how: 'Blow the foghorn in a sea fog.' },
+  { id: 'shanty', name: 'CAPSTAN', how: 'Sing at Mrs. Pearce\'s on a Friday night.' },
+  { id: 'dex3', name: 'THREE LOGGED', how: 'Log three of the bay\'s creatures.' },
+  { id: 'dex5', name: 'ALL FIVE', how: 'Log all five.' },
+];
 
 export const STAMPS: ReadonlyArray<{ id: string; name: string; how: string }> = [
   { id: 'ride', name: 'ALL ABOARD', how: 'Ride the Spruce Knob branch to the end of the line.' },
@@ -491,15 +576,16 @@ export const STAMPS: ReadonlyArray<{ id: string; name: string; how: string }> = 
   { id: 'dex6', name: 'ALL SIX', how: 'Log all six.' },
 ];
 
-function mark(game: Game, id: string): void {
-  const st = game.rail.stamps.barrens ?? (game.rail.stamps.barrens = { trips: 0, marks: [] });
+export function mark(game: Game, id: string, stop: StopId = 'barrens'): void {
+  const st = game.rail.stamps[stop] ?? (game.rail.stamps[stop] = { trips: 0, marks: [] });
   if (st.marks.includes(id)) return;
   st.marks.push(id);
-  const s = STAMPS.find((x) => x.id === id);
-  if (s) { sfx.stamp(); game.toast(`RAIL PASS: stamped "${s.name}" (${st.marks.length}/${STAMPS.length}).`); }
+  const list = stop === 'tidewater' ? TIDE_STAMPS : STAMPS;
+  const s = list.find((x) => x.id === id);
+  if (s) { sfx.stamp(); game.toast(`RAIL PASS: stamped "${s.name}" (${st.marks.length}/${list.length}).`); }
 }
 
-function giveItem(game: Game, id: string): void {
+export function giveItem(game: Game, id: string): void {
   const left = game.inv.add(id, 1);
   if (left) game.storage.add(id, left);
 }
@@ -513,7 +599,7 @@ const dayish = (t: { minutes: number }) => t.minutes >= 7 * 60 && t.minutes < 19
 
 const HUT: Beat = {
   id: 'rail_hut', cast: ['walter'], map: 'BARRENS_PLATEAU', near: HUT_NEAR, urgent: true, when: dayish,
-  req: (g) => !!g.rail.trip && !g.progress.flags.has('rail_part1'),
+  req: (g) => g.rail.trip?.stop === 'barrens' && !g.progress.flags.has('rail_part1'),
   run: (g) => {
     const f = g.progress.flags;
     f.add('rail_part1');
@@ -536,7 +622,7 @@ const HUT: Beat = {
 
 const STAYED: Beat = {
   id: 'rail_stayed', cast: ['walter'], map: 'BARRENS_PLATEAU', near: HUT_NEAR, urgent: true, when: dayish,
-  req: (g) => !!g.rail.trip && g.progress.flags.has('rail_bob') && !g.progress.flags.has('rail_part3'),
+  req: (g) => g.rail.trip?.stop === 'barrens' && g.progress.flags.has('rail_bob') && !g.progress.flags.has('rail_part3'),
   run: (g) => {
     const f = g.progress.flags;
     f.add('rail_part3');
@@ -572,6 +658,10 @@ export function railInteract(game: Game, tx: number, ty: number, kind: string): 
     sfx.open();
     game.openOverlay(new TicketBoard());
     return true;
+  }
+  if (isTidewater(m.id)) {
+    if (o === O.RAIL_BOARD) { sfx.blip(); beginReturn(game); return true; }
+    return tideInteract(game, tx, ty, kind);
   }
   if (!isBarrens(m.id)) return false;
   switch (o) {
@@ -654,16 +744,22 @@ export function railPassLines(game: Game): string[] {
     'The old C&O line out of Pine Hollow is still closed. When the station is restored (the Restoration Ledger) and the Grant has paid for the rail car, and you are well into the story (Act III), somebody may have somewhere to take you.',
   ];
   const st = game.rail.stamps.barrens ?? { trips: 0, marks: [] };
-  const tot = regionalTotals(game);
+  const tot = regionalTotals(game, 'barrens');
   const out = [
     'THE RANGER\'S RAIL PASS',
-    stopOpen(game, 'barrens') ? `STOP 1: THE HIGH BARRENS. Trips: ${st.trips}. Fare ${fareFor(game, 'barrens')}g. Regional Dex ${tot.logged}/${REGIONAL.length}.` : 'STOP 1: THE HIGH BARRENS. Not open yet: Opa Walter has been asking after the line.',
+    stopOpen(game, 'barrens') ? `STOP 1: THE HIGH BARRENS. Trips: ${st.trips}. Fare ${fareFor(game, 'barrens')}g. Regional Dex ${tot.logged}/${tot.of}.` : 'STOP 1: THE HIGH BARRENS. Not open yet: Opa Walter has been asking after the line.',
     '',
     ...STAMPS.map((s) => `${st.marks.includes(s.id) ? '[X]' : '[ ]'} ${s.name}: ${st.marks.includes(s.id) ? 'stamped' : s.how}`),
     '',
-    'STOP 2: TIDEWATER. The line is closed past the junction. (Coming in a later release.)',
   ];
-  if (game.rail.trip) out.splice(2, 0, `On the mountain now: ${game.rail.trip.nights} night${game.rail.trip.nights === 1 ? '' : 's'}. Gideon's bill so far: ${game.rail.trip.owed}g.`);
+  const ts = game.rail.stamps.tidewater ?? { trips: 0, marks: [] };
+  const tt = regionalTotals(game, 'tidewater');
+  if (stopOpen(game, 'tidewater')) {
+    out.push(`STOP 2: TIDEWATER. Trips: ${ts.trips}. Fare ${fareFor(game, 'tidewater')}g. Regional Dex ${tt.logged}/${tt.of}.`);
+    out.push(...TIDE_STAMPS.map((s) => `${ts.marks.includes(s.id) ? '[X]' : '[ ]'} ${s.name}: ${ts.marks.includes(s.id) ? 'stamped' : s.how}`));
+  } else out.push('STOP 2: TIDEWATER. The line east is closed. (Opens after Walter\'s story on the Barrens, or in Act IV: Barney will find something.)');
+  if (game.keepsake('honorary_pass')) out.push('HONORARY C&O RAIL PASS: repeat fares half price at every stop.');
+  if (game.rail.trip) out.splice(2, 0, `Away now (${STOPS[game.rail.trip.stop].name}): ${game.rail.trip.nights} night${game.rail.trip.nights === 1 ? '' : 's'}. Gideon's bill so far: ${game.rail.trip.owed}g.`);
   return out;
 }
 
@@ -673,6 +769,7 @@ export const REGIONAL_IDS = REGIONAL.map((c) => c.id);
 /** NEXT STEPS: what the Rail Pass wants from you right now. */
 export function railLead(game: Game): { text: string; hot?: boolean } | null {
   const f = game.progress.flags, t = game.rail.trip;
+  if (t && t.stop === 'tidewater') return tideLead(game) ?? { text: 'RAIL PASS: the departure board at the terminus takes you home whenever you like (7 AM to 5 PM).' };
   if (t) {
     if (!f.has('rail_part1')) return { text: 'RAIL PASS: find Opa Walter at his forager\'s hut, up the north trail on the plateau, by the brook (daytime).', hot: true };
     if (!f.has('rail_bob')) return { text: 'RAIL PASS: climb to Uncle Josef\'s cairn on Bald Knob, at the north end of the plateau.' };
@@ -680,5 +777,6 @@ export function railLead(game: Game): { text: string; hot?: boolean } | null {
     return { text: 'RAIL PASS: the departure board on the village platform takes you home whenever you like (7 AM to 5 PM).' };
   }
   if (stopOpen(game, 'barrens') && !(game.rail.stamps.barrens?.trips)) return { text: 'RAIL PASS: the High Barrens is open. Buy a ticket at the depot\'s ticket booth (7 AM to 5 PM).' };
+  if (stopOpen(game, 'tidewater') && !(game.rail.stamps.tidewater?.trips)) return { text: 'RAIL PASS: Tidewater is open. Buy a ticket east at the depot\'s ticket booth (7 AM to 5 PM).' };
   return null;
 }

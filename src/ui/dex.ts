@@ -16,7 +16,7 @@ import { panel, inRect, Rect } from './panel';
 import { JournalMenu } from './menus';
 import { touchOn } from '../util';
 import { LORE } from '../data/lore';
-import { REGIONAL, REGIONAL_LORE } from '../data/regional';
+import { REGIONAL, REGIONAL_LORE, stopOfCreature } from '../data/regional';
 import { dexEntry, regionalTotals, railOpen } from '../engine/rail';
 
 const VARIANTS: Variant[] = ['normal', 'albino', 'static'];
@@ -24,6 +24,7 @@ const SHORT_MAP: Record<string, string> = {
   CABIN_YARD: 'Cabin Yard', PINE_TRAIL_AND_ORCHARD: 'Pine Trail', CRANBERRY_BOG_AND_SPRINGS: 'Cranberry Glades',
   OLD_GROWTH_AND_SAWMILL: 'Old Growth', RADIO_RIDGE_AND_CROSSROADS: 'Radio Ridge',
   BARRENS_PLATEAU: 'High Barrens', BARRENS_CRAGS: 'The Crags',
+  TIDEWATER_MARSH: 'Salt Marsh', TIDEWATER_BAY: 'Tidewater Bay',
 };
 
 function habitat(c: CryptidDef): string {
@@ -56,7 +57,7 @@ export class DexMenu implements Overlay {
   private tabRects: Rect[] = [];
   private list(): readonly CryptidDef[] { return this.tab === 'regional' ? REGIONAL : CRYPTIDS; }
   private regionalOn(game: Game): boolean { return railOpen(game) || REGIONAL.some((c) => game.rail.dex[c.id]?.seen); }
-  private num(c: CryptidDef): string { return this.tab === 'regional' ? `R${c.num}` : String(c.num).padStart(2, '0'); }
+  private num(c: CryptidDef): string { return this.tab === 'regional' ? `${stopOfCreature(c) === 'tidewater' ? 'C' : 'R'}${c.num}` : String(c.num).padStart(2, '0'); }
   private switchTab(game: Game, t: 'holler' | 'regional'): void {
     if (t === this.tab || (t === 'regional' && !this.regionalOn(game))) return;
     this.tab = t; this.idx = 0; this.scroll = 0; this.mode = 'list'; sfx.open();
@@ -149,7 +150,7 @@ export class DexMenu implements Overlay {
     const LIST = this.list();
     if (this.tab === 'regional') {
       const rt = regionalTotals(game);
-      drawText(g, 'REGIONAL DEX: HIGH BARRENS', B.x + 5, B.y + 5, P.CRAN);
+      drawText(g, 'REGIONAL DEX: R BARRENS / C TIDEWATER', B.x + 5, B.y + 5, P.CRAN);
       drawTextRight(g, `LOGGED ${rt.logged}/${LIST.length}  RARE ${rt.rare}/${LIST.length}`, B.x + B.w - 5, B.y + 5, P.RUST);
     } else {
       drawText(g, 'CRYPTID-DEX', B.x + 5, B.y + 5, P.CRAN);
@@ -220,7 +221,7 @@ export class DexMenu implements Overlay {
     };
     const archived = game.progress.archiveRead && c.tier === 4 && this.tab === 'holler';
     if (!e.seen && this.tab === 'regional') {
-      para('', 'Not seen yet. Up the Spruce Knob branch: the heath, the spruce, the bogs, the Crags, at different hours. Opa Walter and the village know more than they let on, and the Alphorn Call draws the shy ones out.');
+      para('', stopOfCreature(c) === 'tidewater' ? 'Not seen yet. Down at Tidewater: the bay, the bars at low water, the marsh, at different hours and tides. The foghorn calls the coastal ones in.' : 'Not seen yet. Up the Spruce Knob branch: the heath, the spruce, the bogs, the Crags, at different hours. Opa Walter and the village know more than they let on, and the Alphorn Call draws the shy ones out.');
     } else if (!e.seen) {
       if (e.rumor || archived) {
         para('RUMOR: ', `Townsfolk speak of something ${habitat(c).toLowerCase()} way.`, P.CRAN);
@@ -270,7 +271,7 @@ export class DexMenu implements Overlay {
       section('THE LEGEND', st >= 2 && lore ? lore.legend : 'Earn a 2-Star entry (favorite bait, a stance counter, or a Plaster Cast) to piece together the legend.', st >= 2 ? P.SHADOW : P.RUST);
       let local = lore?.local ?? '';
       if (c.id === 'sheepsquatch' && game.progress.flags.has('carving')) local = local.replace(/Its case in the museum waits for the carving he never finished\./, 'Since he came home, his finished carving stands in its museum case.');
-      section(this.tab === 'regional' ? 'ON THE BARRENS' : 'IN PINE HOLLER', st >= 3 && lore ? local : 'Earn a Gold entry (photo + specimen) to hear what the town says about it.', st >= 3 ? P.FOREST : P.RUST);
+      section(this.tab === 'regional' ? (stopOfCreature(c) === 'tidewater' ? 'ON THE BAY' : 'ON THE BARRENS') : 'IN PINE HOLLER', st >= 3 && lore ? local : 'Earn a Gold entry (photo + specimen) to hear what the town says about it.', st >= 3 ? P.FOREST : P.RUST);
     }
     const per = Math.max(4, Math.floor((B.h - 30) / 7));
     this.lorePages = Math.max(1, Math.ceil(lines.length / per));

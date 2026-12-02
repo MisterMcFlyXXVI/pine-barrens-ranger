@@ -43,9 +43,11 @@ import { Player, TOOL_DURATION } from './player';
 import { SaveData, Stats, clearResume, writeSave, writeResume, SAVE_VERSION, MapSave } from './save';
 import { accountEmail, uploadSave } from './account';
 import { BUILT_MAPS, BED_SPAWN, MapId, MAP_NAMES } from '../data/maps';
-import { RailState, loadRail, saveRail, railTick, railInteract, railOpen, railOvernight, bedSpawn, cramponsOn, satchelTake } from './rail';
+import { RailState, loadRail, saveRail, railTick, railInteract, railOpen, railOvernight, bedSpawn, cramponsOn, satchelTake, isRailMap } from './rail';
 import { KitMenu, kitTrayHit } from '../ui/train';
 import { isBarrens } from '../data/barrens';
+import { isTidewater, TIDAL_MAPS } from '../data/tidewater';
+import { tideUpkeep, rowable } from './tidewater';
 import { REGIONAL_ITEM_IDS } from '../data/regional';
 import { O, T, objProps, Interact, SLOW_GROUND, WADE_GROUND, COVER_OBJECTS, MOUNT_OBJECT } from '../data/tiles';
 import { CROP_BY_ID, ITEMS, STARTING_ITEMS, ToolKind } from '../data/items';
@@ -418,7 +420,8 @@ export class Game {
     }
     this.summoned.clear();
     this.rollDayWeather();
-    const map = BUILT_MAPS.has(d.map) && (!isBarrens(d.map) || this.rail.trip) ? d.map : BED_SPAWN.map;
+    tideUpkeep(this);
+    const map = BUILT_MAPS.has(d.map) && (!isRailMap(d.map) || this.rail.trip) ? d.map : BED_SPAWN.map;
     this.enterMap(map, d.px, d.py, d.dir);
     this.mode = 'play';
     this.overlays = [];
@@ -587,6 +590,8 @@ export class Game {
     if (wet && (this.look.outfit === 'frog_slicker' || this.progress.tools.waders >= 2)) m = 1;
     if (this.look.hat === 'jackalope_cap' && !this.cur.def.indoor) m *= 0.87;
     if (prof(this, 'ridge') && !this.cur.def.indoor && this.clock.phase() !== 'day') m *= 0.87;
+    // Rowing the skiff (Tidewater): a little slower than walking.
+    if (x >= 0 && rowable(this, x, y)) return 1.25;
     // Alpine Crampons (the Rail Pass kit): sure footing on wet rock, scree and steps.
     if (m > 1 && cramponsOn(this) && (ground === T.SLOPE || ground === T.ROCKY || ground === T.STEPS)) m = 1;
     return m;
@@ -1034,6 +1039,8 @@ export class Game {
   /* ------------------------------------------------------------ */
 
   update(dt: number): void {
+    // The tide at Tidewater floods and drains the flats; keep it current every frame.
+    tideUpkeep(this);
     this.time += dt;
     this.input.beginFrame(dt);
     if (this.input.pressed('mute')) this.toggleMute();
@@ -1175,6 +1182,7 @@ export class Game {
     if (m.id === 'CRANBERRY_BOG_AND_SPRINGS') return 'bog';
     if (m.id === 'RADIO_RIDGE_AND_CROSSROADS') return 'ridge';
     if (isBarrens(m.id)) return 'barrens';
+    if (isTidewater(m.id)) return 'tidewater';
     return 'woods';
   }
 
@@ -1349,7 +1357,8 @@ export class Game {
     if (ledgeStep(this, d, nx, ny)) return;
     if (crawlBlocked(this, nx, ny)) { if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.45; } p.chain = false; return; }
     if (this.stallAt(nx, ny)) { if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.45; } p.chain = false; return; }
-    if (this.cur.blocked(nx, ny, this.hasWaders())) {
+    // Tidewater: with the skiff, open water and flooded flats are rowable.
+    if (this.cur.blocked(nx, ny, this.hasWaders()) && !rowable(this, nx, ny)) {
       if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.45; }
       if (WADE_GROUND.has(this.cur.ground(nx, ny))) this.notice('The water is deep, cold muck. You need Bog Waders to wade through (Gideon\'s Outfitter in town).');
       else if (this.cur.ground(nx, ny) === T.CLIFF) this.notice((this.cur.def.climbs ?? []).some((c) => c.x === nx && ny < c.bottom && ny > c.top) ? 'A sheer rock face with an old rope pitch. Face it and press A.' : 'A sheer rock face. Look for stone steps or a switchback trail.');
@@ -2766,6 +2775,7 @@ export class Game {
         if (m.id === 'CRANBERRY_BOG_AND_SPRINGS' && ph !== 'day' && roll < 0.45) { sfx.spatial(Math.random() * 2 - 1, 0.7, () => sfx.frogs()); return; }
         if (m.id === 'RADIO_RIDGE_AND_CROSSROADS' && roll < 0.2) { sfx.wire(); if (ph !== 'day' && Math.random() < 0.15 && !this.overlays.length) this.toast('The static on the wind almost says a word. Then it doesn\'t.'); return; }
         if (m.id === 'PINE_HOLLOW_TOWN' && roll < 0.07) { sfx.spatial(0.8, 0.5, () => sfx.horn()); return; }
+        if (TIDAL_MAPS.has(m.id)) { if (ph === 'day' && roll < 0.3) { sfx.spatial(Math.random() * 2 - 1, 0.6, () => sfx.gull()); return; } if (roll < 0.55) { sfx.surf(); return; } if (roll < 0.62) { sfx.spatial(Math.random() * 2 - 1, 0.25, () => sfx.churchBell()); return; } }
         if (m.id === 'CABIN_YARD' && ph === 'day' && roll < 0.06) { sfx.spatial(Math.random() * 2 - 1, 0.6, () => sfx.hawk()); this.hawk = { x: Math.random() * this.w * 0.6, y: Math.random() * this.h * 0.5, t: 0 }; return; }
         if (oldGrowth && roll < 0.5) { if (roll < 0.1) sfx.creak(); return; }
         if (ph === 'night' || ph === 'witching') sfx.cricket();

@@ -150,6 +150,7 @@ export function availableBaits(game: Game): string[] {
 export function availableSignals(game: Game): string[] {
   const out: string[] = SIGNALS.filter((s) => !SIGNAL_GEAR[s] || game.inv.count(SIGNAL_GEAR[s]) > 0);
   if (hasKit(game, 'kit_alphorn')) out.push('alphorn_call');
+  if (hasKit(game, 'kit_foghorn')) out.push('foghorn_call');
   return out;
 }
 
@@ -437,6 +438,10 @@ export class Encounter implements Overlay {
     if (this.has('proud') && (id === 'brass_bell' || id === 'parabolic_dish')) return win(25, `You stand your ground. The ${n} respects that.`);
     if (this.has('vocal') && id === 'parabolic_dish') return win(30, `The dish catches its calls perfectly. The ${n} seems flattered.`);
     if (this.has('howl') && (id === 'static_radio' || id === 'parabolic_dish')) { this.howlSuppressed = true; this.say('Your signal drowns out its howling!'); }
+    if (id === 'foghorn_call') {
+      if (this.has('coastal')) return win(30, `The foghorn moans out over the water, and far off a bell buoy answers. The ${n} turns toward the sound, settled, as if it knows the call.`, 10);
+      this.addStartle(15); this.say(`The foghorn blares across the water. The ${n} doesn't care for it at all.`); return;
+    }
     if (id === 'alphorn_call') {
       if (this.has('alpine')) return win(30, `The long, low note rolls out over the mountain. The ${n} lifts its head as if it has heard it all its life.`, 10);
       this.addStartle(15); this.say(`The alphorn's blare bounces off the rock. The ${n} does not care for it at all.`); return;

@@ -474,6 +474,15 @@ function drawHat(p: Pen, h: HatDef, view: 'down' | 'up' | 'left', hy: number): v
       else if (view === 'up') p.hline(x0, x1, hy + 2, h.shade);
       else { p.hline(5, 10, hy + 2, h.shade); p.px(10, hy, h.accent); }
       return;
+    case 'souwester':
+      // Yellow oilskin: a rounded crown, a short brim in front and a long one down the back of the neck.
+      p.rect(x0 + 1, hy - 2, x1 - x0 - 1, 4, h.main);
+      p.hline(x0 + 2, x1 - 2, hy - 2, P.LANTERN);
+      p.hline(x0 + 1, x1 - 1, hy + 1, h.shade);
+      if (view === 'down') { p.hline(x0 - 1, x1 + 1, hy + 2, h.main); p.px(x0 - 1, hy + 3, h.shade); p.px(x1 + 1, hy + 3, h.shade); }
+      else if (view === 'up') { p.rect(x0 - 1, hy + 2, x1 - x0 + 3, 3, h.main); p.hline(x0 - 1, x1 + 1, hy + 4, h.shade); }
+      else { p.hline(x0 - 1, x1, hy + 2, h.main); p.rect(x1 - 1, hy + 2, 3, 4, h.main); p.vline(x1 + 1, hy + 3, hy + 5, h.shade); }
+      return;
     case 'bucket':
       p.rect(x0 + 1, hy - 2, x1 - x0 - 1, 4, h.main);
       p.hline(x0 + 1, x1 - 1, hy + 1, h.accent);

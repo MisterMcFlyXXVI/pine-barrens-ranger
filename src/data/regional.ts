@@ -58,6 +58,42 @@ export const REGIONAL: readonly CryptidDef[] = [
     look: 'A raven the size of a man, with no eyes you can find, only holes, and wings that blot out stars.',
     notes: 'The flash passes through it. It flinches from a bell or the Static Radio. It does not like being looked at for long.',
   },
+  /* ---- Stop 2: Tidewater (C1-C5) ---- */
+  {
+    id: 'gloucester_serpent', num: 1, name: 'Gloucester Sea Serpent', tier: 3, maps: ['TIDEWATER_BAY'], zones: ['deep', 'shoal'], times: ['DAY', 'DUSK'], weather: ['CLEAR', 'FOG'],
+    lures: ['striped_bass', 'smoked_fish'], stances: ['CURIOUS', 'PRIDEFUL'], temperament: 'neutral', traits: ['coastal', 'surfacing'],
+    drop: { id: 'serpent_scale', name: 'Sea Serpent Scale', desc: 'A dark, hand-sized scale with growth rings like a tree\'s, cold as the bottom of the bay.', price: 120 },
+    look: 'A long, dark serpent, its back rising out of the water in a row of humps like a string of barrels, moving by bending up and down.',
+    notes: 'It surfaces every other turn: keep still while it is under, photograph it when it is up. It answers the foghorn.',
+  },
+  {
+    id: 'phantom_schooner', num: 2, name: 'Hooper Strait Phantom', tier: 3, maps: ['TIDEWATER_BAY'], zones: ['deep'], times: ['NIGHT', 'WITCHING'], weather: ['FOG', 'RAIN', 'STORM'],
+    lures: ['lantern_fuel'], stances: ['SPECTRAL', 'SHY'], temperament: 'spectral', traits: ['coastal', 'foodImmune', 'flashImmune'],
+    drop: { id: 'phantom_lamp', name: 'Phantom Running Light', desc: 'A ship\'s green starboard lamp, salt-crusted, that glows faintly with nothing inside it.', price: 130 },
+    look: 'A two-masted bay schooner, every line of her rigging glowing pale green, sailing silently against the wind.',
+    notes: 'Food means nothing to it and the flash goes straight through. Answer it with the foghorn, the way a bell buoy answers a ship in fog.',
+  },
+  {
+    id: 'tide_mermaid', num: 3, name: 'Tidewater Mermaid', tier: 2, maps: ['TIDEWATER_BAY'], zones: ['sandbar'], times: ['DUSK'], weather: 'ANY',
+    lures: ['sea_glass', 'eastern_oyster'], stances: ['SHY', 'CURIOUS'], temperament: 'skittish', traits: ['coastal', 'flashSpook', 'mimicLove'],
+    drop: { id: 'mermaid_comb', name: 'Bone Comb', desc: 'A small comb of whale bone, worn smooth, with three teeth missing. Salt in every groove.', price: 90 },
+    look: 'A woman on the sandbar with a fish\'s tail, combing salt-tangled hair the colour of eelgrass, watching the sun go down.',
+    notes: 'Skittish: an early flash and she is gone in a slap of tail. She likes a Mimic Call and anything that shines.',
+  },
+  {
+    id: 'teach_light', num: 4, name: "Teach's Light", tier: 3, maps: ['TIDEWATER_MARSH', 'TIDEWATER_BAY'], times: ['NIGHT', 'WITCHING'], weather: ['CLEAR', 'FOG'],
+    lures: ['lantern_fuel', 'wisp_oil'], stances: ['SPECTRAL', 'AGITATED'], temperament: 'spectral', traits: ['lanternMesmer', 'phaseOut'],
+    drop: { id: 'teach_ember', name: 'Masthead Ember', desc: 'A coal from a lantern that went out three hundred years ago and is somehow still warm.', price: 120 },
+    look: 'A single lantern swinging at masthead height over the shoals, with no mast and no ship under it, drifting against the tide.',
+    notes: 'Mesmerized by a Dim Lantern, light to light. Like the wisps of the Holler, it can slip out of the frame: be quick.',
+  },
+  {
+    id: 'selkie', num: 5, name: 'Selkie of the Outer Shoals', tier: 3, maps: ['TIDEWATER_BAY'], zones: ['sandbar', 'shoal'], times: ['NIGHT'], weather: 'ANY', fullMoon: true,
+    lures: ['blue_crab', 'striped_bass'], stances: ['SHY', 'SPECTRAL'], temperament: 'skittish', startStartle: 15, traits: ['coastal', 'stillness'],
+    drop: { id: 'selkie_hair', name: 'Seal-Grey Lock', desc: 'A lock of grey hair, or grey fur, depending on how the moon catches it.', price: 140 },
+    look: 'A grey seal hauled out on the bar under the full moon, and then, when you look again, a pale figure folding a dark pelt beside it.',
+    notes: 'Only at the full moon. Keep still, hold your breath, show a light. The foghorn tells it you mean no harm.',
+  },
 ];
 
 export const REGIONAL_BY_ID: Readonly<Record<string, CryptidDef>> = Object.fromEntries(REGIONAL.map((c) => [c.id, c]));
@@ -89,6 +125,26 @@ export const REGIONAL_LORE: Readonly<Record<string, { legend: string; local: str
     legend: 'The night raven of southern Germany and Austria (Swabia, Bavaria, Tyrol): a huge raven-like bird used to frighten children into bed. In the warnings it carries off children who are still awake after dark, and in some tellings even seeing its wings, or the holes where its eyes should be, brings sickness. Like many bogeymen it is a parent\'s story more than a sighting, and it shares its name with ordinary ravens ("Krapp" is an old word for a raven or crow).',
     local: 'Liesl\'s mother used it on Liesl, and Liesl used it on Matthias, who says it worked. On the crags at night the ravens of the Eyrie go quiet before something bigger passes over. Walter will not stay out past dark up there, and he is not a man who scares.',
   },
+  gloucester_serpent: {
+    legend: 'In August 1817 dozens of people in Gloucester, Massachusetts, watched a dark sea serpent in the harbor for days, and the Linnaean Society of New England gathered sworn statements: a creature something like fifty to a hundred feet long (the witnesses differed), its back in a row of humps, moving by bending up and down rather than side to side like a snake. The society then named a deformed black snake found in a nearby field as its young, Scoliophis atlanticus, and it turned out to be an ordinary snake. What the townspeople saw has never been settled; a line of porpoises or a large thresher shark are the usual guesses.',
+    local: 'Captain Callahan says the oyster fleet saw "the long fellow" off the Capes in the fall of \'31, the same fall the bay froze. She says it with a perfectly straight face, which is how you know she means it.',
+  },
+  phantom_schooner: {
+    legend: 'Ghost ships are among the oldest stories of the Atlantic coast: the Flying Dutchman of sailors\' lore, and in New England the Palatine Light off Block Island, said to be a burning ship that returns on the anniversary of a 1738 wreck. Watermen on the Chesapeake have their own phantom lights and lost boats. We have not found a written source for a ghost schooner tied to Hooper Strait in particular, so this one is the game\'s own, built from those wider traditions rather than a local legend.',
+    local: 'The tongers say you see her before a nor\'easter: sails full, the wind dead against her, not a sound. Maeve keeps a column in the light\'s log headed "Her," and there are eleven entries since 1890.',
+  },
+  tide_mermaid: {
+    legend: 'Sea-maiden stories crossed the Atlantic with every European sailor, and colonial accounts from the Americas mention them. A mermaid sighting in 1614 is widely credited to Captain John Smith, who later named the Chesapeake\'s islands and rivers, though the passage usually quoted is hard to trace to his own writing. Manatees and seals are the usual explanation for real sightings. There is no single, documented Chesapeake mermaid legend; this one gathers the general sea-maiden lore of the colonial coast.',
+    local: 'The children of the village leave sea glass on the bar at low water, and it is always gone by morning. Mrs. Pearce says gulls. The children say otherwise.',
+  },
+  teach_light: {
+    legend: 'Edward Teach, Blackbeard, was killed at Ocracoke Inlet on the Outer Banks of North Carolina on 22 November 1718, in a fight with men under Lieutenant Robert Maynard of the Royal Navy. His head was hung from the bowsprit and his body thrown overboard, and one story says it swam around the sloop several times before it sank. "Teach\'s Light," a glow seen over the water near the inlet, is said to be him searching for his head or his treasure. The tales of Outer Banks wreckers luring ships ashore with lanterns are much repeated but historians doubt them.',
+    local: 'Out on the marsh, the light bobs where no boat could float. The old men in the chandlery call it Teach and say he never found his head. The young ones call it swamp gas. Nobody rows out to check.',
+  },
+  selkie: {
+    legend: 'The seal-folk of Orkney, Shetland, the Faroe Islands, Ireland and the Scottish coast: seals who come ashore, shed their skins and walk as people, often on special nights. The best-known tales are about a fisherman who hides a selkie woman\'s skin so she must stay with him, until she finds it and returns to the sea. The stories travelled wherever Scots and Irish fishing families settled; whether any took root on the Chesapeake is the game\'s imagining, not a recorded tradition.',
+    local: 'Callahans came from Donegal. Maeve\'s great-grandmother kept a sealskin in a cedar chest "for a friend," and nobody in the family ever asked which friend.',
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -101,6 +157,12 @@ export const REGIONAL_ITEMS: readonly ItemDef[] = [
   { id: 'edelweiss_sprig', name: 'Edelweiss Sprig', kind: 'forage', price: 60, stack: 99, desc: 'Not native here at all: the Swiss families planted it on Bald Knob from seed they carried in 1869, and it went half-wild in the rocks.' },
   { id: 'alpine_gentian', name: 'Alpine Gentian', kind: 'forage', price: 40, stack: 99, desc: 'Deep blue bottle gentian from the high meadows. The settlers called it Enzian and made bitters of the root.' },
   { id: 'golden_trout', name: 'Golden Trout', kind: 'forage', price: 55, stack: 99, desc: 'A butter-yellow rainbow trout: the West Virginia golden, bred from one golden fingerling at the Petersburg hatchery in 1963. A few run wild up here.' },
+  { id: 'eastern_oyster', name: 'Eastern Oyster', kind: 'forage', price: 30, stack: 99, desc: 'Crassostrea virginica, tonged off the bed at low water. The chandlery buys them by the bushel.' },
+  { id: 'glasswort', name: 'Glasswort (Sea Beans)', kind: 'forage', price: 16, stack: 99, edible: 5, desc: 'Salicornia: crunchy, salty little stems from the high marsh. Pickled, they taste like the bay.' },
+  { id: 'sea_glass', name: 'Driftwood Sea-Glass', kind: 'forage', price: 22, stack: 99, desc: 'Old bottle glass the bay has tumbled smooth and frosted: green, brown, now and then a rare blue.' },
+  { id: 'blue_crab', name: 'Blue Crab', kind: 'forage', price: 40, stack: 99, desc: 'Callinectes sapidus, "beautiful swimmer." Snappy. The chandlery will take it off your hands.' },
+  { id: 'striped_bass', name: 'Striped Bass (Rockfish)', kind: 'forage', price: 65, stack: 99, desc: 'The bay\'s rockfish: silver with black stripes, Maryland\'s state fish, and the pride of every party boat.' },
+  { id: 'oyster_toadfish', name: 'Oyster Toadfish', kind: 'forage', price: 25, stack: 99, desc: 'An ugly, grumpy little fish that lives among the oyster shells and hums to its mate like a foghorn.' },
   { id: 'alpine_char', name: 'Alpine Char', kind: 'forage', price: 70, stack: 99, desc: 'What the old Swiss called the deep-pool brook trout: Saibling, alpine char. They weren\'t wrong; a brook trout is a char.' },
 ];
 export const REGIONAL_ITEM_IDS: ReadonlySet<string> = new Set(REGIONAL_ITEMS.map((i) => i.id));
@@ -114,11 +176,19 @@ export const LEFTOVER_RATE = 0.8;
 /* ------------------------------------------------------------------ */
 
 export interface KitDef { id: string; name: string; desc: string }
+export const TIDE_KIT: readonly KitDef[] = [
+  { id: 'kit_skiff', name: 'Cedar Oysterman\'s Skiff', desc: 'A flat-bottomed cedar skiff and a pair of oars. Walk off the dock into open water and you\'re rowing: across the bay, the deep channels, the flooded flats. A little slower than walking.' },
+  { id: 'kit_tongs', name: 'Long-Handled Oyster Tongs', desc: 'Two long wooden shafts with iron rakes, scissored. Face an oyster bed at low or mid tide and press A; the beds are under too much water near high tide.' },
+  { id: 'kit_foghorn', name: 'Brass Foghorn & Fresnel Hand-Lamp', desc: 'Blow it (from the kit tray) and the sea fog pulls back for a couple of hours while something coastal comes to see who called. A signal in encounters, too: the coastal ones answer it like a bell buoy.' },
+  { id: 'kit_tides', name: 'Mariner\'s Tide Table', desc: 'Shown under the kit tray: the tide now (LOW, RISING, HIGH, FALLING), and when the next low and high water come.' },
+  { id: 'kit_basket', name: 'Waterman\'s Bushel Basket', desc: 'Oysters, crabs, fish, glasswort and sea glass go in here, not your bag. The chandlery buys at full price; the conductor buys what\'s left on the way home.' },
+];
+
 export const BARRENS_KIT: readonly KitDef[] = [
   { id: 'kit_crampons', name: 'Alpine Crampons', desc: 'Steel spikes that strap to your boots. No slipping on wet rock or scree, and rope pitches and ledges cost half the energy.' },
   { id: 'kit_cape', name: 'Heavy Wool Loden Cape', desc: 'Felted loden, oiled against the weather. Keeps the plateau wind from draining your energy.' },
   { id: 'kit_alphorn', name: 'Carved Alphorn Call', desc: 'A short spruce alphorn, bound in birch bark. Blow it (from the kit tray) to draw shy alpine creatures out, or use it as an encounter signal.' },
-  { id: 'kit_satchel', name: 'Herbalist\'s Specimen Satchel', desc: 'Walter\'s old satchel. Everything you pick or catch up here goes in it, not your bag. Sell it at the Kaeserei; what\'s left is bought off you on the train home.' },
+  { id: 'kit_satchel', name: 'Herbalist\'s Specimen Satchel', desc: 'A herbalist\'s satchel from Walter\'s hut. Everything you pick or catch up here goes in it, not your bag. Sell it at the Kaeserei; what\'s left is bought off you on the train home.' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -126,6 +196,12 @@ export const BARRENS_KIT: readonly KitDef[] = [
 /* ------------------------------------------------------------------ */
 
 export const RAIL_ITEMS: readonly ItemDef[] = [
+  { id: 'ship_bottle', name: 'Ship-in-a-Bottle', kind: 'keepsake', price: 0, stack: 1, desc: 'The collier S.S. Hinton, rigged in thread inside a rum bottle by her mate, Tom Callahan, in the winter after she was lost. Maeve gave it to you. It belongs on the study\'s keepsake shelf.' },
+  { id: 'honorary_pass', name: 'Honorary C&O Rail Pass', kind: 'keepsake', price: 0, stack: 1, desc: 'An engraved brass pass on a fob: "HONORARY -- CHESAPEAKE & OHIO RY. -- ALL STOPS." Repeat tickets on the Rail Pass cost half.' },
+  { id: 'hinton_bell', name: 'The Hinton\'s Bell', kind: 'keepsake', price: 0, stack: 1, desc: 'A ship\'s brass bell from the outer bar, green with ninety years of salt.' },
+  { id: 'flour_sack', name: 'Flour Sack', kind: 'material', price: 6, stack: 99, desc: 'Ten pounds of plain flour from the Outfitter. Hardtack needs nothing fancier.' },
+  { id: 'corn_cakes', name: 'Tidewater Crab-Style Corn Cakes', kind: 'food', price: 55, stack: 20, edible: 50, buff: 'stealth', desc: '+50 energy. Corn cakes seasoned the way the bay seasons crab cakes, with celery salt, mustard and a little cayenne. Quiet Steps: cryptids startle less today.' },
+  { id: 'hardtack', name: 'Sailor\'s Hardtack & Apple Compote', kind: 'food', price: 45, stack: 20, edible: 40, buff: 'haul', desc: '+40 energy. Ship\'s biscuit you could build a house with, made bearable by warm stewed apples. Long Haul: tools cost less energy today.' },
   { id: 'plumb_bob', name: 'Uncle Josef\'s Brass Plumb-Bob', kind: 'keepsake', price: 0, stack: 1, desc: 'A heavy brass plumb-bob on a waxed line, "J.M." stamped in the cap. It hung from Josef Meissgeier\'s tripod in 1913 and from his cairn ever since. It always points straight down, Walter says, which is more than most people.' },
   { id: 'field_potato', name: 'Pendleton Potatoes', kind: 'material', price: 8, stack: 99, desc: 'A peck of waxy potatoes from over the mountain in Pendleton County. Roesti wants them grated raw.' },
   { id: 'dried_blueberries', name: 'Dried Barrens Blueberries', kind: 'material', price: 15, stack: 99, desc: 'Sun-dried wild blueberries from the High Barrens. Omi Liesl keeps a jar once you\'ve been up there.' },
@@ -134,4 +210,7 @@ export const RAIL_ITEMS: readonly ItemDef[] = [
 ];
 
 /** Stove recipes (Holler ingredients) taught on the first trip home. */
-export const RAIL_RECIPE_IDS = ['c_rosti', 'c_kuchen'] as const;
+export const RAIL_RECIPE_IDS = ['c_rosti', 'c_kuchen', 'c_corncakes', 'c_hardtack'] as const;
+
+/** Which stop a regional creature belongs to. */
+export const stopOfCreature = (c: CryptidDef): 'barrens' | 'tidewater' => (c.maps.some((m) => m.startsWith('TIDEWATER')) ? 'tidewater' : 'barrens');

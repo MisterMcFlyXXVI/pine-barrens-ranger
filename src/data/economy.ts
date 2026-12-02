@@ -87,6 +87,8 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'c_tea', out: 'alpine_tea', qty: 2, station: 'stove', inputs: [['mountain_mint', 1], ['bee_balm', 1]], taught: { flag: 'taught_tea', by: 'OPA WALTER' } },
   // ---- Rail Pass: taught up on the High Barrens, cooked at home from Holler ingredients ----
   { id: 'c_rosti', out: 'rosti_egg', qty: 1, station: 'stove', inputs: [['field_potato', 2], ['foraged_egg', 1], ['wild_onion', 1]], taught: { flag: 'taught_rosti', by: 'OPA WALTER' } },
+  { id: 'c_corncakes', out: 'corn_cakes', qty: 2, station: 'stove', inputs: [['sweet_corn', 2], ['foraged_egg', 1], ['wild_onion', 1]], taught: { flag: 'taught_corncakes', by: 'CAPT. CALLAHAN' } },
+  { id: 'c_hardtack', out: 'hardtack', qty: 2, station: 'stove', inputs: [['flour_sack', 1], ['wild_apple', 2], ['sweet_sap', 1]], taught: { flag: 'taught_hardtack', by: 'THE CHANDLER' } },
   { id: 'c_kuchen', out: 'blueberry_kuchen', qty: 2, station: 'stove', inputs: [['dried_blueberries', 2], ['foraged_egg', 1], ['wild_honeycomb', 1]], taught: { flag: 'taught_kuchen', by: 'THE BARRENS BAKER' } },
   // Merchant blueprints
   { id: 'bp_lunar', out: 'lunar_dew', qty: 1, inputs: [['moonberry', 2], ['silver_silk', 1], ['mineral_salt', 1]], blueprint: 'bp_lunar' },
@@ -197,7 +199,7 @@ export interface ShopEntry {
 export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'seed_clover', cost: 15 }, { id: 'seed_catnip', cost: 25 }, { id: 'seed_moss', cost: 30 }, { id: 'seed_corn', cost: 35 },
   { id: 'seed_pepper', cost: 55 }, { id: 'seed_cranberry', cost: 40 }, { id: 'seed_sorghum', cost: 40 }, { id: 'darkroom_chems', cost: 12 }, { id: 'tree_tap', cost: 60 },
-  { id: 'mineral_salt', cost: 45 }, { id: 'bird_seed', cost: 10, qty: 5 }, { id: 'iron_nail', cost: 18 }, { id: 'timber', cost: 25 }, { id: 'field_stone', cost: 12 }, { id: 'field_pumpkin', cost: 40 }, { id: 'field_potato', cost: 16 }, { id: 'pine_resin', cost: 40 }, { id: 'smoked_fish', cost: 70 },
+  { id: 'mineral_salt', cost: 45 }, { id: 'bird_seed', cost: 10, qty: 5 }, { id: 'iron_nail', cost: 18 }, { id: 'timber', cost: 25 }, { id: 'field_stone', cost: 12 }, { id: 'field_pumpkin', cost: 40 }, { id: 'field_potato', cost: 16 }, { id: 'flour_sack', cost: 12 }, { id: 'pine_resin', cost: 40 }, { id: 'smoked_fish', cost: 70 },
   { id: 'fishing_rod', cost: 250 }, { id: 'hunting_bow', cost: 700 }, { id: 'arrow', cost: 30, qty: 5 },
   { id: 'deer_rifle', cost: 1400 }, { id: 'rifle_cartridge', cost: 40, qty: 5 },
   { id: 'film_roll', cost: 40, qty: 6 },

@@ -436,6 +436,12 @@ class Sfx {
   crank(): void { for (let k = 0; k < 6; k++) this.tone('square', 220 + k * 60, 200 + k * 60, 0.06, 0.05, k * 0.09); }
   /** The Carved Alphorn Call: one long, low, wavering note that rolls away over the heath. */
   alphorn(): void { this.tone('sawtooth', 147, 147, 1.6, 0.035); this.tone('triangle', 220, 221, 1.6, 0.05, 0.05); this.tone('sine', 294, 293, 1.2, 0.03, 0.4); this.noise(1.4, 0.012, 'bandpass', 600, 500, 2); }
+  /** The Brass Foghorn: a long, low, two-tone groan that rolls out over the water. */
+  foghorn(): void { this.tone('sawtooth', 110, 108, 1.8, 0.05); this.tone('square', 147, 145, 1.8, 0.025, 0.05); this.tone('sine', 98, 98, 2.2, 0.04, 0.6); this.noise(1.6, 0.015, 'lowpass', 500, 300, 1); }
+  /** A gull, somewhere over the water. */
+  gull(): void { this.tone('triangle', 1400, 900, 0.18, 0.03); this.tone('triangle', 1300, 850, 0.22, 0.03, 0.25); }
+  /** Little waves on sand. */
+  surf(): void { this.noise(1.4, 0.03, 'lowpass', 900, 300, 1); }
   /** A rubber stamp on the Rail Pass card. */
   stamp(): void { this.noise(0.06, 0.12, 'lowpass', 900, 300, 1); this.tone('sine', 180, 120, 0.08, 0.06); }
   /** Rail joints under the wheels: clack-clack. */

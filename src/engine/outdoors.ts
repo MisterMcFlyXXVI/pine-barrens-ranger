@@ -25,7 +25,7 @@ export function checkSnares(m: MapRuntime): void {
 /* Fishing                                                             */
 /* ------------------------------------------------------------------ */
 
-export type Water = 'creek' | 'lake' | 'deep' | 'cave' | 'alpine';
+export type Water = 'creek' | 'lake' | 'deep' | 'cave' | 'alpine' | 'bay';
 
 export interface FishDef { id: string; weight: number; hits: number; speed: number; zone: number; night?: boolean }
 
@@ -52,6 +52,12 @@ export const FISH: Record<Water, FishDef[]> = {
     { id: 'golden_trout', weight: 4, hits: 2, speed: 1.4, zone: 0.23 },
     { id: 'alpine_char', weight: 2, hits: 3, speed: 1.5, zone: 0.2 },
   ],
+  // The Chesapeake (Rail Pass Stop 2: these go in the waterman's bushel basket).
+  bay: [
+    { id: 'blue_crab', weight: 5, hits: 1, speed: 1.1, zone: 0.3 },
+    { id: 'oyster_toadfish', weight: 3, hits: 2, speed: 1.0, zone: 0.28 },
+    { id: 'striped_bass', weight: 3, hits: 3, speed: 1.5, zone: 0.2 },
+  ],
   cave: [
     { id: 'cave_crayfish', weight: 5, hits: 1, speed: 1.0, zone: 0.3 },
     { id: 'blind_cavefish', weight: 2, hits: 3, speed: 1.5, zone: 0.2 },
@@ -65,6 +71,7 @@ export function waterAt(m: MapRuntime, x: number, y: number): Water | null {
   if (g !== T.WATER && g !== T.SHALLOW) return null;
   if (m.id === 'MINE_L4') return 'cave';
   if (m.id === 'BARRENS_PLATEAU' || m.id === 'BARRENS_CRAGS') return 'alpine';
+  if (m.id === 'TIDEWATER_VILLAGE' || m.id === 'TIDEWATER_MARSH' || m.id === 'TIDEWATER_BAY') return 'bay';
   const zones = m.zonesAt(x, y);
   if (zones.includes('deep')) return 'deep';
   if (zones.includes('lake') || zones.includes('canal')) return 'lake';

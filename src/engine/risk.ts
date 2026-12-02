@@ -13,6 +13,7 @@
  * Standard / Wild) scales all of it; Gentle keeps the old polite retreat.
  */
 import { isBarrens } from '../data/barrens';
+import { isTidewater } from '../data/tidewater';
 import type { Game } from './game';
 import type { CryptidDef } from '../data/cryptids';
 import type { MapId } from '../data/mapgen';
@@ -47,7 +48,7 @@ export function isDangerous(id: string): boolean {
 export function safeMap(game: Game, id: MapId = game.cur.id): boolean {
   const def = game.getMap(id).def;
   // The High Barrens too: you're a guest up there, and the knockout rescue runs are a Holler thing.
-  return id === 'CABIN_YARD' || id === 'PINE_HOLLOW_TOWN' || !def.wild || def.indoor || isBarrens(id);
+  return id === 'CABIN_YARD' || id === 'PINE_HOLLOW_TOWN' || !def.wild || def.indoor || isBarrens(id) || isTidewater(id);
 }
 
 export function riskOn(): boolean { return settings().risk !== 'gentle'; }

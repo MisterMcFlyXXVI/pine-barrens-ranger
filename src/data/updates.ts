@@ -15,15 +15,15 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-rail-pass-barrens',
-  kicker: "THE RANGER'S RAIL PASS · STOP 1: THE HIGH BARRENS",
+  id: '2026-12-rail-pass-tidewater',
+  kicker: "THE RANGER'S RAIL PASS · STOP 2: TIDEWATER",
   notes: [
-    'The old line runs again. Once the station is restored and the Grant has fixed the rail car (Act III on), Opa Walter has somewhere to take you: the High Barrens, eleven miles up the Spruce Knob branch. Tickets at the depot booth.',
-    'Up top: a little Swiss mountain village, a windswept plateau of blueberry heath, bogs and flagged spruce, and the sandstone Crags. Stay as long as you like and sleep at the Hutte; you get a regional kit (crampons, a loden cape, an alphorn and a specimen satchel) that stays on the mountain when you go home.',
-    'Six creatures from real German and Alpine folklore, logged in their own Regional Dex (the Dex\'s new tab). Walter has a story to tell you about his Uncle Josef, and why he stayed.',
-    'Everything you earn comes home: a Tyrolean hat, an Allgaeu loden coat, a carved Wolpertinger for the yard, a postcard, pennants for the porch, a record, and two recipes. While you\'re away, Gideon feeds the animals for 1g each a day, and beds no sprinkler reaches can dry out.',
+    'The line runs east, all the way to the Chesapeake. Finish Opa Walter\'s story on the Barrens (or reach Act IV) and Barney turns up an old coal-pier manifest at the depot. Tickets 250g, then 150g.',
+    'A foggy oyster village at the end of the C&O, a salt marsh and an open bay with a real tide: low water uncovers the flats and the sandbars, high water floods them. Row anywhere in your skiff, tong oysters, and blow the foghorn to push back the sea fog.',
+    'Captain Maeve Callahan, keeper of the Point Light, has a sixty-year-old mystery about a lost collier full of Pine Hollow coal. Five new coastal creatures for the Regional Dex, from sea-serpent sightings to selkie tales.',
+    'Bring home a sou\'wester and a cable-knit sweater, a ship in a bottle, a lighthouse print, the Hinton\'s bell for your porch, a shanty record and two recipes, plus an Honorary C&O Rail Pass: half fare on every repeat trip.',
   ],
-  preview: ['wolpertinger', 'elwetritsch', 'moosleute', 'tatzelwurm', 'bergmonch', 'nachtkrapp'],
+  preview: ['gloucester_serpent', 'phantom_schooner', 'tide_mermaid', 'teach_light', 'selkie'],
 };
 
 export const UPDATE_SEEN_KEY = 'pbr_update_seen';

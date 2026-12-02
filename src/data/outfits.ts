@@ -3,7 +3,7 @@
 export type OutfitStyle = 'jacket' | 'flannel' | 'slicker' | 'cloak' | 'mantle' | 'suit' | 'apron'
   | 'tee' | 'dress' | 'gown' | 'stripes' | 'union' | 'blazer' | 'overalls' | 'camo' | 'preacher';
 export type HatStyle = 'none' | 'cap' | 'bucket' | 'antlers' | 'goggles' | 'crown' | 'headphones' | 'mask' | 'alpine' | 'kerchief' | 'minercap' | 'respirator'
-  | 'beanie' | 'sunhat' | 'tophat' | 'cowboy' | 'flowers' | 'veil' | 'stripecap' | 'widebrim' | 'brakeman' | 'foil';
+  | 'beanie' | 'sunhat' | 'tophat' | 'cowboy' | 'flowers' | 'veil' | 'stripecap' | 'widebrim' | 'brakeman' | 'foil' | 'souwester';
 
 /** What's below the waist, when an outfit brings its own (default: the body's jeans and boots). */
 export interface Legs {
@@ -58,6 +58,7 @@ export const OUTFITS: readonly OutfitDef[] = [
   { id: 'cruiser_flannel', name: "Timber Cruiser's Flannel", style: 'flannel', main: 11, shade: 0, trim: 8, accent: 7, starter: false, source: 'Found in the great hollow stump, in a grassy clearing in the Old Growth\'s southwest.' },
   { id: 'oilskins', name: 'Bog-Wader Oilskins', style: 'slicker', main: 8, shade: 9, trim: 1, accent: 7, starter: false, source: 'Found on a lonely hummock in the Glades\' southeast marsh.', legs: { kind: 'pants', main: 3, shade: 2, boot: 2 } },
   { id: 'loden_coat', name: 'Allgaeu Loden Coat', style: 'slicker', main: 3, shade: 2, trim: 9, accent: 6, starter: false, source: 'Rail Pass, the High Barrens: from Omi Liesl, by way of Opa Walter\'s hut.', legs: { kind: 'pants', main: 1, shade: 0, boot: 9 } },
+  { id: 'fisherman_sweater', name: "Cable-Knit Fisherman's Sweater", style: 'jacket', main: 6, shade: 13, trim: 15, accent: 12, starter: false, source: 'Rail Pass, Tidewater: from Captain Maeve Callahan, for the Hinton.', legs: { kind: 'pants', main: 12, shade: 1, boot: 9 } },
   { id: 'elias_coat', name: "Elias's Wool Coat", style: 'jacket', main: 9, shade: 10, trim: 6, accent: 8, starter: false, source: 'From Mabel, at 4 hearts. Patched at both elbows.' },
   { id: 'frog_slicker', name: 'Loveland Frog Slicker', style: 'slicker', main: 4, shade: 3, trim: 8, accent: 7, starter: false, source: 'Historical Society: 10 donations.' },
   { id: 'yow_cloak', name: 'Snarly Yow Shadow Cloak', style: 'cloak', main: 0, shade: 1, trim: 12, accent: 11, starter: false, source: 'Historical Society: 15 donations.' },
@@ -96,6 +97,7 @@ export const NPC_OUTFITS: readonly OutfitDef[] = [
 export const NPC_HATS: readonly HatDef[] = [
   { id: 'npc_bowler', name: 'Bowler', style: 'tophat', main: 1, shade: 0, accent: 14, starter: false, source: 'npc' },
   { id: 'npc_conductor_cap', name: 'Conductor Cap', style: 'cap', main: 12, shade: 1, accent: 8, starter: false, source: 'npc' },
+  { id: 'npc_captain', name: 'Captain Cap', style: 'cap', main: 1, shade: 0, accent: 7, starter: false, source: 'npc' },
   { id: 'npc_red_cap', name: 'Red Cap', style: 'cap', main: 11, shade: 10, accent: 7, starter: false, source: 'npc' },
   { id: 'npc_explorer', name: 'Explorer Hat', style: 'bucket', main: 8, shade: 9, accent: 3, starter: false, source: 'npc' },
   { id: 'npc_headphones', name: 'Headphones', style: 'headphones', main: 1, shade: 1, accent: 11, starter: false, source: 'npc' },
@@ -135,6 +137,7 @@ export const HATS: readonly HatDef[] = [
   { id: 'brakeman_cap', name: "C&O Brakeman's Cap & Kerchief", style: 'brakeman', main: 6, shade: 12, accent: 11, starter: false, source: 'Found in the trackman\'s chest at the dead end of the town tracks, past the station.' },
   { id: 'tinfoil_hat', name: 'Tin-Foil Quiet Zone Hat', style: 'foil', main: 6, shade: 13, accent: 15, starter: false, source: 'Found behind the generator shed at the Radio Tower.' },
   { id: 'mothman_mask', name: 'Mothman Festival Mask', style: 'mask', mask: 'moth', main: 0, shade: 1, accent: 11, starter: false, source: 'Found in a gap in the orchard wall: the Junior Cryptid Club\'s stash.' },
+  { id: 'souwester_hat', name: "Yellow Oilskin Sou'wester", style: 'souwester', main: 7, shade: 8, accent: 9, starter: false, source: 'Rail Pass, Tidewater: from Mrs. Pearce, for logging three of the bay\'s creatures.' },
   { id: 'tyrolean_hat', name: 'Tyrolean Felt Hat', style: 'alpine', main: 2, shade: 1, accent: 8, starter: false, source: 'Rail Pass, the High Barrens: from the depot agent, for logging all six.' },
   { id: 'ranger_mask', name: "Ranger's Mask", style: 'mask', mask: 'stag', main: 3, shade: 2, accent: 7, starter: false, source: 'Carved for you by Matthias, at 4 hearts.' },
 ];

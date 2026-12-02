@@ -1,0 +1,295 @@
+/**
+ * The Rail Pass, Stop 2: Tidewater. Everything that only happens at the bay:
+ *
+ *  - the tide (engine/tide.ts) kept current every frame, so flats and bars flood and drain;
+ *  - the skiff: open water and flooded ground are rowable while it's in your kit (`rowable`),
+ *    drawn under you (`rowing`), a little slower than walking;
+ *  - sea fog: a white wall a few tiles out on foggy days and fog-bound mornings (`tideFog`);
+ *    the foghorn (kit tray) pushes it back for two hours and calls a coastal creature in;
+ *  - oyster tonging at low and mid tide; the bell buoys; the chandlery; Friday shanty night;
+ *  - Barney's manifest (the unlock), and Captain Maeve Callahan's three-part mystery of the
+ *    collier Hinton, lost in fog in 1927 with Pine Hollow coal in her holds.
+ */
+import type { Game } from './game';
+import type { Beat } from './storyBeats';
+import type { Canv } from '../graphics/canvas';
+import { O, T } from '../data/tiles';
+import { TIDAL_MAPS, isTidewater, MAEVE_SPOT, WRECK_CHEST_AT } from '../data/tidewater';
+import { REGIONAL } from '../data/regional';
+import { TS } from '../graphics/tideSprites';
+import { TIDE, FLAT_DRY, BAR_DRY } from './tideState';
+import { setTide, tidePhase, minutesUntil, clockLabel } from './tide';
+import { timeTags } from '../data/weather';
+import { Dialog } from '../ui/menus';
+import { sfx } from '../audio/sfx';
+import { say } from './storyBeats';
+import { hasKit, mark, giveItem, railOpen, stopOpen } from './rail';
+import { hex, P } from '../graphics/palette';
+
+const absNow = (game: Game) => game.clock.day * 1440 + game.clock.minutes;
+
+/* ------------------------------------------------------------------ */
+/* Tide, skiff & fog                                                   */
+/* ------------------------------------------------------------------ */
+
+/** Every frame: keep the shared tide level current. */
+export function tideUpkeep(game: Game): void { setTide(game.clock.day, game.clock.minutes); }
+
+const flooded = (g: number) => g === T.WATER || (g === T.FLAT && TIDE.level > FLAT_DRY) || (g === T.BAR && TIDE.level > BAR_DRY);
+
+/** Can you row onto this tile (Tidewater, skiff in the kit, open or flooded water, nothing solid in the way)? */
+export function rowable(game: Game, x: number, y: number): boolean {
+  const m = game.cur;
+  if (!TIDAL_MAPS.has(m.id) || !hasKit(game, 'kit_skiff') || !m.inBounds(x, y)) return false;
+  const o = m.obj(x, y);
+  if (o !== O.NONE && o !== O.OYSTER_BED) return false;
+  return flooded(m.ground(x, y)) && !m.portalAt(x, y);
+}
+
+/** The skiff sprite while you're on the water, else null. */
+export function rowing(game: Game): Canv | null {
+  const m = game.cur, p = game.player;
+  if (!TIDAL_MAPS.has(m.id) || !hasKit(game, 'kit_skiff')) return null;
+  if (!flooded(m.ground(p.tx, p.ty))) return null;
+  return TS.row[p.moving ? Math.floor(game.time * 4) % 2 : 0];
+}
+
+/** Sea fog: foggy weather, or the bay's own fog on early mornings (two days in three). */
+export function seaFog(game: Game): boolean {
+  if (!TIDAL_MAPS.has(game.cur.id)) return false;
+  return game.weatherNow() === 'FOG' || (game.clock.minutes < 9 * 60 && game.clock.minutes >= 4 * 60 && game.clock.day % 3 !== 0);
+}
+
+export function tideFog(game: Game, g: CanvasRenderingContext2D, px: number, py: number, time: number): void {
+  if (!seaFog(game)) return;
+  const cleared = (game.progress.days.foghorn_until ?? 0) > absNow(game);
+  const r0 = cleared ? 120 : 44, r1 = cleared ? 220 : 110;
+  const grad = g.createRadialGradient(px, py, r0, px, py, r1);
+  const fogc = hex(P.FOG);
+  grad.addColorStop(0, `${fogc}00`);
+  grad.addColorStop(1, `${fogc}e6`);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, game.w, game.h);
+  // A few drifting banks, so it moves.
+  g.globalAlpha = 0.12;
+  g.fillStyle = fogc;
+  for (let k = 0; k < 5; k++) { const y = ((k * 53 + time * 6) % (game.h + 40)) - 20; g.fillRect(0, Math.round(y), game.w, 10 + (k % 3) * 4); }
+  g.globalAlpha = 1;
+}
+
+/** The tide table line under the kit tray. */
+export function tideTableLine(game: Game): string | null {
+  if (!hasKit(game, 'kit_tides') || !isTidewater(game.cur.id)) return null;
+  const d = game.clock.day, mm = game.clock.minutes;
+  const ph = tidePhase(d, mm);
+  const lo = mm + minutesUntil(d, mm, -1), hi = mm + minutesUntil(d, mm, 1);
+  return `TIDE ${ph}  LO ${clockLabel(lo)}  HI ${clockLabel(hi)}`;
+}
+
+/** The Brass Foghorn, blown from the kit tray: the fog pulls back and a coastal creature answers. */
+export function foghornBlow(game: Game): void {
+  const m = game.cur;
+  if (!hasKit(game, 'kit_foghorn')) return;
+  if (!TIDAL_MAPS.has(m.id)) { sfx.error(); game.notice('Not indoors. The foghorn is for open water.'); return; }
+  const hr = game.clock.day * 24 + Math.floor(game.clock.minutes / 60);
+  if (game.progress.days.foghorn === hr) { game.notice('The reed is still ringing. Give it an hour.'); return; }
+  game.progress.days.foghorn = hr;
+  game.progress.days.foghorn_until = absNow(game) + 120;
+  sfx.foghorn();
+  if (seaFog(game)) mark(game, 'foghorn', 'tidewater');
+  const tags = timeTags(game.clock.minutes), w = game.weatherNow();
+  const pool = REGIONAL.filter((c) => c.traits.includes('coastal') && c.maps.includes(m.id) && (c.times === 'ANY' || c.times.some((x) => tags.includes(x)))
+    && (c.weather === 'ANY' || c.weather.includes(w)) && (!c.fullMoon || game.spawnCtx(game.player.tx, game.player.ty).fullMoon));
+  if (!pool.length) { game.toast('The long, low note rolls out over the water. A bell buoy answers, far off. Nothing else does. (Try another hour.)'); return; }
+  const def = pool[Math.floor(Math.random() * pool.length)];
+  const p = game.player;
+  const swims = def.id === 'gloucester_serpent' || def.id === 'phantom_schooner';
+  for (let k = 0; k < 80; k++) {
+    const a = Math.random() * Math.PI * 2, r = 5 + Math.random() * 5;
+    const x = Math.round(p.tx + Math.cos(a) * r), y = Math.round(p.ty + Math.sin(a) * r);
+    if (!m.inBounds(x, y) || m.portalAt(x, y) || m.obj(x, y) !== O.NONE) continue;
+    const g = m.ground(x, y);
+    if (swims ? g !== T.WATER : (m.blocked(x, y, true) || g === T.BOARDWALK)) continue;
+    game.sightings.signs.push({ x, y, kind: swims ? 'ripple' : 'eyes', def, variant: 'normal', age: 0, ttl: 70, live: true, fade: 0, prints: [], seed: Math.random() * 100 });
+    game.toast('The long, low note rolls out over the water. The fog pulls back... and something out there answers.');
+    return;
+  }
+  game.toast('The fog pulls back from the note. Whatever answered is too far out to see from here.');
+}
+
+/* ------------------------------------------------------------------ */
+/* Interactions                                                        */
+/* ------------------------------------------------------------------ */
+
+const TIDE_TEXT: Readonly<Record<string, string[]>> = {
+  'TIDEWATER_INN:bookshelf': ['Mrs. Pearce\'s shelf: tide tables back to 1952, a Bible, "Beautiful Swimmers," and a guest book. In 1927, in pencil: "T. Callahan, mate, S.S. Hinton. Back Tuesday." He did not come back Tuesday.'],
+  'TIDEWATER_INN:table': ['Oilcloth, a jar of Old Bay, a dish of saltines. Friday nights the tables go against the wall and somebody brings a concertina.'],
+  'TIDEWATER_SHOP:shelf': ['Tarred line, cotton gloves, culling hammers, a box of crab pot zincs, a jar of hard candy, and a postcard rack of the Point Light.'],
+  'TIDEWATER_SHOP:counter': ['A bell and a chalkboard: "WE BUY: OYSTERS, CRABS, ROCKFISH, TOADFISH, GLASSWORT, SEA GLASS. ASK AT THE NETS."'],
+  'TIDEWATER_LIGHT:bookshelf': ['The keeper\'s logs, 1872 to 1963, in a row of green canvas spines. One volume, 1927, has a page cut out with a razor.'],
+  'TIDEWATER_LIGHT:maptable': ['A chart of the lower bay under glass. Somebody has drawn a pencil X on the outer bar off Cedar Island and written beside it: "H."'],
+  'TIDEWATER_LIGHT:stove': ['A cast-iron stove with a kettle that is never empty. Maeve takes her coffee black, "like the bay at four in the morning."'],
+  'TIDEWATER_LIGHT:shelf': ['A tin of the C&O\'s 1934 calendar, the kitten Chessie asleep under a blanket: "Sleep like a kitten." Somebody framed the page for November.'],
+  'TIDEWATER_VILLAGE:signal': ['The end-of-line signal at the terminus. Barney would like it: polished, wired, and very proud of itself.'],
+};
+
+export function tideInteract(game: Game, tx: number, ty: number, kind: string): boolean {
+  const m = game.cur, o = m.obj(tx, ty);
+  if (!isTidewater(m.id)) return false;
+  switch (o) {
+    case O.LIGHTHOUSE:
+      sfx.blip();
+      game.openOverlay(new Dialog([game.clock.phase() === 'day' ? 'Tidewater Point Light: a white tower banded in red, the Fresnel lens up top catching the sun. The door is on the south side.' : 'The light turns slowly over the bay, a long white beam and then the dark. Somewhere out on the water a bell buoy rings.']));
+      return true;
+    case O.OYSTER_BED: tong(game, tx, ty); return true;
+    case O.WRECK: sfx.blip(); game.openOverlay(new Dialog(['Iron ribs, scaled with rust and barnacles, standing up out of the sand like the bones of something huge. A brass plate on one says "S.S. HINTON."'])); return true;
+    case O.WRECK_CHEST: wreckChest(game); return true;
+    case O.BELL_BUOY: sfx.churchBell(); game.openOverlay(new Dialog(['A red bell buoy, rocking on the swell: clang... clang. It marks the channel. In fog the tongers steer by its sound.'])); return true;
+    case O.SKIFF: sfx.blip(); game.openOverlay(new Dialog([hasKit(game, 'kit_skiff') ? 'Your cedar skiff\'s twin, pulled up on the sand. Yours goes wherever you go: walk off the dock into open water and you\'re rowing.' : 'A cedar skiff, pulled up on the sand.'])); return true;
+    case O.NET_RACK:
+      sfx.open();
+      void import('../ui/train').then(({ ChandleryMenu }) => game.openOverlay(new ChandleryMenu()));
+      return true;
+  }
+  const text = TIDE_TEXT[`${m.id}:${kind}`] ?? (kind === 'fountain' ? null : null);
+  if (text) { sfx.blip(); game.openOverlay(new Dialog(text)); return true; }
+  return false;
+}
+
+/** Long-handled tongs on an oyster bed: low and mid tide only, once a day a bed. */
+function tong(game: Game, tx: number, ty: number): void {
+  const m = game.cur;
+  if (!hasKit(game, 'kit_tongs')) { sfx.blip(); game.openOverlay(new Dialog(['An oyster bed: grey shells piled on one another, the tide trickling between them. You\'d need tongs.'])); return; }
+  if (TIDE.level > 0.55) { sfx.error(); game.notice('Too much water over the bed: the tongs won\'t reach. Come back when the tide drops.'); return; }
+  const key = `oyster_${m.id}_${m.idx(tx, ty)}`;
+  if (game.progress.days[key] === game.clock.day) { game.notice('You\'ve worked this bed today. Leave the rest to grow.'); return; }
+  if (game.stamina < 3) { sfx.error(); game.notice('Your arms are done for. Eat something.'); return; }
+  game.stamina -= 3;
+  game.progress.days[key] = game.clock.day;
+  const n = 1 + (Math.random() < 0.45 ? 1 : 0);
+  const k = game.rail.kit;
+  if (k) k.satchel.eastern_oyster = (k.satchel.eastern_oyster ?? 0) + n;
+  sfx.rockHit();
+  game.particles.splash(tx * 16 + 8, ty * 16 + 10);
+  game.toast(`You scissor the tongs shut and lift: ${n} oyster${n === 1 ? '' : 's'} into the bushel basket.`);
+  if (!game.progress.flags.has('tide_tonged')) { game.progress.flags.add('tide_tonged'); mark(game, 'tongs', 'tidewater'); }
+}
+
+/** Part 2: the thing in the sand by the Hinton's ribs, uncovered only near dead low water. */
+function wreckChest(game: Game): void {
+  const f = game.progress.flags;
+  sfx.blip();
+  if (f.has('tide_bell')) { game.openOverlay(new Dialog(['Just a hollow in the sand where the bell was. The tide is already filling it.'])); return; }
+  if (!f.has('tide_part1')) { game.openOverlay(new Dialog(['Something round and green sticks out of the sand by the wreck. It\'s far too heavy to lift alone, and you don\'t yet know whose it is. (Talk to the lighthouse keeper.)'])); return; }
+  if (TIDE.level > -0.5) { game.openOverlay(new Dialog(['Something round and green sticks out of the sand by the wreck, but the tide keeps washing back over it. Come at dead low water to dig it out.'])); return; }
+  f.add('tide_bell');
+  mark(game, 'hinton', 'tidewater');
+  giveItem(game, 'hinton_bell');
+  sfx.churchBell();
+  game.rail.trip?.earned.push('The Hinton\'s bell (bring it to Maeve)');
+  say(game, [
+    'You dig with your hands while the tide is all the way out. Wet sand, shell, and then brass: a ship\'s bell, green with salt, the clapper rusted to the lip. Engraved round the crown: "S.S. HINTON 1911."',
+    'Lashed to the yoke with tarred line is a flat tobacco tin, soldered shut. Something inside shifts when you tilt it.',
+    '(You have the Hinton\'s bell and the tin. Captain Callahan will want to see both.)',
+  ]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Ticks: shanty night                                                 */
+/* ------------------------------------------------------------------ */
+
+export function tidewaterTick(game: Game): void {
+  const m = game.cur, f = game.progress.flags;
+  if (m.id === 'TIDEWATER_INN' && game.clock.weekday === 'Fri' && game.clock.minutes >= 19 * 60 && game.clock.minutes < 22 * 60 && !f.has('tide_shanty') && !game.overlays.length) {
+    f.add('tide_shanty');
+    f.add('tide_record');
+    mark(game, 'shanty', 'tidewater');
+    game.rail.trip?.earned.push('"Chesapeake Capstan Shanty" (a record for the cabin)');
+    sfx.banjo();
+    say(game, [
+      'Friday night at Mrs. Pearce\'s: the tables are against the wall, there\'s a concertina, a fiddle, a washtub bass and every waterman in the village.',
+      'They sing the old capstan songs, call and answer, stamping on the beat, the way crews walked a capstan round to raise an anchor. You know none of the words and by the third chorus you know all of them.',
+      'At the end the concertina player hands you a 78 in a paper sleeve: "CHESAPEAKE CAPSTAN SHANTY -- TIDEWATER MEN\'S CHORUS, 1938." "Take it up the mountain. Somebody up there ought to hear what the sea sounds like."',
+      '(A new record for the cabin\'s record player: "Chesapeake Capstan Shanty.")',
+    ]);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Beats: Barney's manifest, and Captain Maeve Callahan                */
+/* ------------------------------------------------------------------ */
+
+const MANIFEST: Beat = {
+  id: 'tide_manifest', cast: ['barnaby'], map: 'PINE_HOLLOW_TOWN', near: [64, 36, 10], urgent: true,
+  when: (t) => t.minutes >= 8 * 60 && t.minutes < 18 * 60,
+  req: (g) => railOpen(g) && stopOpen(g, 'barrens') && !g.rail.trip && (g.progress.flags.has('rail_part3') || g.progress.act >= 4) && !g.progress.flags.has('tide_invited'),
+  run: (g) => {
+    g.progress.flags.add('tide_invited');
+    if (!g.rail.pass.stops.includes('tidewater')) g.rail.pass.stops.push('tidewater');
+    say(g, [
+      'Barney waves you over to the ticket booth with a sheet of yellowed paper held flat under both hands, like it might blow away.',
+      'BARNEY: "Found this behind the booth\'s back wall when Toby took the old panelling off. A pier manifest. C&O Pier No. 9, Newport News, November 1927. Collier Hinton, 9,400 tons of Pine Hollow No. 3 coal, out for Boston."',
+      'BARNEY: "She never got there. Fog off the Capes, they said, and never a stick of her found. My granddad loaded that coal. Look at the bottom: somebody\'s written in pencil, \'Ask the keeper at Tidewater Point. -- M.C.\'"',
+      'BARNEY: "The line runs east again, all the way to the water: Tidewater, the end of the C&O. Two hundred and fifty the first time, a hundred and fifty after, and Mrs. Pearce\'s boarding house is in the fare. You\'ve got the legs for it. I\'d go myself if the salt air didn\'t make my knees sing."',
+      '(RAIL PASS: Stop 2, Tidewater, is open. Buy a ticket at the depot\'s ticket booth.)',
+    ]);
+  },
+};
+
+const inLight = (t: { minutes: number }) => t.minutes >= 8 * 60 && t.minutes < 20 * 60;
+const NEAR: [number, number, number] = [MAEVE_SPOT.x, MAEVE_SPOT.y, 6];
+
+const PART1: Beat = {
+  id: 'tide_part1', cast: ['maeve'], map: 'TIDEWATER_LIGHT', near: NEAR, urgent: true, when: inLight,
+  req: (g) => g.rail.trip?.stop === 'tidewater' && !g.progress.flags.has('tide_part1'),
+  run: (g) => {
+    g.progress.flags.add('tide_part1');
+    g.progress.flags.add('taught_corncakes');
+    mark(g, 'maeve', 'tidewater');
+    g.rail.trip?.earned.push('Crab-Style Corn Cakes (stove recipe)');
+    say(g, [
+      'A tall woman in a cable-knit sweater and a captain\'s cap turns from the stove with a coffee pot in one hand. Seventy if she\'s a day, and she\'d out-row you.',
+      'MAEVE: "Maeve Callahan. Captain, once: oyster boats, then the light. You\'re the mountain ranger Barney Finch wrote me about. He sent the manifest? Good. I\'ve been waiting sixty years for somebody to ask about it."',
+      'MAEVE: "My grandfather, Tom Callahan, was mate on the Hinton. November 1927. Fog came in off the ocean like a wall, the way it does, and she never made the Capes. The C&O wrote her off: \'Lost with all hands, location unknown.\' Grandda came home three weeks later and never said one word about it. Not one, his whole life."',
+      'She sets a chart on the table and puts her finger on the outer bar off Cedar Island. "There\'s iron out there at dead low water. Ribs. The tongers have seen them all my life, and nobody would say whose. You\'ve got the skiff and the tide table. Go and look, at low water. Bring me whatever she\'s keeping."',
+      'MAEVE: "And eat something before you go. Corn cakes, the way my mother made them when there wasn\'t a crab in the house: all the seasoning, none of the crab. You can make them up your mountain." (New stove recipe: Tidewater Crab-Style Corn Cakes.)',
+    ]);
+  },
+};
+
+const PART3: Beat = {
+  id: 'tide_part3', cast: ['maeve'], map: 'TIDEWATER_LIGHT', near: NEAR, urgent: true, when: inLight,
+  req: (g) => g.rail.trip?.stop === 'tidewater' && g.progress.flags.has('tide_bell') && !g.progress.flags.has('tide_part3'),
+  run: (g) => {
+    const f = g.progress.flags;
+    f.add('tide_part3');
+    mark(g, 'keeper', 'tidewater');
+    g.wardrobe.add('fisherman_sweater');
+    g.rail.trip?.earned.push('Ship-in-a-Bottle (keepsake)', 'Cable-Knit Fisherman\'s Sweater (wardrobe)', 'Honorary C&O Rail Pass (repeat fares half price)', 'Brass Tide-Bell (porch decor)');
+    say(g, [
+      'Maeve turns the bell over in her hands for a long time without saying anything. Then she takes a knife to the solder on the tin.',
+      'Inside, wrapped in oilcloth: a page cut from a lighthouse log with a razor, the ink still black. 14 November 1927. Her great-grandmother\'s hand, the keeper then.',
+      'MAEVE, reading: "\'Thick fog. Steamer aground on the outer bar 3 a.m., breaking up. Rowed out with T.C. and the Dize boys. Took off eleven men, all living. The underwriters\' man came at noon and said she was never here: her cargo was insured as lost at sea, and the bar is in no one\'s chart. He paid us to keep still. God forgive me, I took it: the light needed a new lens. Entered here for the record and cut out.\'"',
+      'She sits down. "Eleven men. All living. Grandda, and ten others, and an insurance man paid my great-grandmother to call them drowned, so a claim would pay for coal sitting on a sandbar. Grandda never said a word because he\'d given his word. Sixty years I thought he\'d watched his friends die."',
+      'She laughs, wet-eyed, and points at the framed calendar page over the stove: the C&O\'s kitten Chessie, asleep under a blanket. "The railroad put that kitten on its calendars in 1934. \'Sleep like a kitten.\' Great-grandmother hung one up the year it came out and kept it till she died. I thought she just liked cats. She hadn\'t slept right since 1927."',
+      'MAEVE: "Here." A bottle from the shelf: a little collier in thread and paper, every hatch and stay. "Grandda built that, the winter after. The Hinton. I want it up your mountain, where her coal came from." (Ship-in-a-Bottle: a keepsake for your study shelf.)',
+      'MAEVE: "Hang her bell on your porch, too. A bell should be rung, not buried. And take this sweater: my sister knits one for every fool who goes out on that bar at low water. You\'ve earned the cables." (The Brass Tide-Bell for your porch, and the Cable-Knit Fisherman\'s Sweater, in your wardrobe.)',
+      'She writes something on a card and stamps it with the old C&O stamp from the keeper\'s desk. "And Barney\'s getting a letter. The railroad owes this family a good deal more than a ticket. Until he finds it, here: an honorary pass, from the last keeper of the C&O\'s last light. Half fare, every stop." (Honorary C&O Rail Pass: repeat tickets cost half.)',
+    ]);
+    g.afterOverlays(() => { giveItem(g, 'ship_bottle'); giveItem(g, 'honorary_pass'); giveItem(g, 'deco_tide_bell'); g.inv.remove('hinton_bell', 1); g.storage.remove('hinton_bell', 1); });
+  },
+};
+
+export const TIDE_BEATS: Beat[] = [MANIFEST, PART1, PART3];
+
+/** NEXT STEPS on the bay. */
+export function tideLead(game: Game): { text: string; hot?: boolean } | null {
+  const f = game.progress.flags;
+  if (!f.has('tide_part1')) return { text: 'RAIL PASS: find Captain Maeve Callahan in the lighthouse on the point, east of the village (8 AM to 8 PM).', hot: true };
+  if (!f.has('tide_bell')) return { text: 'RAIL PASS: the Hinton\'s ribs are on the outer bar, southeast in the bay. Go at dead low water (check the tide table), on foot over the bars or in the skiff.', hot: true };
+  if (!f.has('tide_part3')) return { text: 'RAIL PASS: bring the Hinton\'s bell and the tin to Maeve at the lighthouse.', hot: true };
+  return null;
+}
+
+/** For the wreck spot and tests. */
+export const HINTON_AT = WRECK_CHEST_AT;

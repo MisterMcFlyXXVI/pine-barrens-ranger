@@ -55,6 +55,13 @@ export const T = {
   STEPS: 40,
   /** A one-way rock ledge: hop down it (south), never back up. Stacked ledges are a scree chute. */
   LEDGE: 41,
+  // ---- Tidewater (Rail Pass Stop 2) ----
+  /** Dry beach and dune sand. */
+  SAND: 42,
+  /** Tidal flat, mud channel or tide pool: dry ground at low and mid tide, under water near high (engine/tideState.ts). */
+  FLAT: 43,
+  /** A sandbar out in the bay: only above water around low tide. */
+  BAR: 44,
 } as const;
 
 /** Wadeable water: blocked unless the player owns Bog Waders. */
@@ -373,10 +380,24 @@ export const O = {
   BLUEBERRY: 234,
   ALPHORN_STAND: 235,
   CHEESE_WHEEL: 236,
+  // ---- Tidewater (Rail Pass Stop 2) ----
+  LIGHTHOUSE: 237,
+  PILING: 238,
+  CORDGRASS: 239,
+  OYSTER_BED: 240,
+  WRECK: 241,
+  WRECK_CHEST: 242,
+  BELL_BUOY: 243,
+  NET_RACK: 244,
+  CRAB_POTS: 245,
+  DUNE_GRASS: 246,
+  WALL_LIGHTHOUSE: 247,
+  TIDE_BELL: 248,
+  SKIFF: 249,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
-export const COVER_OBJECTS: ReadonlySet<number> = new Set<number>([O.TALLGRASS, O.REEDS, O.FERN, O.CRAN_BUSH, O.SKUNK_CABBAGE, O.BLUEBERRY]);
+export const COVER_OBJECTS: ReadonlySet<number> = new Set<number>([O.TALLGRASS, O.REEDS, O.FERN, O.CRAN_BUSH, O.SKUNK_CABBAGE, O.BLUEBERRY, O.CORDGRASS, O.DUNE_GRASS]);
 
 /** Placeable lure-mount item id -> object id. */
 export const MOUNT_OBJECT: Readonly<Record<string, number>> = {
@@ -630,6 +651,19 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.BLUEBERRY]: { name: 'Lowbush Blueberry', solid: false },
   [O.ALPHORN_STAND]: { name: 'Alphorn Stand', solid: true, interact: 'rail' },
   [O.CHEESE_WHEEL]: { name: 'Cheese Rack', solid: true, interact: 'rail' },
+  [O.LIGHTHOUSE]: { name: 'Lighthouse', solid: true, interact: 'rail', fw: 3, fh: 3 },
+  [O.PILING]: { name: 'Old Piling', solid: true },
+  [O.CORDGRASS]: { name: 'Cordgrass', solid: false },
+  [O.OYSTER_BED]: { name: 'Oyster Bed', solid: false, interact: 'rail' },
+  [O.WRECK]: { name: 'Wreck Timbers', solid: true, interact: 'rail' },
+  [O.WRECK_CHEST]: { name: 'Something in the Sand', solid: true, interact: 'rail' },
+  [O.BELL_BUOY]: { name: 'Bell Buoy', solid: true, interact: 'rail' },
+  [O.NET_RACK]: { name: 'Chandlery Counter', solid: true, interact: 'rail' },
+  [O.CRAB_POTS]: { name: 'Crab Pots', solid: true },
+  [O.DUNE_GRASS]: { name: 'Dune Grass', solid: false },
+  [O.WALL_LIGHTHOUSE]: { name: 'Lighthouse Print', solid: true, interact: 'deco' },
+  [O.TIDE_BELL]: { name: 'Brass Tide-Bell', solid: true, interact: 'deco' },
+  [O.SKIFF]: { name: 'Skiff', solid: true, interact: 'rail' },
   [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
   [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },
   [O.PANTRY]: { name: 'Pantry', solid: true, interact: 'pantry' },

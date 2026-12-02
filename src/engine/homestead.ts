@@ -23,6 +23,7 @@ import { StorageMenu } from '../ui/storage';
 import type { DecoDef } from '../data/homestead';
 import { HS } from '../graphics/homeSprites';
 import { BS } from '../graphics/barrensSprites';
+import { TS } from '../graphics/tideSprites';
 import { Dialog } from '../ui/menus';
 import { stampOf, captionOf } from './album';
 import { CRYPTID_BY_ID } from '../data/cryptids';
@@ -250,7 +251,7 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
     case O.RECORD_PLAYER: {
       const now = days.record ?? 0;
       lines.push(now ? `${RECORDS[now - 1][0]} is on the turntable. Change the record?` : 'A stack of records in paper sleeves. Put one on?');
-      RECORDS.forEach(([label], k) => { if (label.includes('Zither') && !game.progress.flags.has('rail_record')) return; if (k + 1 !== now) opts.push({ label: label.replace(/"/g, ''), fn: () => { days.record = k + 1; sfx.blip(); game.toast(`You drop the needle on ${label}.`); } }); });
+      RECORDS.forEach(([label], k) => { if (label.includes('Zither') && !game.progress.flags.has('rail_record')) return; if (label.includes('Capstan') && !game.progress.flags.has('tide_record')) return; if (k + 1 !== now) opts.push({ label: label.replace(/"/g, ''), fn: () => { days.record = k + 1; sfx.blip(); game.toast(`You drop the needle on ${label}.`); } }); });
       if (now) opts.push({ label: 'Lift the needle', fn: () => { days.record = 0; sfx.blip(); } });
       break;
     }
@@ -393,6 +394,8 @@ export function decoSprite(game: Game, o: number, x: number, y: number, time: nu
     case O.WALL_PRINT: return HS.print[0];
     case O.WALL_POSTCARD: return BS.postcard[0];
     case O.WOLPERTINGER_CARVING: return BS.wolpertinger[0];
+    case O.WALL_LIGHTHOUSE: return TS.print[0];
+    case O.TIDE_BELL: return TS.tidebell[0];
     case O.WALL_MAP: return HS.parkmap[0];
     case O.WALL_SAMPLER: return HS.sampler[0];
     case O.WALL_QUILT: return HS.quilt[0];

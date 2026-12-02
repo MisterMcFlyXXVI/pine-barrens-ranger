@@ -12,10 +12,11 @@ import { hex, P } from '../graphics/palette';
 import { ICON } from '../graphics/sprites';
 import { sfx } from '../audio/sfx';
 import { ITEMS } from '../data/items';
-import { BARRENS_KIT, SHOP_RATE } from '../data/regional';
+import { SHOP_RATE } from '../data/regional';
+import { foghornBlow, tideTableLine } from '../engine/tidewater';
 import { Dialog } from './menus';
 import { hash2 } from '../util';
-import { stopOpen, fareFor, beginDeparture, alphornBlow, hasKit, satchelCount, railOpen } from '../engine/rail';
+import { stopOpen, fareFor, beginDeparture, alphornBlow, hasKit, satchelCount, railOpen, kitDefsNow } from '../engine/rail';
 
 type G = CanvasRenderingContext2D;
 const fill = (g: G, c: number, x: number, y: number, w: number, h: number) => { g.fillStyle = hex(c); g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
@@ -35,7 +36,9 @@ export class TicketBoard implements Overlay {
     const barrens = stopOpen(game, 'barrens');
     return [
       { label: 'STOP 1: THE HIGH BARRENS', sub: barrens ? `Spruce Knob branch, 11 mi. ${fareFor(game, 'barrens')}G (Hutte incl.)` : 'Opa Walter has been asking about the line...', open: barrens, go: () => beginDeparture(game, 'barrens') },
-      { label: 'STOP 2: TIDEWATER', sub: 'Line closed past the junction. (Later release.)', open: false },
+      stopOpen(game, 'tidewater')
+        ? { label: 'STOP 2: TIDEWATER', sub: `Chesapeake terminus. ${fareFor(game, 'tidewater')}G (boarding house incl.)`, open: true, go: () => beginDeparture(game, 'tidewater') }
+        : { label: 'STOP 2: TIDEWATER', sub: 'Line east closed. Barney is looking into it.', open: false },
     ];
   }
 
@@ -93,7 +96,7 @@ export class TrainRide implements Overlay {
   closed = false;
   private t = 0;
   private clackT = 0;
-  constructor(private dir: 'up' | 'down', private walter: boolean, private done: () => void) {}
+  constructor(private dir: 'up' | 'down', private stop: 'barrens' | 'tidewater', private walter: boolean, private done: () => void) {}
 
   update(game: Game, dt: number): void {
     const inp = game.input;
@@ -113,6 +116,9 @@ export class TrainRide implements Overlay {
     fill(g, sky, 0, 0, W, H);
     fill(g, P.MOON, 0, bar, W, Math.round(H * 0.18));
     const drift = t * 40 * (up ? 1 : -1);
+    // Eastbound to Tidewater: the hollows flatten into salt marsh, and the bay opens at the end.
+    const sm = Math.max(0, Math.min(1, (k - 0.25) / 0.5));
+    const coast = this.stop === 'tidewater' ? (up ? sm : 1 - sm) : 0;
     // Far ridges, then near ridges, then the spruce belt, parallax.
     const ridge = (amp: number, base: number, col: number, speed: number, seed: number) => {
       g.fillStyle = hex(col);
@@ -122,15 +128,28 @@ export class TrainRide implements Overlay {
         g.fillRect(x, Math.round(base - hgt), 2, H);
       }
     };
-    ridge(22, H * 0.48, P.TWILIGHT, 0.15, 1);
-    ridge(18, H * 0.58, P.FOREST, 0.35, 4);
-    // The grade: a slope the train climbs (rises to the right going up).
-    const slope = 0.12;
+    ridge(22 * (1 - coast) + 2, H * 0.48 + coast * H * 0.06, P.TWILIGHT, 0.15, 1);
+    if (coast > 0.25) {
+      // The bay on the horizon, and the black lines of the coal piers running out into it.
+      g.globalAlpha = Math.min(1, (coast - 0.25) * 2);
+      fill(g, P.MIST, 0, H * 0.5, W, H * 0.1); fill(g, P.TWILIGHT, 0, H * 0.555, W, 2);
+      for (let i = 0; i < 4; i++) {
+        const pxx = ((((i * 97) - t * 12 * (up ? 1 : -1)) % (W + 80)) + W + 80) % (W + 80) - 40;
+        fill(g, P.SHADOW, pxx, H * 0.53, 40, 3);
+        for (let q = 0; q < 40; q += 6) fill(g, P.VOID, pxx + q, H * 0.53, 1, 7);
+        if (i % 2 === 0) { fill(g, P.SHADOW, pxx + 30, H * 0.47, 6, 9); fill(g, P.RUST, pxx + 31, H * 0.49, 4, 3); }
+      }
+      g.globalAlpha = 1;
+    }
+    ridge(18 * (1 - coast) + 1, H * 0.58 + coast * H * 0.04, coast > 0.5 ? P.MOSS : P.FOREST, 0.35, 4);
+    // The grade: a slope the train climbs (rises to the right going up); flat by the sea.
+    const slope = 0.12 * (1 - coast);
     const railY = (x: number) => H * 0.78 - (x - W / 2) * slope;
-    g.fillStyle = hex(P.PINE);
+    g.fillStyle = hex(coast > 0.5 ? P.FOREST : P.PINE);
     for (let x = 0; x < W; x += 2) g.fillRect(x, Math.round(railY(x)) + 4, 2, H);
     // Spruce flashing past behind the track.
     for (let i = 0; i < 18; i++) {
+      if (hash2(i, 7, 9) < coast) continue; // the pines thin out to marsh
       const sp = 140 + hash2(i, 3, 9) * 60;
       const sx = ((((i * 53) - t * sp * (up ? 1 : -1)) % (W + 40)) + W + 40) % (W + 40) - 20;
       const s = 14 + hash2(i, 5, 9) * 14, base = railY(sx) - 2;
@@ -172,7 +191,10 @@ export class TrainRide implements Overlay {
     }
     // Letterbox + captions.
     fill(g, P.VOID, 0, 0, W, bar); fill(g, P.VOID, 0, H - bar, W, bar);
-    const caps = up
+    const caps = this.stop === 'tidewater'
+      ? (up ? ['PINE HOLLOW, C&O RY. EASTBOUND.', 'DOWN THE HOLLOWS, ALONG THE NEW RIVER', 'TIDEWATER: SALT MARSH AND COAL PIERS', 'THE CHESAPEAKE. END OF THE LINE.']
+        : ['TIDEWATER', 'WEST ACROSS THE MARSHES', 'UP INTO THE HOLLOWS', 'PINE HOLLOW. HOME.'])
+      : up
       ? ['PINE HOLLOW, C&O RY.', 'THE SPRUCE KNOB BRANCH', 'PAST THE HIGH BALD, INTO THE RED SPRUCE', 'THE HIGH BARRENS. END OF THE LINE.']
       : ['THE HIGH BARRENS', 'DOWN THE SPRUCE KNOB BRANCH', 'PAST THE HIGH BALD', 'PINE HOLLOW. HOME.'];
     const ci = Math.min(caps.length - 1, Math.floor(k * caps.length));
@@ -223,32 +245,43 @@ export class TripSummary implements Overlay {
 interface ShopRow { id: string; label: string; price: number; kind: 'sell' | 'buy' }
 
 export class KaesereiMenu implements Overlay {
+  protected title = 'KAESEREI & BAECKEREI';
   closed = false;
   private idx = 0;
   private rects: Rect[] = [];
   private greeted = false;
 
+  /** What the counter sells. */
+  protected buys(): ShopRow[] {
+    return [
+      { id: 'deco_postcard', label: 'BUY Framed Dolly Sods Postcard', price: 40, kind: 'buy' },
+      { id: 'rosti_egg', label: 'BUY Roesti & Fried Egg (a plate)', price: 45, kind: 'buy' },
+    ];
+  }
+
   private rows(game: Game): ShopRow[] {
     const sat = game.rail.kit?.satchel ?? {};
     const out: ShopRow[] = Object.entries(sat).filter(([, n]) => n > 0).map(([id, n]) => ({ id, label: `SELL ${ITEMS[id]?.name ?? id} x${n}`, price: Math.floor((ITEMS[id]?.price ?? 0) * SHOP_RATE) * n, kind: 'sell' as const }));
-    out.push({ id: 'deco_postcard', label: 'BUY Framed Dolly Sods Postcard', price: 40, kind: 'buy' });
-    out.push({ id: 'rosti_egg', label: 'BUY Roesti & Fried Egg (a plate)', price: 45, kind: 'buy' });
-    return out;
+    return [...out, ...this.buys()];
+  }
+
+  /** The first visit's welcome (a recipe); true if it opened a dialog. */
+  protected greet(game: Game): boolean {
+    const f = game.progress.flags;
+    if (f.has('taught_kuchen')) return false;
+    f.add('taught_kuchen');
+    game.rail.trip?.earned.push('Spiced Blueberry Kuchen (stove recipe)');
+    game.openOverlay(new Dialog([
+      'The baker, flour to the elbows, slides a slab of blueberry cake across the counter on a square of paper. "First time up? Then you eat Kuchen. That is the rule."',
+      '"Yeast dough, blueberries, a crumb with cinnamon and a little cardamom. Your Omi Liesl down the mountain will have the dried berries, if she has any sense." She writes it on the paper. (New stove recipe: Spiced Blueberry Kuchen. Liesl sells Dried Barrens Blueberries.)',
+    ]));
+    return true;
   }
 
   update(game: Game): void {
     if (!this.greeted) {
       this.greeted = true;
-      const f = game.progress.flags;
-      if (!f.has('taught_kuchen')) {
-        f.add('taught_kuchen');
-        game.rail.trip?.earned.push('Spiced Blueberry Kuchen (stove recipe)');
-        game.openOverlay(new Dialog([
-          'The baker, flour to the elbows, slides a slab of blueberry cake across the counter on a square of paper. "First time up? Then you eat Kuchen. That is the rule."',
-          '"Yeast dough, blueberries, a crumb with cinnamon and a little cardamom. Your Omi Liesl down the mountain will have the dried berries, if she has any sense." She writes it on the paper. (New stove recipe: Spiced Blueberry Kuchen. Liesl sells Dried Barrens Blueberries.)',
-        ]));
-        return;
-      }
+      if (this.greet(game)) return;
     }
     const inp = game.input, rows = this.rows(game);
     if (inp.repeat('up')) { this.idx = (this.idx + rows.length - 1) % rows.length; sfx.blip(); }
@@ -277,7 +310,7 @@ export class KaesereiMenu implements Overlay {
     const w = Math.min(game.w - 8, 240), h = 30 + rows.length * 11 + 12;
     const x = Math.floor((game.w - w) / 2), y = Math.max(4, Math.floor((game.h - h) / 2) - 10);
     panel(g, x, y, w, h, 'paper');
-    drawText(g, 'KAESEREI & BAECKEREI', x + 6, y + 6, P.CRAN);
+    drawText(g, this.title, x + 6, y + 6, P.CRAN);
     drawTextRight(g, `${game.gold}G`, x + w - 6, y + 6, P.RUST);
     drawText(g, `SATCHEL: ${satchelCount(game)} FINDS. WE PAY FULL PRICE.`, x + 6, y + 15, P.RUST);
     this.rects = [];
@@ -305,12 +338,15 @@ export function drawKitTray(game: Game, g: G, x: number, y: number): void {
   const k = game.rail.kit;
   trayRect = null;
   if (!k) return;
-  const items = BARRENS_KIT.filter((d) => k.items.includes(d.id));
+  const items = kitDefsNow(game).filter((d) => k.items.includes(d.id));
   const w = items.length * 13 + 4;
   panel(g, x, y, w, 16);
   items.forEach((d, i) => { const ic = ICON[d.id]; if (ic) g.drawImage(ic, x + 2 + i * 13, y + 2, 12, 12); });
   trayRect = { x, y, w, h: 16 };
   drawText(g, 'T: KIT', x, y + 18, P.MIST, P.VOID);
+  // The Mariner's Tide Table, under the tray at the bay.
+  const tl = tideTableLine(game);
+  if (tl) drawTextRight(g, tl, game.w - 3, y + 26, P.FOG, P.VOID);
 }
 
 export function kitTrayHit(x: number, y: number): boolean { return !!trayRect && inRect(trayRect, x, y); }
@@ -323,7 +359,7 @@ export class KitMenu implements Overlay {
   update(game: Game): void {
     const k = game.rail.kit;
     if (!k) { this.closed = true; return; }
-    const items = BARRENS_KIT.filter((d) => k.items.includes(d.id));
+    const items = kitDefsNow(game).filter((d) => k.items.includes(d.id));
     const inp = game.input;
     if (inp.repeat('up')) { this.idx = (this.idx + items.length - 1) % items.length; sfx.blip(); }
     if (inp.repeat('down')) { this.idx = (this.idx + 1) % items.length; sfx.blip(); }
@@ -336,7 +372,8 @@ export class KitMenu implements Overlay {
     if (go) {
       const d = items[this.idx];
       if (d.id === 'kit_alphorn') { this.closed = true; alphornBlow(game); return; }
-      if (d.id === 'kit_satchel') {
+      if (d.id === 'kit_foghorn') { this.closed = true; foghornBlow(game); return; }
+      if (d.id === 'kit_satchel' || d.id === 'kit_basket') {
         const sat = Object.entries(k.satchel).filter(([, n]) => n > 0);
         sfx.open();
         game.openOverlay(new Dialog([sat.length ? `SPECIMEN SATCHEL: ${sat.map(([id, n]) => `${ITEMS[id]?.name ?? id} x${n}`).join(', ')}.` : 'SPECIMEN SATCHEL: empty. Blueberries on the heath, peat in the bogs, gentian and edelweiss up high, trout and char in the brook and the pools.', 'The Kaeserei on the green pays full price. On the train home, the conductor buys what\'s left for a little less. None of it goes home in your bag.']));
@@ -350,14 +387,14 @@ export class KitMenu implements Overlay {
   draw(game: Game, g: G): void {
     const k = game.rail.kit;
     if (!k) return;
-    const items = BARRENS_KIT.filter((d) => k.items.includes(d.id));
+    const items = kitDefsNow(game).filter((d) => k.items.includes(d.id));
     const w = Math.min(game.w - 8, 236);
     const sel = items[Math.min(this.idx, items.length - 1)];
     const desc = sel ? wrapText(sel.desc, w - 12) : [];
     const h = 18 + items.length * 14 + desc.length * 7 + 18;
     const x = Math.floor((game.w - w) / 2), y = Math.max(4, Math.floor((game.h - h) / 2) - 10);
     panel(g, x, y, w, h, 'paper');
-    drawText(g, 'REGIONAL KIT: THE HIGH BARRENS', x + 6, y + 6, P.CRAN);
+    drawText(g, `REGIONAL KIT: ${game.rail.trip?.stop === 'tidewater' ? 'TIDEWATER' : 'THE HIGH BARRENS'}`, x + 6, y + 6, P.CRAN);
     this.rects = [];
     items.forEach((d, i) => {
       const ry = y + 17 + i * 14, rr = { x: x + 3, y: ry - 1, w: w - 6, h: 14 };
@@ -365,13 +402,36 @@ export class KitMenu implements Overlay {
       if (i === this.idx) fill(g, P.AMBER, rr.x, rr.y, rr.w, rr.h);
       const ic = ICON[d.id];
       if (ic) g.drawImage(ic, x + 5, ry, 12, 12);
-      const extra = d.id === 'kit_satchel' ? ` (${satchelCount(game)})` : d.id === 'kit_alphorn' ? ' -- A: BLOW' : '';
+      const extra = d.id === 'kit_satchel' || d.id === 'kit_basket' ? ` (${satchelCount(game)})` : d.id === 'kit_alphorn' || d.id === 'kit_foghorn' ? ' -- A: BLOW' : '';
       drawText(g, d.name + extra, x + 20, ry + 3, P.SHADOW);
     });
     desc.forEach((l, i) => drawText(g, l, x + 6, y + 19 + items.length * 14 + i * 7, P.RUST));
-    drawText(g, hasKit(game, 'kit_cape') ? 'THE KIT STAYS ON THE MOUNTAIN.  B: CLOSE' : 'WALTER HAS A CAPE AT HIS HUT.  B: CLOSE', x + 6, y + h - 9, P.RUST);
+    const foot = game.rail.trip?.stop === 'tidewater' ? 'THE KIT STAYS AT THE BAY.  B: CLOSE' : hasKit(game, 'kit_cape') ? 'THE KIT STAYS ON THE MOUNTAIN.  B: CLOSE' : 'WALTER HAS A CAPE AT HIS HUT.  B: CLOSE';
+    drawText(g, foot, x + 6, y + h - 9, P.RUST);
   }
 }
 
 /** For the Journal / NEXT STEPS: is the depot selling tickets? */
 export const ticketsOn = (game: Game): boolean => railOpen(game) && stopOpen(game, 'barrens');
+
+/** The oyster shanty & chandlery at Tidewater: buys the basket at full price, sells the lighthouse print and a hot meal. */
+export class ChandleryMenu extends KaesereiMenu {
+  protected override title = 'OYSTER SHANTY & CHANDLERY';
+  protected override buys(): ShopRow[] {
+    return [
+      { id: 'deco_lighthouse_print', label: 'BUY Framed Tidewater Lighthouse Print', price: 45, kind: 'buy' },
+      { id: 'corn_cakes', label: 'BUY Corn Cakes (a plate)', price: 40, kind: 'buy' },
+    ];
+  }
+  protected override greet(game: Game): boolean {
+    const f = game.progress.flags;
+    if (f.has('taught_hardtack')) return false;
+    f.add('taught_hardtack');
+    game.rail.trip?.earned.push('Sailor\'s Hardtack & Apple Compote (stove recipe)');
+    game.openOverlay(new Dialog([
+      'The chandler, a broad man with a pencil behind each ear, pushes a tin across the counter: square crackers, hard as roof slate, and a jar of stewed apples. "Hardtack. Every boat on this bay has carried it since the Revolution."',
+      '"Flour, water, salt, baked twice and then forgot about. You soak it in the apples, or you break a tooth. Up your mountain they\'ll have flour and apples, sure." He writes it on the back of a tide table. (New stove recipe: Sailor\'s Hardtack & Apple Compote. The Outfitter sells flour.)',
+    ]));
+    return true;
+  }
+}

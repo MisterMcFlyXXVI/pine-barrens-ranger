@@ -6,7 +6,7 @@
  */
 import { sfx } from './sfx';
 
-export type TrackId = 'title' | 'cabin' | 'town' | 'woods' | 'bog' | 'ridge' | 'night' | 'interior' | 'encounter' | 'festival' | 'mine' | 'mine_warm' | 'mine_hymn' | 'barrens';
+export type TrackId = 'title' | 'cabin' | 'town' | 'woods' | 'bog' | 'ridge' | 'night' | 'interior' | 'encounter' | 'festival' | 'mine' | 'mine_warm' | 'mine_hymn' | 'barrens' | 'tidewater';
 
 interface Note { s: number; m: number; l: number; v?: number }
 interface Voice { wave: OscillatorType; gain: number; notes: Note[]; pluck?: boolean; detune?: number; pad?: boolean }
@@ -159,6 +159,8 @@ const SPECS: Record<TrackId, Spec> = {
   // Folklore Festival: still a reel, but a fireside one.
   // The High Barrens: an alpine Laendler, oom-pah bass under a zither-like roll, unhurried and bright.
   barrens: { seed: 1869, bpm: 84, root: 50, mode: MAJOR, prog: [0, 4, 4, 0, 0, 3, 4, 0], bass: 'boomchick', arp: 'roll', melody: 'lyric', drums: 'none', melodyWave: 'sine', melodyGain: 0.15 },
+  // Tidewater: a slow capstan shanty in Dorian, a drone under a rolling arp like the swell.
+  tidewater: { seed: 1927, bpm: 70, root: 50, mode: DORIAN, prog: [0, 0, 6, 6, 3, 3, 4, 0], bass: 'drone', arp: 'roll', melody: 'lyric', drums: 'march', melodyWave: 'sine', melodyGain: 0.15 },
   festival: { seed: 91, bpm: 92, root: 50, mode: MIXO, prog: [0, 0, 6, 6, 0, 0, 3, 4], bass: 'boomchick', arp: 'roll', melody: 'lyric', drums: 'lofi', swing: 0.25, melodyGain: 0.15 },
 };
 

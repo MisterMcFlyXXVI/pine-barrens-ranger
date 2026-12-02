@@ -14,7 +14,9 @@ export type Zone =
   | 'orchard' | 'springs' | 'lake' | 'deep' | 'canal' | 'sawmill' | 'roof' | 'timber'
   | 'crossroads' | 'cliffs' | 'slope' | 'summit'
   // The High Barrens (Rail Pass)
-  | 'heath' | 'spruce' | 'fins' | 'adit';
+  | 'heath' | 'spruce' | 'fins' | 'adit'
+  // Tidewater (Rail Pass Stop 2)
+  | 'sandbar' | 'marsh' | 'shoal';
 export type Summon = 'totems' | 'chime' | 'rod';
 
 /** Special encounter mechanics, resolved in src/engine/encounter.ts. */
@@ -25,7 +27,9 @@ export type Trait =
   | 'bellWeak' | 'stillness' | 'slowStartle' | 'crouch3' | 'scentDraw' | 'crouchHate' | 'flashLove'
   | 'feedFirst' | 'mistShield' | 'radioTune' | 'beast' | 'wendigo' | 'proud' | 'phaseOut' | 'vocal'
   /** Answers the Carved Alphorn Call (Rail Pass regional kit). */
-  | 'alpine';
+  | 'alpine'
+  /** Answers the Brass Foghorn (Tidewater kit). */
+  | 'coastal';
 
 export interface CryptidDrop {
   id: string;

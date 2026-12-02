@@ -13,7 +13,7 @@ import { ITEMS } from './items';
 import { HOME_SPOTS } from './homes';
 import { serviceHour, serviceVenue } from './church';
 
-export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett' | 'carver' | 'voss' | 'rowan' | 'marsh';
+export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett' | 'carver' | 'voss' | 'rowan' | 'marsh' | 'maeve';
 
 export interface Stop {
   map: MapId;
@@ -539,7 +539,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       // Rail Pass: whenever you're up the mountain, so is he: at his forager's hut on the plateau by day (he sleeps on its cot).
-      if (c.flag('rail_away')) return m >= H(6, 30) && m < H(20) ? at('BARRENS_PLATEAU', 17, 55, 'left', 1, 'hut') : null;
+      if (c.flag('rail_at_barrens') || (c.flag('rail_away') && !c.flag('rail_at_tidewater'))) return m >= H(6, 30) && m < H(20) ? at('BARRENS_PLATEAU', 17, 55, 'left', 1, 'hut') : null;
       if (c.festival && m >= H(18)) return FEST.walter;
       if (atService(c)) return churchStop('walter', c);
       if (m < H(5, 30)) return asleep('walter');
@@ -723,6 +723,32 @@ export const NPCS: readonly NpcDef[] = [
       evening: ['Long day. Good day. Is it always like this here?'],
     },
     rumor: 'Rowan flips a battered notebook open: "I saw the {c}! Well, prints. {time}, out by {place}. It went for {lure}."',
+  },
+  {
+    id: 'maeve', name: 'Capt. Maeve Callahan', title: 'Keeper, Tidewater Point Light', kind: 'person',
+    body: body('maeve', P.LANTERN, P.AMBER, P.FOG, P.MIST, P.TWILIGHT, 'bun'),
+    look: { outfit: 'fisherman_sweater', hat: 'npc_captain' },
+    // Rail Pass Stop 2: only ever at Tidewater, and only while you're there.
+    where: (c) => {
+      if (!c.flag('rail_at_tidewater')) return null;
+      const m = c.minutes;
+      if (between(m, H(8), H(20))) return at('TIDEWATER_LIGHT', 5, 5, 'down', 1, 'light');
+      if (between(m, H(6, 30), H(8)) || between(m, H(20), H(21, 30))) return at('TIDEWATER_VILLAGE', 27, 31, 'down', 1, 'dock');
+      return null;
+    },
+    greet: ['Maeve Callahan. Mind the doorsill, it\'s older than the Union.', 'Coffee\'s on. It\'s always on.', 'Fog\'s lifting. Or it isn\'t. The bay doesn\'t tell you ahead.'],
+    chat: [
+      'Thirty years tonging, twenty on the light. The light was easier. It doesn\'t talk back and it doesn\'t drink.',
+      'Low water\'s when the bay tells you its business. High water\'s when it keeps it. Read the table, ranger.',
+      'My grandda came from Donegal by way of a coal boat. Never learned to swim. Said a man who can swim just drowns slower.',
+      'The C&O built this whole shore. Piers, the town, half the families. Then the coal stopped coming down the line and the town went quiet. Like yours, I hear.',
+      'Every tonger on this bay has a story about something in the fog. Half are lies. I\'ve never worked out which half.',
+    ],
+    rumor: 'Maeve squints at the water: "The tongers say the {c} was out {time}, off {place}. Partial to {lure}. Tongers say a lot."',
+    lines: {
+      light: ['Mind the log books; they\'re older than both of us put together.', 'The lens upstairs is a fourth-order Fresnel, 1872. She\'s turned every night since but six.'],
+      dock: ['Tide\'s making. Hear it in the pilings?', 'Morning\'s the best of it, before the boats go out.'],
+    },
   },
   {
     id: 'marsh', name: 'Dana Marsh', title: 'Allegheny Wireless', kind: 'person',

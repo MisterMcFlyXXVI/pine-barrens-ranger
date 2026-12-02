@@ -1,6 +1,9 @@
 /** World renderer: ground autotiles → y-sorted objects/actors → particles → lighting. */
 import { SS } from '../graphics/secretSprites';
 import { BS } from '../graphics/barrensSprites';
+import { TS } from '../graphics/tideSprites';
+import { TIDE, FLAT_DRY, BAR_DRY } from './tideState';
+import { tideFog, rowing } from './tidewater';
 import { DS, caseWith } from '../graphics/digSprites';
 import { plaqueStars } from './digs';
 import { AS, withPail } from '../graphics/artisanSprites';
@@ -122,8 +125,16 @@ function drawGround(g: CanvasRenderingContext2D, m: MapRuntime, x: number, y: nu
       for (const [side, dx, dy] of NEIGH) {
         if (!m.inBounds(x + dx, y + dy)) continue;
         const n = m.ground(x + dx, y + dy);
-        if (n !== T.WATER && n !== T.BRIDGE && n !== T.SHALLOW && n !== T.SPRING && n !== T.BOARDWALK) g.drawImage(OVER[`bank${side}`], sx, sy);
+        if (n !== T.WATER && n !== T.BRIDGE && n !== T.SHALLOW && n !== T.SPRING && n !== T.BOARDWALK && !flooded(n)) g.drawImage(OVER[`bank${side}`], sx, sy);
       }
+      return;
+    }
+    // Tidewater: dry sand; tidal flats and sandbars that are water whenever the tide covers them.
+    case T.SAND: g.drawImage(pick(TS.sand, h), sx, sy); return;
+    case T.FLAT:
+    case T.BAR: {
+      if (flooded(t)) { g.drawImage(GROUND.water[Math.floor(time * 1.4 + h * 2) % 2], sx, sy); return; }
+      g.drawImage(t === T.FLAT ? pick(TS.flat, h) : pick(TS.bar, h), sx, sy);
       return;
     }
     case T.BOG: g.drawImage(pick(GROUND.bog, h), sx, sy); return;
@@ -493,6 +504,20 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.ALPHORN_STAND: return BS.alphorn[0];
     case O.CHEESE_WHEEL: return BS.cheese[0];
     case O.WALL_POSTCARD: return BS.postcard[0];
+    // ---- Tidewater (Rail Pass Stop 2) ----
+    case O.LIGHTHOUSE: return TS.lighthouse[night ? 1 : 0];
+    case O.PILING: return TS.piling[0];
+    case O.CORDGRASS: return TS.cordgrass[season >= 2 ? 1 : 0];
+    case O.DUNE_GRASS: return TS.dunegrass[0];
+    case O.OYSTER_BED: return TS.oyster[0];
+    case O.WRECK: return TS.wreck[0];
+    case O.WRECK_CHEST: return homeGame?.progress.flags.has('tide_bell') ? null : TS.chest[0];
+    case O.BELL_BUOY: return TS.buoy[Math.floor(time * 1.2 + h) % 2];
+    case O.NET_RACK: return TS.netrack[0];
+    case O.CRAB_POTS: return TS.crabpots[0];
+    case O.SKIFF: return TS.skiff[0];
+    case O.WALL_LIGHTHOUSE: return TS.print[0];
+    case O.TIDE_BELL: return TS.tidebell[0];
     case O.WOLPERTINGER_CARVING: return BS.wolpertinger[0];
     case O.PORCH_RADIO: return PROP.porchradio[radioCalling && Math.floor(time * 2) % 2 === 0 ? 1 : 0];
     case O.TOTEM: return OBJ.totem[0];
@@ -542,7 +567,9 @@ const LITTER_GROUND: ReadonlySet<number> = new Set<number>([T.GRASS, T.FOREST, T
 /** Barn-quilt height on the shed's gable (px from the sprite top). */
 const QUILT_Y = 14;
 
-const FLAT: ReadonlySet<number> = new Set<number>([O.WINDOW, O.LILYPAD, O.POSTER, O.CREEK_STONE, O.WALL_FRAME, ...FLAT_DECOS]);
+const FLAT: ReadonlySet<number> = new Set<number>([O.WINDOW, O.LILYPAD, O.POSTER, O.CREEK_STONE, O.WALL_FRAME, O.OYSTER_BED, ...FLAT_DECOS]);
+/** Tidal ground the tide has covered (draws as water). */
+const flooded = (g: number) => (g === T.FLAT && TIDE.level > FLAT_DRY) || (g === T.BAR && TIDE.level > BAR_DRY);
 
 const SWING: Record<Dir, Array<[number, number]>> = {
   right: [[-120, 1], [-55, 1], [25, 1]],
@@ -814,6 +841,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
         if (o === O.GAZEBO && night) for (const lx of [6, 24, 42]) lights.push({ x: x * 16 + lx - cx, y: (y + 1) * 16 - 30 - cy, r: 22, flicker: true });
         if (o === O.LAMP_HOUSE && night && flags.mine) lights.push({ x: x * 16 + 9 - cx, y: (y + 1) * 16 - 15 - cy, r: 13 });
         if (o === O.PYLON && night) lights.push({ x: x * 16 + 8 - cx, y: y * 16 - 12 - cy, r: 30, flicker: true });
+        if (o === O.LIGHTHOUSE && night) lights.push({ x: x * 16 + 24 - cx, y: (y + 1) * 16 - 72 - cy, r: 60 + Math.round(Math.sin(time * 1.3) * 14) });
         if (o === O.TOTEM || o === O.CHIME || o === O.ROD || o === O.PYLON) {
           const c = game.summonAt(o);
           if (c && !shadowsDrawn.has(c.id)) {
@@ -1041,7 +1069,11 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       const [hx, hy] = handPivot(p.dir);
       const behind = act && (p.dir === 'up' || (af === 0 && act.tool !== 'can'));
       if (act && behind) drawTool(g, act.tool, p.dir, af, px + hx, py + hy);
+      // Rowing the skiff on open water (Tidewater): the boat under you, oars out.
+      const row = rowing(game);
+      if (row) g.drawImage(row, px, py + 4);
       g.drawImage(game.wetT > 0 ? wetBoots(img) : img, px, py - p.lift);
+      if (row) g.drawImage(row, 0, 15, 24, 9, px, py + 19, 24, 9);
       if (act && !behind) drawTool(g, act.tool, p.dir, af, px + hx, py + hy);
       // Tall grass hides the boots (Pokémon-style)
       const ftx = Math.floor((p.x + 8) / 16), fty = Math.floor((p.y + 8) / 16);
@@ -1140,6 +1172,8 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     const [vx, vy] = visitorPos(game, visitor);
     g.drawImage(eyesOf(visitor.id, Math.floor(time * 2) % 2), vx * 16 - cx - 4, vy * 16 - cy - 8 - (visitor.lift ?? 0));
   }
+  // Tidewater's sea fog: a white wall past a few tiles (the foghorn and lamp push it back).
+  if (outdoors) tideFog(game, g, px + 12, py + 12, time);
   if (outdoors) {
     game.weatherFx.drawParticles(g, game.w, game.h, wthr, time, cx, cy);
     game.weatherFx.drawFlash(g, game.w, game.h);

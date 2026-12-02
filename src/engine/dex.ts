@@ -76,7 +76,7 @@ export const SIGNAL_GEAR: Readonly<Record<string, string>> = {
 
 export const MOVE_NAMES: Readonly<Record<string, string>> = {
   dim_lantern: 'Dim Lantern', mimic_call: 'Mimic Call', brass_bell: 'Brass Bell', silver_bell: 'Silver Bell',
-  static_radio: 'Static Radio', parabolic_dish: 'Parabolic Dish', alphorn_call: 'Alphorn Call',
+  static_radio: 'Static Radio', parabolic_dish: 'Parabolic Dish', alphorn_call: 'Alphorn Call', foghorn_call: 'Foghorn',
   quick_sketch: 'Quick Sketch', flash_photo: 'Flash Photo', plaster_cast: 'Plaster Cast',
   hold_breath: 'Hold Breath', crouch_step: 'Crouch Step',
 };
