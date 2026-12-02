@@ -90,6 +90,12 @@ export function bakeSecrets(): void {
     rail_letters: art((p) => { p.rect(2, 5, 12, 8, FOG); p.rect(3, 4, 12, 8, MOON); p.line(3, 4, 9, 8, MIST); p.line(14, 4, 9, 8, MIST); p.vline(8, 4, 12, RED); p.hline(3, 14, 8, RED); }),
     rubber_ball: art((p) => { p.ellipse(8, 9, 5, 5, RED); p.hline(3, 13, 9, LANTERN); p.px(6, 6, FOG); }),
     brass_button: art((p) => { p.ellipse(8, 8, 5, 5, AMBER); p.ellipse(8, 8, 3, 3, LANTERN); p.px(7, 7, RUST); p.px(9, 7, RUST); p.px(8, 9, RUST); }),
+    // A 35 mm film canister with its leader pulled out.
+    film_roll: art((p) => { p.rect(3, 4, 7, 9, AMBER); p.rect(3, 4, 7, 2, SHADOW); p.rect(3, 11, 7, 2, SHADOW); p.hline(4, 8, 7, LANTERN); p.rect(5, 2, 3, 2, MIST); p.rect(10, 6, 4, 5, SHADOW); p.hline(10, 13, 7, RUST); p.px(11, 9, FOG); p.px(13, 9, FOG); }),
+    // A coil of braided rope with a steel carabiner.
+    climbing_rope: art((p) => { p.ellipse(7, 9, 5.5, 4.5, AMBER); p.ellipse(7, 9, 3.5, 2.5, RUST); p.ellipse(7, 9, 2, 1.2, SHADOW); for (const [x, y] of [[3, 7], [6, 5], [10, 6], [11, 10], [5, 12]]) p.px(x, y, LANTERN); p.ellipse(13, 4, 2, 2.5, MIST); p.px(13, 4, SHADOW); }),
+    // A folded order of service with a little steeple printed on the front.
+    order_of_service: art((p) => { p.rect(3, 3, 10, 11, FOG); p.vline(8, 3, 13, MIST); p.vline(10, 5, 8, TWILIGHT); p.px(9, 6, TWILIGHT); p.px(11, 6, TWILIGHT); p.rect(9, 8, 3, 2, TWILIGHT); for (const y of [10, 12]) p.hline(4, 7, y, MIST); }),
     soup_bone: art((p) => { p.rect(5, 7, 7, 3, FOG); for (const x of [3, 12]) { p.ellipse(x + 1, 7, 2, 1.6, FOG); p.ellipse(x + 1, 10, 2, 1.6, FOG); } p.hline(5, 11, 9, MIST); }),
   };
   for (const [id, c] of Object.entries(icons)) ICON[id] = c;
