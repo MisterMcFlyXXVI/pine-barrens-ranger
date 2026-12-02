@@ -63,8 +63,8 @@ export class Player {
   }
 
   /** Hand over hand along a rope pitch (slow, facing the rock). */
-  beginClimb(nx: number, ny: number, tiles: number): void {
-    this.beginStep(nx, ny, false, tiles * 2.4);
+  beginClimb(nx: number, ny: number, tiles: number, ladder = false): void {
+    this.beginStep(nx, ny, false, Math.min(tiles * (ladder ? 1.4 : 2.4), 12));
     this.climbing = true;
   }
 

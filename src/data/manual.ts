@@ -126,11 +126,13 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
-    id: 'climbing', title: 'CLIFFS, LEDGES & ROPES',
+    id: 'climbing', title: 'CLIFFS, LEDGES, ROPES & LADDERS',
     body: [
       'Radio Ridge climbs in four terraces: the Crossroads at the bottom, the middle bench where the Pine Trail road comes in, the upper bench, and the summit with the tower and the High Bald. Rock faces split them. Stone steps on the switchback trail, and the old C&O grade cut, go both ways.',
       'LEDGES and SCREE CHUTES only go one way: walk south onto one and you hop down. You can\'t climb back up, so it\'s a quick way down and the long way back.',
       'ROPE PITCHES: an old iron piton with a rotten rope hanging from it. Carry a Climbing Rope (Outfitter, 180g, or Workbench: 8 Plant Fiber + an Iron Nail), face the rope from below and press A to climb up, or stand on the piton facing the drop to rappel down. Climbing costs energy, twice as much on wet rock. Ropes lead to Eagle Rock in the High Cliffs (the whole ridge from above), Hawk\'s Shelf halfway up the middle face, and shortcuts between the terraces.',
+      'LADDERS AND ROOTS need no rope: an old timber ladder up the Glades Rim (a lookout over the whole bog), Grandfather Hemlock\'s roots up its knoll in the Old Growth, and in the Deep Seam an old manway ladder on Level 1. Nothing that walks the drifts can follow you up one.',
+      'ELSEWHERE: the Sulphur Springs sit on a shelf above the Glades (stone steps up, travertine ledges down inside), the sawmill and the mine foothills stand on benches above the Old Growth, and a rockhouse overhang in the west keeps the rain off. Down in the mine, gob slumps on Level 2 are one-way like ledges.',
     ],
   },
   {

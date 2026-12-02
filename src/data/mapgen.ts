@@ -121,7 +121,13 @@ export interface MapDef {
   rims?: Map<number, number>;
 }
 
-export interface Climb { x: number; top: number; bottom: number; name: string; /** Reveal the pocket map this far around the top (a lookout). */ reveal?: number }
+export interface Climb {
+  x: number; top: number; bottom: number; name: string;
+  /** Reveal the pocket map this far around the top (a lookout). */
+  reveal?: number;
+  /** A fixed way up that needs no rope: an old timber ladder, or roots like a ladder. */
+  free?: 'ladder' | 'roots';
+}
 
 export class Builder {
   ground: Uint8Array;

@@ -186,6 +186,19 @@ export function buildCranberryBog(): MapDef {
     b.setO(cx - 2, cy, O.TALLGRASS); b.setO(cx + 2, cy, O.TALLGRASS); b.setO(cx, cy + 1, O.TALLGRASS);
   }
 
+  // The springs sit up on a travertine shelf above the bog: a rock face along the south and east,
+  // stone steps where the boardwalk climbs up, and the old rail grade cut down the west side.
+  const rockG = (x: number, y: number) => { b.setG(x, y, T.CLIFF); b.setO(x, y, O.NONE); };
+  for (let x = 2; x <= 27; x++) for (let y = 24; y <= 26; y++) rockG(x, y);
+  for (let y = 3; y <= 23; y++) for (const x of [26, 27]) rockG(x, y);
+  for (const x of [4, 5]) for (let y = 23; y <= 27; y++) { b.setG(x, y, T.SLOPE); b.setO(x, y, O.NONE); }
+  // The Glades Rim: a knob of rock and spruce east of the canal with a view over the whole bog, and an old ladder up its face.
+  for (let y = 23; y <= 30; y++) for (let x = 78; x <= 85; x++) rockG(x, y);
+  for (let y = 24; y <= 27; y++) for (let x = 79; x <= 84; x++) { b.setG(x, y, T.GRASS); b.setO(x, y, O.NONE); }
+  const glRims = new Map<number, number>();
+  for (let x = 78; x <= 85; x++) glRims.set(b.i(x, 23), 1 | (x === 78 ? 4 : 0) | (x === 85 ? 2 : 0));
+  for (let y = 24; y <= 27; y++) { glRims.set(b.i(78, y), 4); glRims.set(b.i(85, y), 2); }
+
   // Boardwalk network
   const BW = T.BOARDWALK;
   b.trail([[-1, 40], [10, 40], [20, 37], [28, 32]], 2, BW, BW);
@@ -220,20 +233,31 @@ export function buildCranberryBog(): MapDef {
   }
 
   b.sign(11, 38, 'CRANBERRY GLADES. Wild cranberry beds and sphagnum bog. Stay on the boardwalks unless you own Bog Waders. Listen for frogs in the rain.');
-  b.sign(26, 24, 'SULPHUR SPRINGS. Fumes ahead. Something oily bathes here on foggy nights... and something woolly drinks here at dusk.');
+  b.sign(24, 29, 'SULPHUR SPRINGS. Fumes ahead. Something oily bathes here on foggy nights... and something woolly drinks here at dusk.');
   b.sign(48, 25, 'OLD CANAL. Something big and friendly swims here on clear days.');
   // A lonely hummock out on the southeast water, with an old picker's boardwalk spur running out to it.
   for (let y = 64; y <= 67; y++) { b.setG(66, y, T.BOARDWALK); b.setO(66, y, O.NONE); }
   for (let x = 67; x <= 72; x++) { b.setG(x, 67, T.BOARDWALK); b.setO(x, 67, O.NONE); }
   for (let y = 66; y <= 68; y++) for (let x = 73; x <= 75; x++) { b.setG(x, y, x === 74 && y === 67 ? T.GRASS : T.BOG); b.setO(x, y, O.NONE); }
   for (const [x, y] of [[73, 66], [75, 68]]) b.setO(x, y, O.REEDS);
+  // Travertine terraces in the springs: warm water spills down in steps you can hop down (walk round the ends to go back up).
+  for (const [y, x0, x1] of [[13, 3, 11], [21, 3, 10]]) {
+    for (let x = x0; x <= x1; x++) { b.setG(x, y, T.LEDGE); b.setO(x, y, O.NONE); }
+    for (const yy of [y - 1, y + 1]) for (let x = x0 - 1; x <= x1 + 1; x++) if (b.g(x, yy) === T.ROCKY) b.setO(x, yy, O.NONE);
+  }
+  // The Rim: a spruce or two on top, the ladder's foot cleared.
+  b.setO(80, 24, O.RED_SPRUCE); b.setO(84, 25, O.RED_SPRUCE);
+  for (const [x, y] of [[81, 31], [81, 32], [80, 31], [82, 31]]) { if (b.g(x, y) === T.BOG || b.g(x, y) === T.GRASS) b.setO(x, y, O.NONE); else if (b.g(x, y) === T.SHALLOW || b.g(x, y) === T.WATER) { b.setG(x, y, T.BOG); b.setO(x, y, O.NONE); } }
+  b.sign(83, 26, 'THE GLADES RIM. From up here the whole bowl of the Glades is laid out below: the boardwalks, the canal, the springs steaming on their shelf, and the black water of the deep pool.');
 
   const cran = b.collect((x, y) => b.g(x, y) === T.BOG && b.free(x, y) && b.neighbors4(x, y, (_g, o) => o === O.CRAN_BUSH));
   const springs = b.collect((x, y) => b.g(x, y) === T.ROCKY && b.free(x, y) && b.neighbors4(x, y, (g) => g === T.SPRING));
   const general = b.collect((x, y) => (b.g(x, y) === T.BOG || b.g(x, y) === T.GRASS) && b.free(x, y) && nearTree(b, x, y));
   const glade = b.collect((x, y) => b.g(x, y) === T.BOG && b.free(x, y) && b.neighbors4(x, y, (_g, o) => o === O.SKUNK_CABBAGE));
+  const rim = b.collect((x, y) => x >= 79 && x <= 84 && y >= 24 && y <= 27 && b.free(x, y) && b.g(x, y) === T.GRASS);
   return finish(b, {
-    id: 'CRANBERRY_BOG_AND_SPRINGS', name: 'Cranberry Glades',
+    id: 'CRANBERRY_BOG_AND_SPRINGS', name: 'Cranberry Glades', rims: glRims,
+    climbs: [{ x: 81, top: 27, bottom: 31, name: 'the Glades Rim', reveal: 70, free: 'ladder' }],
     portals: [
       { x: 0, y: 36, w: 1, h: 10, to: 'PINE_TRAIL_AND_ORCHARD', tx: 78, ty: 40, dir: 'left', closedMsg: '' },
       { x: 58, y: 0, w: 10, h: 1, to: 'OLD_GROWTH_AND_SAWMILL', tx: 88, ty: 70, dir: 'left', closedMsg: '' },
@@ -243,6 +267,7 @@ export function buildCranberryBog(): MapDef {
       { spots: glade, count: 3, table: ['wild_onion', 'wild_onion', 'foraged_egg', 'bog_slime'] },
       { spots: springs, count: 4, table: ['sulfur_crust', 'sulfur_crust', 'mineral_salt', 'crushed_quartz'] },
       { spots: general, count: 3, table: ['foraged_egg', 'pine_resin', 'wild_honeycomb'] },
+      { spots: rim, count: 1, table: ['jay_feather', 'pine_resin', 'wild_honeycomb', 'cranberries'] },
     ],
     battleColors: [P.MIST, P.FOREST],
   });
@@ -310,6 +335,26 @@ export function buildOldGrowth(): MapDef {
   b.structure({ kind: 'mine', x: 75, y: 5, w: 5, h: 4, door: { x: 77, y: 8 }, open: true, windows: [] });
   for (const [x, y] of [[70, 9], [71, 12], [82, 10], [84, 13], [72, 6], [83, 6], [69, 13]]) b.setO(x, y, O.SLAG);
 
+  // ---- Elevation: the old growth sits in a hollow between benches ----
+  const rockO = (x: number, y: number) => { b.setG(x, y, T.CLIFF); b.setO(x, y, O.NONE); };
+  // The mine foothills are a bench above the woods; the trail climbs to the gate by stone steps.
+  for (let x = 66; x <= 87; x++) for (let y = 16; y <= 18; y++) rockO(x, y);
+  // The sawmill stands on a bench above the south woods (the millrace once ran along its foot).
+  for (let x = 28; x <= 58; x++) for (let y = 50; y <= 52; y++) rockO(x, y);
+  // A rockhouse in the west: an overhang of sandstone, dry underneath, the kind of place people have sheltered for ten thousand years.
+  for (let x = 6; x <= 13; x++) for (let y = 34; y <= 35; y++) rockO(x, y);
+  for (let y = 36; y <= 39; y++) { rockO(6, y); rockO(13, y); for (let x = 7; x <= 12; x++) { b.setG(x, y, T.ROCKY); b.setO(x, y, O.NONE); } }
+  for (let x = 6; x <= 13; x++) b.setO(x, 40, O.NONE);
+  // Grandfather Hemlock's knoll in the east: a rock knob with the oldest tree in the valley on top, roots down its face like a ladder.
+  for (let y = 38; y <= 48; y++) for (let x = 76; x <= 84; x++) rockO(x, y);
+  for (let y = 39; y <= 45; y++) for (let x = 77; x <= 83; x++) { b.setG(x, y, T.HEMLOCK); b.setO(x, y, O.NONE); }
+  const ogRims = new Map<number, number>();
+  for (let x = 76; x <= 84; x++) ogRims.set(b.i(x, 38), 1 | (x === 76 ? 4 : 0) | (x === 84 ? 2 : 0));
+  for (let y = 39; y <= 45; y++) { ogRims.set(b.i(76, y), 4); ogRims.set(b.i(84, y), 2); }
+  b.setO(80, 41, O.HEMLOCK_TREE);
+  for (const [x, y] of [[77, 39], [83, 44]]) b.setO(x, y, O.FERN);
+  for (let x = 79; x <= 81; x++) for (let y = 49; y <= 50; y++) if (b.g(x, y) === T.HEMLOCK) b.setO(x, y, O.NONE);
+
   // Trails
   b.trail([[45, 85], [44, 74], [40, 62], [40, 52], [39, 46]]);
   b.trail([[56, 39], [62, 40], [68, 48], [74, 58], [82, 68], [90, 70]]);
@@ -322,6 +367,13 @@ export function buildOldGrowth(): MapDef {
   b.signs.set(b.i(73, 10), 'DANGER: ABANDONED COAL MINE. NO TRESPASSING. -- Pine Hollow Mining Co., 1931');
   b.signs.set(b.i(81, 9), 'Scrawled in chalk: "the goblins came up from here. -T."');
 
+  // Little ledges in the woods: hop down, walk round the ends to come back.
+  for (const [y, x0, x1] of [[66, 26, 34], [22, 30, 40]]) {
+    for (let x = x0 - 1; x <= x1 + 1; x++) for (let dy = -1; dy <= 1; dy++) if (b.g(x, y + dy) === T.HEMLOCK || b.g(x, y + dy) === T.GRASS) b.setO(x, y + dy, O.NONE);
+    for (let x = x0; x <= x1; x++) if (b.g(x, y) !== T.PATH) b.setG(x, y, T.LEDGE);
+  }
+  b.sign(8, 37, 'A ROCKHOUSE. The sandstone overhang keeps the rain off. Soot on the ceiling, old and new: hunters, and before them the people who lived in these mountains for thousands of years, and before them, who knows.');
+  b.sign(78, 40, 'GRANDFATHER HEMLOCK. Older than the town, older than the C&O, older than the state. The loggers left it standing. Nobody wrote down why.');
   b.sign(43, 49, 'ABANDONED SAWMILL. Floors are rotten. The roof loft collapsed in the storm of \'79. Moths everywhere.');
   b.sign(46, 79, 'OLD GROWTH. These hemlocks are older than the town. Ferns rustle where nothing walks.');
 
@@ -339,8 +391,11 @@ export function buildOldGrowth(): MapDef {
   const general = b.collect((x, y) => (b.g(x, y) === T.HEMLOCK || b.g(x, y) === T.GRASS) && b.free(x, y) && nearTree(b, x, y));
   const mill = b.collect((x, y) => b.g(x, y) === T.RUIN_FLOOR && b.free(x, y));
   const mine = b.collect((x, y) => b.g(x, y) === T.ROCKY && b.free(x, y) && b.neighbors4(x, y, (_g, o) => o === O.SLAG));
+  const shelter = b.collect((x, y) => x >= 7 && x <= 12 && y >= 36 && y <= 39 && b.free(x, y) && b.g(x, y) === T.ROCKY);
+  const knoll = b.collect((x, y) => x >= 77 && x <= 83 && y >= 39 && y <= 45 && b.free(x, y) && b.g(x, y) === T.HEMLOCK);
   return finish(b, {
-    id: 'OLD_GROWTH_AND_SAWMILL', name: 'Old Growth & Sawmill',
+    id: 'OLD_GROWTH_AND_SAWMILL', name: 'Old Growth & Sawmill', rims: ogRims,
+    climbs: [{ x: 80, top: 45, bottom: 49, name: 'Grandfather Hemlock\'s knoll', reveal: 45, free: 'roots' }],
     portals: [
       { x: 41, y: 84, w: 9, h: 1, to: 'PINE_TRAIL_AND_ORCHARD', tx: 40, ty: 1, dir: 'down', closedMsg: '' },
       { x: 0, y: 18, w: 1, h: 10, to: 'RADIO_RIDGE_AND_CROSSROADS', tx: 62, ty: 1, dir: 'down', closedMsg: '' },
@@ -352,6 +407,8 @@ export function buildOldGrowth(): MapDef {
       { spots: general, count: 8, table: ['pine_resin', 'charred_wood', 'foraged_meat', 'foraged_meat', 'wild_honeycomb', 'wild_acorn', 'foraged_egg', 'frost_rim_antler'] },
       { spots: mill, count: 4, table: ['scrap_copper', 'iron_nail', 'iron_nail', 'charred_wood'] },
       { spots: mine, count: 3, table: ['scrap_copper', 'crushed_quartz', 'mineral_salt'] },
+      { spots: shelter, count: 1, table: ['charred_wood', 'charred_wood', 'pine_resin', 'chaga'] },
+      { spots: knoll, count: 2, table: ['frost_rim_antler', 'wild_honeycomb', 'chaga', 'pine_resin', 'jay_feather'] },
     ],
     battleColors: [P.FOREST, P.PINE],
   });

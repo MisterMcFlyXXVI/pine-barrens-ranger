@@ -10,6 +10,8 @@ import { T } from '../data/tiles';
 import { sfx } from '../audio/sfx';
 import { Dialog } from '../ui/menus';
 import { gainXp } from './skills';
+import { note } from './mine';
+import { isMineMap } from '../data/mine';
 
 export const ROPE = 'climbing_rope';
 
@@ -56,14 +58,14 @@ function climbAt(game: Game, tx: number, ty: number): { c: Climb; up: boolean } 
 export function climbPrompt(game: Game, tx: number, ty: number): string | null {
   const at = climbAt(game, tx, ty);
   if (!at) return null;
-  return hasRope(game) ? (at.up ? 'CLIMB UP' : 'CLIMB DOWN') : 'LOOK';
+  return at.c.free || hasRope(game) ? (at.up ? 'CLIMB UP' : 'CLIMB DOWN') : 'LOOK';
 }
 
 export function climbInteract(game: Game, tx: number, ty: number): boolean {
   const at = climbAt(game, tx, ty);
   if (!at) return false;
   const { c, up } = at, p = game.player, m = game.cur;
-  if (!hasRope(game)) {
+  if (!c.free && !hasRope(game)) {
     sfx.blip();
     game.openOverlay(new Dialog([up
       ? 'An old iron piton is driven into the rim above, and a rotten rope hangs down the rock from it, too frayed to trust.'
@@ -74,13 +76,13 @@ export function climbInteract(game: Game, tx: number, ty: number): boolean {
   const dest = up ? c.top : c.bottom;
   if (m.blocked(c.x, dest, false) || game.townsfolk.at(m.id, c.x, dest)) { sfx.bump(); return true; }
   const wet = ['RAIN', 'STORM', 'SNOW'].includes(game.weatherNow());
-  const cost = (up ? 4 : 2) * (wet ? 2 : 1);
+  const cost = (up ? 4 : 2) * (wet && !c.free ? 2 : 1);
   if (game.stamina < cost) { game.notice('Your arms are shaking. Rest or eat something before you climb.'); sfx.error(); return true; }
   game.stamina -= cost;
   if (wet && !game.progress.flags.has('climb_wet')) { game.progress.flags.add('climb_wet'); game.toast('The rock is slick. Climbing in the wet takes twice the energy.'); }
   p.dir = up ? 'up' : 'down';
-  sfx.chain();
-  p.beginClimb(c.x, dest, Math.abs(dest - p.ty));
+  if (c.free === 'ladder') sfx.creak(); else if (c.free === 'roots') sfx.rustle(); else sfx.chain();
+  p.beginClimb(c.x, dest, Math.abs(dest - p.ty), !!c.free);
   p.chain = false;
   pending = { kind: 'climb', c, up };
   return true;
@@ -107,5 +109,6 @@ export function landed(game: Game): void {
     gainXp(game, 'fieldcraft', 12);
     if (done.up) game.toast(`You climbed up to ${done.c.name}.`);
   }
+  if (done.c.free === 'ladder' && isMineMap(game.cur.id)) note(game, 'manway');
   if (done.up && done.c.reveal) game.cur.reveal(p.tx, p.ty, done.c.reveal);
 }

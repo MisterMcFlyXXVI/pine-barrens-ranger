@@ -15,13 +15,13 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-valley-secrets',
-  kicker: 'SECRETS OF THE VALLEY · DEC 2026',
+  id: '2026-12-high-and-low',
+  kicker: 'HIGH GROUND & LOW · DEC 2026',
   notes: [
-    'Pine Holler keeps fourteen secrets now: five hidden things to wear, four lost letters, and five little rituals and stashes, from the end of the town tracks to the top of Radio Ridge.',
-    'New Journal page: LOST LETTERS & SECRETS lists them all, gives a hint for each one you haven\'t found, and lets you reread the letters. Some letters are worth showing to the right person in town.',
-    'Each hidden wearable has a small perk (and townsfolk will have opinions about at least two of them).',
-    'Heads up: working outdoors in the rain now costs one extra energy per swing, unless you\'re dressed for it.',
+    'The Cranberry Glades and the Old Growth have hills now, like Radio Ridge. The Sulphur Springs sit on a rock shelf above the bog, with stone steps up and warm travertine ledges to hop down inside.',
+    'Climb the old ladder up the Glades Rim for a view over the whole bog, or Grandfather Hemlock\'s roots up its knoll in the Old Growth. No rope needed for either.',
+    'The sawmill and the mine foothills stand on benches above the woods, and there\'s a rockhouse overhang in the west where hunters have sheltered for a very long time.',
+    'Deep Seam: an old manway ladder on Level 1 (the things down there can\'t climb) and gob slumps on Level 2 you can hop down but not climb back up.',
   ],
 };
 

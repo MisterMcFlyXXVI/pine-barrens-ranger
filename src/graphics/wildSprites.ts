@@ -117,6 +117,25 @@ function ropeOverlay(): Canv {
   for (const y of [4, 12]) { p.hline(6, 9, y, P.LANTERN); p.hline(6, 9, y + 1, P.RUST); }
   return c;
 }
+/** An old timber ladder pinned to the rock (the top tile shows its rails poking up). */
+function ladderOverlay(top: boolean): Canv {
+  const { c, g } = makeCanvas(16, 16);
+  const p = new Pen(g);
+  const y0 = top ? 8 : 0;
+  p.vline(4, y0, 15, P.AMBER); p.vline(5, y0, 15, P.RUST); p.vline(11, y0, 15, P.AMBER); p.vline(12, y0, 15, P.RUST);
+  for (let y = y0 + 2; y < 16; y += 4) { p.hline(5, 11, y, P.LANTERN); p.hline(5, 11, y + 1, P.CRAN); }
+  if (top) { p.px(4, 7, P.LANTERN); p.px(11, 7, P.LANTERN); }
+  return c;
+}
+/** Hemlock roots grown down the rock like a ladder. */
+function rootsOverlay(top: boolean): Canv {
+  const { c, g } = makeCanvas(16, 16);
+  const p = new Pen(g);
+  const y0 = top ? 9 : 0;
+  for (let y = y0; y < 16; y++) { const w = Math.round(Math.sin(y * 0.8) * 1.5); p.px(6 + w, y, P.RUST); p.px(7 + w, y, P.AMBER); p.px(10 - w, y, P.CRAN); p.px(9 - w, y, P.RUST); }
+  for (let y = y0 + 3; y < 16; y += 5) { p.hline(5, 11, y, P.AMBER); p.px(4, y + 1, P.MOSS); p.px(12, y - 1, P.MOSS); }
+  return c;
+}
 function pitonOverlay(): Canv {
   const { c, g } = makeCanvas(16, 16);
   const p = new Pen(g);
@@ -476,6 +495,10 @@ export function bakeWild(): void {
   OVER.plateauE = edgeOverlay('E', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 1 }, { c: [P.CRAN], p: 1 }, { c: [P.CRAN, P.RUST], p: 0.6 }], 1102);
   OVER.plateauW = edgeOverlay('W', [{ c: [P.VOID], p: 1 }, { c: [P.SHADOW], p: 1 }, { c: [P.AMBER], p: 1 }, { c: [P.LANTERN, P.AMBER], p: 0.6 }], 1103);
   OVER.rope = ropeOverlay();
+  OVER.ladder = ladderOverlay(false);
+  OVER.ladderTop = ladderOverlay(true);
+  OVER.roots = rootsOverlay(false);
+  OVER.rootsTop = rootsOverlay(true);
   OVER.piton = pitonOverlay();
   OVER.shallowN = edgeOverlay('N', [{ c: [P.TWILIGHT], p: 1 }, { c: [P.FOG], p: 0.3 }], 1082);
   OVER.shallowS = edgeOverlay('S', [{ c: [P.TWILIGHT], p: 0.8 }], 1083);

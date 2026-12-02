@@ -126,6 +126,7 @@ export const ALMANAC: Readonly<Record<string, { title: string; text: string }>> 
   headlamp: { title: 'CARBIDE HEADLAMP', text: 'Water drips on calcium carbide and makes acetylene; the flame burns at the reflector. Shutter it and they cannot see you. Refill: 1 pellet, 1 water (R).' },
   canary: { title: 'THE CANARY', text: 'Sings in good air. Goes quiet and rattles the cage in gas or haze. Feed it seed once a day, or it sulks, and a sulking canary lies.' },
   bar: { title: 'SOUNDING BAR', text: 'Tap the roof and the rib. RING is sound slate. HOLLOW THUD is a kettle-bottom, a false support, or a keystone. Loud.' },
+  manway: { title: 'UP-DIP, DOWN-DIP', text: 'The seam is not flat: it rises and falls through the mountain, and the drifts follow it. Firedamp is lighter than air and gathers in the high places and the roof; blackdamp is heavier and pools in the dips, with the water. The old manway ladders let a man go up or down the dip without the haulage way, and nothing that walks the drifts can follow you up one.' },
   safety: { title: 'DAVY LAMP', text: 'A flame behind wire gauze that cannot ignite gas. Burns blue-green near firedamp. Picks out props that are holding the roof.' },
   choke: { title: 'CHOKEDAMP', text: 'Blackdamp: air with the life taken out of it. Heavy, sweet, pools in low places and sealed crosscuts. The wet-wool respirator slows it.' },
   fire: { title: 'FIREDAMP', text: 'Methane. Invisible, and an open flame sets it off. Shutter the carbide and never set a torch in it.' },
@@ -326,10 +327,14 @@ export function buildMineL1(): MapDef {
   put(b, 2, 18, O.BRATTICE, 'A brattice curtain, heavy canvas soaked in tar, hung to steer the air. It moves gently, as if something on the other side is breathing.');
   const pages: Array<[number, Pt]> = [[1, [17, 5]], [2, [40, 5]], [3, [29, 34]], [4, [51, 33]]];
   for (const [n, [x, y]] of pages) { put(b, x, y, O.LEDGER_PAGE); b.meta.set(b.i(x, y), `page:${n}`); }
-  return level(b, L1, [
+  put(b, 51, 28, O.CHALK, 'Chalk by an old timber ladder going up into the rib: "MANWAY TO HEADING. UP-DIP." And under it, smaller: "they can\'t climb. -- C.V."');
+  const def = level(b, L1, [
     { x: 62, y: 17, w: 1, h: 3, to: 'MINE_L2', tx: 4, ty: 5, dir: 'right', closedMsg: '' },
     { x: 1, y: 4, w: 1, h: 2, to: 'OLD_GROWTH_AND_SAWMILL', tx: 77, ty: 9, dir: 'down', closedMsg: '' },
   ]);
+  // The old manway: a timber ladder up the dip from the east room to the main heading (nothing that walks can follow).
+  def.climbs = [{ x: 50, top: 19, bottom: 28, name: 'the main heading', free: 'ladder' }];
+  return def;
 }
 
 export function buildMineL2(): MapDef {
@@ -354,6 +359,8 @@ export function buildMineL2(): MapDef {
   put(b, 45, 2, O.BUCKET, 'A dinner bucket with a carrot, dried to a twist, saved in the top tier. W. scratched on the lid.');
   put(b, 38, 26, O.CHALK, 'Chalk on a pillar, big and angry, in a different hand: "ROB 14-22 TONIGHT. FULL BONUS. -- G." Somebody has scrawled under it: "THE ROOF IS WORKING. -- C.V."');
   put(b, 3, 44, O.ORE_CART, 'A coal car, still loaded, the coal in it worn smooth as if many hands have rested on it.');
+  // Gob slumps: waste rock run down into two of the entries, a step you can hop down but not climb.
+  for (const [x0, y] of [[10, 8], [38, 21]]) for (let x = x0; x < x0 + 3; x++) { b.setG(x, y, T.LEDGE); b.setO(x, y, O.NONE); }
   const pages: Array<[number, Pt]> = [[5, [18, 39]], [6, [44, 38]]];
   for (const [n, [x, y]] of pages) { put(b, x, y, O.LEDGER_PAGE); b.meta.set(b.i(x, y), `page:${n}`); }
   return level(b, L2, [

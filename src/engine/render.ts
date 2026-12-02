@@ -68,15 +68,17 @@ function soilKey(st: PlotState): string {
   return bog ? (st.watered ? 'bogWet' : 'bogTilled') : st.watered ? 'tilledWet' : 'tilled';
 }
 
-/** Rope pitches by tile: the face tiles the rope hangs over, and the rim tile with the piton. */
-const CLIMB_MARKS = new WeakMap<MapDef, Map<number, 'top' | 'face'>>();
-function climbMarks(def: MapDef): Map<number, 'top' | 'face'> {
+/** Climbs by tile: the face tiles a rope or ladder runs over, and the top tile (piton or ladder head). */
+type ClimbMark = { k: 'top' | 'face'; look: 'rope' | 'ladder' | 'roots' };
+const CLIMB_MARKS = new WeakMap<MapDef, Map<number, ClimbMark>>();
+function climbMarks(def: MapDef): Map<number, ClimbMark> {
   let out = CLIMB_MARKS.get(def);
   if (!out) {
     out = new Map();
     for (const c of def.climbs ?? []) {
-      out.set(c.top * def.w + c.x, 'top');
-      for (let y = c.top + 1; y < c.bottom; y++) out.set(y * def.w + c.x, 'face');
+      const look = c.free ?? 'rope';
+      out.set(c.top * def.w + c.x, { k: 'top', look });
+      for (let y = c.top + 1; y < c.bottom; y++) out.set(y * def.w + c.x, { k: 'face', look });
     }
     CLIMB_MARKS.set(def, out);
   }
@@ -152,7 +154,6 @@ function drawGround(g: CanvasRenderingContext2D, m: MapRuntime, x: number, y: nu
       if (m.ground(x, y + 1) !== T.CLIFF) g.drawImage(OVER.cliffBase, sx, sy);
       if (m.inBounds(x - 1, y) && m.ground(x - 1, y) !== T.CLIFF) g.drawImage(OVER.cliffSideW, sx, sy);
       if (m.inBounds(x + 1, y) && m.ground(x + 1, y) !== T.CLIFF) g.drawImage(OVER.cliffSideE, sx, sy);
-      if (climbMarks(m.def).get(m.idx(x, y)) === 'face') g.drawImage(OVER.rope, sx, sy + Math.round(Math.sin(time * 1.3 + x) * 0.6));
       return;
     }
     case T.STEPS:
@@ -163,7 +164,8 @@ function drawGround(g: CanvasRenderingContext2D, m: MapRuntime, x: number, y: nu
     case T.LEDGE: {
       const above = m.ground(x, y - 1);
       if (above === T.LEDGE) g.drawImage(pick(GROUND.chute, h), sx, sy);
-      else g.drawImage(above === T.GRASS ? pick(GROUND.grass, h) : pick(GROUND.rocky, h), sx, sy);
+      else if (above === T.COAL_FLOOR) g.drawImage(pick(MG.floor, h), sx, sy);
+      else g.drawImage(above === T.GRASS ? pick(GROUND.grass, h) : above === T.HEMLOCK ? pick(GROUND.hemlock, h) : above === T.BOG ? pick(GROUND.bog, h) : pick(GROUND.rocky, h), sx, sy);
       g.drawImage(h < 0.5 ? OVER.ledgeLip : OVER.ledgeLip2, sx, sy);
       return;
     }
@@ -626,7 +628,11 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       const sx = x * 16 - cx, sy = y * 16 - cy;
       drawGround(g, m, x, y, sx, sy, time);
       if (m.ground(x, y - 1) === T.CLIFF && m.ground(x, y) !== T.CLIFF) g.drawImage(OVER.cliffShadow, sx, sy);
-      if (m.def.climbs && climbMarks(m.def).get(m.idx(x, y)) === 'top') g.drawImage(OVER.piton, sx, sy);
+      if (m.def.climbs) {
+        const cm = climbMarks(m.def).get(m.idx(x, y));
+        if (cm?.k === 'face') g.drawImage(cm.look === 'rope' ? OVER.rope : cm.look === 'ladder' ? OVER.ladder : OVER.roots, sx, sy + (cm.look === 'rope' ? Math.round(Math.sin(time * 1.3 + x) * 0.6) : 0));
+        else if (cm?.k === 'top') g.drawImage(cm.look === 'rope' ? OVER.piton : cm.look === 'ladder' ? OVER.ladderTop : OVER.rootsTop, sx, sy);
+      }
       if (!m.def.indoor) {
         const gt = m.ground(x, y);
         if (winter && SNOW_GROUND.has(gt)) {
