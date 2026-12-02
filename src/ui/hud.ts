@@ -3,8 +3,10 @@ import { calmActive } from '../engine/skills';
 import type { Game } from '../engine/game';
 import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
-import { ICON } from '../graphics/sprites';
+import { toolIcon } from '../graphics/sprites';
 import { ITEMS } from '../data/items';
+import { UPGRADES } from '../data/economy';
+import { FORGE_NAMES, FORGE_DESC, type ForgeLine } from '../data/gear';
 import { HOTBAR_SIZE } from '../engine/inventory';
 import { panel, slotBox, bar, inRect, Rect } from './panel';
 import type { Weather } from '../data/weather';
@@ -62,7 +64,7 @@ export function drawItemSlot(game: Game, g: CanvasRenderingContext2D, r: Rect, i
   slotBox(g, r.x, r.y, r.w, selected, game.time);
   const st = game.inv.slots[idx];
   if (st) {
-    const icon = ICON[st.id];
+    const icon = toolIcon(st.id, game.progress.tools);
     const bob = selected ? Math.round(Math.sin(game.time * 6) * 0.6) : 0;
     if (icon) g.drawImage(icon, r.x + 1, r.y + 1 + bob);
     if (st.n > 1) drawTextRight(g, String(st.n), r.x + r.w - 1, r.y + r.h - 6, P.FOG, P.VOID);
@@ -70,6 +72,27 @@ export function drawItemSlot(game: Game, g: CanvasRenderingContext2D, r: Rect, i
     if (ITEMS[st.id].tool === 'can') bar(g, r.x + 2, r.y + r.h - 4, r.w - 4, 3, game.water / game.maxWater, P.MIST);
   }
   if (label) drawText(g, label, r.x + 1, r.y + 1, P.MIST);
+}
+
+/** Tools Gideon reworks: their names change with the tier (a machete becomes a scythe, then a brush hook). */
+const FORGE_ITEM_LINE: Record<string, ForgeLine> = {
+  hoe: 'hoe', watering_can: 'can', felling_axe: 'axe', pickaxe: 'pick', machete: 'machete',
+};
+
+/** The name a tool goes by at the tier it is on. */
+export function itemName(game: Game, id: string): string {
+  const line = FORGE_ITEM_LINE[id];
+  if (line) return FORGE_NAMES[line][game.progress.tools[line] ?? 0] ?? ITEMS[id].name;
+  if (id === 'fishing_rod') return UPGRADES.rod[game.progress.tools.rod]?.name ?? ITEMS[id].name;
+  return ITEMS[id].name;
+}
+
+/** Its current tier's description, so the bag explains what the rework bought. */
+export function itemDesc(game: Game, id: string): string {
+  const line = FORGE_ITEM_LINE[id];
+  if (line) return FORGE_DESC[line][game.progress.tools[line] ?? 0] ?? ITEMS[id].desc;
+  if (id === 'fishing_rod') return UPGRADES.rod[game.progress.tools.rod]?.desc ?? ITEMS[id].desc;
+  return ITEMS[id].desc;
 }
 
 export function drawHud(game: Game, g: CanvasRenderingContext2D): void {
@@ -129,7 +152,7 @@ export function drawHud(game: Game, g: CanvasRenderingContext2D): void {
   const st = game.selected;
   if (game.selFlash > 0 && st) {
     g.globalAlpha = Math.min(1, game.selFlash * 2);
-    drawTextCentered(g, ITEMS[st.id].name, W / 2, above, P.LANTERN, P.VOID);
+    drawTextCentered(g, itemName(game, st.id), W / 2, above, P.LANTERN, P.VOID);
     g.globalAlpha = 1;
   } else if (game.prompt) {
     const label = `A: ${game.prompt}`;

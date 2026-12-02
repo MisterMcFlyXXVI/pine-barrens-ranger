@@ -13,7 +13,7 @@ import type { Overlay } from './overlay';
 import { CROP_SEASONS, SEASON_NAMES, seasonsLabel } from '../data/farm';
 import { drawText, drawTextCentered, drawTextRight, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
-import { ICON } from '../graphics/sprites';
+import { ICON, toolIconId } from '../graphics/sprites';
 import { sfx } from '../audio/sfx';
 import { ITEMS, CATALOG_SEEDS, CROP_BY_ID } from '../data/items';
 import { stars } from '../engine/dex';
@@ -238,11 +238,13 @@ export class ForgeMenu extends ListMenu {
   rows(game: Game): Row[] {
     return FORGE_LINES.map((line) => {
       const lv = game.progress.tools[line] ?? 0, names = FORGE_NAMES[line], item = FORGE_ITEM[line];
-      if (game.progress.forge?.line === line) return { icon: item, label: `${names[lv]} > ${names[lv + 1]}`, sub: 'ON THE ANVIL', right: 'TOMORROW', dim: true, desc: FORGE_DESC[line][lv + 1] };
-      if (lv >= 3) return { icon: item, label: names[lv], sub: 'MASTERWORK', right: 'MAX', dim: true, desc: FORGE_DESC[line][lv] };
+      // Show the shape the tool is going to take, not the one it has on the anvil now.
+      const at = (tier: number) => toolIconId(item, { [line]: Math.min(3, tier) });
+      if (game.progress.forge?.line === line) return { icon: at(lv), label: `${names[lv]} > ${names[lv + 1]}`, sub: 'ON THE ANVIL', right: 'TOMORROW', dim: true, desc: FORGE_DESC[line][lv + 1] };
+      if (lv >= 3) return { icon: at(lv), label: names[lv], sub: 'MASTERWORK', right: 'MAX', dim: true, desc: FORGE_DESC[line][lv] };
       const cost = FORGE_COST[lv + 1];
       const mats = cost.mats.map(([id, n]) => `${n} ${ITEMS[id].name} (${game.inv.count(id)})`).join(', ');
-      return { icon: item, label: `${names[lv]} > ${names[lv + 1]}`, sub: mats, right: `${game.upgradePrice(cost.gold)}G`,
+      return { icon: at(lv + 1), label: `${names[lv]} > ${names[lv + 1]}`, sub: mats, right: `${game.upgradePrice(cost.gold)}G`,
         desc: `${FORGE_DESC[line][lv + 1]} Bring the tool in your bag; it's ready the next morning.`, act: () => { this.closed = true; handIn(game, line); } };
     });
   }

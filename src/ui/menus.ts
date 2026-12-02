@@ -47,7 +47,7 @@ import { MANUAL } from '../data/manual';
 import { leads } from '../engine/hints';
 import { HOTBAR_SIZE } from '../engine/inventory';
 import { panel, slotBox, inRect, Rect } from './panel';
-import { drawItemSlot } from './hud';
+import { drawItemSlot, itemDesc, itemName } from './hud';
 import type { Dir } from '../util';
 import { touchOn } from '../util';
 import { accountEmail } from '../engine/account';
@@ -312,9 +312,9 @@ export class BagMenu implements Overlay {
     if (st) {
       const def = ITEMS[st.id];
       const q = st.q ?? 0;
-      drawText(g, `${q ? `${QNAME[q].toUpperCase()} ` : ''}${def.name}`, L.x + 5, iy, q === 2 ? P.AMBER : P.LANTERN);
+      drawText(g, `${q ? `${QNAME[q].toUpperCase()} ` : ''}${itemName(game, st.id)}`, L.x + 5, iy, q === 2 ? P.AMBER : P.LANTERN);
       if (def.price > 0 && def.kind !== 'tool') drawTextRight(g, `SELLS ${sellPrice(game, st.id, def.price, q, def.kind)}G`, L.x + L.w - 5, iy, P.AMBER);
-      this.mores = [drawClipped(g, def.desc, L.x + 5, iy + 8, L.w - 10, 3, 7, P.MIST, def.name, [P.FOREST, P.LANTERN])];
+      this.mores = [drawClipped(g, itemDesc(game, st.id), L.x + 5, iy + 8, L.w - 10, 3, 7, P.MIST, itemName(game, st.id), [P.FOREST, P.LANTERN])];
     } else {
       this.mores = [];
       drawText(g, this.held !== null ? 'A: PLACE  B: CANCEL' : 'A: PICK UP / SWAP  B: CLOSE', L.x + 5, iy, P.MIST);
