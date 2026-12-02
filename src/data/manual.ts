@@ -180,7 +180,7 @@ export const MANUAL: readonly ManualEntry[] = [
   {
     id: 'day', title: 'SLEEP & SAVING',
     body: [
-      'When you are done for the day, sleep in your cabin bed. That saves the game, ends the day, and lets the night do its work: the Shipping Bin pays out, crops grow on, and any film you left with Dr. Okafor comes back developed.',
+      'When you are done for the day, sleep in your cabin bed. That saves the game, ends the day, and lets the night do its work: the Shipping Bin pays out (press A on the bin to put things in, or take them back out until bedtime; Gideon will also buy at his counter and pay on the spot, with buyback the same day), crops grow on, and any film you left with Dr. Okafor comes back developed.',
       'The morning sheet lists what sold, what grew and anything now waiting for you. Energy comes back with a night\'s sleep.',
       'TAB or J opens the Cryptid-Dex; tap DEX twice (or open it again) for the Journal, which turns with the arrow keys. H goes straight to this manual.',
     ],

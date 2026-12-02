@@ -9,7 +9,7 @@ import { prof, skillLevel, rollQuality, gainXp, QNAME } from '../engine/skills';
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import type { Deer } from '../engine/wildlife';
-import { drawText, drawTextCentered } from '../graphics/font';
+import { drawText, drawTextCentered, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
 import { ICON, MISC } from '../graphics/sprites';
 import { deerKey } from '../graphics/outdoorSprites';
@@ -128,15 +128,20 @@ export class FishingGame implements Overlay {
     const cx = game.cam.ix, cy = game.cam.iy;
     const bob = this.phase === 'bite' ? (Math.floor(this.t * 12) % 2) : Math.floor(this.t * 2) % 2;
     if (this.phase !== 'done' && this.phase !== 'cast') g.drawImage(bob ? MISC.bobber1 : MISC.bobber0, this.bx * 16 - cx, this.by * 16 - cy);
-    const w = Math.min(game.w - 8, 200), h = this.phase === 'reel' ? 40 : 24;
+    const w = Math.min(game.w - 8, 200);
+    const indent = this.phase === 'done' && this.hits >= this.fish.hits && ICON[this.fish.id] ? 22 : 6;
+    // The message wraps (never cut off): the panel grows a line at a time.
+    const lines = wrapText(this.msg.toUpperCase(), w - indent - 6).slice(0, 4);
+    const extra = (lines.length - 1) * 8;
+    const h = (this.phase === 'reel' ? 40 : 24) + extra;
     const x = Math.floor((game.w - w) / 2), y = game.h - h - 26;
     panel(g, x, y, w, h);
     if (this.phase === 'done' && this.hits >= this.fish.hits && ICON[this.fish.id]) g.drawImage(ICON[this.fish.id], x + 4, y + 4);
-    drawText(g, this.msg.toUpperCase().slice(0, Math.floor((w - 26) / 4)), x + (this.phase === 'done' ? 22 : 6), y + 6, this.phase === 'bite' ? P.LANTERN : P.FOG);
+    lines.forEach((ln, k) => drawText(g, ln, x + indent, y + 6 + k * 8, this.phase === 'bite' ? P.LANTERN : P.FOG));
     if (this.phase === 'reel') {
-      drawBar(g, x + 8, y + 18, w - 16, this.center, this.fish.zone, bounce(this.t, this.fish.speed), P.MOSS);
-      drawTextCentered(g, `${'O'.repeat(this.hits)}${'.'.repeat(Math.max(0, this.fish.hits - this.hits))}   MISSES ${this.misses}/3   B: REEL IN`, x + w / 2, y + 30, P.MIST);
-    } else if (this.phase !== 'done') drawText(g, 'A: HOOK IT WHEN IT BITES   B: REEL IN', x + 6, y + 14, P.MIST);
+      drawBar(g, x + 8, y + 18 + extra, w - 16, this.center, this.fish.zone, bounce(this.t, this.fish.speed), P.MOSS);
+      drawTextCentered(g, `${'O'.repeat(this.hits)}${'.'.repeat(Math.max(0, this.fish.hits - this.hits))}   MISSES ${this.misses}/3   B: REEL IN`, x + w / 2, y + 30 + extra, P.MIST);
+    } else if (this.phase !== 'done') drawText(g, 'A: HOOK IT WHEN IT BITES   B: REEL IN', x + 6, y + 14 + extra, P.MIST);
   }
 }
 

@@ -1,4 +1,5 @@
 /** NPC conversations: greetings, chat & rumors, quest offers / progress / hand-ins, role menus. */
+import { SellMenu } from '../ui/shipping';
 import { secretTalk } from './secrets';
 import { gideonChoices } from './digs';
 import { badDayThanks } from './oddities';
@@ -83,7 +84,7 @@ const OFFER: Record<string, string[]> = {
 const DONE_TEXT: Record<string, string> = {
   buster: '"BUSTER! Who\'s a good boy! ...Thank you, Ranger. Truly. Take these, and this venison -- Buster won\'t miss it."',
   telegraph: '"Dot-dash-dot! She sings again! I\'ll wire sighting reports to the Bulletin Board every morning."',
-  toby: '"Toby\'s home. Shaken, muddy, alive. Hand me that Machete -- I\'ll put a proper edge on it. No charge."',
+  toby: '"Toby\'s home. Shaken, muddy, alive. Hand me that Scythe -- I\'ll put a proper edge on it. No charge."',
   sketchbook: 'Pippa: "OUR SKETCHBOOK! You\'re an honorary club member now!" Sam: "That means you get seeds."',
   nightcrawler_photo: 'Sam: "It\'s PERFECT. Look at those LEGS." Pippa: "This is going on the clubhouse wall."',
   mabel_harvest: '"Look at this corn! You\'ve got a green thumb, hon. Here -- payment, and two slices of the good pie."',
@@ -248,7 +249,10 @@ export function talkTo(game: Game, npc: NpcRT): void {
       choices.unshift(...forgeChoices(game, () => game.openOverlay(new ForgeMenu())));
       choices.push(...gideonChoices(game));
       // Shop at the counter, or while he's working the anvil out by the store.
-      if (npc.map === 'STORE_INT' || tag === 'anvil') choices.push({ label: 'Shop', fn: () => game.openOverlay(new StoreMenu(STORE_STOCK)) });
+      if (npc.map === 'STORE_INT' || tag === 'anvil') {
+        choices.push({ label: 'Shop', fn: () => game.openOverlay(new StoreMenu(STORE_STOCK)) });
+        choices.push({ label: 'Sell', fn: () => game.openOverlay(new SellMenu('gideon')) });
+      }
       // Three of the twelve out: he'll temper your Sounding Bar.
       if (banked(game) >= 3 && !p.flags.has('bar_tempered')) choices.unshift({ label: 'Temper the Sounding Bar?', fn: () => {
         p.flags.add('bar_tempered'); sfx.rockHit();

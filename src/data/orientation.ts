@@ -68,7 +68,7 @@ export const ORIENTATION: readonly OriStep[] = [
     id: 'diner', who: 'mabel', where: 'The Whistle-Stop Diner, in town',
     intro: [
       'MABEL: "There you are! Barney said the new ranger looked peaky. Sit. Eat. Hold a food in your hand and press A any time you\'re running low on energy."',
-      'MABEL: "Here, two pepperoni rolls, on the house. Coal-camp lunch. Keeps you swinging that Machete all afternoon."',
+      'MABEL: "Here, two pepperoni rolls, on the house. Coal-camp lunch. Keeps you swinging that Scythe all afternoon."',
     ],
     gift: [['pepperoni_roll', 2]],
     task: 'Eat something (hold any food and press A) to get your energy back.',
@@ -82,7 +82,7 @@ export const ORIENTATION: readonly OriStep[] = [
       'MABEL: "Hon, that Shipping Bin by your porch? Anything you drop in there, the morning freight pays you for. Crops, forage, fish, all of it."',
       'MABEL: "Grow it, ship it, buy seeds, grow more. That\'s how we all got by."',
     ],
-    task: 'Hold something you can sell and put it in your Shipping Bin (payment arrives at dawn).',
+    task: 'Open your Shipping Bin (press A on it) and put something you can sell in it (payment arrives at dawn).',
     check: (g) => g.progress.flags.has('did_ship'),
     reward: { gold: 50 },
     done: 'Shipped! You\'ll be paid at dawn. Next: Agnes is waiting at the Historical Society.',

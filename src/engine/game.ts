@@ -2,7 +2,7 @@
  * Game orchestrator: owns world state, runs the update loop, resolves tool
  * use / interaction, and drives the sleep → grow → ship → save day cycle.
  */
-import { digSpot, caseInteract, readAlmanac, selfCrack, GEODE_IDS, plaqueRead, noteShipped, noteCrafted, reviewTick, lanternTick, digsOvernight } from './digs';
+import { digSpot, caseInteract, readAlmanac, selfCrack, GEODE_IDS, plaqueRead, noteCrafted, reviewTick, lanternTick, digsOvernight } from './digs';
 import { tapTree, tapInteract, rackInteract, darkroomInteract, keepsakeShelf, upgradesOvernight, applyUpgrades } from './artisan';
 import { ProfessionChoice } from '../ui/skillsMenu';
 import { gainXp, skillLevel, prof, rollQuality, sellPrice, QMULT, QNAME, skillsTick, dowsingTick, pendingChoice } from './skills';
@@ -97,12 +97,13 @@ import { LINE_CLEARABLE, REPAIRS, STOPS, stopFlag } from '../data/handcar';
 import { craftedNeed, haveCount, Need, needsWatch } from './materials';
 import { renderWorld } from './render';
 import { encyclopediaTick } from './encyclopedia';
-import { digBed, canTill, inSeason, growPlots, fertQuality, farmOvernight, farmUse, farmInteract, farmHint } from './farm';
+import { digBed, canTill, inSeason, growPlots, fertQuality, farmOvernight, farmUse, farmInteract, farmHint, rainTick } from './farm';
 import { areaTiles, chargedHoe, choppableTree, treeHp, tierShort, swingDamage, fellTree, pickBonus, hayFor, scytheReach, scytheHarvest, canCap, maxCharge, toolVerb, tier, forgeOvernight, ensureTools } from './forge';
 import { CHARGE_STEP } from '../data/gear';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
 import { applySecrets, secretInteract, secretPrompt, secretTool, crossroadsRitual, atCrossroadsMidnight, wishFountain, secretRareMult, secretsTick, wishToday } from './secrets';
+import { SellMenu, type Sale } from '../ui/shipping';
 import { ledgeStep, landed, climbInteract, climbPrompt } from './climb';
 import { mineTick, mineArrive, mineInteract, placeHemlock, placeTorch, mineBusy, crawlBlocked, mineStep, throwCoal, mineEmptyA, banked, carried } from './mine';
 import { MineMap } from '../ui/mineMap';
@@ -172,6 +173,8 @@ export class Game {
   mode: 'title' | 'play' = 'title';
   time = 0;
   shipped: Stack[] = [];
+  /** Stacks sold to Gideon today, for buyback (not saved: the day turns over at bedtime). */
+  sales: { day: number; items: Sale[] } = { day: 0, items: [] };
   stats: Stats = freshStats();
   mailRead = 0;
   toasts: Toast[] = [];
@@ -1069,7 +1072,7 @@ export class Game {
         if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
       }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); rainTick(this); }
       this.updatePlayer(dt);
       mineTick(this, dt);
       homesteadTick(this);
@@ -2147,7 +2150,8 @@ export class Game {
         wildShot(this, tx, ty);
         return true;
       case 'ship':
-        this.shipSelected();
+        sfx.open();
+        this.openOverlay(new SellMenu('bin'));
         return true;
       case 'barrel':
         this.refill(cx, cy, true);
@@ -2218,7 +2222,7 @@ export class Game {
       case 'crate':
         if (m.id === 'CABIN_INTERIOR') { sfx.open(); this.openOverlay(new StorageMenu()); return true; }
         sfx.blip();
-        this.openOverlay(new Dialog(['A crate of old ranger gear: rope, flares, and a box of film for a camera you don\'t own yet.']));
+        this.openOverlay(new Dialog(['A crate of old ranger gear: frayed rope, a couple of dead flares, and an empty film box. Taped inside the lid, in the last ranger\'s hand: "FILM: Gideon\'s counter, 6 for 40. Clara develops it free, over the diner."']));
         return true;
       case 'lamp':
         sfx.blip();
@@ -2460,24 +2464,7 @@ export class Game {
     this.particles.leaves(tx * 16 + 8, ty * 16 + 10);
   }
 
-  private shipSelected(): void {
-    const st = this.selected;
-    const pending = this.pendingPayout();
-    if (!st || ITEMS[st.id].price <= 0) {
-      sfx.blip();
-      this.openOverlay(new Dialog([`SHIPPING BIN. Hold an item and press A to ship the whole stack. Payment arrives at dawn. Pending: ${pending}g.`]));
-      return;
-    }
-    const def = ITEMS[st.id];
-    const sq = st.q ?? 0;
-    const existing = this.shipped.find((s) => s.id === st.id && (s.q ?? 0) === sq);
-    if (existing) existing.n += st.n; else this.shipped.push(sq ? { id: st.id, n: st.n, q: sq } : { id: st.id, n: st.n });
-    this.inv.slots[this.sel] = null;
-    noteShipped(this, st.id);
-    sfx.coin();
-    this.progress.flags.add('did_ship');
-    this.toast(`Shipped ${st.n} ${sq ? `${QNAME[sq]} ` : ''}${def.name} (+${sellPrice(this, st.id, def.price, sq, def.kind) * st.n}g at dawn)`);
-  }
+
 
   private readMail(): void {
     if (this.mailRead < 1) {

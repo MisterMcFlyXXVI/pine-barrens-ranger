@@ -275,7 +275,7 @@ export const NPCS: readonly NpcDef[] = [
     greet: ['Steel\'s hot. What do you need?', 'Twenty years down the mine on pepperoni rolls. Best lunch there is.', 'Bring me nails and I\'ll bring you an edge.', 'Ranger.'],
     chat: [
       'I worked that coal mine nineteen years. Sealed it myself after the cave-in. Something down there hums.',
-      'A Machete\'s only as good as the steel. Bring me Iron Nails and I\'ll make it sing.',
+      'A scythe\'s only as good as its steel. Bring me Bog Iron and charred wood and I\'ll make it sing.',
       'Charcoal won\'t get steel hot enough for the good work. You want coke. Build yourself a little beehive oven, feed it coal, and bring me what comes out. My granddad tended a row of sixty of them down in McDowell County.',
       'Bog Waders. Don\'t go into that marsh without them. Ask Toby.',
       'The Hopkinsville Goblins came up out of the mine the year it closed. Silver, like they were made of it.',

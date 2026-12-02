@@ -15,14 +15,13 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-field-notes',
-  kicker: 'FIELD NOTES & FIRST WEEK · DEC 2026',
+  id: '2026-12-sell-and-rain',
+  kicker: 'SELLING & RAINY DAYS · DEC 2026',
   notes: [
-    'The Photo Album can save a print now. Open any print and press F, or tap SAVE THIS PRINT: the framed photograph, its stamp and its field note go to your files as a picture, or straight to your phone\'s share sheet. Every print is its own photograph, so every one is worth keeping.',
-    "The Gazette's rumor column carries FIELD NOTES most mornings now: which part of the valley something unlogged has been working, at what hour, and in what weather. No names. A lens would settle it.",
-    'A new FIRST WEEK page in the Journal (D) sets out the opening eight jobs -- sleep, till a bed, plant a lure crop, meet someone, log a creature, donate a specimen, get a roll developed, have Gideon rework a tool -- and ticks them off from what your save already knows. It retires once the week is done; NEXT STEPS still takes over after that.',
-    'And every few days, on the right map at the right hour, something crosses the country ahead of you: a shape over the treeline, a pair of pale legs in the gap, eyes at the orchard edge. It is not a clue and you cannot photograph it. Stand still and watch it go.',
-    'Under the hood the game now loads its content in pieces (the encyclopedia, the cryptid art, the Deep Seam) so browsers can cache them separately instead of re-downloading one big file.',
+    'The Shipping Bin opens now: press A on it, then tap anything in your bag to put the whole stack in. Changed your mind? Take it back out any time before bed. Payment still arrives at dawn.',
+    'Gideon buys too. Choose SELL at his counter and he pays on the spot, at the same price; anything you sold him today you can buy back for what he paid.',
+    'Rain waters the whole garden whenever it falls, even beds you till or plant while it\'s raining, and rain that starts in the evening.',
+    'Fixes: Buster really does run home when you find him, the fishing messages no longer get cut off, and some old signs and lines that still talked about the Machete now say Scythe.',
   ],
 };
 

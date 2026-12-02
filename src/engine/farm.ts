@@ -45,6 +45,22 @@ export interface FarmSave {
   order: { kind: AnimalKind; day: number } | null;
 }
 
+/**
+ * Rain waters the garden: every tilled bed, whenever it is raining (or storming) outdoors, including beds
+ * tilled or planted after the rain began and rain that starts in the evening. Runs twice a second.
+ */
+export function rainTick(game: Game): void {
+  const w = game.weatherNow();
+  if (w !== 'RAIN' && w !== 'STORM') return;
+  let n = 0;
+  for (const m of game.maps.values()) {
+    if (m.def.indoor) continue;
+    for (const plot of m.plots) if (plot.tilled && !plot.watered) { plot.watered = true; n++; }
+  }
+  const d = game.progress.days;
+  if (n && game.cur.id === 'CABIN_YARD' && d.rainwater !== game.clock.day) { d.rainwater = game.clock.day; game.toast('The rain is watering the garden.'); }
+}
+
 export function freshFarm(): FarmSave { return { trees: {}, canes: {}, animals: [], hay: 0, manure: 0, order: null }; }
 
 export function loadFarm(d: unknown): FarmSave {

@@ -32,7 +32,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'toby', title: 'Missing Person: Toby', giver: 'gideon',
     steps: ["Follow Toby's boot tracks into the Cranberry Glades (Bog Waders help).", 'Toby limped home! Report to Gideon at the Outfitter.'],
-    reward: { gold: 300, note: 'Gideon upgrades your Machete for free.' },
+    reward: { gold: 300, note: 'Gideon puts a better edge on your Scythe for free.' },
     notice: 'MISSING: TOBY, apprentice smith. Went into the Cranberry Glades chasing a light. Contact Gideon Thorne at the Outfitter.',
   },
   {

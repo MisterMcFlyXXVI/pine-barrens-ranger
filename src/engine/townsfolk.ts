@@ -441,13 +441,14 @@ export class Townsfolk {
     const start = npc.ty * W + npc.tx, goal = gy * W + gx;
     const prev = new Map<number, number>([[start, -1]]);
     const q = [start];
-    for (let h = 0; h < q.length && q.length < 4000; h++) {
+    // The whole map (a 90x85 region is ~7,700 tiles): a far exit must still be found, or folk freeze and pop.
+    for (let h = 0; h < q.length && q.length < 9000; h++) {
       const cur = q[h];
       if (cur === goal) break;
       const cx = cur % W, cy = Math.floor(cur / W);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = cx + dx, ny = cy + dy, ni = ny * W + nx;
-        if (!m.inBounds(nx, ny) || prev.has(ni) || Math.abs(nx - npc.tx) > 40 || Math.abs(ny - npc.ty) > 40) continue;
+        if (!m.inBounds(nx, ny) || prev.has(ni)) continue;
         if (ni !== goal && !this.free(game, m, nx, ny, npc)) continue;
         if (ni === goal && m.blocked(nx, ny, true)) continue;
         prev.set(ni, cur); q.push(ni);
