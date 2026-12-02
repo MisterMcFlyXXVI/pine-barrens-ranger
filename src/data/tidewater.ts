@@ -64,14 +64,28 @@ export function buildTideVillage(): MapDef {
   b.setO(6, 4, O.BENCH); b.setO(20, 4, O.BENCH); b.setO(24, 4, O.SIGNAL_LANTERN); b.setO(23, 6, O.MILK_CANS);
   b.sign(4, 4, 'C&O RY. -- TIDEWATER. End of the line from the mountains: every car of Holler coal for eighty years rolled down to these piers. Mind the gap; mind the gulls.');
 
-  // The waterfront: a boardwalk, a strip of beach, the harbor flats, then the harbor.
+  // The waterfront: the boardwalk promenade, then a ragged shore: a little cove of mud flats under
+  // the boarding house, a sandy beach by the pier, and the lighthouse point running out into the harbor.
+  const shore = (x: number) => {
+    const n = valueNoise(x / 5, 0.5, 71) - 0.5;
+    let sandTo = 34 + Math.round(Math.sin(x * 0.27) * 1.2 + n * 2); // first flat row
+    let waterAt = sandTo + 2 + Math.round((valueNoise(x / 4, 3.5, 72) - 0.3) * 3);
+    if (x >= 2 && x <= 10) { const t = Math.abs(x - 6) / 4; sandTo = 32 + Math.round(t); waterAt = 34 + Math.round(t * 2); } // Pearce's Cove
+    if (x >= 44) { sandTo = 38 + Math.round(Math.sin((x - 44) * 0.35) * 1.5); waterAt = sandTo + 1; } // the point
+    return { sandTo: Math.min(sandTo, 38), waterAt: Math.max(waterAt, sandTo + 1) };
+  };
   for (let x = 0; x < W; x++) {
+    const { sandTo, waterAt } = shore(x);
     for (const y of [30, 31]) { b.setG(x, y, T.BOARDWALK); b.setO(x, y, O.NONE); }
-    for (const y of [32, 33]) { b.setG(x, y, T.SAND); b.setO(x, y, O.NONE); }
-    for (let y = 34; y < 37; y++) { b.setG(x, y, T.FLAT); b.setO(x, y, O.NONE); }
-    for (let y = 37; y < H; y++) { b.setG(x, y, T.WATER); b.setO(x, y, O.NONE); }
+    for (let y = 32; y < H; y++) { b.setG(x, y, y < sandTo ? T.SAND : y < waterAt ? T.FLAT : T.WATER); b.setO(x, y, O.NONE); }
   }
   for (const x of [0, 1]) for (const y of [30, 31]) { b.setG(x, y, T.SAND); b.setO(x, y, O.PINE); }
+  // Riprap round the point's seaward edge, keeping the harbor off the lighthouse.
+  for (let x = 43; x < W; x++) {
+    const { sandTo } = shore(x);
+    b.setO(x, sandTo - 1, O.SHORE_PROP); b.meta.set(b.i(x, sandTo - 1), 'riprap');
+  }
+  for (let y = shore(43).sandTo; y < shore(44).sandTo - 1; y++) { b.setO(44, y, O.SHORE_PROP); b.meta.set(b.i(44, y), 'riprap'); }
   // The ruined C&O coal pier: a trestle of black pilings marching out into the harbor, its deck long gone in the middle.
   for (let y = 32; y < H; y++) for (const x of [19, 22]) if (y % 2 === 0) { b.setO(x, y, O.PILING); }
   for (let y = 32; y < 37; y++) for (const x of [20, 21]) { b.setG(x, y, T.BOARDWALK); b.setO(x, y, O.NONE); }
@@ -91,14 +105,33 @@ export function buildTideVillage(): MapDef {
   b.trail([[8, 17], [8, 18]], 1);
   b.trail([[36, 17], [36, 21]], 1);
 
-  // The boarding house and the oyster shanty & chandlery.
-  b.structure({ kind: 'house', x: 5, y: 12, w: 6, h: 5, door: { x: 8, y: 16 }, open: true, variant: 0, windows: [[18, 40], [70, 40]], chimney: [80, -14] });
-  b.structure({ kind: 'house', x: 33, y: 12, w: 6, h: 5, door: { x: 36, y: 16 }, open: true, variant: 2, windows: [[18, 40], [70, 40]], chimney: [14, -14] });
-  b.sign(11, 17, 'MRS. PEARCE\'S BOARDING HOUSE. Clean rooms, hot water, fish on Fridays. Rail Pass holders welcome.');
+  // The boarding house (storm-window porch, widow's walk) and the oyster shanty & chandlery.
+  b.structure({ kind: 'house', x: 5, y: 12, w: 6, h: 5, door: { x: 8, y: 16 }, open: true, variant: 10, windows: [[15, 10], [83, 10], [30, 58], [72, 58]], chimney: [15, -37] });
+  b.structure({ kind: 'house', x: 33, y: 12, w: 6, h: 5, door: { x: 36, y: 16 }, open: true, variant: 11, windows: [[80, 40], [66, 38]] });
+  b.sign(11, 17, 'MRS. PEARCE\'S BOARDING HOUSE. Clean rooms, hot water, fish on Fridays. Rail Pass holders welcome. Mind the porch: it\'s all windows.');
   b.sign(39, 17, 'TIDEWATER OYSTER SHANTY & CHANDLERY. Rope, tar, tongs, bait. WE BUY: oysters, crabs, rockfish, toadfish, glasswort, sea glass.');
-  // Crab pots, a beached skiff and some tonging boats along the waterfront.
-  for (const [x, y] of [[4, 29], [15, 29], [16, 29], [31, 29], [40, 29]]) b.setO(x, y, O.CRAB_POTS);
-  b.setO(26, 33, O.SKIFF);
+  // The Ashbys' stilt house on the low lot by the cove, up out of reach of the next big storm.
+  for (let y = 24; y < 30; y++) for (let x = 2; x < 19; x++) if (b.g(x, y) === T.GRASS) { b.setG(x, y, valueNoise(x / 3, y / 2.5, 31) < 0.62 || y >= 28 ? T.SAND : T.GRASS); b.setO(x, y, O.NONE); }
+  b.structure({ kind: 'house', x: 13, y: 24, w: 5, h: 5, door: { x: 15, y: 28 }, open: false, variant: 12, windows: [[17, -5], [63, -5]],
+    lockedMsg: 'The Ashby place stands on eight-foot pilings. The August storm of \'33 put four feet of bay in the old parlor, so when they rebuilt they built up. A note on the stair: "GONE TONGING. BACK ON THE EVENING TIDE."' });
+  b.trail([[15, 29], [15, 30]], 1, T.SAND);
+  for (const [x, y] of [[4, 27], [7, 26], [10, 28], [3, 25]]) b.setO(x, y, O.CORDGRASS);
+  // A waterman's Cape up the lane, wash on the line, a buoy tree by the gate.
+  b.structure({ kind: 'house', x: 42, y: 9, w: 5, h: 4, door: { x: 44, y: 12 }, open: false, variant: 14, windows: [[16, 24], [65, 24], [40, -8]], chimney: [40, -36],
+    lockedMsg: 'Blue-grey clapboard and a red door. The Tylers: Captain Ben works the deadrise on the beach; Junie keeps the window boxes and, she\'ll tell you, the whole waterfront.' });
+  b.trail([[44, 13], [44, 23]], 1);
+  for (const [x, y, k] of [[48, 11, 'clothes'], [49, 11, 'clothes_end'], [41, 12, 'buoytree']] as const) { b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), k); }
+  // A soft-crab shanty out over the harbor on its own pilings, and the dock down its west side.
+  for (let y = 32; y < 41; y++) for (const x of [36, 37]) { b.setG(x, y, T.BOARDWALK); b.setO(x, y, O.NONE); }
+  for (let y = 36; y < 40; y++) for (let x = 38; x < 42; x++) { b.setG(x, y, T.WATER); b.setO(x, y, O.NONE); }
+  b.structure({ kind: 'house', x: 38, y: 37, w: 4, h: 3, door: { x: 39, y: 39 }, open: false, variant: 13, windows: [[36, -10], [49, -2]],
+    lockedMsg: 'The shedding shanty. Under the bare bulb, rows of floats hold peeler crabs waiting to slip their shells: a soft crab has to come out of the water within hours. Nobody\'s here but the crabs.' });
+  b.setO(38, 32, O.SHORE_PROP); b.meta.set(b.i(38, 32), 'shanty_sign');
+  // Crab pots, a beached skiff, a deadrise on blocks, driftwood and an old anchor along the waterfront.
+  for (const [x, y] of [[4, 29], [12, 29], [19, 29], [31, 29], [40, 29]]) b.setO(x, y, O.CRAB_POTS);
+  b.setO(25, 33, O.SKIFF);
+  b.place(28, 32, O.DEADRISE, 2, 1);
+  for (const [x, y, k] of [[13, 33, 'driftwood'], [33, 32, 'anchor'], [16, 32, 'driftwood']] as const) if (b.g(x, y) === T.SAND) { b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), k); }
   b.sign(25, 29, 'TIDE BOARD. Low water uncovers the flats and the bars; high water floods them. Your skiff rows anywhere there\'s water: walk off the dock and you\'re rowing.');
   b.zone('marsh', 0, 34, W, 10);
 
@@ -244,6 +277,13 @@ export function buildTideMarsh(): MapDef {
       break;
     }
   }
+  // Driftwood fetched up along the bay edge, and a buoy tree by the gauge house.
+  for (let i = 0, k = 0; i < 7 && k < 600; k++) {
+    const x = 3 + Math.floor(r() * (W - 6)), y = 46 + Math.floor(r() * 6);
+    if (b.g(x, y) !== T.GRASS || b.o(x, y) === O.SHORE_PROP || b.g(x, y + 1) === T.BOARDWALK) continue;
+    b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), 'driftwood'); i++;
+  }
+  b.setO(30, 5, O.SHORE_PROP); b.meta.set(b.i(30, 5), 'buoytree');
   b.zone('marsh', 0, 0, W, H);
 
   const marsh = b.collect((x, y) => b.g(x, y) === T.GRASS && b.free(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => b.g(x + dx, y + dy) === T.FLAT));
@@ -267,17 +307,39 @@ export function buildTideBay(): MapDef {
   const b = new Builder(W, H, T.WATER);
   const r = mulberry32(9301);
   // The mainland beach on the west, with dunes behind it and tide pools in front.
+  // The shore wanders: coves bitten out of it, a sandy knob where the Ida May grounded, and Sandy Hook
+  // curling out at the south end with a granite jetty off its tip.
+  const edgeAt = (y: number) => {
+    let e = 10 + 2 * Math.sin(y * 0.15) + (valueNoise(0.5, y / 6, 81) - 0.5) * 5;
+    if (y >= 35 && y <= 44) e = Math.max(e, 13 + 1.5 * Math.sin(((y - 35) / 9) * Math.PI)); // the wreck's knob
+    if (y >= 15 && y <= 20) e -= 1.5 * Math.sin(((y - 15) / 5) * Math.PI); // a little cove
+    return Math.max(8, Math.round(e));
+  };
   for (let y = 0; y < H; y++) {
-    const edge = Math.round(9 + 1.5 * Math.sin(y * 0.2));
+    const edge = edgeAt(y), flats = 2 + Math.round(valueNoise(2.5, y / 4, 82) * 3);
     for (let x = 0; x < edge; x++) { b.setG(x, y, x < 2 ? T.FOREST : T.SAND); b.setO(x, y, x < 2 ? O.PINE : O.NONE); }
-    for (let x = edge; x < edge + 3; x++) b.setG(x, y, T.FLAT);
+    for (let x = edge; x < edge + flats; x++) b.setG(x, y, T.FLAT);
+  }
+  // Sandy Hook: a spit curling out southeast, tide pools in its crook.
+  for (let y = 52; y < 60; y++) for (let x = 6; x < 30; x++) {
+    const t = (x - 6) / 24, cyy = 55 + t * t * 3;
+    if (Math.abs(y - cyy) <= 1.6 - t * 0.8) b.setG(x, y, T.SAND);
+    else if (Math.abs(y - cyy) <= 2.8 - t && b.g(x, y) === T.WATER) b.setG(x, y, T.FLAT);
   }
   // A barrier island out in the bay: beach all round, dunes and maritime pine in the middle.
-  b.ellipseG(46, 22, 14, 6.5, T.SAND);
-  b.ellipseG(46, 22, 10, 4, T.GRASS);
-  b.ellipseG(46, 22, 16, 8, T.FLAT, false);
-  b.ellipseG(46, 22, 14, 6.5, T.SAND);
-  b.ellipseG(46, 22, 9, 3.6, T.GRASS);
+  // Its outline wobbles: a hooked west end, a bight on the north shore, a tail of sand to the east.
+  for (let y = 10; y < 34; y++) for (let x = 28; x < 66; x++) {
+    const dx = (x - 46) / 14, dy = (y - 22) / 6.5, a = Math.atan2(dy, dx);
+    const wob = 1 + (valueNoise(Math.cos(a) * 1.6 + 5, Math.sin(a) * 1.6 + 5, 83) - 0.5) * 0.55;
+    const d = Math.hypot(dx, dy) / wob;
+    if (d <= 0.6) b.setG(x, y, T.GRASS); else if (d <= 1) b.setG(x, y, T.SAND); else if (d <= 1.2) b.setG(x, y, T.FLAT);
+  }
+  // Gull Rock: a granite knob off the mainland, white with birds.
+  for (let y = 31; y < 38; y++) for (let x = 20; x < 28; x++) {
+    const d = Math.hypot((x - 23.5) / 2.6, (y - 34) / 2.1);
+    if (d <= 0.75) { b.setG(x, y, T.SAND); b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), 'riprap'); }
+    else if (d <= 1.25) b.setG(x, y, T.FLAT);
+  }
   // Sandbars: a causeway out to the island at low water, and a chain to the outer bar where the Hinton lies.
   const bar = (pts: Array<[number, number]>, wdt = 2) => {
     for (let k = 0; k < pts.length - 1; k++) {
@@ -289,12 +351,16 @@ export function buildTideBay(): MapDef {
       }
     }
   };
-  bar([[11, 24], [20, 23], [31, 22]]);
-  bar([[56, 27], [58, 33], [57, 38]]);
+  bar([[11, 24], [20, 23], [31, 22], [37, 22]]);
+  bar([[53, 24], [56, 27], [58, 33], [57, 38]]);
   for (let y = 39; y <= 46; y++) for (let x = 50; x <= 66; x++) if (((x - 58) / 8.5) ** 2 + ((y - 42.5) / 3.6) ** 2 <= 1) b.setG(x, y, T.BAR);
   // The Hinton: a collier's iron ribs sticking up out of the outer bar.
   for (const [x, y] of [[54, 41], [55, 40], [57, 40], [59, 40], [61, 40], [62, 41], [55, 44], [61, 44]]) b.setO(x, y, O.WRECK);
   b.setO(WRECK_CHEST_AT[0], WRECK_CHEST_AT[1], O.WRECK_CHEST);
+  // The Ida May, a bugeye driven up the beach in '33: bow ribs in the sand, stern in the surf.
+  b.place(8, 41, O.BEACH_WRECK, 6, 3);
+  // The jetty off Sandy Hook's tip: riprap marching into the bay.
+  for (let x = 29; x < 34; x++) { const y = 58 + Math.round((x - 29) * 0.3); b.setG(x, y, T.SAND); b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), 'riprap'); }
   // Deep water to the south, the bell buoy on the channel edge, tide pools along the beach.
   b.zone('deep', 0, 50, W, 14);
   b.zone('shoal', 48, 36, 22, 14);
@@ -314,8 +380,21 @@ export function buildTideBay(): MapDef {
   }
   // Keep the beach path clear (the trail laid SAND over SAND, so clear its line again).
   for (let y = 8; y < H; y++) for (const x of [5, 6]) if (b.g(x, y) === T.SAND && b.o(x, y) === O.DUNE_GRASS) b.setO(x, y, O.NONE);
+  // Sand fences along the dunes, driftwood and an old anchor on the beach.
+  for (let y = 4; y < H - 2; y++) if (b.g(3, y) === T.SAND && (y < 6 || y > 14) && Math.floor(y / 6) % 3 !== 2 && y % 6 !== 0) { b.setO(3, y, O.SHORE_PROP); b.meta.set(b.i(3, y), 'fence'); }
+  for (let i = 0, k = 0; i < 9 && k < 400; k++) {
+    const x = 7 + Math.floor(r() * 6), y = 2 + Math.floor(r() * (H - 6));
+    if (b.g(x, y) !== T.SAND || b.o(x, y) !== O.NONE || b.anchors.has(b.i(x, y)) || x === 5 || x === 6) continue;
+    b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), i === 4 ? 'anchor' : 'driftwood'); i++;
+  }
+  // The old life-saving station on Cedar Island, boarded up, its lookout still watching the bar.
+  for (let y = 16; y < 25; y++) for (let x = 41; x < 52; x++) if (b.g(x, y) === T.GRASS) b.setO(x, y, O.NONE);
+  b.structure({ kind: 'house', x: 44, y: 19, w: 5, h: 4, door: { x: 46, y: 22 }, open: false, variant: 15, windows: [],
+    lockedMsg: 'U.S. LIFE-SAVING STATION, CEDAR ISLAND. Boarded since the Coast Guard closed it. A crew of seven lived here and walked the beach all night in winter; when a ship struck the bar they rowed the surfboat out through the breakers. The Hinton went down in fog too far out for them to hear.' });
+  b.trail([[46, 23], [46, 28]], 1, T.SAND, T.SAND);
+  for (const [x, y, k] of [[42, 23, 'driftwood'], [50, 22, 'anchor']] as const) { b.setO(x, y, O.SHORE_PROP); b.meta.set(b.i(x, y), k); }
   b.sign(4, 14, 'THE BAY SHORE. Tide pools at low water. The bar runs out to the island when the tide is all the way out, and comes back under fast. The bell buoys mark the channel.');
-  b.sign(46, 17, 'CEDAR ISLAND. Wild ponies once, a lifesaving station once, now just the wind. The Hinton lies on the outer bar, southeast: you can walk to her at dead low, or row.');
+  b.sign(40, 25, 'CEDAR ISLAND. Wild ponies once, a life-saving station once, now just the wind. The Hinton lies on the outer bar, southeast: you can walk to her at dead low, or row.');
   b.sign(60, 46, 'Rusted into a rib, a brass plate: "S.S. HINTON. C&O RY. NEWPORT NEWS. 1911."');
   const beach = b.collect((x, y) => b.g(x, y) === T.SAND && b.free(x, y) && x > 2 && hash2(x, y, 11) < 0.35);
   const island = b.collect((x, y) => x > 30 && b.g(x, y) === T.SAND && b.free(x, y));

@@ -3,6 +3,8 @@ import { SS } from '../graphics/secretSprites';
 import { BS } from '../graphics/barrensSprites';
 import { TS } from '../graphics/tideSprites';
 import { TIDE, FLAT_DRY, BAR_DRY } from './tideState';
+import { CS } from '../graphics/coastSprites';
+import { shoreDrawables } from './shore';
 import { tideFog, rowing } from './tidewater';
 import { DS, caseWith } from '../graphics/digSprites';
 import { plaqueStars } from './digs';
@@ -516,6 +518,13 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.NET_RACK: return TS.netrack[0];
     case O.CRAB_POTS: return TS.crabpots[0];
     case O.SKIFF: return TS.skiff[0];
+    case O.BEACH_WRECK: return CS.bugeye[0];
+    case O.DEADRISE: return CS.deadrise[0];
+    case O.SHORE_PROP: {
+      const key = m.def.meta?.get(m.idx(x, y)) ?? 'riprap';
+      const fr = CS[`prop_${key}`] ?? CS.prop_riprap;
+      return key.startsWith('clothes') ? fr[Math.floor(time * 2.2 + x) % fr.length] : fr[Math.floor(h * fr.length) % fr.length];
+    }
     case O.WALL_LIGHTHOUSE: return TS.print[0];
     case O.TIDE_BELL: return TS.tidebell[0];
     case O.WOLPERTINGER_CARVING: return BS.wolpertinger[0];
@@ -1118,6 +1127,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   }
   mineDrawables(game, g, cx, cy, time, list);
   for (const hd of henDrawables(game, time, cx, cy)) list.push({ y: hd.y, fn: () => hd.fn(g) });
+  for (const sd of shoreDrawables(game, time, cx, cy)) list.push({ y: sd.y, fn: () => sd.fn(g) });
   for (const fd of farmDrawables(game, time, cx, cy)) list.push({ y: fd.y, fn: () => fd.fn(g) });
   const eaves = eaveLights(game, time, cx, cy);
   if (eaves) { list.push({ y: eaves.y, fn: () => eaves.fn(g) }); lights.push(...eaveLightSources(game, cx, cy)); }

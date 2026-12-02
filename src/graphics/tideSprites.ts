@@ -33,6 +33,21 @@ function speckle(base: number, dots: Array<[number, number]>, seed: number): Can
 export function bakeTide(): void {
   // Ground: dry sand, wet mud flat (with little pools), a sandbar at low water (ribbed by the waves).
   TS.sand = [0, 1, 2].map((k) => speckle(LANTERN, [[AMBER, 14], [FOG, 6], [RUST, 2]], 400 + k));
+  // Now and then a sand tile carries shells (a scallop, a whelk, a horseshoe crab's moult) or a wrack line.
+  const plain = TS.sand;
+  TS.sand = [...plain, ...plain, ...plain, ...plain, ...plain, ...plain, art((p) => {
+    p.g.drawImage(plain[0], 0, 0);
+    p.ellipse(4, 5, 2, 1.6, FOG); p.px(3, 4, MOON); p.px(4, 6, AMBER); p.px(5, 5, AMBER);
+    p.ellipse(11, 11, 2.4, 1.2, MOON); p.px(12, 11, MIST); p.px(10, 10, FOG);
+    p.px(8, 2, CRAN); p.px(9, 2, RUST);
+  }, 16, 16, false), art((p) => {
+    p.g.drawImage(plain[1], 0, 0);
+    p.ellipse(8, 9, 4, 3, RUST); p.ellipse(8, 8, 3, 2, AMBER); p.line(8, 11, 9, 15, RUST); p.px(7, 7, LANTERN);
+  }, 16, 16, false), art((p) => {
+    p.g.drawImage(plain[2], 0, 0);
+    for (let x = 0; x < 16; x++) { const y = 9 + Math.round(Math.sin(x * 0.7) * 1.5); if (x % 4 !== 3) p.px(x, y, x % 2 ? FOREST : AMBER); if (x % 3 === 0) p.px(x, y - 1, MOSS); }
+    p.px(5, 7, FOG); p.px(12, 11, MOON);
+  }, 16, 16, false)];
   TS.flat = [0, 1].map((k) => art((p) => {
     const r = mulberry32(410 + k);
     p.rect(0, 0, 16, 16, RUST);

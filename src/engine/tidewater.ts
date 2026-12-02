@@ -121,6 +121,17 @@ export function foghornBlow(game: Game): void {
 /* Interactions                                                        */
 /* ------------------------------------------------------------------ */
 
+const SHORE_TEXT: Readonly<Record<string, string>> = {
+  riprap: 'Riprap: granite blocks barged down from the quarries and tumbled along the point to keep the bay from taking the lighthouse. Barnacles below the tide line, gulls above it.',
+  driftwood: 'A driftwood log, silver and smooth, worn soft as a bone. Its roots still hold a fist of stones from wherever it came down the river.',
+  fence: 'A slatted sand fence. The wind drops its sand on the lee side, and the dunes grow back a little every winter.',
+  clothes: 'Somebody\'s wash on the line: work shirts, a flannel, a pair of oilskin bibs. It\'ll smell of salt for a week.',
+  clothes_end: 'A sheet and a striped dish towel snapping in the wind off the bay.',
+  buoytree: 'A buoy tree: every crab-pot float the family ever lost and found again, nailed up on a cedar post. Each waterman paints his own colours, so a stray float always finds its way home.',
+  anchor: 'A big old stock anchor, rusted to lace and sunk half in the sand. It\'s been here longer than anybody can remember; the kids say it\'s the Hinton\'s.',
+  shanty_sign: 'CRABS: SOFT & PEELER. Hand-lettered. Out at the end of the dock, the shedding floats wait under a bare bulb all night for the blue crabs to slip their shells.',
+};
+
 const TIDE_TEXT: Readonly<Record<string, string[]>> = {
   'TIDEWATER_INN:bookshelf': ['Mrs. Pearce\'s shelf: tide tables back to 1952, a Bible, "Beautiful Swimmers," and a guest book. In 1927, in pencil: "T. Callahan, mate, S.S. Hinton. Back Tuesday." He did not come back Tuesday.'],
   'TIDEWATER_INN:table': ['Oilcloth, a jar of Old Bay, a dish of saltines. Friday nights the tables go against the wall and somebody brings a concertina.'],
@@ -146,6 +157,20 @@ export function tideInteract(game: Game, tx: number, ty: number, kind: string): 
     case O.WRECK_CHEST: wreckChest(game); return true;
     case O.BELL_BUOY: sfx.churchBell(); game.openOverlay(new Dialog(['A red bell buoy, rocking on the swell: clang... clang. It marks the channel. In fog the tongers steer by its sound.'])); return true;
     case O.SKIFF: sfx.blip(); game.openOverlay(new Dialog([hasKit(game, 'kit_skiff') ? 'Your cedar skiff\'s twin, pulled up on the sand. Yours goes wherever you go: walk off the dock into open water and you\'re rowing.' : 'A cedar skiff, pulled up on the sand.'])); return true;
+    case O.BEACH_WRECK:
+      sfx.blip();
+      game.openOverlay(new Dialog(['The bones of a Chesapeake bugeye, one of the two-masted boats that dredged the bay\'s oysters under sail. The August storm of \'33 drove her up the beach and nobody ever pulled her off.', 'Her name board still reads IDA MAY, CRISFIELD. The bow has rotted down to its ribs; fiddler crabs live under her stern, and the kids play pirates in what is left of the deckhouse.']));
+      return true;
+    case O.DEADRISE:
+      sfx.blip();
+      game.openOverlay(new Dialog(['A deadrise workboat up on blocks for her spring paint: a sharp V at the bow flattening aft, the cabin forward and the open work deck behind it, the way every bay waterman\'s boat is built. A can of copper bottom paint sits by the stern, lid off.']));
+      return true;
+    case O.SHORE_PROP: {
+      const key = m.def.meta?.get(m.idx(tx, ty)) ?? '';
+      const t = SHORE_TEXT[key];
+      if (t) { sfx.blip(); game.openOverlay(new Dialog([t])); return true; }
+      return false;
+    }
     case O.NET_RACK:
       sfx.open();
       void import('../ui/train').then(({ ChandleryMenu }) => game.openOverlay(new ChandleryMenu()));

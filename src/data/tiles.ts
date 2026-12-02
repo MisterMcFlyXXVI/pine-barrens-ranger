@@ -394,6 +394,10 @@ export const O = {
   WALL_LIGHTHOUSE: 247,
   TIDE_BELL: 248,
   SKIFF: 249,
+  BEACH_WRECK: 250,
+  /** Tidewater shore dressing; which one (riprap, driftwood, sand fence, clothesline, buoy tree, anchor, sign) is in def.meta. */
+  SHORE_PROP: 251,
+  DEADRISE: 252,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -664,6 +668,9 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.WALL_LIGHTHOUSE]: { name: 'Lighthouse Print', solid: true, interact: 'deco' },
   [O.TIDE_BELL]: { name: 'Brass Tide-Bell', solid: true, interact: 'deco' },
   [O.SKIFF]: { name: 'Skiff', solid: true, interact: 'rail' },
+  [O.BEACH_WRECK]: { name: 'Beached Bugeye', solid: true, interact: 'rail', fw: 6, fh: 3 },
+  [O.SHORE_PROP]: { name: 'Shore', solid: true, interact: 'rail' },
+  [O.DEADRISE]: { name: 'Deadrise Workboat', solid: true, interact: 'rail', fw: 2 },
   [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
   [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },
   [O.PANTRY]: { name: 'Pantry', solid: true, interact: 'pantry' },
