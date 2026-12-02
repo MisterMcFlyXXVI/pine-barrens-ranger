@@ -14,6 +14,7 @@ import { bakeCryptids } from './cryptidSprites';
 import { bakeTown } from './townSprites';
 import { bakeOutdoors } from './outdoorSprites';
 import { bakeDecor } from './decorSprites';
+import { bakeSecrets } from './secretSprites';
 import { bakeMine } from './mineSprites';
 import { bakeHomestead } from './homeSprites';
 
@@ -1338,6 +1339,7 @@ export function bakeAll(): void {
   bakeHomestead();
   bakeArtisan();
   bakeDigs();
+  bakeSecrets();
   bakeFarm();
   bakeCryptids();
 }

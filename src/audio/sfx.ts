@@ -376,6 +376,17 @@ class Sfx {
   pickClink(): void { for (let k = 0; k < 3; k++) this.tone('square', 2100 + Math.random() * 300, 1900, 0.03, 0.012, k * 0.42); }
   /** The Foreman's brass shift whistle, flat and wavering. */
   whistle(): void { this.tone('sawtooth', 880, 830, 0.9, 0.05); this.tone('square', 932, 870, 0.9, 0.035); this.tone('sine', 466, 440, 0.9, 0.03); this.noise(0.9, 0.03, 'bandpass', 1800, 1500, 3); }
+  /** The Crossroads at midnight: a faint old string-band tune through the static (kept low and soft). */
+  oldTune(): void {
+    this.noise(4.2, 0.025, 'bandpass', 2600, 1800, 1);
+    const tune: Array<[number, number]> = [[294, 0], [330, 1], [370, 2], [392, 3], [370, 4], [330, 5], [294, 6], [247, 7.5], [294, 8], [330, 9], [294, 10], [247, 11], [220, 12], [247, 13], [294, 14.5]];
+    for (const [f, b] of tune) this.tone('triangle', f, f * 0.985, 0.24, 0.022, 0.3 + b * 0.24);
+    for (let k = 0; k < 8; k++) this.tone('square', k % 2 ? 147 : 196, 150, 0.06, 0.012, 0.3 + k * 0.48);
+  }
+  /** The sawmill's donkey-boiler whistle: low, long and a little cracked. */
+  steamWhistle(): void { this.tone('sawtooth', 233, 220, 1.8, 0.045); this.tone('square', 277, 262, 1.8, 0.025); this.tone('sine', 117, 110, 1.8, 0.03); this.noise(1.8, 0.035, 'bandpass', 1200, 900, 2); }
+  /** One hop of a skipped stone (later skips softer). */
+  skip(k: number): void { this.tone('triangle', 700 - k * 40, 300, 0.05, 0.05 / (1 + k * 0.3), k * 0.22); }
   /** Brass tags clinking in your pocket. */
   tagClink(): void { this.tone('triangle', 2600, 2500, 0.05, 0.03); this.tone('triangle', 3100, 3000, 0.05, 0.022, 0.05); }
   /** Homestead: a hen's cluck. */

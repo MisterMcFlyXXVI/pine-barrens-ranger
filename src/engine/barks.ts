@@ -8,6 +8,7 @@
  * and outfit remarks are said once, weather ones at most once a day, so nobody
  * repeats themselves.
  */
+import { HAT_REMARKS } from './secrets';
 import { badDayLine } from './oddities';
 import type { Game } from './game';
 import { pastBark } from './storyPast';
@@ -303,6 +304,8 @@ export function barkFor(game: Game, id: string): string | null {
   if (game.look.outfit === 'elias_coat' && !said('coat')) return say('coat', pick(COAT, id));
   const dressed = DRESSED[game.look.outfit];
   if (dressed && !said(`wear_${game.look.outfit}`)) return say(`wear_${game.look.outfit}`, pick(dressed, id));
+  const hatLines = HAT_REMARKS[game.look.hat];
+  if (hatLines && !said(`hat_${game.look.hat}`)) return say(`hat_${game.look.hat}`, (hatLines[id] ?? hatLines._).replace('Ranger', '{name}'));
   if (id === 'gideon') for (const [item, line] of Object.entries(GEAR)) if (ITEMS[item] && game.keepsake(item) && !said(`gear_${item}`)) return say(`gear_${item}`, line);
   // Weather and the hour.
   const morning = game.clock.minutes < 12 * 60;

@@ -354,6 +354,16 @@ export const O = {
   KEEPSAKE_DRAWER: 218,
   // ---- The forge's coke ----
   COKE_OVEN: 219,
+  // ---- The valley's Easter eggs (data/secrets.ts) ----
+  TRACK_CHEST: 220,
+  GEN_SHED: 221,
+  OILSKIN_BUNDLE: 222,
+  MOSS_STUMP: 223,
+  WALL_NICHE: 224,
+  TIN_BOX: 225,
+  LOOSE_EARTH: 226,
+  SURVEY_SATCHEL: 227,
+  SAW_BOILER: 228,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -373,7 +383,7 @@ export type Interact =
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
   | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot'
-  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern' | 'farm' | 'story';
+  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern' | 'farm' | 'story' | 'secret';
 
 export interface Drop {
   item: string;
@@ -594,6 +604,15 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.CANNING_RACK]: { name: 'Canning Rack', solid: true, interact: 'machine' },
   [O.STILL]: { name: 'Mountain Still', solid: true, interact: 'machine' },
   [O.COKE_OVEN]: { name: 'Beehive Coke Oven', solid: true, interact: 'machine' },
+  [O.TRACK_CHEST]: { name: "Trackman's Chest", solid: true, interact: 'secret' },
+  [O.GEN_SHED]: { name: 'Generator Shed', solid: true, interact: 'secret' },
+  [O.OILSKIN_BUNDLE]: { name: 'Oilskin Bundle', solid: true, interact: 'secret' },
+  [O.MOSS_STUMP]: { name: 'Great Hollow Stump', solid: true, interact: 'secret' },
+  [O.WALL_NICHE]: { name: 'Loose Stone', solid: true, interact: 'secret' },
+  [O.TIN_BOX]: { name: 'Tin Box', solid: true, interact: 'secret' },
+  [O.LOOSE_EARTH]: { name: 'Turned Earth', solid: false, interact: 'secret' },
+  [O.SURVEY_SATCHEL]: { name: 'Canvas Satchel', solid: true, interact: 'secret' },
+  [O.SAW_BOILER]: { name: 'Donkey Boiler', solid: true, interact: 'secret' },
   [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
   [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },
   [O.PANTRY]: { name: 'Pantry', solid: true, interact: 'pantry' },

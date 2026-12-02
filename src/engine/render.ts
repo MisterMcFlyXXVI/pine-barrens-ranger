@@ -1,4 +1,5 @@
 /** World renderer: ground autotiles → y-sorted objects/actors → particles → lighting. */
+import { SS } from '../graphics/secretSprites';
 import { DS, caseWith } from '../graphics/digSprites';
 import { plaqueStars } from './digs';
 import { AS, withPail } from '../graphics/artisanSprites';
@@ -471,6 +472,15 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.RANGER_CAMP: return PROP.rangercamp[Math.floor(time * 3) % 2];
     case O.TOAST_BOARD: return PROP.toastboard[0];
     case O.KEEPSAKE_DRAWER: return PROP.drawer[0];
+    case O.TRACK_CHEST: return SS.chest;
+    case O.GEN_SHED: return SS.shed;
+    case O.OILSKIN_BUNDLE: return SS.bundle;
+    case O.MOSS_STUMP: return SS.stump;
+    case O.WALL_NICHE: return SS.niche;
+    case O.TIN_BOX: return SS.tinbox;
+    case O.LOOSE_EARTH: return SS.earth;
+    case O.SURVEY_SATCHEL: return SS.satchel;
+    case O.SAW_BOILER: return SS.boiler;
     case O.PORCH_RADIO: return PROP.porchradio[radioCalling && Math.floor(time * 2) % 2 === 0 ? 1 : 0];
     case O.TOTEM: return OBJ.totem[0];
     case O.ROD: return OBJ.rod[Math.floor(time * 3) % 2];

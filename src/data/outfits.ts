@@ -3,7 +3,7 @@
 export type OutfitStyle = 'jacket' | 'flannel' | 'slicker' | 'cloak' | 'mantle' | 'suit' | 'apron'
   | 'tee' | 'dress' | 'gown' | 'stripes' | 'union' | 'blazer' | 'overalls' | 'camo' | 'preacher';
 export type HatStyle = 'none' | 'cap' | 'bucket' | 'antlers' | 'goggles' | 'crown' | 'headphones' | 'mask' | 'alpine' | 'kerchief' | 'minercap' | 'respirator'
-  | 'beanie' | 'sunhat' | 'tophat' | 'cowboy' | 'flowers' | 'veil' | 'stripecap' | 'widebrim';
+  | 'beanie' | 'sunhat' | 'tophat' | 'cowboy' | 'flowers' | 'veil' | 'stripecap' | 'widebrim' | 'brakeman' | 'foil';
 
 /** What's below the waist, when an outfit brings its own (default: the body's jeans and boots). */
 export interface Legs {
@@ -15,7 +15,7 @@ export interface Legs {
   boot?: number;
 }
 /** Which face a carved Fasnacht mask has. */
-export type MaskFace = 'goat' | 'owl' | 'bear' | 'stag' | 'krampus';
+export type MaskFace = 'goat' | 'owl' | 'bear' | 'stag' | 'krampus' | 'moth';
 
 export interface OutfitDef {
   id: string;
@@ -55,6 +55,8 @@ export const OUTFITS: readonly OutfitDef[] = [
   { id: 'white_gown', name: 'White Wedding Gown', style: 'gown', main: 6, shade: 13, trim: 7, accent: 15, starter: true, source: 'Lace and satin, a long train. Somebody\'s story, surely.', legs: { kind: 'gown', main: 6, shade: 13, boot: 6 } },
   { id: 'bib_overalls', name: 'Bib Overalls & Tee', style: 'overalls', main: 12, shade: 1, trim: 6, accent: 8, starter: true, source: 'Your own clothes: denim bibs, brass buckles, a white tee.', legs: { kind: 'pants', main: 12, shade: 1 } },
   { id: 'camo_blaze', name: 'Camo & Blaze Orange', style: 'camo', main: 3, shade: 2, trim: 9, accent: 8, starter: true, source: 'Deer-season best: woodland camo under a blaze-orange vest.', legs: { kind: 'pants', main: 3, shade: 2, boot: 9 } },
+  { id: 'cruiser_flannel', name: "Timber Cruiser's Flannel", style: 'flannel', main: 11, shade: 0, trim: 8, accent: 7, starter: false, source: 'Found in the great hollow stump, in a grassy clearing in the Old Growth\'s southwest.' },
+  { id: 'oilskins', name: 'Bog-Wader Oilskins', style: 'slicker', main: 8, shade: 9, trim: 1, accent: 7, starter: false, source: 'Found on a lonely hummock in the Glades\' southeast marsh.', legs: { kind: 'pants', main: 3, shade: 2, boot: 2 } },
   { id: 'elias_coat', name: "Elias's Wool Coat", style: 'jacket', main: 9, shade: 10, trim: 6, accent: 8, starter: false, source: 'From Mabel, at 4 hearts. Patched at both elbows.' },
   { id: 'frog_slicker', name: 'Loveland Frog Slicker', style: 'slicker', main: 4, shade: 3, trim: 8, accent: 7, starter: false, source: 'Historical Society: 10 donations.' },
   { id: 'yow_cloak', name: 'Snarly Yow Shadow Cloak', style: 'cloak', main: 0, shade: 1, trim: 12, accent: 11, starter: false, source: 'Historical Society: 15 donations.' },
@@ -129,6 +131,9 @@ export const HATS: readonly HatDef[] = [
   { id: 'mask_bear', name: 'Bear Mask', style: 'mask', mask: 'bear', main: 1, shade: 0, accent: 9, starter: false, source: 'Carved at the Workbench (Matthias taught you).' },
   { id: 'miner_cap', name: 'Hard-Boiled Leather Cap', style: 'minercap', main: 9, shade: 10, accent: 8, starter: false, source: 'The Lamp House locker.' },
   { id: 'brattice_respirator', name: 'Wet-Wool Respirator & Goggles', style: 'respirator', main: 13, shade: 12, accent: 8, starter: false, source: 'The Deep Seam: Level 2 first-aid box.' },
+  { id: 'brakeman_cap', name: "C&O Brakeman's Cap & Kerchief", style: 'brakeman', main: 6, shade: 12, accent: 11, starter: false, source: 'Found in the trackman\'s chest at the dead end of the town tracks, past the station.' },
+  { id: 'tinfoil_hat', name: 'Tin-Foil Quiet Zone Hat', style: 'foil', main: 6, shade: 13, accent: 15, starter: false, source: 'Found behind the generator shed at the Radio Tower.' },
+  { id: 'mothman_mask', name: 'Mothman Festival Mask', style: 'mask', mask: 'moth', main: 0, shade: 1, accent: 11, starter: false, source: 'Found in a gap in the orchard wall: the Junior Cryptid Club\'s stash.' },
   { id: 'ranger_mask', name: "Ranger's Mask", style: 'mask', mask: 'stag', main: 3, shade: 2, accent: 7, starter: false, source: 'Carved for you by Matthias, at 4 hearts.' },
 ];
 
@@ -157,5 +162,10 @@ export const OUTFIT_PERKS: Readonly<Record<string, string>> = {
   brattice_respirator: 'Breath lasts far longer in chokedamp and haze; lets you reach the crosscut buckets.',
   fireboss_slicker: 'Underground: seep drips roll off; tools cost less energy below.',
   lapel_tag: 'Calm breathing: slowly restores energy while worn. Walter, Gideon, Ruth and Elias notice it.',
+  brakeman_cap: '+10% walking speed along railroad ties. Barney approves.',
+  tinfoil_hat: 'Cleaner Static Radio tuning (+Trust in encounters, one more turn of the dial at the Crossroads).',
+  mothman_mask: 'Pippa and Sam\'s papier-mache Mothman. Townsfolk will do a double take.',
+  oilskins: 'Waxed canvas and waders: no extra energy drain for working in the rain.',
+  cruiser_flannel: 'Heavy 1920s plaid: axe swings land 10% faster.',
   ranger_mask: 'Carved by Matthias. Shy cryptids find a still, masked face less alarming (-5 starting Startle).',
 };

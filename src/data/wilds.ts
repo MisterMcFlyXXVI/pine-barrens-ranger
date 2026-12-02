@@ -222,6 +222,11 @@ export function buildCranberryBog(): MapDef {
   b.sign(11, 38, 'CRANBERRY GLADES. Wild cranberry beds and sphagnum bog. Stay on the boardwalks unless you own Bog Waders. Listen for frogs in the rain.');
   b.sign(26, 24, 'SULPHUR SPRINGS. Fumes ahead. Something oily bathes here on foggy nights... and something woolly drinks here at dusk.');
   b.sign(48, 25, 'OLD CANAL. Something big and friendly swims here on clear days.');
+  // A lonely hummock out on the southeast water, with an old picker's boardwalk spur running out to it.
+  for (let y = 64; y <= 67; y++) { b.setG(66, y, T.BOARDWALK); b.setO(66, y, O.NONE); }
+  for (let x = 67; x <= 72; x++) { b.setG(x, 67, T.BOARDWALK); b.setO(x, 67, O.NONE); }
+  for (let y = 66; y <= 68; y++) for (let x = 73; x <= 75; x++) { b.setG(x, y, x === 74 && y === 67 ? T.GRASS : T.BOG); b.setO(x, y, O.NONE); }
+  for (const [x, y] of [[73, 66], [75, 68]]) b.setO(x, y, O.REEDS);
 
   const cran = b.collect((x, y) => b.g(x, y) === T.BOG && b.free(x, y) && b.neighbors4(x, y, (_g, o) => o === O.CRAN_BUSH));
   const springs = b.collect((x, y) => b.g(x, y) === T.ROCKY && b.free(x, y) && b.neighbors4(x, y, (g) => g === T.SPRING));

@@ -101,6 +101,7 @@ import { areaTiles, chargedHoe, choppableTree, treeHp, tierShort, swingDamage, f
 import { CHARGE_STEP } from '../data/gear';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
+import { applySecrets, secretInteract, secretPrompt, secretTool, crossroadsRitual, atCrossroadsMidnight, wishFountain, secretRareMult, secretsTick, wishToday } from './secrets';
 import { ledgeStep, landed, climbInteract, climbPrompt } from './climb';
 import { mineTick, mineArrive, mineInteract, placeHemlock, placeTorch, mineBusy, crawlBlocked, mineStep, throwCoal, mineEmptyA, banked, carried } from './mine';
 import { MineMap } from '../ui/mineMap';
@@ -285,6 +286,7 @@ export class Game {
       for (const it of Object.values(ITEMS)) if (it.kind === 'gear' && !this.inv.count(it.id)) this.inv.add(it.id, 1);
     }
     applyUpgrades(this);
+    applySecrets(this);
     ensureTools(this);
     seedManual(this);
     // Start on the cabin porch (Act I), after the Firewatch-style intro.
@@ -558,8 +560,10 @@ export class Game {
   }
 
   /** Step-time multiplier for the destination tile, after outfit & upgrade perks. */
-  terrainMult(ground: number): number {
+  terrainMult(ground: number, x = -1, y = -1): number {
     let m = SLOW_GROUND[ground] ?? 1;
+    // The brakeman's cap: quicker along the ties (town rails and the old line's grade).
+    if (this.look.hat === 'brakeman_cap' && (ground === T.RAIL || (x >= 0 && STOPS.get(this.cur.id)?.route.has(this.cur.idx(x, y))))) m *= 0.9;
     // Boots: slopes and rock slow you less, and every trail is a little quicker.
     const boots = this.progress.tools.boots ?? 0;
     if (m > 1 && (ground === T.SLOPE || ground === T.ROCKY || ground === T.STEPS)) m = 1 + (m - 1) * [1, 0.6, 0.3][boots];
@@ -582,6 +586,7 @@ export class Game {
     // The Low-Light Night Lens: a quarter more rare variants after dark.
     if (this.progress.tools.camera >= 2 && this.clock.phase() !== 'day') k *= 1.25;
     k *= foresightMult(this);
+    k *= secretRareMult(this);
     return k;
   }
 
@@ -1060,7 +1065,7 @@ export class Game {
         if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
       }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); }
       this.updatePlayer(dt);
       mineTick(this, dt);
       homesteadTick(this);
@@ -1231,7 +1236,7 @@ export class Game {
 
     if (p.action) {
       const a = p.action;
-      a.t += dt;
+      a.t += dt * (a.tool === 'axe' && this.look.outfit === 'cruiser_flannel' ? 1.1 : 1);
       if (!a.applied && a.t >= (TOOL_DURATION * 2) / 3) {
         a.applied = true;
         this.applyTool(a.tool, a.tx, a.ty, a.level ?? 0);
@@ -1326,7 +1331,7 @@ export class Game {
       return;
     }
     const run = this.input.held('b');
-    p.beginStep(nx, ny, run, this.terrainMult(this.cur.ground(nx, ny)));
+    p.beginStep(nx, ny, run, this.terrainMult(this.cur.ground(nx, ny), nx, ny));
     p.chain = true;
     // Cryptid clues react to how you move: running spooks the shy ones, stepping onto one startles it.
     this.sightings.onStep(this, nx, ny, run);
@@ -1505,6 +1510,7 @@ export class Game {
     if (GEODE_IDS.includes(st.id)) { selfCrack(this, st.id); return; }
     if (def.kind === 'placeable') { this.placeMount(st.id, tx, ty); return; }
     if (def.edible) { this.eat(); return; }
+    if (st.id === 'static_radio' && crossroadsRitual(this, 'radio')) return;
     if (st.id === 'static_radio' && this.tryFinale()) return;
     if (def.kind === 'gear') { this.notice(`${def.name} is part of your Field Kit. Carry it into encounters.`); return; }
     this.notice(`${def.name}: ship it in the bin, or use it as cryptid bait.`);
@@ -1687,7 +1693,10 @@ export class Game {
 
   private startTool(tool: ToolKind, tx: number, ty: number, level = 0): void {
     const base = tool === 'can' || this.progress.buffs.haul === this.clock.day || ((tool === 'hoe' || tool === 'machete') && skillLevel(this, 'homestead') >= 8) ? 1 : 2;
-    const cost = base * (1 + level);
+    // Cold, wet work: an extra point in the rain outdoors, unless you're dressed for it.
+    const wx = this.weatherNow();
+    const soaked = !this.cur.def.indoor && tool !== 'can' && (wx === 'RAIN' || wx === 'STORM') && this.look.outfit !== 'oilskins' && this.look.outfit !== 'frog_slicker';
+    const cost = base * (1 + level) + (soaked ? 1 : 0);
     if (this.stamina < cost) { sfx.error(); this.notice("You're too exhausted to work. Eat something or get some sleep."); return; }
     this.stamina -= cost;
     if (!this.lowStaminaWarned && this.stamina < 20) { this.lowStaminaWarned = true; this.toast(voice('tired')); }
@@ -1747,6 +1756,7 @@ export class Game {
     if (!m.inBounds(tx, ty)) return;
     const i = m.idx(tx, ty);
     const o = m.obj(tx, ty);
+    if ((tool === 'hoe' || tool === 'axe') && secretTool(this, tool, tx, ty)) return;
     const props = objProps(o);
 
     if (tool === 'can') {
@@ -2012,6 +2022,7 @@ export class Game {
     if (travelerAt(this, tx, ty)) { travelerTalk(this); return true; }
     if (mineInteract(this, tx, ty)) return true;
     if (climbInteract(this, tx, ty)) return true;
+    if (secretInteract(this, tx, ty)) return true;
     if (farmInteract(this, tx, ty)) return true;
     if (tapInteract(this, tx, ty)) return true;
     if (this.cur.id === 'CABIN_INTERIOR' && this.cur.obj(tx, ty - 1) === O.STAR_PLAQUE && this.cur.ground(tx, ty) === T.WALL_BASE) { plaqueRead(this); return true; }
@@ -2028,7 +2039,7 @@ export class Game {
     if (this.cur.id === 'PINE_HOLLOW_TOWN' && this.isFestival() && tx === FESTIVAL_SPOTS.bonfire[0] && ty === FESTIVAL_SPOTS.bonfire[1]) { this.bonfireRoll(); return true; }
     if (this.stallAt(tx, ty)) { sfx.blip(); this.openOverlay(new Dialog([this.stallNote(tx, ty)])); return true; }
     const kind = this.interactKind(tx, ty);
-    if (!kind) return false;
+    if (!kind) return crossroadsRitual(this, 'coin');
     const m = this.cur;
     const i = m.idx(tx, ty);
     const cx = tx * 16 + 8, cy = ty * 16 + 10;
@@ -2040,7 +2051,7 @@ export class Game {
         m.forage.delete(i);
         this.stats.foraged++;
         sfx.harvest();
-        const two = (prof(this, 'forager') && Math.random() < 0.25) || (id === 'wild_onion' && this.keepsake('golden_trowel'));
+        const two = (prof(this, 'forager') && Math.random() < 0.25) || (wishToday(this, 'forage') && Math.random() < 0.2) || (id === 'wild_onion' && this.keepsake('golden_trowel'));
         this.give(id, two ? 2 : 1, cx, cy, fq);
         gainXp(this, 'fieldcraft', 3);
         if (skillLevel(this, 'fieldcraft') >= 2) this.stamina = Math.min(this.maxStamina, this.stamina + 1);
@@ -2338,9 +2349,10 @@ export class Game {
         this.openOverlay(new Dialog(["Gideon's anvil and forge. Talk to Gideon during shop hours for tool & gear upgrades."]));
         return true;
       case 'fountain':
-        sfx.water();
-        this.openOverlay(new Dialog(['The Founders Fountain. Coins glint at the bottom, along with a single antler.']));
+        wishFountain(this);
         return true;
+      case 'secret':
+        return false;
       case 'story':
         sfx.blip();
         this.openOverlay(new Dialog(storyPropText(this, m.objects[i])));
@@ -2509,8 +2521,9 @@ export class Game {
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', dig: 'DIG', artcase: 'LOOK', mineralcase: 'LOOK', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
-    const climbLabel = climbPrompt(this, tx, ty);
+    const climbLabel = climbPrompt(this, tx, ty) ?? secretPrompt(this, tx, ty);
     if (climbLabel) return climbLabel;
+    if (!kind && atCrossroadsMidnight(this) && this.progress.days.crossroads !== this.clock.day) return 'TOSS A COIN';
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';
     if (kind === 'pethouse') return this.progress.pet ? (this.progress.pet.along ? 'SEND HOME' : 'TAKE ALONG') : 'LOOK';
     if (kind === 'deco') { const dd = DECO_BY_OBJ[this.cur.obj(tx, ty)]; return dd?.item === 'deco_coop' ? 'COOP' : dd?.item === 'deco_fire_pit' ? 'FIRE PIT' : 'LOOK'; }
@@ -2659,6 +2672,7 @@ export class Game {
     if (kids) lines.push(kids);
     lines.push(...storyOvernight(this));
     applyStoryProps(this);
+    applySecrets(this);
     this.queueLetters();
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
     if (this.progress.days.memorial === this.clock.day) lines.push('Tonight: Memorial Night in the Town Park, 7 to 11 PM. Twelve lanterns for the men of the 1914 shift.');

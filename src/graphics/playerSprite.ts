@@ -597,6 +597,26 @@ function drawHat(p: Pen, h: HatDef, view: 'down' | 'up' | 'left', hy: number): v
     case 'mask':
       drawMask(p, h, view, hy);
       return;
+    case 'brakeman':
+      // A hickory-stripe railroad cap, and a red kerchief knotted at the throat.
+      p.rect(x0, hy - 2, x1 - x0 + 1, 4, h.main);
+      for (let x = x0; x <= x1; x += 2) p.vline(x, hy - 2, hy + 1, h.shade);
+      p.hline(x0 + 1, x1 - 1, hy - 3, h.main);
+      if (view === 'down') { p.hline(x0 - 1, x1 + 1, hy + 2, h.shade); p.hline(9, 14, hy + 9, h.accent); p.px(11, hy + 10, h.accent); p.px(12, hy + 10, h.accent); }
+      else if (side) { p.hline(5, 10, hy + 2, h.shade); p.rect(9, hy + 9, 3, 1, h.accent); }
+      else p.hline(9, 14, hy + 9, h.accent);
+      return;
+    case 'foil': {
+      // A crinkled tin-foil dome with a little peak. It keeps the thoughts in.
+      const cx = side ? 11 : 11.5;
+      for (let k = 0; k < 6; k++) {
+        const half = Math.max(0, Math.round((x1 - x0) / 2) - k);
+        p.hline(Math.round(cx - half), Math.round(cx + half), hy + 1 - k, k % 2 ? h.shade : h.main);
+      }
+      for (const [dx, dy] of [[-3, 0], [2, -1], [-1, -3], [1, -2]]) p.px(Math.round(cx + dx), hy + dy, h.accent);
+      p.px(Math.round(cx), hy - 5, P.FOG);
+      return;
+    }
     case 'minercap':
       // Hard-boiled leather cap with a brass lamp bracket on the front.
       p.rect(x0, hy - 2, x1 - x0 + 1, 4, h.main);
@@ -629,6 +649,7 @@ function drawMask(p: Pen, h: HatDef, view: 'down' | 'up' | 'left', hy: number): 
     else if (face === 'owl') { p.px(x, hy - 1, m); p.px(x + d, hy - 2, sh); }
     else if (face === 'bear') { p.rect(x + (d < 0 ? -1 : 0), hy - 1, 2, 2, m); p.px(x, hy, sh); }
     else if (face === 'stag') { p.vline(x, hy - 4, hy - 1, a); p.px(x + d, hy - 3, a); p.px(x - d, hy - 5, a); p.px(x + d * 2, hy - 5, a); }
+    else if (face === 'moth') { p.px(x, hy - 1, sh); p.px(x + d, hy - 2, sh); p.px(x + d, hy - 3, sh); p.px(x + d * 2, hy - 4, P.MIST); p.px(x + d * 2, hy - 3, sh); }
     else { p.vline(x, hy - 3, hy - 1, a); p.px(x + d, hy - 4, a); p.px(x + d, hy - 5, a); p.px(x + d * 2, hy - 6, a); }
   }
   if (view === 'up') { p.hline(8, 15, hy + 4, P.SHADOW); p.hline(8, 15, hy + 5, sh); return; }
@@ -636,15 +657,17 @@ function drawMask(p: Pen, h: HatDef, view: 'down' | 'up' | 'left', hy: number): 
   p.rect(x0, hy + 1, x1 - x0 + 1, 7, m);
   p.hline(x0, x1, hy + 7, sh);
   if (side) p.vline(x1, hy + 2, hy + 6, sh);
-  const eye = krampus ? P.RED : P.VOID;
+  const eye = krampus || face === 'moth' ? P.RED : P.VOID;
   const eyes = side ? [9] : [10, 13];
   for (const x of eyes) {
     if (face === 'owl') { p.rect(x - 1, hy + 3, 3, 3, a); }
+    if (face === 'moth') { p.rect(x - 1, hy + 3, 2, 2, a); p.px(x - 1, hy + 3, P.LANTERN); }
     p.px(x, hy + 4, eye);
   }
   if (face === 'goat') { if (side) p.rect(7, hy + 8, 2, 2, m); else { p.rect(11, hy + 8, 2, 2, m); p.px(11, hy + 6, sh); p.px(12, hy + 6, sh); } }
   else if (face === 'owl') { if (side) p.px(6, hy + 5, P.AMBER); else { p.px(11, hy + 6, P.AMBER); p.px(12, hy + 6, P.AMBER); p.px(11, hy + 7, P.AMBER); } }
   else if (face === 'bear') { if (side) { p.rect(6, hy + 5, 2, 2, sh); p.px(6, hy + 5, P.VOID); } else { p.rect(10, hy + 5, 4, 2, a); p.hline(11, 12, hy + 5, P.VOID); } }
   else if (face === 'stag') { if (side) p.px(7, hy + 6, P.VOID); else { p.hline(11, 12, hy + 6, P.VOID); p.px(9, hy + 2, a); p.px(14, hy + 2, a); } }
+  else if (face === 'moth') { if (!side) { p.px(9, hy + 5, P.SHADOW); p.px(14, hy + 5, P.SHADOW); } }
   else { if (side) { p.vline(7, hy + 7, hy + 9, P.RED); } else { p.vline(11, hy + 6, hy + 9, P.RED); p.px(12, hy + 9, P.RED); p.px(10, hy + 6, P.FOG); p.px(13, hy + 6, P.FOG); } }
 }

@@ -133,6 +133,9 @@ export class Sightings {
     }
   }
 
+  /** A loud noise in the woods (the sawmill whistle): the clues stir, and new ones show. */
+  stir(game: Game): void { this.cool = 0; for (let k = 0; k < 3; k++) this.trySpawn(game); }
+
   /** A scene sets something out on purpose (eyes in the dark, waiting). */
   pin(game: Game, def: CryptidDef, x: number, y: number): void {
     const dark = game.clock.phase() !== 'day' || game.weatherNow() === 'FOG';

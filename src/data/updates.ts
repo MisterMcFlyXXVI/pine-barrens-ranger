@@ -15,13 +15,13 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-ridge-climb',
-  kicker: 'RADIO RIDGE RISES · DEC 2026',
+  id: '2026-12-valley-secrets',
+  kicker: 'SECRETS OF THE VALLEY · DEC 2026',
   notes: [
-    'Radio Ridge is a real mountain now: four terraces, from the Crossroads at the bottom up past two rock faces to the tower and the High Bald on the summit.',
-    'Stone steps on the switchbacks and the old C&O grade cut go both ways. LEDGES and SCREE CHUTES only go down: walk off one and you hop, but there\'s no climbing back.',
-    'New: the CLIMBING ROPE (Outfitter, or braid one on the Workbench). Clip it to the old pitons on the cliffs to climb up or rappel down: up Eagle Rock in the High Cliffs, to Hawk\'s Shelf, and between the terraces.',
-    'Everything you need for the story is still on the trail. The ropes lead to the quiet places nobody else climbs to.',
+    'Pine Holler keeps fourteen secrets now: five hidden things to wear, four lost letters, and five little rituals and stashes, from the end of the town tracks to the top of Radio Ridge.',
+    'New Journal page: LOST LETTERS & SECRETS lists them all, gives a hint for each one you haven\'t found, and lets you reread the letters. Some letters are worth showing to the right person in town.',
+    'Each hidden wearable has a small perk (and townsfolk will have opinions about at least two of them).',
+    'Heads up: working outdoors in the rain now costs one extra energy per swing, unless you\'re dressed for it.',
   ],
 };
 

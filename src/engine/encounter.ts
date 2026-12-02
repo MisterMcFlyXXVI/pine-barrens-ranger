@@ -319,6 +319,10 @@ export class Encounter implements Overlay {
       const bonus = (tl >= 9 ? 10 : tl >= 6 ? 5 : 0) + (this.setup.variant !== 'normal' && prof(this.game, 'quiet') ? 15 : 0);
       if (bonus) { this.trust = Math.min(99, this.trust + bonus); this.say(`Years of tracking show in how you hold still. (+${bonus} Trust)`); }
     }
+    if (d.id === 'indrid_cold' && this.game.look.hat === 'tinfoil_hat') {
+      this.say('The man in green looks at your hat for a long moment. His grin gets, somehow, wider. "IT WILL NOT HELP," he says, kindly. "BUT IT IS VERY WELL FOLDED."');
+      this.trust = Math.min(99, this.trust + 5);
+    }
     if (firstTime) this.say(`New Cryptid-Dex sighting: No.${String(d.num).padStart(2, '0')} ${d.name}.`);
     if (this.has('squonk')) this.say('It is already weeping and half-startled...');
     if (this.has('odor') && !this.gear('scent_mask')) this.say('A wall of stench rolls over you.');
@@ -415,6 +419,7 @@ export class Encounter implements Overlay {
     if (id === 'static_radio' && this.game.progress.flags.has('radio_calibrated') && !this.has('loudSpook')) {
       this.addTrust(this.has('radioCalm') || this.has('radioTune') ? 10 : 8); this.addStartle(-6);
     }
+    if (id === 'static_radio' && this.game.look.hat === 'tinfoil_hat' && !this.has('loudSpook')) this.addTrust(4);
     if (this.has('radioCalm') && id === 'static_radio') return win(30, `Static hums... the ${n} visibly relaxes.`, 15);
     if (this.has('radioTune') && id === 'static_radio') return win(35, 'You tune the dial... a calm voice answers between stations.');
     if (this.has('acoustic') && id === 'mimic_call') return win(35, `The ${n} answers your call with a gentle bellow!`);

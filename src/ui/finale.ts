@@ -108,7 +108,7 @@ export class FinaleScene implements Overlay {
         sfx.error();
         this.wrong++;
         this.signal = clamp(this.signal - 15, 0, 100);
-        this.reply = this.wrong >= 3
+        this.reply = this.wrong >= (game.look.hat === 'tinfoil_hat' ? 4 : 3)
           ? 'The static roars up like a wave. The fog closes over the Crossroads, and the ribbons are gone. (Not tonight. Listen at the springs and the tower summit with the Static Radio, then come back in another Witching Hour.)'
           : 'Only static hisses back. The Weaver waits, patient. (Elias\'s pages: the numbers are where you stand. Have you listened at each place?)';
       }
@@ -120,7 +120,7 @@ export class FinaleScene implements Overlay {
       if (this.reply !== null) {
         const ok = (b.tune && this.reply === b.tune.ok) || this.talked;
         this.reply = null; this.shown = 0; this.talked = false;
-        if (!ok && this.wrong >= 3) { this.closed = true; sfx.cancel(); this.onFail(); return; }
+        if (!ok && this.wrong >= (game.look.hat === 'tinfoil_hat' ? 4 : 3)) { this.closed = true; sfx.cancel(); this.onFail(); return; }
         if (!ok) return; // retry the same tuning
       }
       if (this.beat >= this.beats.length - 1 && !this.closing) {

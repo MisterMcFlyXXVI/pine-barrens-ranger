@@ -1,4 +1,5 @@
 /** NPC conversations: greetings, chat & rumors, quest offers / progress / hand-ins, role menus. */
+import { secretTalk } from './secrets';
 import { gideonChoices } from './digs';
 import { badDayThanks } from './oddities';
 import { O } from '../data/tiles';
@@ -169,6 +170,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
     game.openOverlay(new Dialog([d.greet[Math.floor(hash2(game.clock.day, 3, 1) * d.greet.length)]]));
     return;
   }
+  if (secretTalk(game, d.id)) return;
   if (storyTalk(game, d.id)) return;
   if (d.id === 'inspector') { inspectorTalk(game); return; }
   if (d.id === 'toby' && p.stage('toby') === 1) {

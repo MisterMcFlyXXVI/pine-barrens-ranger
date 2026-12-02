@@ -118,6 +118,14 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'secrets', title: 'SECRETS OF THE VALLEY',
+    body: [
+      'The valley keeps fourteen secrets: five things to wear, four lost letters, and five little rituals and stashes. Look for anything that seems out of place (a chest at the end of the tracks, a loose stone in a wall, a patch of turned earth) and press A on it. A hoe digs, an axe works on a certain stump.',
+      'The Journal\'s LOST LETTERS & SECRETS page lists them all with a hint for each one you haven\'t found, and lets you read the letters again. Some letters are worth showing to the right person.',
+      'Working outdoors in the rain costs one extra energy per swing unless you\'re dressed for it (the Frog Slicker, or something waxed you might find in the Glades).',
+    ],
+  },
+  {
     id: 'climbing', title: 'CLIFFS, LEDGES & ROPES',
     body: [
       'Radio Ridge climbs in four terraces: the Crossroads at the bottom, the middle bench where the Pine Trail road comes in, the upper bench, and the summit with the tower and the High Bald. Rock faces split them. Stone steps on the switchback trail, and the old C&O grade cut, go both ways.',

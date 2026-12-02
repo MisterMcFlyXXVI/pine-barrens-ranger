@@ -2,6 +2,7 @@
  * Fishing and hunting mini-games. Both are a GBC-style timing bar:
  * press A (or tap) while the marker is inside the sweet spot.
  */
+import { wishToday } from '../engine/secrets';
 import { conduct } from '../engine/story';
 import { safeMap } from '../engine/risk';
 import { prof, skillLevel, rollQuality, gainXp, QNAME } from '../engine/skills';
@@ -64,7 +65,7 @@ export class FishingGame implements Overlay {
     this.fish = { ...pick, zone: Math.min(0.65, pick.zone * zoneMul) };
     const lv = skillLevel(game, 'fishing');
     // Barney's fishing secrets (4 hearts): bites come twice as fast. Fishing levels 2 and 6 speed them too.
-    this.waitFor = (1.5 + Math.random() * 3) * (game.progress.flags.has('barney_fishing') ? 0.5 : 1) * (lv >= 6 ? 0.7 : lv >= 2 ? 0.85 : 1) * [1, 0.85, 0.7, 0.6][rod] * (this.lure ? 0.5 : 1);
+    this.waitFor = (1.5 + Math.random() * 3) * (game.progress.flags.has('barney_fishing') ? 0.5 : 1) * (lv >= 6 ? 0.7 : lv >= 2 ? 0.85 : 1) * [1, 0.85, 0.7, 0.6][rod] * (this.lure ? 0.5 : 1) * (wishToday(game, 'fish') ? 0.85 : 1);
     if (this.lure) this.msg = `Casting with a ${ITEMS[this.lure].name.toLowerCase()} on the clip...`;
     this.maxMiss = lv >= 4 ? 4 : 3;
     sfx.swing();

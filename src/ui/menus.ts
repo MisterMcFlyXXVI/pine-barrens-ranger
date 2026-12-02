@@ -27,6 +27,8 @@ import { HEART_SCENES } from '../data/heartScenes';
 import type { Game } from '../engine/game';
 import { CRYPTIDS } from '../data/cryptids';
 import type { Overlay } from './overlay';
+import { SECRETS } from '../data/secrets';
+import { found, foundCount, secretPage } from '../engine/secrets';
 import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
 import { ICON } from '../graphics/sprites';
@@ -492,12 +494,13 @@ export class JournalMenu implements Overlay {
   private page = 0;
   /** Cursor on the Field Manual page, for keyboard readers. */
   private manualRow = 0;
+  private letterRow = 0;
 
   /** Open on a given page (CAMPAIGN / JOURNAL / QUESTS / LIST buttons). */
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
     return JournalMenu.IDS.filter((id) => (id !== 'mineledger' && id !== 'minealmanac') || game.progress.mine.kit);
@@ -512,6 +515,17 @@ export class JournalMenu implements Overlay {
     for (const t of inp.taps) if (tapMore(game, this.mores, t)) return;
     const act = this.action;
     if (act && (inp.pressed('a') || inp.taps.some((t) => inRect(act.rect, t.x, t.y)))) { sfx.open(); act.open(); return; }
+    // The Lost Letters page: pick a row and read it.
+    if (JournalMenu.idsFor(game)[this.page] === 'letters') {
+      if (inp.repeat('up')) { this.letterRow = (this.letterRow + SECRETS.length - 1) % SECRETS.length; sfx.blip(); }
+      if (inp.repeat('down')) { this.letterRow = (this.letterRow + 1) % SECRETS.length; sfx.blip(); }
+      if (inp.pressed('a')) {
+        const s = SECRETS[this.letterRow];
+        sfx.open();
+        game.openOverlay(new TextPopup(found(game, s.id) ? s.title : '???', secretPage(game, s).map((t) => ({ text: t, color: P.SHADOW }))));
+        return;
+      }
+    }
     // The Field Manual is a list to read, not just a page to look at.
     if (JournalMenu.idsFor(game)[this.page] === 'manual') {
       const entries = MANUAL.filter((e) => !e.show || e.show(game));
@@ -554,7 +568,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -683,6 +697,20 @@ export class JournalMenu implements Overlay {
         ? `${fresh.length} new manual page${fresh.length === 1 ? '' : 's'}: ${fresh.map((e) => e.title).join(', ')} (H).`
         : `Every system, in plain words: the FIELD MANUAL (H).${unread ? ` ${unread} unread.` : ''}`;
       wrapText(note, w - 12).forEach((l) => line(l, fresh.length ? P.RUST : P.FOREST));
+      return;
+    }
+    if (id === 'letters') {
+      line(`FOUND ${foundCount(game)}/${SECRETS.length}: WEARABLES, LETTERS, RITUALS`, P.CRAN);
+      const heads: Record<string, string> = { wear: 'WEAR', letter: 'LETTER', world: 'PLACE' };
+      SECRETS.forEach((s, i) => {
+        if (ly > y + h - 16) return;
+        const sel = i === this.letterRow, got = found(game, s.id);
+        const label = got ? s.title : `??? (${heads[s.kind]})`;
+        drawText(g, `${sel ? '>' : ' '} ${label}`.slice(0, Math.floor((w - 12) / 4)), lx, ly, sel ? P.CRAN : got ? P.FOREST : P.MIST);
+        this.mores.push({ rect: { x: lx - 2, y: ly - 2, w: w - 10, h: 8 }, title: got ? s.title : '???', body: secretPage(game, s).map((t) => ({ text: t, color: P.SHADOW })), on: () => { this.letterRow = i; } });
+        ly += 7;
+      });
+      drawText(g, 'U/D: PICK   A: READ   < >: PAGES', lx, y + h - 10, P.RUST);
       return;
     }
     if (id === 'manual') {
