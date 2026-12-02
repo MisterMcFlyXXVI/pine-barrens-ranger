@@ -16,14 +16,15 @@ export interface GameUpdate {
 
 export const UPDATE: GameUpdate = {
   id: '2026-12-tool-shapes',
-  kicker: 'TOOLS WITH SOME SHAPE TO THEM · DEC 2026',
+  kicker: 'TOOLS & HIGH GROUND · DEC 2026',
   notes: [
-    'Every tool has been redrawn so it reads at a glance on the hotbar, and so does every tier Gideon reworks it to. Tin is pale and plain, wrought iron is dark with rust freckles, coke-fired steel is bright with a copper fitting, and blue-steel carries a moonlit edge and a chip of quartz in the butt.',
-    'The PICKAXE is a handle with two opposed spikes now, instead of a curved head that read as a scythe. The AXE has a real wedge, the HOE a flat blade set across its handle, and the WATERING CAN a body, an arched handle, a long spout and a rose at the end of it.',
-    'The Machete line is drawn for what Gideon calls it: a long-handled SCYTHE with a swept blade at the Rusty and Wrought-Iron tiers, then a hooked BRUSH HOOK — copper-banded, with a chip of quartz in the butt — at Coke-Fired and Blue-Steel.',
-    "Your bag names the tool by the tier you're actually carrying, and Gideon's forge shows the next tier's shape before you hand the tool over.",
-    "Barney's rods get their own progression: a plain cane pole without a reel, then split-cane, then a brass reel, then the Master Angler with a spinner clipped on.",
-    'The bow and rifle got the same pass: a drawn stave and string for the bow, and a scoped breech, wooden stock and long barrel for the Deer Rifle.',
+    'The Cranberry Glades and the Old Growth have hills now, like Radio Ridge. The Sulphur Springs sit on a rock shelf above the bog, with stone steps up and warm travertine ledges to hop down inside.',
+    "Climb the old ladder up the Glades Rim for a view over the whole bog, or Grandfather Hemlock's roots up its knoll in the Old Growth. No rope needed for either.",
+    "The sawmill and the mine foothills stand on benches above the woods, and there's a rockhouse overhang in the west where hunters have sheltered for a very long time.",
+    "Deep Seam: an old manway ladder on Level 1 (the things down there can't climb) and gob slumps on Level 2 you can hop down but not climb back up.",
+    'Every tool has been redrawn, with a look for each tier Gideon reworks it to: pale tin, dark wrought iron with rust freckles, bright coke-fired steel with a copper fitting, then blue-steel with a moonlit edge and a chip of quartz in the butt.',
+    'The PICKAXE has two opposed spikes now instead of a curved head that read as a scythe, the AXE a real wedge, the HOE a flat blade set across its handle, and the WATERING CAN a body, an arched handle, a long spout and a rose at the end of it.',
+    "The Machete line is drawn for what Gideon calls it: a long-handled SCYTHE with a swept blade at Rusty and Wrought-Iron, then a copper-banded BRUSH HOOK at Coke-Fired and Blue-Steel. Your bag names the tier you're carrying and the forge shows the next tier's shape before you hand the tool over; Barney's rods run from a plain cane pole to the Master Angler, and the bow and Deer Rifle got the same pass.",
   ],
 };
 
