@@ -1129,8 +1129,6 @@ const SEED_COLORS: Record<string, [number, number]> = {
 
 function bakeIcons(): void {
   for (const [id, art] of Object.entries(ICON_ART)) ICON[id] = fromArt(art, {}, 16, 16);
-  // Gideon's loaners look like the tin originals.
-  ICON.loaner_hoe = ICON.hoe; ICON.loaner_can = ICON.watering_can;
   for (const crop of CROPS) {
     const [x, y] = SEED_COLORS[crop.id];
     ICON[crop.seed] = fromArt(SEED_ART, { X: x, Y: y }, 16, 16);
@@ -1322,6 +1320,8 @@ export function bakeAll(): void {
   ICON.felling_axe = ICON.axe_0;
   ICON.pickaxe = ICON.pick_0;
   ICON.machete = ICON.machete_0;
+  // Gideon's loaners look like the tin originals.
+  ICON.loaner_hoe = ICON.hoe; ICON.loaner_can = ICON.watering_can;
   ICON.fishing_rod = ICON.rod_0;
 }
 
