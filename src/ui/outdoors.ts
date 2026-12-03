@@ -72,6 +72,7 @@ export class FishingGame implements Overlay {
     sfx.swing();
   }
 
+  private ratchet = 0;
   private end(msg: string): void { this.phase = 'done'; this.msg = msg; this.doneT = 0; }
 
   update(game: Game, dt: number): void {
@@ -89,10 +90,13 @@ export class FishingGame implements Overlay {
         if (this.t > this.waitFor) { this.phase = 'bite'; this.t = 0; this.msg = '! A BITE! Press A!'; sfx.alert(); }
         return;
       case 'bite':
-        if (press) { this.phase = 'reel'; this.t = 0; this.center = 0.25 + Math.random() * 0.5; this.msg = 'Reel when the marker is in the green!'; sfx.blip(); return; }
+        if (press) { this.phase = 'reel'; this.t = 0; sfx.reel(); this.center = 0.25 + Math.random() * 0.5; this.msg = 'Reel when the marker is in the green!'; sfx.blip(); return; }
         if (this.t > 0.8) { sfx.error(); this.end('It stole the bait and got away.'); }
         return;
       case 'reel': {
+        // The line runs: the ratchet clicks while the fish pulls.
+        this.ratchet -= dt;
+        if (this.ratchet <= 0) { this.ratchet = 0.45 + Math.random() * 0.4; sfx.reel(); }
         if (!press) return;
         const pos = bounce(this.t, this.fish.speed);
         if (Math.abs(pos - this.center) <= this.fish.zone / 2) {

@@ -33,6 +33,7 @@ import { ITEMS, CROP_BY_ID } from '../data/items';
 import { O, T } from '../data/tiles';
 import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
+import { music } from '../audio/music';
 import { funded } from './restoration';
 import { befriend } from './friends';
 import { gainXp } from './skills';
@@ -246,6 +247,7 @@ function depart(game: Game, stop: StopId, fare: number): void {
         game.clock.minutes = Math.min(game.clock.minutes + (stop === 'tidewater' ? 240 : 150), 20 * 60);
         game.enterMap(S.arrive.map, S.arrive.x, S.arrive.y, S.arrive.dir);
         game.banner.t = 0;
+        music.stinger('train');
         mark(game, 'ride', stop);
         const kit = game.rail.kit!.items.map((k) => S.kitDefs.find((d) => d.id === k)?.name ?? k);
         if (stop === 'tidewater') {
@@ -343,6 +345,7 @@ function goHome(game: Game): void {
         game.clock.minutes = Math.min(game.clock.minutes + (t.stop === 'tidewater' ? 240 : 150), 20 * 60);
         game.enterMap('PINE_HOLLOW_TOWN', 66, 36, 'right');
         game.banner.t = 0;
+        music.stinger('train');
         game.openOverlay(new TripSummary(STOPS[t.stop].name, summary));
         game.openOverlay(new Dialog([
           firstHome && t.stop === 'tidewater'

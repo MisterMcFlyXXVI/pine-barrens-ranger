@@ -11,6 +11,7 @@ import { O } from '../data/tiles';
 import { addProjectNeed, haveCount, PROJ_PREFIX, removeNeed } from './materials';
 import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
+import { music } from '../audio/music';
 
 export function funded(game: Game, id: ProjectId): boolean { return game.progress.flags.has(PROJECT_BY_ID[id].flag); }
 
@@ -77,7 +78,7 @@ function fund(game: Game, p: Project): void {
   game.progress.flags.add(p.flag);
   markMilestone(game, p.flag);
   applyRestoration(game);
-  sfx.fanfare();
+  if (!music.stinger('ledger')) sfx.fanfare();
   game.openOverlay(new Dialog([...p.done]));
   game.saveGame();
 }

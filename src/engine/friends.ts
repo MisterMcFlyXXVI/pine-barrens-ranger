@@ -1,6 +1,7 @@
 /** Townsfolk friendship rules: daily chat, one gift a day, heart rewards. */
 import { prof, skillLevel, QGIFT, QNAME } from './skills';
 import type { Game } from './game';
+import { music } from '../audio/music';
 import { FRIENDS, FriendId, MAX_HEARTS, POINTS_PER_HEART, isFriend } from '../data/friends';
 import { ITEMS } from '../data/items';
 import { friendMult } from './restoration';
@@ -41,8 +42,11 @@ export function giftedToday(game: Game, id: FriendId): boolean { return friendSt
 /** Add points; returns any heart-reward scenes newly reached (rewards already handed out). */
 function addPoints(game: Game, id: FriendId, n: number): string[][] {
   const st = friendState(game, id);
+  const was = Math.floor(hearts(game, id));
   st.pts = Math.max(0, Math.min(MAX_HEARTS * POINTS_PER_HEART, st.pts + n));
   const h = hearts(game, id);
+  // A new heart: a short warm phrase in the key of whatever's playing.
+  if (Math.floor(h) > was) music.stinger('heart');
   const scenes: string[][] = [];
   for (const r of FRIENDS[id].rewards) {
     if (r.hearts > h || st.claimed.includes(r.hearts)) continue;

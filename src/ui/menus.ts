@@ -1,6 +1,7 @@
 /** Modal menus: dialog boxes, bag, seed catalog, wardrobe, journal/dex, sleep summary. */
 import { railPassLines } from '../engine/rail';
 import { EncyclopediaMenu } from './encyclopedia';
+import { JukeboxMenu } from './jukebox';
 import { counts as encCounts } from '../engine/encyclopedia';
 import { ENC_TABS } from '../data/encyclopedia';
 import { completion, plaqueStars } from '../engine/digs';
@@ -502,7 +503,7 @@ export class JournalMenu implements Overlay {
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'firstweek', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'railpass', 'skills', 'record', 'almanac', 'controls', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'firstweek', 'next', 'manual', 'encyclopedia', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'railpass', 'skills', 'record', 'almanac', 'controls', 'sound', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
     return JournalMenu.IDS.filter((id) =>
@@ -572,7 +573,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', firstweek: 'FIRST WEEK', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', railpass: "THE RANGER'S RAIL PASS", skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', firstweek: 'FIRST WEEK', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', railpass: "THE RANGER'S RAIL PASS", skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', sound: 'SOUND TEST & JUKEBOX', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -664,6 +665,13 @@ export class JournalMenu implements Overlay {
         ly += 9;
       }
       wrapText(s.sealed ? 'The Deep Seam is sealed. Josef\'s hand is closed.' : 'Tap a translated page to read it all.', w - 12).forEach((l) => line(l, P.FOREST));
+      return;
+    }
+    if (id === 'sound') {
+      wrapText('Every piece of music by season, time of day and weather; every instrument, stinger and sound effect; the ambient beds and the echo of each kind of place.', w - 12).forEach((l) => line(l, P.SHADOW));
+      ly += 2;
+      wrapText('Pick anything and press A to hear it.', w - 12).forEach((l) => line(l, P.RUST));
+      this.button(g, 'OPEN THE JUKEBOX (A)', x, y + h - 26, w, () => game.openOverlay(new JukeboxMenu(game)));
       return;
     }
     if (id === 'encyclopedia') {

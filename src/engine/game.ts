@@ -52,14 +52,18 @@ import { REGIONAL_ITEM_IDS } from '../data/regional';
 import { O, T, objProps, Interact, SLOW_GROUND, WADE_GROUND, COVER_OBJECTS, MOUNT_OBJECT } from '../data/tiles';
 import { CROP_BY_ID, ITEMS, STARTING_ITEMS, ToolKind } from '../data/items';
 import { CRYPTID_BY_ID, CryptidDef, Variant } from '../data/cryptids';
-import { DayWeather, rollWeather, weatherAt, moonPhase, timeTags, Weather, WEATHER_LABEL } from '../data/weather';
+import { DayWeather, rollWeather, weatherAt, moonPhase, Weather, WEATHER_LABEL } from '../data/weather';
 import { Dex, Kit, newDex, loadDex, defaultKit } from './dex';
 import { rollVariant, eligible, SpawnCtx } from './spawn';
 import { Sightings } from './sightings';
 import { Cameo } from './cameo';
 import type { Approach } from './sightings';
 import { Encounter } from './encounter';
-import { music, TrackId } from '../audio/music';
+import { music, TrackId, type MusicCtx, type Season, type Wx } from '../audio/music';
+import { beds } from '../audio/beds';
+import type { Room } from '../audio/sfx';
+import { JukeboxMenu } from '../ui/jukebox';
+import { TrainRide } from '../ui/train';
 import { StoryPanels } from '../ui/intro';
 import { DriveIntro } from '../ui/driveIntro';
 import { DexMenu } from '../ui/dex';
@@ -510,6 +514,8 @@ export class Game {
     this.prints = [];
     this.cur = this.getMap(id);
     if (id === 'PINE_HOLLOW_TOWN' && this.progress.days.firstTown === undefined) this.progress.days.firstTown = this.clock.day;
+    // Somewhere new outdoors: a few notes to mark it (not on the very first morning).
+    if (!this.progress.visited.has(id) && !this.cur.def.indoor && this.progress.visited.size > 1) setTimeout(() => music.stinger('region'), 900);
     this.progress.visited.add(id);
     [x, y] = this.openSpot(x, y);
     this.enteredAt = this.time;
@@ -1045,7 +1051,7 @@ export class Game {
     this.time += dt;
     this.input.beginFrame(dt);
     if (this.input.pressed('mute')) this.toggleMute();
-    music.play(this.musicTrack());
+    this.audioTick(dt);
     this.updateFade(dt);
 
     if (this.mode === 'title') {
@@ -1162,6 +1168,86 @@ export class Game {
     b.classList.toggle('on', !sfx.muted);
   }
 
+  /** Music, its ducking, the room's echo and the ambient beds: every frame. */
+  private audioTick(dt: number): void {
+    const top = this.overlays[this.overlays.length - 1];
+    const full = !top || top instanceof Encounter || top instanceof StoryPanels || top instanceof FinaleScene || top instanceof DriveIntro || top instanceof JukeboxMenu || top instanceof TrainRide;
+    music.setDuck(full ? 1 : top instanceof Dialog ? 0.55 : 0.7);
+    music.play(this.musicTrack(), this.musicCtx());
+    if (this.mode === 'title' || !this.cur) { beds.silence(); sfx.setRoom('open'); return; }
+    sfx.setRoom(roomFor(this.cur.id, !!this.cur.def.indoor));
+    this.updateBeds(dt);
+  }
+
+  /** What the music should colour itself by. */
+  private musicCtx(): MusicCtx {
+    const m = this.cur;
+    const ph = this.clock.phase();
+    const top = this.overlays[this.overlays.length - 1];
+    const enc = top instanceof Encounter ? top.meters : null;
+    const under = !m || isMineMap(m.id);
+    return {
+      season: this.clock.season as Season,
+      weather: under ? 'CLEAR' : this.weatherNow() as Wx,
+      time: ph === 'day' ? 'day' : ph === 'dusk' ? 'dusk' : 'night',
+      indoor: !!m?.def.indoor, trust: enc?.trust, startle: enc?.startle,
+    };
+  }
+
+  /** Crickets hush as you walk through them and come back once you stand still. */
+  private cricketHush = 1;
+  /** Nearest water to the player, re-scanned when they change tile. */
+  private waterScan = { key: '', d: 99, dx: 0 };
+
+  /** Set the continuous ambient layers for where you are. */
+  private updateBeds(dt: number): void {
+    const m = this.cur, indoor = !!m.def.indoor, mine = isMineMap(m.id);
+    sfx.muffle(indoor && !mine);
+    const w = this.weatherNow(), ph = this.clock.phase(), season = this.clock.season, mins = this.clock.minutes;
+    const px = Math.floor((this.player.x + 8) / 16), py = Math.floor((this.player.y + 8) / 16);
+    const tidal = TIDAL_MAPS.has(m.id);
+    // The creek: louder the closer you are, and from its side.
+    let creek = 0, cpan = 0;
+    if (!indoor && !mine && !tidal) {
+      const key = `${m.id}:${px}:${py}`;
+      if (this.waterScan.key !== key) {
+        let best = 99, bdx = 0;
+        for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) {
+          const g = m.ground(px + dx, py + dy);
+          if (g !== T.WATER && g !== T.SHALLOW) continue;
+          const d = Math.hypot(dx, dy);
+          if (d < best) { best = d; bdx = dx; }
+        }
+        this.waterScan = { key, d: best, dx: bdx };
+      }
+      const d = this.waterScan.d;
+      if (d <= 9) { creek = 0.6 * (1 - d / 10) ** 2 * (season === 'Winter' ? 0.5 : 1); cpan = Math.max(-0.8, Math.min(0.8, this.waterScan.dx / 5)); }
+    }
+    beds.set('creek', creek, cpan);
+    // The wind: high ground and the coast, more in weather; through the walls in a storm.
+    const base = m.id === 'RADIO_RIDGE_AND_CROSSROADS' ? 0.35 : m.id === 'BARRENS_PLATEAU' || m.id === 'BARRENS_CRAGS' ? 0.45 : isTidewater(m.id) ? 0.22 : isBarrens(m.id) ? 0.2 : 0.08;
+    const wm = w === 'STORM' ? 2.4 : w === 'RAIN' ? 1.5 : w === 'SNOW' ? 1.6 : w === 'FOG' ? 0.5 : 1;
+    let wind = mine ? 0 : Math.min(1, base * wm);
+    if (indoor && !(w === 'STORM' || w === 'RAIN' || w === 'SNOW')) wind = 0;
+    beds.set('wind', wind, Math.sin(this.time * 0.05) * 0.3);
+    // Crickets: summer nights, hushing around you as you walk.
+    const moving = this.player.moving;
+    this.cricketHush += ((moving ? 0.3 : 1) - this.cricketHush) * Math.min(1, dt * (moving ? 2.5 : 0.35));
+    const nightOut = ph !== 'day' && season !== 'Winter' && (w === 'CLEAR' || w === 'FOG') && !tidal && !isBarrens(m.id) && !mine;
+    const danger = this.sightings.signs.some((s) => s.live && isDangerous(s.def.id));
+    let crick = 0;
+    if (nightOut && !indoor) crick = 0.6 * this.cricketHush * (danger ? 0.1 : 1) * (ph === 'dusk' ? 0.6 : 1) * (season === 'Fall' ? 0.7 : 1);
+    else if (nightOut && m.id.startsWith('CABIN')) crick = 0.5;
+    beds.set('crickets', crick, Math.sin(this.time * 0.11) * 0.4);
+    // The diner at mealtimes, and the square on a gathering day.
+    const meal = (mins >= 7 * 60 && mins < 9.5 * 60) || (mins >= 11.5 * 60 && mins < 13.5 * 60) || (mins >= 17 * 60 && mins < 20.5 * 60);
+    beds.set('chatter', m.id === 'DINER_INT' && meal ? 0.5 : m.id === 'PINE_HOLLOW_TOWN' && eventNow(this) ? 0.18 : 0);
+    // The woodstove (not in the summer heat).
+    beds.set('hearth', (m.id === 'CABIN_INTERIOR' || m.id === 'CABIN_KITCHEN' || m.id === 'BARRENS_LODGE') && season !== 'Summer' ? 0.4 : 0);
+    // The bay, always there at Tidewater.
+    beds.set('surf', isTidewater(m.id) ? (indoor ? 0.25 : tidal ? 0.4 : 0.2) : 0);
+  }
+
   /** Background music that fits the moment. */
   private musicTrack(): TrackId {
     if (this.mode === 'title') return 'title';
@@ -1169,18 +1255,23 @@ export class Game {
     if (this.cur && isDeepSeam(this.cur.id)) return this.progress.mine.sealed ? 'mine_hymn' : banked(this) >= 6 ? 'mine_warm' : 'mine';
     if (eventNow(this)?.id === 'memorial' && this.cur.id === 'PINE_HOLLOW_TOWN') return 'mine_hymn';
     const top = this.overlays[this.overlays.length - 1];
-    if (top instanceof Encounter) return 'encounter';
+    // Once it trusts you, the encounter's music turns to the major.
+    if (top instanceof Encounter) return top.meters.trust >= 70 ? 'encounter_warm' : 'encounter';
     if (top instanceof StoryPanels || top instanceof FinaleScene || this.overlays.some((o) => o instanceof DriveIntro)) return 'title';
     const m = this.cur;
     if (!m) return 'title';
     const rec = recordTrack(this);
     if (rec) return rec as TrackId;
     if (m.def.indoor) return 'interior';
-    const tags = timeTags(this.clock.minutes);
-    const night = tags.includes('NIGHT') || tags.includes('WITCHING');
-    if (m.id === 'PINE_HOLLOW_TOWN') return this.isFestival() || porchMusic(this) || eventNow(this) ? 'festival' : night ? 'night' : 'town';
-    if (night) return 'night';
+    // Each region keeps its own theme by night (the music slows and thins: see music.ts `timed`).
+    if (m.id === 'PINE_HOLLOW_TOWN') {
+      if (this.isFestival() || porchMusic(this) || eventNow(this)) return 'festival';
+      // By the depot: Barney's harmonica.
+      const px = (this.player.x + 8) / 16, py = (this.player.y + 8) / 16;
+      return Math.hypot(px - 62, py - 31) < 9 ? 'station' : 'town';
+    }
     if (m.id === 'CABIN_YARD') return 'cabin';
+    if (m.id === 'PINE_TRAIL_AND_ORCHARD') return 'trail';
     if (m.id === 'CRANBERRY_BOG_AND_SPRINGS') return 'bog';
     if (m.id === 'RADIO_RIDGE_AND_CROSSROADS') return 'ridge';
     if (isBarrens(m.id)) return 'barrens';
@@ -1882,7 +1973,7 @@ export class Game {
     else { sfx.chop(); this.particles.leaves(cx, cy, o === O.BRIAR ? [9, 10, 3] : undefined); }
     if (hp > 0) { m.hp.set(i, hp); return; }
 
-    if (treeHpOverride) { m.hp.delete(i); fellTree(this, m, tx, ty); return; }
+    if (treeHpOverride) { m.hp.delete(i); sfx.fell(); fellTree(this, m, tx, ty); return; }
     m.removeObject(i);
     this.stats.cleared++;
     if (o === O.TALLGRASS) hayFor(this, tx, ty);
@@ -2638,7 +2729,8 @@ export class Game {
       { const bs = bedSpawn(this); this.enterMap(bs.map, bs.x, bs.y, bs.dir); }
       this.banner.t = 0;
       this.openOverlay(new SleepSummary(summary.title, summary.lines));
-      sfx.morning();
+      // Dawn: a short phrase in the day's key (the old chime with the music off).
+      if (!music.stinger('dawn')) sfx.morning();
       // A profession earned yesterday: choose it over breakfast (or later, from the Journal).
       const pc = pendingChoice(this);
       if (pc) this.afterOverlays(() => this.openOverlay(new ProfessionChoice(pc.skill, pc.tier, pc.options)));
@@ -2823,3 +2915,16 @@ const FRIEND_SHORT: Record<string, string> = {
   agnes: 'Agnes', barnaby: 'Barney', mabel: 'Mabel', gideon: 'Gideon', clara: 'Dr. Okafor', pippa: 'Pippa', sam: 'Sam', toby: 'Toby', ruth: 'Ruth',
   liesl: 'Omi Liesl', matthias: 'Matthias', walter: 'Opa Walter',
 };
+
+/** The acoustic space of a map, for the room echo. */
+function roomFor(id: MapId, indoor: boolean): Room {
+  if (isMineMap(id)) return 'mine';
+  if (id === 'CHAPEL_INT') return 'chapel';
+  if (indoor) return id.startsWith('CABIN') || id === 'BARRENS_LODGE' || id === 'BARRENS_STILL' ? 'cabin' : 'hall';
+  if (isTidewater(id)) return 'boardwalk';
+  if (id === 'BARRENS_VILLAGE' || id === 'PINE_HOLLOW_TOWN') return 'town';
+  if (isBarrens(id)) return 'heath';
+  if (id === 'RADIO_RIDGE_AND_CROSSROADS') return 'ridge';
+  if (id === 'OLD_GROWTH_AND_SAWMILL' || id === 'PINE_TRAIL_AND_ORCHARD' || id === 'CRANBERRY_BOG_AND_SPRINGS' || id === 'CABIN_YARD') return 'woods';
+  return 'open';
+}

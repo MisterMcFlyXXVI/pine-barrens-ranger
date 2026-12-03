@@ -15,14 +15,17 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-living-world',
-  kicker: 'THE LIVING WORLD',
+  id: '2026-12-sound-pass',
+  kicker: 'THE SOUND OF THE HOLLER',
   notes: [
-    'Every corner of the valley got a closer look. Town pavers come in worn and patched bricks, damp round the fountain; dirt roads have wagon ruts, loose pebbles and grass creeping in at the edges; boardwalks and bridges show their grain, nails, moss and sunken boards; the rail line has real ties and ballast; cliffs and scree on the Ridge and the Barrens show strata and lichen; and coal faces underground glint and seep.',
-    'New trees: towering white pines and old-growth hemlocks, big spreading oaks, tall red spruce and young saplings of each, plus trees that lean and knot, with roots at their feet, petals under the orchard in spring and windfall apples, acorns and cones in the fall. The old stone walls vary block by block, with moss on the caps, ferns along the base and rubble where they have fallen in.',
-    'More life about: fish jump in the creeks and the bay, songbirds perch on fences and walls and scatter when you come close, gulls sit the old pier pilings, squirrels and chipmunks bolt up the trunks, hares freeze and bound off across the Barrens heath, a hawk circles over the Ridge, and bats come out over the woods and town at dusk. Animals at rest breathe: your companion, grazing deer, the goat and cow, and the Barrens sheep. Down in the Deep Seam, beetles crawl, drips ring the water and the props sift dust now and then.',
-    "Weather you can feel: spring leaves and summer fluff on the wind, dust motes in the Old Growth light, flurries in winter, spindrift on the High Barrens and salt spray at Tidewater, and fog that creeps through the hemlocks, the Glades and the marsh. The town fountain sparkles, a weathervane turns on the chapel steeple, the chapel glows with candles on evenings once it is roofed, the radio tower's guy wires catch the sun, and the Point Light sweeps the bay at night. Porch chimes and washing lines toss harder when the wind and rain pick up.",
-    'Grass bends flat where you walk and springs back behind you. Your boots now sound like the ground: grass, dirt, gravel and ballast, stone pavers, planks and mud. They kick up dust only on dry ground or at a run, and splash through puddles after rain and the tide pools on the flats.',
+    "The music is played on real-sounding folk instruments now, all made in code: a mountain dulcimer on the cabin porch, banjo and guitar on Main Street, a harmonica by Barney's depot, a lonesome fiddle under the hemlocks, guitar and banjo on the Pine Trail, an accordion and zither on the High Barrens and a concertina at Tidewater.",
+    'Every piece is longer and changes as it goes: a tune, a variation, a bridge and a quiet stretch, two or three minutes before it comes round again. Out in the wilds the music also rests a while and lets you hear the woods.',
+    'The music follows the day. Spring is brighter, summer lazier, fall turns minor in the middle and winter thins out to bells. A fiddle takes the tune in town at dusk, and every region has its own slower night music. Rain muffles it and quiets the drums, storms rumble under it and fog thins it to a hush.',
+    'Encounters listen to you. As Trust grows, a warm chord and a dulcimer come in and the music turns to the major; as Startle climbs, a tense fiddle creeps in and the heartbeat quickens. Logging a cryptid ends on a phrase played on its home instrument.',
+    'Short phrases mark the moments: a new morning, a first visit somewhere, a new heart with a friend, a new Dex entry, a finished Ledger project and the train pulling in. The music dips under dialogue and menus.',
+    "Places sound like themselves: the cabin is small and warm, the chapel rings, the mine answers back cold off the rock, and Tidewater's boardwalks are dry and open. Steps, tools and splashes vary every time, an axe bites, cracks, creaks and brings a tree down, a fishing reel ratchets, and menu blips and coins are tuned to the music's key.",
+    "New ambient layers: a creek that grows as you near it, wind on the heights, crickets that hush around you as you walk and start again behind you, the diner's chatter at mealtimes, the woodstove crackling and the surf at Tidewater. Indoors, the weather outside comes through the walls.",
+    "A new Journal page, SOUND TEST & JUKEBOX, plays every piece in any season, time and weather, plus every instrument, phrase, sound effect, ambient layer and room echo.",
   ],
 };
 

@@ -8,12 +8,61 @@ const MUTE_KEY = 'pbr_muted';
 
 export type Wave = OscillatorType;
 
+/** The acoustic space you're standing in: each gets its own generated echo (see `setRoom`). */
+export type Room = 'open' | 'woods' | 'ridge' | 'town' | 'cabin' | 'hall' | 'chapel' | 'mine' | 'boardwalk' | 'heath';
+interface RoomDef {
+  /** Seconds to fall 60 dB. */ t60: number;
+  /** Echo level. */ wet: number;
+  /** Seconds before the first reflection. */ pre: number;
+  /** How quickly the tail darkens, 0 (bright) .. 1 (very dark). */ dark: number;
+  /** A distinct slap-back echo (the mine's hard walls), seconds. */ slap?: number;
+}
+export const ROOMS: Record<Room, RoomDef> = {
+  open: { t60: 0.5, wet: 0, pre: 0, dark: 0.5 },
+  // Trees scatter sound back softly and swallow the highs.
+  woods: { t60: 0.9, wet: 0.1, pre: 0.012, dark: 0.75 },
+  // Wide open air: a long, faint return off the far slopes.
+  ridge: { t60: 1.8, wet: 0.09, pre: 0.09, dark: 0.6 },
+  heath: { t60: 0.8, wet: 0.05, pre: 0.05, dark: 0.5 },
+  // Clapboard and brick on Main Street.
+  town: { t60: 0.55, wet: 0.08, pre: 0.008, dark: 0.45 },
+  // Small and warm: logs, quilts and a woodstove.
+  cabin: { t60: 0.32, wet: 0.12, pre: 0.003, dark: 0.7 },
+  // Shops, the diner, the museum, homes.
+  hall: { t60: 0.6, wet: 0.13, pre: 0.006, dark: 0.55 },
+  // The chapel: plaster and pine, a long soft ring.
+  chapel: { t60: 2.4, wet: 0.26, pre: 0.02, dark: 0.45 },
+  // The mine: cold rock, a slap off the rib and a ringing drift.
+  mine: { t60: 1.2, wet: 0.24, pre: 0.01, dark: 0.55, slap: 0.11 },
+  // Tidewater's boardwalks: dry, the open water takes the sound away.
+  boardwalk: { t60: 0.22, wet: 0.05, pre: 0.004, dark: 0.3 },
+};
+
+const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
+
 class Sfx {
   private ac: AudioContext | null = null;
   private master: GainNode | null = null;
   /** Separate volume knobs under the master: sound effects and music. */
   private sfxBus: GainNode | null = null;
   private musicBus: GainNode | null = null;
+  /** World sounds (through the room's echo) and UI sounds (always dry). */
+  private world: GainNode | null = null;
+  private uiBus: GainNode | null = null;
+  /** Ambient beds pass through a muffle filter (the outdoors, heard from inside). */
+  private bedIn: GainNode | null = null;
+  private muffleF: BiquadFilterNode | null = null;
+  private room: Room = 'open';
+  private roomFx: { conv: ConvolverNode; wet: GainNode } | null = null;
+  private irs = new Map<Room, AudioBuffer>();
+  /** The next sounds are UI (dry), and the jitter for the next sounds (pitch and volume multipliers). */
+  private dry = false;
+  private jp = 1;
+  private jv = 1;
+  /** Round-robin counter for impacts. */
+  private rr = 0;
+  /** The key of the music that's playing: UI sounds are tuned to it. */
+  private key = { root: 55, mode: MAJOR_SCALE };
   private vol = { music: 0.8, sfx: 0.8 };
   private noiseBuf: AudioBuffer | null = null;
   muted: boolean;
@@ -31,7 +80,7 @@ class Sfx {
 
   /** The output for one sound: through a stereo panner when it's placed off-centre. */
   private out(ac: AudioContext): AudioNode {
-    const dest = this.sfxBus ?? this.master!;
+    const dest = (this.dry ? this.uiBus : this.world) ?? this.sfxBus ?? this.master!;
     if (!this.pan || typeof ac.createStereoPanner !== 'function') return dest;
     const pn = ac.createStereoPanner();
     pn.pan.value = this.pan;
@@ -61,6 +110,15 @@ class Sfx {
       this.musicBus = this.ac.createGain();
       this.musicBus.gain.value = this.curve(this.vol.music);
       this.musicBus.connect(this.master);
+      this.world = this.ac.createGain();
+      this.world.connect(this.sfxBus);
+      this.uiBus = this.ac.createGain();
+      this.uiBus.connect(this.sfxBus);
+      this.muffleF = this.ac.createBiquadFilter();
+      this.muffleF.type = 'lowpass'; this.muffleF.frequency.value = 12000; this.muffleF.Q.value = 0.4;
+      this.bedIn = this.ac.createGain();
+      this.bedIn.connect(this.muffleF).connect(this.sfxBus);
+      const room = this.room; this.room = 'open'; this.setRoom(room);
       const len = this.ac.sampleRate;
       this.noiseBuf = this.ac.createBuffer(1, len, this.ac.sampleRate);
       const d = this.noiseBuf.getChannelData(0);
@@ -81,6 +139,101 @@ class Sfx {
     return this.ac && this.musicBus ? { ac: this.ac, dest: this.musicBus } : null;
   }
 
+  /** Where ambient beds plug in (see beds.ts); null until audio is unlocked. */
+  bedOutput(): { ac: AudioContext; dest: AudioNode } | null {
+    return this.ac && this.bedIn && !this.muted ? { ac: this.ac, dest: this.bedIn } : null;
+  }
+
+  /** Indoors, the outdoor beds come through the walls: low and muffled. */
+  muffle(on: boolean): void {
+    if (!this.ac || !this.muffleF) return;
+    const f = on ? 480 : 12000;
+    if (Math.abs(this.muffleF.frequency.value - f) > 50) this.muffleF.frequency.setTargetAtTime(f, this.ac.currentTime, 0.25);
+  }
+
+  /** Generate an impulse response: two channels of decaying noise, darkening as it dies, plus any slap-back. */
+  private impulse(ac: AudioContext, r: Room): AudioBuffer {
+    const hit = this.irs.get(r);
+    if (hit) return hit;
+    const d = ROOMS[r], sr = ac.sampleRate;
+    const len = Math.max(0.1, d.t60 * 1.1 + d.pre + (d.slap ?? 0) * 3);
+    const L = Math.floor(len * sr);
+    const buf = ac.createBuffer(2, L, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const y = buf.getChannelData(ch);
+      let lp = 0, energy = 0;
+      const p0 = Math.floor(d.pre * sr);
+      for (let i = p0; i < L; i++) {
+        const t = (i - p0) / sr;
+        const env = Math.exp(-6.9 * t / d.t60);
+        // The tail loses its highs: the lowpass coefficient falls with time.
+        const a = Math.max(0.03, 0.9 - d.dark * Math.min(1, t / (d.t60 * 0.6)) * 0.85);
+        lp += a * ((Math.random() * 2 - 1) - lp);
+        y[i] = lp * env;
+      }
+      if (d.slap) for (const [k, amp] of [[1, 0.55], [2, 0.28], [3, 0.12]] as const) {
+        const at = Math.floor((d.pre + d.slap * k + ch * 0.004) * sr);
+        for (let j = 0; j < 40 && at + j < L; j++) y[at + j] += amp * (1 - j / 40) * (Math.random() * 0.6 + 0.4) * (j % 2 ? -1 : 1);
+      }
+      for (let i = 0; i < L; i++) energy += y[i] * y[i];
+      // Unit energy, so the room's `wet` sets how loud the echo is against the dry sound.
+      const k = energy > 0 ? 1 / Math.sqrt(energy) : 0;
+      for (let i = 0; i < L; i++) y[i] *= k;
+    }
+    this.irs.set(r, buf);
+    return buf;
+  }
+
+  /** Move into another acoustic space: the echo crossfades over half a second. */
+  /** Hold one room whatever the game asks (the Jukebox), or null to let go. */
+  lockRoom(r: Room | null): void { this.roomLock = null; if (r) this.setRoom(r); this.roomLock = r; }
+  private roomLock: Room | null = null;
+  get currentRoom(): Room { return this.room; }
+
+  setRoom(r: Room): void {
+    if (this.roomLock) return;
+    if (r === this.room) return;
+    this.room = r;
+    const ac = this.ac;
+    if (!ac || !this.world || !this.sfxBus) return;
+    const old = this.roomFx;
+    if (old) { old.wet.gain.setTargetAtTime(0, ac.currentTime, 0.2); setTimeout(() => { try { this.world?.disconnect(old.conv); } catch { /* gone */ } old.conv.disconnect(); old.wet.disconnect(); }, 1500); }
+    this.roomFx = null;
+    const d = ROOMS[r];
+    if (d.wet <= 0) return;
+    const conv = ac.createConvolver();
+    conv.normalize = false;
+    conv.buffer = this.impulse(ac, r);
+    const wet = ac.createGain();
+    wet.gain.setValueAtTime(0, ac.currentTime);
+    wet.gain.setTargetAtTime(d.wet, ac.currentTime, 0.2);
+    this.world.connect(conv); conv.connect(wet).connect(this.sfxBus);
+    this.roomFx = { conv, wet };
+  }
+
+  /** The music's key, so blips, coins and chimes sit in tune with it. */
+  setKey(root: number, mode: number[]): void { this.key = { root, mode }; }
+
+  /** The pitch of a scale degree of the current key, in the octave nearest `near` Hz. */
+  private kHz(deg: number, near: number): number {
+    const { root, mode } = this.key;
+    const o = Math.floor(deg / 7), i = ((deg % 7) + 7) % 7;
+    let m = root + o * 12 + mode[i];
+    const target = 69 + 12 * Math.log2(near / 440);
+    while (m < target - 6) m += 12;
+    while (m > target + 6) m -= 12;
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  /** Play `fn`'s sounds dry (UI: no room echo). */
+  private ui(fn: () => void): void { const was = this.dry; this.dry = true; try { fn(); } finally { this.dry = was; } }
+
+  /** Play `fn`'s sounds with a little random pitch, volume and timing, so repeats don't sound like a loop. */
+  private vary(fn: () => void, p = 0.05, v = 0.18): void {
+    this.jp = 1 + (Math.random() * 2 - 1) * p; this.jv = 1 + (Math.random() * 2 - 1) * v;
+    try { fn(); } finally { this.jp = 1; this.jv = 1; }
+  }
+
   /** Perceptual-ish volume curve (0-1 in, gain out). */
   private curve(v: number): number { return v <= 0 ? 0 : v * v; }
 
@@ -98,7 +251,7 @@ class Sfx {
   }
 
   private tone(type: Wave, f0: number, f1: number, dur: number, vol: number, delay = 0): void {
-    vol *= this.vs;
+    vol *= this.vs * this.jv; f0 *= this.jp; f1 *= this.jp;
     const ac = this.ready();
     if (!ac || !this.master) return;
     const t = ac.currentTime + delay;
@@ -116,7 +269,7 @@ class Sfx {
   }
 
   private noise(dur: number, vol: number, type: BiquadFilterType, f0: number, f1 = f0, q = 1, delay = 0): void {
-    vol *= this.vs;
+    vol *= this.vs * this.jv; f0 *= this.jp; f1 *= this.jp;
     const ac = this.ready();
     if (!ac || !this.master || !this.noiseBuf) return;
     const t = ac.currentTime + delay;
@@ -138,7 +291,8 @@ class Sfx {
   }
 
   /* ---- movement ---- */
-  step(surface: Surface): void {
+  step(surface: Surface): void { this.vary(() => this.stepRaw(surface), 0.07, 0.22); }
+  private stepRaw(surface: Surface): void {
     this.stepFlip = !this.stepFlip;
     const v = this.stepFlip ? 1 : 0.85;
     switch (surface) {
@@ -183,7 +337,8 @@ class Sfx {
   /** Knock knock. */
   knock(): void { this.noise(0.05, 0.12, 'lowpass', 400, 200, 3); this.noise(0.05, 0.12, 'lowpass', 400, 200, 3, 0.16); }
   /** A frog hopping into the water. */
-  plop(): void { this.tone('triangle', 620, 180, 0.09, 0.07); this.noise(0.08, 0.05, 'bandpass', 900, 400, 2, 0.03); }
+  plop(): void { this.vary(() => this.plopRaw(), 0.12); }
+  private plopRaw(): void { this.tone('triangle', 620, 180, 0.09, 0.07); this.noise(0.08, 0.05, 'bandpass', 900, 400, 2, 0.03); }
   /** The chapel bell: a struck fundamental with two inharmonic partials, left to ring. */
   churchBell(): void {
     for (const [f, d, v] of [[196, 0, 0.5], [293, 0.01, 0.28], [392, 0.02, 0.2], [523, 0.03, 0.12], [784, 0.04, 0.06]] as const) {
@@ -205,16 +360,22 @@ class Sfx {
   }
 
   /* ---- tools ---- */
-  swing(): void { this.noise(0.12, 0.08, 'bandpass', 600, 2600, 1.5); }
+  swing(): void { this.vary(() => this.noise(0.12, 0.08, 'bandpass', 600, 2600, 1.5), 0.1); }
 
   till(): void {
-    this.tone('square', 120, 60, 0.08, 0.1);
-    this.noise(0.14, 0.14, 'lowpass', 700, 200, 1);
+    this.vary(() => {
+      this.tone('square', 120, 60, 0.08, 0.1);
+      this.noise(0.14, 0.14, 'lowpass', 700, 200, 1);
+      // Clods landing a beat later.
+      this.noise(0.05, 0.05, 'lowpass', 900, 400, 1, 0.12 + Math.random() * 0.05);
+    });
   }
 
   water(): void {
-    this.noise(0.28, 0.09, 'highpass', 2500, 5000, 0.7);
-    for (let i = 0; i < 4; i++) this.tone('triangle', 900 + Math.random() * 700, 600, 0.05, 0.05, 0.03 + i * 0.05);
+    this.vary(() => {
+      this.noise(0.28, 0.09, 'highpass', 2500, 5000, 0.7);
+      for (let i = 0; i < 4; i++) this.tone('triangle', 900 + Math.random() * 700, 600, 0.05, 0.05, 0.03 + i * 0.05 + Math.random() * 0.02);
+    });
   }
 
   refill(): void {
@@ -222,15 +383,46 @@ class Sfx {
     this.noise(0.4, 0.05, 'lowpass', 600, 1400, 2);
   }
 
+  /** An axe or scythe biting: three tunings in turn, each a little different every time. */
   chop(): void {
-    this.tone('square', 320, 140, 0.06, 0.1);
-    this.noise(0.08, 0.12, 'bandpass', 2600, 1200, 2);
+    const k = this.rr++ % 3;
+    this.vary(() => {
+      const f = [320, 290, 345][k];
+      // The bite, the wood's knock, and a splinter.
+      this.tone('square', f, f * 0.44, 0.06, 0.1);
+      this.noise(0.08, 0.12, 'bandpass', [2600, 2300, 2800][k], 1200, 2);
+      this.tone('triangle', f * 0.55, f * 0.4, 0.09, 0.05, 0.01);
+      if (Math.random() < 0.4) this.noise(0.04, 0.04, 'highpass', 4200, 3500, 1, 0.05);
+    });
+  }
+
+  /** A tree coming down: the last bite, the crack of the hinge, the long creak, the fall, the leaves. */
+  fell(): void {
+    this.chop();
+    this.noise(0.09, 0.12, 'highpass', 2800, 1800, 1, 0.08);
+    this.tone('square', 900, 180, 0.05, 0.05, 0.08);
+    this.tone('sawtooth', 150, 92, 1.0, 0.03, 0.25);
+    this.noise(1.0, 0.04, 'bandpass', 420, 260, 6, 0.25);
+    this.noise(0.7, 0.26, 'lowpass', 340, 70, 1, 1.25);
+    this.tone('sine', 95, 45, 0.45, 0.16, 1.25);
+    this.noise(0.6, 0.06, 'bandpass', 3400, 1800, 1.5, 1.3);
   }
 
   rockHit(): void {
-    this.tone('square', 560, 500, 0.04, 0.08);
-    this.tone('triangle', 1400, 1200, 0.12, 0.06, 0.01);
-    this.noise(0.05, 0.08, 'highpass', 4000);
+    const k = this.rr++ % 3;
+    this.vary(() => {
+      const f = [560, 520, 600][k];
+      this.tone('square', f, f * 0.9, 0.04, 0.08);
+      this.tone('triangle', f * 2.5, f * 2.15, 0.12, 0.06, 0.01);
+      this.noise(0.05, 0.08, 'highpass', 4000);
+      // Chips skittering off.
+      for (let i = 0; i < 2; i++) this.noise(0.02, 0.03, 'highpass', 5000, 4000, 1, 0.06 + i * 0.05 + Math.random() * 0.03);
+    }, 0.04);
+  }
+
+  /** The reel's ratchet: a quick run of pawl clicks. */
+  reel(): void {
+    this.vary(() => { for (let k = 0; k < 6; k++) { this.noise(0.012, 0.05, 'bandpass', 3200, 3000, 4, k * 0.034); this.tone('square', 2300, 2100, 0.008, 0.012, k * 0.034); } }, 0.05);
   }
 
   crumble(): void {
@@ -246,12 +438,15 @@ class Sfx {
 
   harvest(): void {
     this.tone('sine', 220, 880, 0.08, 0.14);
-    [523, 659, 784].forEach((f, i) => this.tone('square', f, f, 0.06, 0.06, 0.06 + i * 0.05));
+    [[0, 523], [2, 659], [4, 784]].forEach(([d, near], i) => { const f = this.kHz(d, near); this.tone('square', f, f, 0.06, 0.06, 0.06 + i * 0.05); });
   }
 
   coin(): void {
-    this.tone('square', 988, 988, 0.06, 0.07);
-    this.tone('square', 1319, 1319, 0.14, 0.07, 0.06);
+    this.ui(() => {
+      const a = this.kHz(4, 988), b = this.kHz(0, 1319);
+      this.tone('square', a, a, 0.06, 0.07);
+      this.tone('square', b, b, 0.14, 0.07, 0.06);
+    });
   }
 
   eat(): void {
@@ -260,11 +455,11 @@ class Sfx {
   }
 
   /* ---- UI ---- */
-  blip(): void { this.tone('square', 880, 880, 0.03, 0.05); }
-  type(): void { this.tone('square', 1200 + Math.random() * 120, 1200, 0.015, 0.025); }
+  blip(): void { this.ui(() => { const f = this.kHz(0, 880); this.tone('square', f, f, 0.03, 0.05); }); }
+  type(): void { this.ui(() => this.tone('square', 1200 + Math.random() * 120, 1200, 0.015, 0.025)); }
   /** The hound pup: two little yips. */
   /** A skill level-up: a soft rising arpeggio (low, warm). */
-  levelUp(): void { [196, 247, 294, 392].forEach((f, i) => this.tone('triangle', f, f, 0.22, 0.06, i * 0.09)); }
+  levelUp(): void { this.ui(() => [[0, 196], [2, 247], [4, 294], [7, 392]].forEach(([d, near], i) => { const f = this.kHz(d, near); this.tone('triangle', f, f, 0.22, 0.06, i * 0.09); })); }
 
   /** A low growl from the dark (or from your own dog, at the treeline). */
   growl(): void { this.noise(0.7, 0.07, 'lowpass', 260, 140, 4); this.tone('sawtooth', 70, 62, 0.7, 0.03); }
@@ -278,13 +473,15 @@ class Sfx {
   caw(): void { this.noise(0.22, 0.05, 'bandpass', 900, 700, 3); this.tone('sawtooth', 330, 260, 0.2, 0.025); }
   /** A speaker's typing voice: their pitch, wobbling a little like speech. */
   voice(wave: Wave, f: number, lilt: number): void {
-    const k = 1 + (Math.random() * 2 - 1) * lilt;
-    this.tone(wave, f * k, f * k * (Math.random() < 0.3 ? 0.92 : 1.02), 0.04, wave === 'square' ? 0.022 : 0.04);
+    this.ui(() => {
+      const k = 1 + (Math.random() * 2 - 1) * lilt;
+      this.tone(wave, f * k, f * k * (Math.random() < 0.3 ? 0.92 : 1.02), 0.04, wave === 'square' ? 0.022 : 0.04);
+    });
   }
-  confirm(): void { this.tone('square', 660, 660, 0.05, 0.07); this.tone('square', 990, 990, 0.08, 0.07, 0.05); }
-  cancel(): void { this.tone('square', 520, 520, 0.05, 0.06); this.tone('square', 350, 350, 0.08, 0.06, 0.05); }
-  error(): void { this.tone('square', 140, 120, 0.16, 0.08); this.tone('square', 147, 125, 0.16, 0.05); }
-  open(): void { this.tone('triangle', 330, 660, 0.08, 0.1); }
+  confirm(): void { this.ui(() => { const a = this.kHz(2, 660), b = this.kHz(4, 990); this.tone('square', a, a, 0.05, 0.07); this.tone('square', b, b, 0.08, 0.07, 0.05); }); }
+  cancel(): void { this.ui(() => { const a = this.kHz(4, 520), b = this.kHz(0, 350); this.tone('square', a, a, 0.05, 0.06); this.tone('square', b, b, 0.08, 0.06, 0.05); }); }
+  error(): void { this.ui(() => { this.tone('square', 140, 120, 0.16, 0.08); this.tone('square', 147, 125, 0.16, 0.05); }); }
+  open(): void { this.ui(() => { const a = this.kHz(0, 330); this.tone('triangle', a, a * 2, 0.08, 0.1); }); }
   /** The cabin's screen door: a spring creak and a wooden slap. */
   screenDoor(): void { this.tone('triangle', 520, 380, 0.18, 0.025); this.noise(0.05, 0.14, 'lowpass', 900, 300, 2, 0.2); }
   /** A heavy door on old hinges (the chapel, the museum, the station). */
@@ -362,8 +559,10 @@ class Sfx {
   }
 
   wade(): void {
-    this.noise(0.18, 0.1, 'bandpass', 900, 300, 2);
-    this.tone('sine', 300, 180, 0.08, 0.05, 0.04);
+    this.vary(() => {
+      this.noise(0.18, 0.1, 'bandpass', 900, 300, 2);
+      this.tone('sine', 300, 180, 0.08, 0.05, 0.04);
+    }, 0.1);
   }
 
   shake(): void {
@@ -458,9 +657,9 @@ class Sfx {
   stamp(): void { this.noise(0.06, 0.12, 'lowpass', 900, 300, 1); this.tone('sine', 180, 120, 0.08, 0.06); }
   /** Rail joints under the wheels: clack-clack. */
   clack(): void { this.noise(0.03, 0.06, 'bandpass', 1500, 900, 3); this.noise(0.03, 0.05, 'bandpass', 1300, 800, 3, 0.11); this.tone('square', 140, 120, 0.03, 0.015); }
-  trustChime(): void { [784, 988, 1175].forEach((f, i) => this.tone('triangle', f, f, 0.2, 0.08, i * 0.07)); }
+  trustChime(): void { this.ui(() => [[0, 784], [2, 988], [4, 1175]].forEach(([d, near], i) => { const f = this.kHz(d, near); this.tone('triangle', f, f, 0.2, 0.08, i * 0.07); })); }
   fanfare(): void {
-    [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => this.tone('square', f, f, i === 7 ? 0.5 : 0.11, 0.07, i * 0.11));
+    this.ui(() => [[0, 523], [0, 523], [0, 523], [2, 659], [4, 784], [2, 659], [4, 784], [7, 1047]].forEach(([d, near], i) => { const f = this.kHz(d, near); this.tone('square', f, f, i === 7 ? 0.5 : 0.11, 0.07, i * 0.11); }));
   }
 }
 

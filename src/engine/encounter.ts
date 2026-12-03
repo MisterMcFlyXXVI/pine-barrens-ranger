@@ -25,6 +25,7 @@ import { ICON } from '../graphics/sprites';
 import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
 import { panel, bar, inRect, Rect } from '../ui/panel';
+import { music, instForMap } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { DOCUMENTS, Kit, MOVE_DESC, MOVE_NAMES, SIGNALS, SIGNAL_GEAR, STEALTHS, stars } from './dex';
 import { clamp } from '../util';
@@ -171,6 +172,8 @@ export class Encounter implements Overlay {
   private t = 0;
   private trust = 0;
   private startle: number;
+  /** The meters, for the music (Trust warms it, Startle quickens the heart). */
+  get meters(): { trust: number; startle: number } { return { trust: this.trust, startle: this.startle }; }
   private shownTrust = 0;
   private shownStartle: number;
   private turn = 0;
@@ -330,7 +333,7 @@ export class Encounter implements Overlay {
       this.say('The man in green looks at your hat for a long moment. His grin gets, somehow, wider. "IT WILL NOT HELP," he says, kindly. "BUT IT IS VERY WELL FOLDED."');
       this.trust = Math.min(99, this.trust + 5);
     }
-    if (firstTime) this.say(`New Cryptid-Dex sighting: No.${String(d.num).padStart(2, '0')} ${d.name}.`);
+    if (firstTime) this.say(`New Cryptid-Dex sighting: No.${String(d.num).padStart(2, '0')} ${d.name}.`, () => { music.stinger('dex'); });
     if (this.has('squonk')) this.say('It is already weeping and half-startled...');
     if (this.has('odor') && !this.gear('scent_mask')) this.say('A wall of stench rolls over you.');
     if (this.has('sulfur') && !this.gear('scent_mask')) this.say('Sulfur fumes sting your eyes.');
@@ -591,7 +594,8 @@ export class Encounter implements Overlay {
     const n = this.def.name;
     if (this.trust >= 100) {
       this.outcome = 'logged';
-      this.say(`Trust 100%! The ${n} accepts your presence.`, () => sfx.fanfare());
+      // The piece resolves on the creature's own instrument (or the old fanfare with the music off).
+      this.say(`Trust 100%! The ${n} accepts your presence.`, () => { if (!music.stinger('log', instForMap(this.game.cur.id))) sfx.fanfare(); });
       this.reward();
       return true;
     }
