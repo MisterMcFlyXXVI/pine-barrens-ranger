@@ -334,6 +334,9 @@ function goHome(game: Game): void {
     t.withered ? `${t.withered} unwatered crop${t.withered === 1 ? '' : 's'} withered at home.` : '',
     ...t.earned.map((e) => `Earned: ${e}.`),
   ].filter(Boolean);
+  // So the town can talk about it: back from this stop, and Gideon kept your place.
+  game.progress.days[`m_rail_${t.stop}`] = game.clock.day;
+  if (t.owed) game.progress.days.m_caretaker = game.clock.day;
   game.rail.trip = null;
   game.rail.kit = null;
   game.progress.flags.delete('rail_away');

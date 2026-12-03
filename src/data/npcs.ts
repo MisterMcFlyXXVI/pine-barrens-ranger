@@ -783,6 +783,173 @@ export const NPCS: readonly NpcDef[] = [
   },
 ];
 
+/* ---------------- The season, the hour and the weather ---------------- */
+
+/**
+ * More hellos, mixed into each person's greetings by the season ('spring'..'winter'), the hour
+ * ('morning' before 10, 'evening' 6-9 PM, 'night' after 9) and fog or snow on the window. 'rain' and
+ * 'storm' replace the greeting outright, as 'rain' always has. Merged into `lines` below.
+ */
+const MORE_LINES: Partial<Record<NpcId, Partial<Record<string, string[]>>>> = {
+  agnes: {
+    spring: ['Mud on the marble again. It\'s spring. I\'ve made my peace with it.', 'The dogwoods are out on Hollow Lane. I count them. Seventeen this year.'],
+    summer: ['It\'s cooler in here than anywhere in town. Stay as long as you like, dear.', 'Summer visitors ask if the Mothman case is real. I say: read the placard.'],
+    fall: ['[happy] Fall! The leaves match the binding on the 1889 ledger. I notice these things.', 'Apple butter season. Mabel brings me a jar and pretends she doesn\'t.'],
+    winter: ['Woodsmoke and old paper. Winter suits a museum.', 'Mind the ice on the steps, dear. I salt them, but the steps are stubborn.'],
+    morning: ['Good morning. I\'m on my second cup and my first accession.', 'Early, dear? Good. History keeps early hours.'],
+    evening: ['Evening, dear. I\'m just going over the day\'s donations in my head.', 'Supper at the diner. Mabel saves me the corner table. I pretend not to know.'],
+    night: ['[stern] It\'s late, dear. Even the specimens are asleep.'],
+    fog: ['Fog like this, Grandmother said the hollow was dreaming. I believe her more every year.'],
+    snow: ['Snow! The whole town goes quiet, like a reading room.'],
+    storm: ['[stern] Stay in, dear. Elias went up the ridge on a night like this.'],
+  },
+  barnaby: {
+    spring: ['Spring! The peepers by the station sound like a whole train of whistles.', 'Ramps on the bank by the water tower. I don\'t tell Ruth where. She knows anyway.'],
+    summer: ['Heat off the rails makes the line wobble. Like it\'s fixing to go somewhere.', 'Summer evenings I sit out till the lightning bugs come up. Buster snaps at them.'],
+    fall: ['Best light of the year, on this platform. Gold all afternoon.', 'Leaves on the rails. In my day we\'d sand the line for that. Slick as soap.'],
+    winter: ['Snow on the rails. Prettiest the line ever looks.', 'Cold one. The stove in the ticket booth still draws. I tested it.'],
+    morning: ['Mornin\'. First coffee on the platform, like I\'ve done since \'38.', 'Morning, Ranger. Buster\'s already had his walk. I\'ve had half of mine.'],
+    evening: ['Evening. The signal lamp\'s the last thing I check before supper.', 'Supper at Mabel\'s. Buster waits by her back door. She slips him the bacon ends.'],
+    night: ['Can\'t sleep? Me either. I listen for whistles that don\'t come.'],
+    fog: ['Fog this thick, the old engineers rang the bell every hundred yards.'],
+    snow: ['[happy] Snow! Buster eats it like it\'s a treat. Every year he\'s surprised.'],
+  },
+  mabel: {
+    spring: ['[happy] Ramps on the menu! Don\'t stand too close to the kitchen.', 'Spring cleaning day. I washed every window and the sun came out to look.'],
+    summer: ['Sweet tea\'s in the cooler, hon. Pour your own. My feet are done.', 'Too hot for the griddle. I\'m running it anyway. Pepperoni rolls wait for nobody.'],
+    fall: ['Buckwheat cakes are back on the board! Fall is my favorite.', 'Apple pie, apple butter, apple stack cake. You can tell what week it is.'],
+    winter: ['Soup beans and cornbread, hon. That\'s the whole winter menu and nobody complains.', 'Shut that door, the cold\'s getting in! Sit by the coffee urn.'],
+    morning: ['[happy] Morning, hon! Coffee\'s fresh, eggs are on. Sit anywhere.', 'The six-thirty crowd\'s just Barney, Gideon and the radio. You\'re early company.', 'Biscuits in five. You can wait or you can watch.'],
+    evening: ['Supper rush. Grab a stool and holler if I forget you.', 'Evening, hon. Pie\'s half-price after seven. Don\'t tell Agnes, she\'ll come in at six fifty-nine.'],
+    night: ['We\'re about to close up, hon. I\'ll wrap you a roll for the road.'],
+    fog: ['Foggy morning. Folks come in quiet, like it\'s church.'],
+    snow: ['Snow day! Everyone in town comes here. Nobody wants to shovel.'],
+    storm: ['If the power goes, I bake by lantern. The biscuits come out better, honestly.'],
+  },
+  gideon: {
+    spring: ['Spring. Mud to the axles and every hinge in town needs me.', 'Toby\'s been out at the bog every evening. Says he\'s fishing. He comes back with lights in his eyes.'],
+    summer: ['Too hot to forge after noon. I forge anyway.', 'Summer. Sharpen your scythe twice as often. Grass grows faster than iron.'],
+    fall: ['Fall. Everybody wants their axe sharp before the first frost.', 'Bring me your tools before the snow. I\'m slow in December. On purpose.'],
+    winter: ['Forge is warm. Half the town stands by it in winter. I don\'t charge.', 'Cold snaps iron if you\'re careless. People too.'],
+    morning: ['Morning. Fire\'s up. Toby\'s not.', 'Early. Good. The best work happens before anybody wants anything.'],
+    evening: ['Evening. I bank the forge at dark. Hum\'s quiet tonight.', 'Long day. My arm\'s done. My ears aren\'t.'],
+    night: ['Up late. Forge is banked. Some nights I just listen to it tick.'],
+    fog: ['Fog. Sound carries strange. I heard the mine whistle once in fog like this. There\'s no whistle.'],
+  },
+  clara: {
+    spring: ['Spring peepers ruin my recordings. I keep them anyway. They\'re data.', 'The ridge thaws loud. Ice cracks sound like footsteps on tape.'],
+    summer: ['Cicadas hit ninety decibels last night. I measured it. Twice.', 'Summer storms make the best static. I live for August.'],
+    fall: ['The air\'s crisp, so the static\'s crisp. Very scientific explanation.', 'Fall broadcasts get the most calls. People see more when the leaves come down.'],
+    winter: ['Long nights, long tapes. I\'m never more productive than in January.', 'The snow muffles everything. My headphones have never been so quiet.'],
+    morning: ['I haven\'t slept. I recorded a whippoorwill for four hours. Worth it.', 'Morning. Don\'t talk to me before the second coffee. Okay, talk. I\'m curious.'],
+    evening: ['Show starts at nine. I\'m picking the songs now. Any requests?'],
+    night: ['[smirk] Night shift! The good calls come in after midnight.', 'The ridge is singing tonight. Listen. No, closer.'],
+    fog: ['Fog! The Quiet Zone gets even quieter. Best listening there is.'],
+  },
+  pippa: {
+    spring: ['Spring means MUD. Mud means TRACKS. Tracks mean SCIENCE.'],
+    summer: ['No school! The Club meets every day now. Sam says that\'s too many. Sam is wrong.'],
+    fall: ['I\'m saving up for eleven buckwheat pancakes at the festival. It\'s a record attempt.'],
+    winter: ['Snow tracks are the best tracks. I found a Jackalope print. Or a regular rabbit. Probably a Jackalope.'],
+    morning: ['I\'m up! I\'ve been up since six! The Club has a schedule!'],
+    evening: ['Grandma Ruth says home by dark. It\'s almost dark. Almost isn\'t dark.'],
+  },
+  sam: {
+    spring: ['I found a salamander. I named it Professor. It left.'],
+    summer: ['It\'s hot. I\'m drawing in the shade. The shade is my office.'],
+    fall: ['The leaves are good for drawing. They hold still.'],
+    winter: ['My hands are too cold to draw. I\'m drawing anyway. Badly.'],
+    morning: ['I had cereal. Pippa had three breakfasts. She says expeditions need fuel.'],
+    evening: ['Grandma\'s making soup beans. I can smell them from here. Probably.'],
+  },
+  toby: {
+    spring: ['Spring at the bog! The peepers are so loud I can\'t hear Gideon yelling. It\'s great.'],
+    summer: ['It\'s ninety degrees by the bellows. I\'ve lost a whole pound. Gideon says that\'s sweat, not muscle.'],
+    fall: ['Gideon let me temper a hinge. It was mostly fine. Mostly is good, right?'],
+    winter: ['Winter means the forge is the warmest place in town. Everybody visits. I pretend I\'m in charge.'],
+    morning: ['I\'m up! I\'m up. I\'m mostly up.'],
+    evening: ['I\'m going out to the bog after supper. Just to look. Not to follow anything. Promise.'],
+  },
+  ruth: {
+    spring: ['Ramps are up on the north slope, honey. Take what you need and leave the rest growing.', 'Mud season. Wipe your feet twice before you come in my parlor.'],
+    summer: ['Cicadas so loud I turned my radio up and it didn\'t help.', 'Tomatoes are coming. I\'ll be canning till my fingers wrinkle.'],
+    fall: ['Earl drove me up the ridge every October to look at the leaves. I still go. I walk now.', 'Canning season. My kitchen\'s a steam bath and I love it.'],
+    winter: ['Keep your woodbox full and your feet dry, honey.', 'Snow on the ridge. My hens hate it. They stand in the coop door and complain.'],
+    morning: ['Morning, honey. Coffee on the porch is the best part of the day.', 'The hens were up before me. Then they woke me up. That\'s their job.'],
+    evening: ['Supper\'s on. You hungry? Don\'t lie, I can tell.'],
+    fog: ['Hens lay better in fog. Don\'t ask me why. Don\'t ask the hens, either.'],
+  },
+  liesl: {
+    spring: ['Osterbrot season! Come Saturday, I braid the loaves like a girl\'s hair.', 'Matthias carves on his porch by my garden. He thinks I don\'t see him sneak my radishes.'],
+    summer: ['Too hot to bake. I bake. What else would I do?', 'My garden is full of beans. Walter says they are "too many." There is no such thing.'],
+    fall: ['Apples, pears, plums! My kitchen smells like heaven.', 'Fall. I put up sauerkraut in the big crock. You will smell it from the road.'],
+    winter: ['Lebkuchen! Stollen! Come in, the oven is always on.', 'Snow, Schatz. Take your boots off. My floor has feelings.'],
+    morning: ['Guten Morgen! The first loaves are out. Smell. Smell!', 'In a bakery it is always morning, but this time it is really morning.'],
+    evening: ['Evening. The dough is resting. So am I. A little.'],
+  },
+  matthias: {
+    spring: ['Spring. Wood\'s wet, carving\'s slow. I sharpen things instead.', 'I carve on the porch by Omi\'s garden. She pretends not to watch. She watches.'],
+    summer: ['Summer. Basswood carves like butter when it\'s warm. Like butter that fights back a little.'],
+    fall: ['A maple came down crooked on the ridge. I\'ll get a good bowl out of it.'],
+    winter: ['Good carving weather. Too cold to do anything else but sit still.'],
+    morning: ['Morning. I\'m up because Omi\'s up. Everyone\'s up because Omi\'s up.'],
+    evening: ['Evening. I like this light for carving. Shadows show you the shape.'],
+  },
+  walter: {
+    spring: ['[happy] The ramps are up! Tuesday, the bald. Bring a knife and a sack.', 'Spring. The mountain is waking slowly. Like me, after lunch.'],
+    summer: ['Bee balm and blackberries on the bald. Bring a hat. Bring two.', 'Summer heat. In the Allgaeu we would be high with the cows now.'],
+    fall: ['Ginseng berries are red. We look, and we leave the young ones be.', 'Fall. I hang the herbs in the attic. The house smells like a meadow upside down.'],
+    winter: ['Winter. The bald sleeps. So I sleep a little more too.', 'Snow. Josef wrote that the hollow is quietest in winter. He was right.'],
+    morning: ['Morning! I have already walked a mile. My knees disagree with this.'],
+    evening: ['Evening. A tea, a chair, and Liesl telling me I walked too far.'],
+  },
+  vance: {
+    spring: ['Spring on the ridge. The Sheepsquatch sheds its winter wool on the blackberry canes.'],
+    summer: ['Fire season, we used to call it. I still look for smoke every afternoon.'],
+    fall: ['The ridge in fall. I watched it from the warden cabin for three years. It never got old.'],
+    winter: ['Winter. I know every cold draft in the warden cabin by name.'],
+    morning: ['Morning. Agnes made me eat breakfast. She stands there till I finish.'],
+    evening: ['Evening. I walk the old line a little way. Habit.'],
+  },
+  garrett: {
+    spring: ['Spring. The circuit\'s muddy and my horse would be complaining, if I still had a horse.'],
+    summer: ['A hot Sunday. I will keep it short. I always say that.'],
+    fall: ['Harvest Sunday. I preach about gleaning. Ruth brings green beans. It works out.'],
+    winter: ['Cold Sunday. The faithful are the ones who came anyway.'],
+  },
+  maeve: {
+    morning: ['Morning. Tide\'s turning. I can feel it in my knees before the gauge says so.'],
+    evening: ['Evening. The light goes on at dusk, every day for twenty years. I still check it twice.'],
+    fog: ['Fog. This is what the light is for, and the horn, and me.'],
+  },
+};
+
+/** Who mentions whom: neighbors' doings, so the town feels like one place. Added to each person's chat. */
+const MORE_CHAT: Partial<Record<NpcId, string[]>> = {
+  agnes: ['Matthias carves on his porch by Liesl\'s garden. I\'ve asked for a carving for the Society. He says "when it\'s good enough." It\'s always good enough.', 'The Reverend rides the whole circuit. Four churches, one Sunday each. Ours is the only one with a museum next door.'],
+  barnaby: ['Buster begs at Mabel\'s back door every evening. She says she doesn\'t feed him. Buster says otherwise.', 'Toby\'s out at the bog most evenings. Gideon pretends not to worry. I can see him from the platform, looking.'],
+  mabel: ['That hound of Barney\'s sits at my back door every supper like he\'s got a reservation.', 'Gideon came in this morning with soot to his eyebrows. Toby lit the forge "a little early." I gave him extra bacon.', 'The Reverend eats here when it rains. Two plates of soup beans and a sermon on gratitude.'],
+  gideon: ['Toby\'s getting better at the forge. Don\'t tell him. He\'ll stop trying.', 'Matthias asked me for a carving gouge. I made him three. He used the ugly one.'],
+  clara: ['Reverend Garrett asked if he could read a psalm on my show. I said yes. Best ratings of the year.', 'Walter brought me a mint tea for my throat. Now I want it every broadcast.'],
+  ruth: ['Liesl and I trade. My chow-chow for her bread. I\'m winning, but don\'t tell her.', 'Barney\'s hound got into my hens once. Nobody was hurt. Buster was scared of Pip for a month.'],
+  toby: ['Gideon says I\'m not allowed at the bog after dark. I go at dusk. Dusk isn\'t dark. Technically.', 'Mabel gives me pie for fixing her hinge. I broke the hinge a little so I could fix it again. Don\'t tell her.'],
+  liesl: ['Matthias carves on his porch while I garden. He says the beans help him think.', 'Buster comes to my back door too, after Mabel\'s. He has a route. Like the Reverend.'],
+  matthias: ['Omi waters her garden while I carve. She talks to the beans. They grow. I don\'t argue.', 'Reverend Garrett asked for a pulpit he can carry. I\'m making a pocket-sized one. It\'s mostly a joke. Mostly.'],
+  walter: ['Toby asked me which herbs keep you calm. I gave him chamomile and said "for Gideon." He laughed so loud.', 'The Reverend walks up the bald on Mondays to pray. I pick around him. We are both very quiet.'],
+  pippa: ['Buster has a route: Mabel\'s door, Liesl\'s door, Grandma Ruth\'s porch. The Club mapped it.'],
+  sam: ['Matthias showed me how to carve a whistle. Mine doesn\'t whistle. It\'s a decorative whistle.'],
+};
+
+for (const d of NPCS) {
+  const more = MORE_LINES[d.id];
+  if (more) {
+    d.lines ??= {};
+    for (const [k, v] of Object.entries(more)) if (v) d.lines[k] = [...(d.lines[k] ?? []), ...v];
+  }
+  const talk = MORE_CHAT[d.id];
+  if (talk) d.chat.push(...talk);
+}
+
 export const NPCS_BY_ID: Record<NpcId, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n])) as Record<NpcId, NpcDef>;
 
 const PLACE: Record<string, string> = {

@@ -6,7 +6,7 @@ import { badDayThanks } from './oddities';
 import { O } from '../data/tiles';
 import { oriTalk } from './orientation';
 import { isBirthday, birthdayLine, eventOn } from './calendar';
-import { barkFor } from './barks';
+import { barkFor, busterPages } from './barks';
 import { untranslated, translatePages, banked } from './mine';
 import type { Game } from './game';
 import type { NpcRT } from './townsfolk';
@@ -168,7 +168,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
       game.openOverlay(new Dialog(['Buster! The bloodhound licks your hand, howls once, and bolts east toward town.', 'Quest updated: tell Barnaby at the station.']));
       return;
     }
-    game.openOverlay(new Dialog([d.greet[Math.floor(hash2(game.clock.day, 3, 1) * d.greet.length)]]));
+    game.openOverlay(new Dialog(busterPages(game, npc.stop?.tag)));
     return;
   }
   if (secretTalk(game, d.id)) return;
@@ -218,11 +218,19 @@ export function talkTo(game: Game, npc: NpcRT): void {
   // What they say first depends on what they're up to (at home, on a break, fishing your pond, rain...).
   const w = game.weatherNow();
   const tag = npc.map === npc.stop?.map ? npc.stop?.tag : undefined;
-  const pool = (tag && d.lines?.[tag]) || ((w === 'RAIN' || w === 'STORM') && d.lines?.rain) || d.greet;
+  const L = d.lines ?? {};
+  // Storms and rain take over the hello; otherwise the usual greetings mix with the season's talk, the hour's
+  // (7 AM coffee is not 9 PM on the square) and fog or snow on the window.
+  const mins = game.clock.minutes % (24 * 60);
+  const hour = mins < 5 * 60 || mins >= 21 * 60 ? 'night' : mins < 10 * 60 ? 'morning' : mins >= 18 * 60 ? 'evening' : '';
+  const wet = w === 'STORM' ? (L.storm ?? L.rain) : w === 'RAIN' ? L.rain : undefined;
+  const mixed = [...d.greet, ...(L[game.clock.season.toLowerCase()] ?? []), ...((hour && L[hour]) || []), ...((w === 'FOG' && L.fog) || []), ...((w === 'SNOW' && L.snow) || [])];
+  const pool = (tag && L[tag]) || wet || mixed;
   // Something on their mind (a gathering, your news, last night's storm) comes before the usual hello.
   const greet = barkFor(game, d.id) ?? pool[Math.floor(hash2(game.clock.day, d.name.length + game.talkCount(d.id), 7) * pool.length)];
   const active = QUESTS.find((q) => giverMatches(q, d.id) && p.active(q.id));
-  const pages = [`${d.name}: "${greet.replace(/^"|"$/g, '')}"`];
+  // A remark that already names its speaker ("GIDEON: ...") is used as it is.
+  const pages = [/^(\[\w+\]\s*)?[A-Z][A-Z ."']{1,30}:\s/.test(greet) ? greet : `${d.name}: "${greet.replace(/^"|"$/g, '')}"`];
   // Friends greet you by name now and then.
   if (isFriend(d.id) && hearts(game, d.id) >= 3 && game.appearance.name && hash2(game.clock.day, d.name.length, 13) < 0.5) {
     pages.unshift(`${d.name.split(' ')[0].replace(/"/g, '')}: "${NAME_HELLO[d.id] ?? 'Hey there, {name}.'}"`);
@@ -233,7 +241,9 @@ export function talkTo(game: Game, npc: NpcRT): void {
     const line = d.chat[Math.floor(hash2(game.clock.day, game.talkCount(d.id), 5) * d.chat.length)];
     const r = rumorFor(d, game.clock.day);
     game.markRumor(r.cryptid);
-    game.openOverlay(new Dialog([line, r.text, '(Rumor noted in your Cryptid-Dex.)']));
+    // Chat is in their own voice, with their face (a line that already names its speaker keeps it).
+    const said = /^[\[A-Z"<(]/.test(line) && /^(\[\w+\]\s*)?[A-Z][A-Za-z .'"]{1,30}:\s/.test(line) ? line : `${d.name}: "${line.replace(/^"|"$/g, '')}"`;
+    game.openOverlay(new Dialog([said, r.text, '(Rumor noted in your Cryptid-Dex.)']));
   };
   const choices: Choice[] = [];
   switch (d.id) {

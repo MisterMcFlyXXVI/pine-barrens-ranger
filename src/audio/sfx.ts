@@ -475,7 +475,9 @@ class Sfx {
   voice(wave: Wave, f: number, lilt: number): void {
     this.ui(() => {
       const k = 1 + (Math.random() * 2 - 1) * lilt;
-      this.tone(wave, f * k, f * k * (Math.random() < 0.3 ? 0.92 : 1.02), 0.04, wave === 'square' ? 0.022 : 0.04);
+      // Buzzy waves sit quieter; a low voice (Buster's woof) drops in pitch and lasts a touch longer.
+      const low = f < 200;
+      this.tone(wave, f * k, f * k * (low ? 0.78 : Math.random() < 0.3 ? 0.92 : 1.02), low ? 0.07 : 0.04, wave === 'square' || wave === 'sawtooth' ? 0.022 : 0.04);
     });
   }
   confirm(): void { this.ui(() => { const a = this.kHz(2, 660), b = this.kHz(4, 990); this.tone('square', a, a, 0.05, 0.07); this.tone('square', b, b, 0.08, 0.07, 0.05); }); }
