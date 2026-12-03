@@ -15,17 +15,15 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-rail-pass-tidewater',
-  kicker: "THE RANGER'S RAIL PASS · STOP 2: TIDEWATER",
+  id: '2026-12-living-world',
+  kicker: 'THE LIVING WORLD',
   notes: [
-    'The line runs east, all the way to the Chesapeake. Finish Opa Walter\'s story on the Barrens (or reach Act IV) and Barney turns up an old coal-pier manifest at the depot. Tickets 250g, then 150g.',
-    'A foggy oyster village at the end of the C&O, a salt marsh and an open bay with a real tide: low water uncovers the flats and the sandbars, high water floods them. Row anywhere in your skiff, tong oysters, and blow the foghorn to push back the sea fog.',
-    'A ragged coastline with surf lapping the beaches, ghost crabs and fiddlers that scuttle off to their burrows when you come near, sandpipers working the tide line, and the bones of an oyster bugeye driven up the beach in the storm of \'33. The houses are bay houses: a boarding house with a glassed-in storm-window porch and a widow\'s walk, a cottage up on stilts above the flood line, a soft-crab shanty out over the water, and the old life-saving station on Cedar Island.',
-    'Captain Maeve Callahan, keeper of the Point Light, has a sixty-year-old mystery about a lost collier full of Pine Hollow coal. Five new coastal creatures for the Regional Dex, from sea-serpent sightings to selkie tales.',
-    'Bring home a sou\'wester and a cable-knit sweater, a ship in a bottle, a lighthouse print, the Hinton\'s bell for your porch, a shanty record and two recipes, plus an Honorary C&O Rail Pass: half fare on every repeat trip.',
-    'Back up the line, the High Barrens village gets its Alpine look: a Swiss chalet Hutte, a half-timbered cheese house with a pretzel sign, an onion-domed Mountain Hall and a Maibaum on the green. Sandstone tors and pinnacles across the Sods, a summer flock of sheep, groundhogs and ravens, and somewhere in the laurel, a moonshiner\'s hut from the dry years.',
+    'Every corner of the valley got a closer look. Town pavers come in worn and patched bricks, damp round the fountain; dirt roads have wagon ruts, loose pebbles and grass creeping in at the edges; boardwalks and bridges show their grain, nails, moss and sunken boards; the rail line has real ties and ballast; cliffs and scree on the Ridge and the Barrens show strata and lichen; and coal faces underground glint and seep.',
+    'Trees lean and knot, with roots at their feet, petals under the orchard in spring and windfall apples, acorns and cones in the fall. The old stone walls vary block by block, with moss on the caps, ferns along the base and rubble where they have fallen in.',
+    'More life about: fish jump in the creeks and the bay, songbirds perch on fences and walls and scatter when you come close, gulls sit the old pier pilings, squirrels and chipmunks bolt up the trunks, hares freeze and bound off across the Barrens heath, a hawk circles over the Ridge, and bats come out over the woods and town at dusk. Down in the Deep Seam, beetles crawl, drips ring the water and the props sift dust now and then.',
+    "Weather you can feel: spring leaves and summer fluff on the wind, dust motes in the Old Growth light, flurries in winter, spindrift on the High Barrens and salt spray at Tidewater, and fog that creeps through the hemlocks, the Glades and the marsh. The town fountain sparkles, a weathervane turns on the chapel steeple, the chapel glows with candles on evenings once it is roofed, the radio tower's guy wires catch the sun, and the Point Light sweeps the bay at night.",
+    'Your boots now sound like the ground: grass, dirt, gravel and ballast, stone pavers, planks and mud. They kick up dust only on dry ground or at a run, and splash through puddles after rain and the tide pools on the flats.',
   ],
-  preview: ['gloucester_serpent', 'phantom_schooner', 'tide_mermaid', 'teach_light', 'selkie'],
 };
 
 export const UPDATE_SEEN_KEY = 'pbr_update_seen';

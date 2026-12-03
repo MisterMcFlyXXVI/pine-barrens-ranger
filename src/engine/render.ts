@@ -54,6 +54,8 @@ import { DECOR, PROP, DECAL } from '../graphics/decorSprites';
 import { TOWN_ART } from '../graphics/townSprites';
 import type { MapDef, MapId, Structure } from '../data/mapgen';
 import { drawAmbient, drawFireflies } from '../graphics/ambient';
+import { drawLiving, drawLivingTop } from '../graphics/living';
+import { drawDetail } from './detail';
 import { drawCameo } from './cameo';
 import type { View } from '../graphics/ambient';
 import { SEASONS } from './clock';
@@ -434,7 +436,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.WINDOW: return OBJ.window[night ? 1 : 0];
     case O.LILYPAD: return OBJ.lilypad[h < 0.2 ? 1 : 0];
     case O.APPLE_TREE: return pick(OBJ.apple, h);
-    case O.STONE_WALL: return OBJ.stonewall[0];
+    case O.STONE_WALL: return pick(OBJ.stonewall, h);
     case O.WILLOW: return pick(OBJ.willow, h);
     case O.HEMLOCK_TREE: return pick(OBJ.hemlock, h);
     case O.HOLLOW_LOG: return OBJ.hollowlog[0];
@@ -681,6 +683,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     for (let x = x0; x <= x1; x++) {
       const sx = x * 16 - cx, sy = y * 16 - cy;
       drawGround(g, m, x, y, sx, sy, time);
+      drawDetail(g, m, x, y, sx, sy, season);
       if (m.ground(x, y - 1) === T.CLIFF && m.ground(x, y) !== T.CLIFF) g.drawImage(OVER.cliffShadow, sx, sy);
       if (m.def.climbs) {
         const cm = climbMarks(m.def).get(m.idx(x, y));
@@ -1145,6 +1148,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
 
   const view: View = { x0, x1, y0, y1, cx, cy, season, time };
   drawAmbient(game, g, view);
+  drawLiving(game, g, view);
   game.particles.draw(g, cx, cy);
   drawCameo(game, g, cx, cy);
   if (festival || prep >= 0 || tev) {
@@ -1183,6 +1187,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   game.lighting.render(g, game.w, game.h, game.clock.minutes, m.def.indoor, lights, time);
   if (m.id === 'PINE_HOLLOW_TOWN' && night) drawTownShadows(game, g, cx, cy, time);
   drawFireflies(game, g, view);
+  drawLivingTop(game, g, view);
   drawSignsGlow(game, g, cx, cy, time);
   drawStalkerEyes(game, g, cx, cy, time);
   if (visitor && ph !== 'day') {

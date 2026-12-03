@@ -19,6 +19,7 @@ import { bakeBarrens } from './barrensSprites';
 import { bakeTide } from './tideSprites';
 import { bakeCoast } from './coastSprites';
 import { bakeAlpine } from './alpineSprites';
+import { bakeDetail } from './detailSprites';
 import { bakeMine } from './mineSprites';
 import { bakeHomestead } from './homeSprites';
 import { bakeTools } from './toolSprites';
@@ -1319,6 +1320,7 @@ export function bakeAll(): void {
   bakeTide();
   bakeCoast();
   bakeAlpine();
+  bakeDetail();
   bakeFarm();
   bakeCryptids();
   // Tool icons last: one per forge tier, keyed by the tool's item id below.

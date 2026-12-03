@@ -95,6 +95,7 @@ import { OUTFITS, HATS } from '../data/outfits';
 import type { Dir } from '../util';
 import { DIR_VEC, randInt } from '../util';
 import type { Overlay } from '../ui/overlay';
+import { livingTick } from '../graphics/living';
 import { Dialog, BagMenu, DresserMenu, JournalMenu, SleepSummary } from '../ui/menus';
 import { TitleScreen } from '../ui/title';
 import { StorageMenu } from '../ui/storage';
@@ -1102,6 +1103,7 @@ export class Game {
     const outdoors = !this.cur.def.indoor;
     if (this.weatherFx.update(dt, this.weatherNow(), outdoors) && outdoors) { sfx.thunder(); this.shake(0.6); }
     this.particles.update(dt);
+    livingTick(this, dt);
     this.cam.follow(this.player.x + 8, this.player.y + 8, this.cur.w * 16, this.cur.h * 16, dt);
     this.prompt = this.overlays.length || this.fadeDir ? '' : this.computePrompt();
     this.input.endFrame();
@@ -1381,7 +1383,15 @@ export class Game {
       this.prints.push({ x: (p.tx - dx) * 16 + 8, y: (p.ty - dy) * 16 + 12, t: 0, d });
       if (this.prints.length > 40) this.prints.shift();
     }
-    if (surf !== 'wood' && !this.cur.def.indoor) this.particles.dust((p.tx - dx) * 16 + 8, (p.ty - dy) * 16 + 15, d);
+    // Boot dust only off dry dirt, gravel and sand, or when you're running; never in the wet.
+    const rainy = wx === 'RAIN' || wx === 'STORM' || wx === 'SNOW';
+    if (!this.cur.def.indoor && !rainy && surf !== 'wood' && surf !== 'bog' && (run || surf === 'sand' || surf === 'gravel')) this.particles.dust((p.tx - dx) * 16 + 8, (p.ty - dy) * 16 + 15, d);
+    // Puddles on the paths after rain (the same tiles render draws them on), and the tide pools on the flats.
+    const lg = this.cur.ground(p.tx - dx, p.ty - dy);
+    if (!this.cur.def.indoor && (((wx === 'RAIN' || wx === 'STORM') && lg === T.PATH && hash2(p.tx - dx, p.ty - dy, 13) < 0.13) || (lg === T.FLAT && hash2(p.tx - dx, p.ty - dy, 17) < 0.3))) {
+      this.particles.splash((p.tx - dx) * 16 + 8, (p.ty - dy) * 16 + 12);
+      if (lg === T.PATH) sfx.wade();
+    }
     const cover = this.cur.obj(nx, ny);
     if (COVER_OBJECTS.has(cover) && cover !== O.TALLGRASS) { this.particles.leaves(nx * 16 + 8, ny * 16 + 12, cover === O.REEDS ? [3, 9, 4] : undefined); sfx.rustle(); }
     if (this.cur.obj(nx, ny) === O.TALLGRASS) {
@@ -1395,7 +1405,10 @@ export class Game {
   private surfaceAt(x: number, y: number): Surface {
     const t = this.cur.ground(x, y);
     if (t === T.PORCH || t === T.FLOOR || t === T.BRIDGE || t === T.RUG || t === T.DOORMAT || t === T.BOARDWALK || t === T.RUIN_FLOOR) return 'wood';
-    if (t === T.PATH || t === T.ROCKY || t === T.SLOPE || t === T.STEPS) return 'sand';
+    if (t === T.PLAZA || t === T.MARBLE || t === T.CHECKER || t === T.STAIRS) return 'stone';
+    if (t === T.RAIL || t === T.ROCKY || t === T.SLOPE || t === T.STEPS || t === T.CLIFF || t === T.LEDGE) return 'gravel';
+    if (t === T.PATH || t === T.SAND) return 'sand';
+    if (t === T.FLAT || t === T.BAR) return 'bog';
     if (t === T.BOG || t === T.SHALLOW || t === T.SPRING) return 'bog';
     if (t === T.SOIL) {
       const pi = this.cur.plotIndex(x, y);

@@ -2,7 +2,7 @@
  * Procedural chiptune SFX — pure Web Audio API (square / triangle / filtered
  * noise). No audio files. Call `unlock()` from a user gesture first.
  */
-export type Surface = 'grass' | 'wood' | 'bog' | 'sand';
+export type Surface = 'grass' | 'wood' | 'bog' | 'sand' | 'stone' | 'gravel';
 
 const MUTE_KEY = 'pbr_muted';
 
@@ -148,6 +148,16 @@ class Sfx {
       case 'sand':
         this.noise(0.06, 0.08 * v, 'highpass', 3200, 2000, 0.8);
         break;
+      case 'stone':
+        // Pavers: a short hard tap with a little heel scuff.
+        this.tone('square', 420 * v, 300, 0.025, 0.035);
+        this.noise(0.03, 0.05 * v, 'bandpass', 1800, 1200, 2);
+        break;
+      case 'gravel':
+        // Ballast and scree: a crunch of small stones.
+        this.noise(0.09, 0.09 * v, 'bandpass', 2600 * v, 900, 0.7);
+        this.noise(0.04, 0.05, 'highpass', 4200, 3000, 1, 0.03);
+        break;
       case 'wood':
         this.tone('triangle', 190 * v, 120, 0.05, 0.12);
         this.noise(0.025, 0.05, 'highpass', 3000);
@@ -187,6 +197,8 @@ class Sfx {
   chimes(): void { for (const [k, f] of [[0, 1568], [1, 1976], [2, 1760], [3, 2349]] as const) this.tone('triangle', f, f, 0.5, 0.025, k * 0.11 + Math.random() * 0.05); }
   bump(): void { this.tone('square', 90, 70, 0.06, 0.05); }
 
+  /** Small birds taking off: a few quick wingbeats. */
+  flutter(): void { for (let k = 0; k < 4; k++) this.noise(0.05, 0.04, 'bandpass', 2400 + k * 200, 1400, 1.5, k * 0.06); }
   rustle(): void {
     this.noise(0.18, 0.08, 'bandpass', 3800, 1800, 2);
     this.noise(0.12, 0.05, 'bandpass', 2600, 4200, 2, 0.06);
