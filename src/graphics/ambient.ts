@@ -109,7 +109,7 @@ export function drawAmbient(game: Game, g: CanvasRenderingContext2D, v: View): v
       dot(g, fx, fy - 1, P.VOID, 1, 2);
     }
     // Porch wind chimes ring now and then when you're nearby.
-    if (o === O.CHIMES && time - lastChime > 6 && Math.hypot(ptx - x, pty - y) < 5 && Math.random() < 0.01) { lastChime = time; sfx.chimes(); }
+    if (o === O.CHIMES && time - lastChime > (wet ? 2.5 : 6) && Math.hypot(ptx - x, pty - y) < 5 && Math.random() < (wet ? 0.04 : 0.01)) { lastChime = time; sfx.chimes(); }
   }
 
   // Chickens scratching around the backyards in town by day; they scatter from you.

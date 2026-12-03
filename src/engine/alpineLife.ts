@@ -10,6 +10,7 @@
  *
  * State (positions) is kept per map and rebuilt on arrival, like shore.ts.
  */
+import { drawBreathing } from '../graphics/breathe';
 import type { Game } from './game';
 import { T, O } from '../data/tiles';
 import { AL } from '../graphics/alpineSprites';
@@ -91,8 +92,9 @@ export function alpineDrawables(game: Game, time: number, cx: number, cy: number
       const flip = !s.right;
       out.push({ y: s.y + 2, fn: (g) => {
         g.globalAlpha = 0.25; g.fillStyle = hex(P.VOID); g.fillRect(sx + 3, sy + 12, 11, 2); g.globalAlpha = 1;
-        if (flip) { g.save(); g.translate(sx + img.width, sy); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
-        else g.drawImage(img, sx, sy);
+        if (flip) { g.save(); g.translate(sx + img.width, sy); g.scale(-1, 1); if (s.moving) g.drawImage(img, 0, 0); else drawBreathing(g, img, 0, 0, time, s.tx * 0.013); g.restore(); }
+        else if (s.moving) g.drawImage(img, sx, sy);
+        else drawBreathing(g, img, sx, sy, time, s.tx * 0.013);
       } });
     }
   }

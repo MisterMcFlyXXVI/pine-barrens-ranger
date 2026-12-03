@@ -206,15 +206,16 @@ function bakeWillow(seed: number): Canv {
   return outline(c);
 }
 
-function bakeHemlock(seed: number): Canv {
-  const W = 28, H = 54, cx = 14;
+/** An eastern hemlock; size, trunk and tiers can be given for the tall and young ones (detailSprites.ts). */
+export function bakeHemlock(seed: number, W = 28, H = 54, trunk = 16, tiers: Array<[number, number, number]> = [[1, 12, 5], [8, 22, 8], [16, 32, 11], [24, 42, 13]]): Canv {
+  const cx = Math.floor(W / 2);
   const { c, g } = makeCanvas(W, H);
   const p = new Pen(g);
   const r = mulberry32(seed);
-  p.ellipse(14, H - 3, 11, 3, P.SHADOW);
-  p.rect(10, H - 16, 8, 14, P.CRAN); p.vline(11, H - 16, H - 3, P.RUST); p.vline(16, H - 16, H - 3, P.SHADOW);
-  p.px(9, H - 3, P.CRAN); p.px(18, H - 3, P.CRAN);
-  const tiers: Array<[number, number, number]> = [[1, 12, 5], [8, 22, 8], [16, 32, 11], [24, 42, 13]];
+  const tw = trunk >= 14 ? 8 : 4, tx = cx - tw / 2;
+  p.ellipse(cx, H - 3, Math.min(cx - 1, tiers[tiers.length - 1][2] - 2), 3, P.SHADOW);
+  p.rect(tx, H - trunk, tw, trunk - 2, P.CRAN); p.vline(tx + 1, H - trunk, H - 3, P.RUST); p.vline(tx + tw - 2, H - trunk, H - 3, P.SHADOW);
+  p.px(tx - 1, H - 3, P.CRAN); p.px(tx + tw, H - 3, P.CRAN);
   for (let ti = tiers.length - 1; ti >= 0; ti--) {
     const [y0, y1, wm] = tiers[ti];
     for (let y = y0; y <= y1; y++) {

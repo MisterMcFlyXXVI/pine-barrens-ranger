@@ -55,6 +55,7 @@ import { TOWN_ART } from '../graphics/townSprites';
 import type { MapDef, MapId, Structure } from '../data/mapgen';
 import { drawAmbient, drawFireflies } from '../graphics/ambient';
 import { drawLiving, drawLivingTop } from '../graphics/living';
+import { drawBreathing } from '../graphics/breathe';
 import { drawDetail } from './detail';
 import { drawCameo } from './cameo';
 import type { View } from '../graphics/ambient';
@@ -249,6 +250,8 @@ const flags = { grant: false, gift: false, station: false, mine: false, neon: fa
 let stopFixed = false;
 /** Set each frame: 0 Spring, 1 Summer, 2 Fall, 3 Winter (outdoors only for seasonal looks). */
 let season = 0;
+/** How hard the wind blows this frame (sway speed for chimes and washing lines). */
+let gust = 1;
 /** The game being drawn (homestead pieces read the clock and flags). */
 let homeGame: Game | null = null;
 /** The game being drawn (for the few object sprites that depend on progress). */
@@ -467,7 +470,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.WHISTLE_POST: return PROP.whistle[0];
     case O.TRAILHEAD: return PROP.trailhead[0];
     case O.ROCKER: return PROP.rocker[Math.floor(time * 0.9 + h) % 4 === 0 ? 1 : 0];
-    case O.CHIMES: return PROP.chimes[Math.floor(time * 2 + h) % 2];
+    case O.CHIMES: return PROP.chimes[Math.floor(Math.max(0, time * 2 * gust + h + Math.sin(time * 0.7 + h * 9) * 0.8)) % 2];
     case O.CLOTHESLINE: return PROP.clothesline[Math.floor(time * 1.1) % 2];
     case O.CREEK_STONE: return PROP.creekstones[0];
     case O.TRASH_CAN: return PROP.trashcan[0];
@@ -530,7 +533,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.SCENERY: {
       const key = m.def.meta?.get(m.idx(x, y)) ?? 'riprap';
       const fr = CS[`prop_${key}`] ?? AL[`prop_${key}`] ?? CS.prop_riprap;
-      return key.startsWith('clothes') || ANIMATED_SCENERY.has(key) ? fr[Math.floor(time * 2.2 + x) % fr.length] : fr[Math.floor(h * fr.length) % fr.length];
+      return key.startsWith('clothes') ? fr[Math.floor(Math.max(0, time * 2.2 * gust + x + Math.sin(time * 0.6 + x) * 0.9)) % fr.length] : ANIMATED_SCENERY.has(key) ? fr[Math.floor(time * 2.2 + x) % fr.length] : fr[Math.floor(h * fr.length) % fr.length];
     }
     case O.TOR: return AL.tor[Math.floor(h * 3) % 3];
     case O.HEUSTADEL: return AL.stadel[0];
@@ -659,6 +662,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   stopFixed = game.stopRepaired(m.id);
   const railBits = STOPS.get(m.id) ?? null;
   homeGame = game;
+  { const wq = game.weatherNow(); gust = (wq === 'STORM' ? 2.6 : wq === 'RAIN' || wq === 'SNOW' ? 1.7 : 1) * (m.id.startsWith('TIDEWATER') || m.id === 'BARRENS_PLATEAU' || m.id === 'BARRENS_CRAGS' || m.id === 'RADIO_RIDGE_AND_CROSSROADS' ? 1.4 : 1); }
   season = m.def.indoor ? 1 : Math.max(0, SEASONS.indexOf(game.clock.season as typeof SEASONS[number]));
   const winter = season === 3, fall = season === 2;
   const wNow = game.weatherNow();
@@ -961,7 +965,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     const px = Math.round(comp.x) - cx, py = Math.round(comp.y) - cy;
     list.push({ y: comp.y + 16.2 + (comp.perched ? 2 : 0), fn: () => {
       g.globalAlpha = 0.3; g.fillStyle = hex(P.VOID); g.fillRect(px + 4, py + 14, 8, 2); g.globalAlpha = 1;
-      g.drawImage(img, px, py - lift);
+      if (pose === 'sit' || pose === 'sleep') drawBreathing(g, img, px, py - lift, time, 0.2, sleeping); else g.drawImage(img, px, py - lift);
       if (sleeping) drawZzz(g, px + 10, py + 2, time);
       const e = comp.emote;
       if (e) {
@@ -1069,7 +1073,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     const img = MISC[deerKey(d.buck, d.left, d.state === 'graze', d.frame)];
     const dx = Math.round(d.x) - 4 - cx, dy = Math.round(d.y) + 16 - img.height - cy;
     if (dx < -30 || dy < -30 || dx > game.w + 30 || dy > game.h + 30) continue;
-    list.push({ y: d.y + 16.3, fn: () => { g.globalAlpha = 0.35; g.fillStyle = hex(P.VOID); g.fillRect(dx + 6, dy + img.height - 2, 12, 2); g.globalAlpha = 1; g.drawImage(img, dx, dy); } });
+    list.push({ y: d.y + 16.3, fn: () => { g.globalAlpha = 0.35; g.fillStyle = hex(P.VOID); g.fillRect(dx + 6, dy + img.height - 2, 12, 2); g.globalAlpha = 1; if (d.state === 'flee' || d.state === 'walk') g.drawImage(img, dx, dy); else drawBreathing(g, img, dx, dy, time, d.x * 0.01, d.state === 'graze'); } });
   }
   // Player
   const px = Math.round(p.x) - 4 - cx, py = Math.round(p.y) - 7 - cy;

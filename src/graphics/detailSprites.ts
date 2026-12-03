@@ -20,6 +20,7 @@ import { makeCanvas, Pen, outline, Canv } from './canvas';
 import { P } from './palette';
 import { OBJ } from './sprites';
 import { BS } from './barrensSprites';
+import { bakeHemlock } from './wildSprites';
 import { mulberry32 } from '../util';
 
 const { VOID, SHADOW, PINE, FOREST, MOSS, FERN, FOG, LANTERN, AMBER, RUST, CRAN, RED, TWILIGHT, MIST } = P;
@@ -201,7 +202,112 @@ function wall(seed: number, mossy: boolean): Canv {
   return outline(c);
 }
 
+
+/* ---------------- New trees: tall, young and broad shapes in the house style ---------------- */
+
+/** An eastern white pine in tiers, any size: `tiers` are [top, bottom, half-width] from the crown down. */
+function pineShape(seed: number, w: number, h: number, trunk: number, tiers: Array<[number, number, number]>): Canv {
+  const { c, g } = makeCanvas(w, h);
+  const p = new Pen(g);
+  const r = mulberry32(seed);
+  const cx = Math.floor(w / 2);
+  p.ellipse(cx, h - 3, Math.min(cx - 1, tiers[tiers.length - 1][2] - 1), 2.5, P.PINE);
+  const tw = trunk >= 10 ? 4 : 3;
+  p.rect(cx - 2, h - trunk, tw, trunk - 1, P.RUST);
+  p.rect(cx - 2 + tw - 2, h - trunk, 2, trunk - 1, P.CRAN);
+  p.px(cx - 2, h - 3, P.CRAN); p.px(cx + 1, h - 3, P.SHADOW);
+  const sway = r() < 0.5 ? 0 : 1;
+  for (let ti = tiers.length - 1; ti >= 0; ti--) {
+    const [y0, y1, wm] = tiers[ti];
+    const off = ti === 0 ? sway : 0;
+    for (let y = y0; y <= y1; y++) {
+      const f = (y - y0) / Math.max(1, y1 - y0);
+      const wd = Math.max(1, Math.round(1 + f * (wm - 1)));
+      for (let x = cx - wd + off; x < cx + wd + off; x++) {
+        const rel = (x - (cx - wd + off)) / (2 * wd);
+        let col: number = P.FOREST;
+        if (rel < 0.32) col = r() < 0.22 ? P.FERN : P.MOSS;
+        else if (rel > 0.66) col = P.PINE;
+        if (y === y1 || (y === y1 - 1 && r() < 0.45)) col = P.PINE;
+        if (x === cx - wd + off || x === cx + wd + off - 1) col = P.SHADOW;
+        p.px(x, y, col);
+      }
+      if (y === y1) for (let x = cx - wd + 1; x < cx + wd - 1; x += 2) if (r() < 0.55) p.px(x, y + 1, P.SHADOW);
+    }
+  }
+  p.px(cx - 1 + sway, tiers[0][0] - 1, P.SHADOW); p.px(cx + sway, tiers[0][0] - 1, P.SHADOW);
+  for (let i = 0; i < Math.round(h / 16); i++) p.px(cx - 4 + r() * 8, tiers[1][0] + r() * (h - trunk - tiers[1][0]), P.RUST);
+  return c;
+}
+
+/** A broad-crowned oak (or a sapling) from overlapping leaf circles. */
+function oakShape(seed: number, w: number, h: number, trunk: number, circles: Array<[number, number, number]>, acorns: number): Canv {
+  const { c, g } = makeCanvas(w, h);
+  const p = new Pen(g);
+  const r = mulberry32(seed);
+  const cx = Math.floor(w / 2);
+  p.ellipse(cx, h - 3, Math.min(cx - 1, w * 0.36), 2.5, P.PINE);
+  const tw = trunk >= 12 ? 5 : 3;
+  p.rect(cx - Math.floor(tw / 2), h - trunk, tw, trunk - 1, P.RUST); p.rect(cx - Math.floor(tw / 2) + tw - 2, h - trunk, 2, trunk - 1, P.CRAN);
+  if (tw >= 5) { p.px(cx - 3, h - 3, P.RUST); p.px(cx + 3, h - 3, P.CRAN); p.line(cx - 1, h - trunk + 2, cx - 5, h - trunk - 3, P.RUST); p.line(cx + 1, h - trunk + 1, cx + 5, h - trunk - 4, P.CRAN); }
+  const inside = (x: number, y: number) => circles.some(([ox, oy, rr]) => (x + 0.5 - ox) ** 2 + (y + 0.5 - oy) ** 2 <= rr * rr);
+  const noise = new Map<number, number>();
+  p.blob(w, h - trunk + 4, inside, (x, y, edge) => {
+    if (edge) return P.SHADOW;
+    let v = noise.get(y * w + x);
+    if (v === undefined) { v = r(); noise.set(y * w + x, v); }
+    const light = (x - y) / w + v * 0.35;
+    if (light > 0.25) return v > 0.8 ? P.FERN : P.MOSS;
+    if (light > -0.25) return P.FOREST;
+    return P.PINE;
+  });
+  for (let i = 0; i < acorns; i++) p.px(4 + r() * (w - 8), 6 + r() * (h - trunk - 6), P.AMBER);
+  return c;
+}
+
+/** A red spruce, narrow and dark, at any height. */
+function spruceShape(seed: number, w: number, h: number, maxHalf: number): Canv {
+  const { c, g } = makeCanvas(w, h);
+  const p = new Pen(g);
+  const r = mulberry32(seed);
+  const cx = Math.floor(w / 2), foot = h - 8;
+  p.ellipse(cx, h - 2, Math.min(cx - 1, maxHalf - 1), 1.8, P.SHADOW);
+  p.rect(cx - 1, foot, 3, 7, P.RUST); p.vline(cx + 1, foot, h - 2, P.CRAN);
+  for (let y = 2; y < foot + 2; y++) {
+    const half = Math.min(maxHalf, 1 + (y - 2) * (maxHalf / (foot - 2)) + (y % 4 === 0 ? 1 : 0));
+    for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) {
+      const edge = Math.abs(x - cx) >= half - 1;
+      p.px(x, y, edge ? (r() < 0.5 ? P.PINE : P.SHADOW) : (x < cx ? P.FOREST : P.PINE));
+    }
+    if (y % 4 === 0) p.hline(Math.round(cx - half), Math.round(cx + half), y, P.SHADOW);
+  }
+  p.px(cx, 1, P.PINE); p.px(cx, 0, P.FOREST);
+  return outline(c);
+}
+
+function bakeTrees(): void {
+  // Pines: a tall old white pine with five tiers, a sapling, and a broad wind-thinned one.
+  OBJ.pine.push(
+    pineShape(1201, 26, 50, 12, [[2, 10, 4], [7, 17, 6], [13, 24, 8], [19, 31, 10], [26, 38, 12]]),
+    pineShape(1202, 16, 24, 6, [[2, 8, 3], [6, 13, 5], [10, 18, 7]]),
+    pineShape(1203, 24, 42, 11, [[1, 9, 4], [6, 16, 7], [12, 23, 9], [18, 31, 11]]),
+  );
+  // Oaks: a big spreading grandfather oak and a young one.
+  OBJ.oak.push(
+    oakShape(1211, 34, 40, 14, [[17, 11, 10], [8, 16, 7], [26, 16, 7], [17, 19, 8], [10, 8, 6], [24, 8, 6], [17, 4, 5]], 5),
+    oakShape(1212, 18, 22, 8, [[9, 7, 5.5], [5, 10, 3.8], [13, 10, 3.8], [9, 11, 4.5]], 1),
+  );
+  // Hemlocks: a towering old-growth giant and a young one coming up in the shade.
+  OBJ.hemlock.push(
+    bakeHemlock(1231, 36, 70, 20, [[1, 12, 5], [7, 21, 8], [14, 31, 11], [22, 42, 14], [31, 52, 17]]),
+    bakeHemlock(1232, 18, 32, 8, [[1, 9, 4], [6, 16, 6], [11, 24, 8]]),
+  );
+  // Red spruce: a tall one and a young one.
+  OBJ.spruce.push(spruceShape(1221, 22, 46, 9), spruceShape(1222, 14, 22, 5));
+}
+
 export function bakeDetail(): void {
+  bakeTrees();
   bricks(); paths(); planks(); rails(); rock(); mine(); underTrees();
   // Trees: a leaning copy and a knotholed copy of the existing art, so a stand isn't all clones.
   OBJ.pine.push(lean(OBJ.pine[1], 1), lean(OBJ.pine[2], -1, 2), knot(OBJ.pine[3], 9, 28));

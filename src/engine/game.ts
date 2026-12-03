@@ -95,7 +95,7 @@ import { OUTFITS, HATS } from '../data/outfits';
 import type { Dir } from '../util';
 import { DIR_VEC, randInt } from '../util';
 import type { Overlay } from '../ui/overlay';
-import { livingTick } from '../graphics/living';
+import { livingTick, bendGrass } from '../graphics/living';
 import { Dialog, BagMenu, DresserMenu, JournalMenu, SleepSummary } from '../ui/menus';
 import { TitleScreen } from '../ui/title';
 import { StorageMenu } from '../ui/storage';
@@ -1388,6 +1388,7 @@ export class Game {
     if (!this.cur.def.indoor && !rainy && surf !== 'wood' && surf !== 'bog' && (run || surf === 'sand' || surf === 'gravel')) this.particles.dust((p.tx - dx) * 16 + 8, (p.ty - dy) * 16 + 15, d);
     // Puddles on the paths after rain (the same tiles render draws them on), and the tide pools on the flats.
     const lg = this.cur.ground(p.tx - dx, p.ty - dy);
+    if (!this.cur.def.indoor && (lg === T.GRASS || lg === T.CLOVER || lg === T.FOREST) && this.cur.obj(p.tx - dx, p.ty - dy) === O.NONE && wx !== 'SNOW' && this.clock.season !== 'Winter') bendGrass(p.tx - dx, p.ty - dy, dx);
     if (!this.cur.def.indoor && (((wx === 'RAIN' || wx === 'STORM') && lg === T.PATH && hash2(p.tx - dx, p.ty - dy, 13) < 0.13) || (lg === T.FLAT && hash2(p.tx - dx, p.ty - dy, 17) < 0.3))) {
       this.particles.splash((p.tx - dx) * 16 + 8, (p.ty - dy) * 16 + 12);
       if (lg === T.PATH) sfx.wade();

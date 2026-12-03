@@ -34,6 +34,12 @@ const fled = new Map<number, number>();
 /** Fish-jump plops already heard: tile index -> jump cycle. */
 const plopped = new Map<number, number>();
 let budget = 0;
+/** Grass you just walked through, springing back: tile, direction of travel, when. */
+const bent: Array<{ x: number; y: number; dx: number; t: number }> = [];
+export function bendGrass(x: number, y: number, dx: number): void {
+  bent.push({ x, y, dx, t: lt });
+  if (bent.length > 12) bent.shift();
+}
 
 export function livingTick(game: Game, dt: number): void {
   if (game.mode !== 'play' || game.overlays.length) return;
@@ -46,7 +52,7 @@ const spend = (): boolean => (budget-- > 0);
 function reset(game: Game): void {
   if (mapId === game.cur.id) return;
   mapId = game.cur.id;
-  fled.clear(); plopped.clear();
+  fled.clear(); plopped.clear(); bent.length = 0;
 }
 
 /** Under the lighting: water life, perching birds, tree critters, wind, fog, the fountain. */
@@ -130,6 +136,22 @@ export function drawLiving(game: Game, g: CanvasRenderingContext2D, v: View): vo
     if (m.id.startsWith('BARRENS_') && m.id !== 'BARRENS_VILLAGE' && gr === T.GRASS && o === O.NONE && h < 0.012 && ph !== 'witching') {
       hare(g, i, bx, by, near(x, y), season, h, ptx > x + 0.5);
     }
+  }
+
+  // Grass pressed flat where you stepped, rising again over a second and a half.
+  for (const b of bent) {
+    const age = lt - b.t;
+    if (age > 1.6 || age < 0) continue;
+    const bx = b.x * 16 - cx, by = b.y * 16 - cy, rise = Math.min(1, age / 1.6);
+    const lean = b.dx === 0 ? 1 : b.dx;
+    for (let n = 0; n < 4; n++) {
+      const ox = bx + 3 + n * 3 + ((n * 5) % 3), oy = by + 10 + (n % 2) * 3;
+      const len = 1 + Math.round(rise * 2);
+      g.globalAlpha = 1 - rise * 0.6;
+      dot(g, ox, oy, P.PINE, 1, 1);
+      for (let k = 1; k <= len; k++) dot(g, ox + Math.round(lean * (1 - rise) * k * 0.9), oy - Math.round(k * (0.3 + rise * 0.7)), n % 2 ? P.FOREST : P.MOSS);
+    }
+    g.globalAlpha = 1;
   }
 
   if (m.id === 'PINE_HOLLOW_TOWN') town(game, g, cx, cy, wet);

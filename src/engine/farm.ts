@@ -11,6 +11,7 @@
  * State lives in `progress.farm` (FarmSave); trees and canes are also ordinary
  * placed objects on the yard map, so they save and load with it.
  */
+import { drawBreathing } from '../graphics/breathe';
 import type { Game } from './game';
 import type { MapRuntime, PlotState } from './world';
 import { O, T } from '../data/tiles';
@@ -411,7 +412,7 @@ export function farmDrawables(game: Game, time: number, cx: number, cy: number):
   return game.progress.farm.animals.map((a, k) => {
     const p = animalPos(k, time);
     const img = FS[a.kind][p.f + (p.flip ? 2 : 0)];
-    return { y: p.y + 14, fn: (g: CanvasRenderingContext2D) => g.drawImage(img, p.x - Math.floor(img.width / 2) + 8 - cx, p.y - cy) };
+    return { y: p.y + 14, fn: (g: CanvasRenderingContext2D) => drawBreathing(g, img, p.x - Math.floor(img.width / 2) + 8 - cx, p.y - cy, time, k * 0.37) };
   });
 }
 
