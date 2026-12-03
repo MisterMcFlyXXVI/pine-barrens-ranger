@@ -15,16 +15,14 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-02-gossip',
-  kicker: 'TOWN TALK',
+  id: '2027-03-resonance',
+  kicker: 'VALLEY RESONANCE',
   notes: [
-    'Faces on the portraits: townsfolk now smile, frown, raise their brows, smirk or look away depending on what they are telling you, through the heart scenes and the everyday talk alike.',
-    'Pine Hollow talks about the season, the hour and the weather. Morning coffee at Mabel\'s sounds different from supper on the square, and ramps, cicadas, turning leaves and woodsmoke all come up in their turn.',
-    'Show folks what you carry: a walleye, a muskie or a gar, your own cheese, butter or apple butter, fruit off your trees, a geode or an artifact, a Coke-Fired or Blue-Steel tool. Somebody will have something to say about it.',
-    'Your hens, goat and cow, a full garden, a new kitchen and the first fruit off your trees get noticed. Gideon reports on your animals after a Rail Pass trip, and the town wants to hear about the Barrens and the bay when you get home.',
-    'News travels: ten, twenty-five and all thirty-seven cryptids logged, your Angler\'s Catalogue filling up, a candy darter let go, the restored diner sign, station, gazebo, chapel and lamp house a few weeks on, and the 1914 board filling with OUT tags.',
-    'Chat is in each person\'s own voice and face now, and neighbors mention each other: Matthias carving by Liesl\'s garden, Toby sneaking off to the bog, Garrett riding his circuit. Buster has a portrait and a woof of his own, and he begs at Mabel\'s back door.',
-    'Capt. Maeve has a warmer, lower voice, and the visitors from out of town all sound like themselves.',
+    'How you treat the wild now turns the whole valley one of three ways: Keep the Quiet, the Hollow Choir, or Strip the Ridge. A new Journal page, VALLEY RESONANCE, shows which way it leans (from Act III, or as soon as something moves it).',
+    'Nothing is fixed until the halfway mark. Gentle logs pull the needle back, and each path has a way to step back. At 50% the valley asks you once, plainly, before it locks. The campaign, Elias, the Rail Pass, the Deep Seam, the museum, the Ledger and every festival stay open on all three paths.',
+    'Four Cryptid Altars stand behind the Historical Society, above the Sulphur Springs, in the Old Growth hemlocks and at the Crossroads. Wake them with offerings for a day\'s boon: a calm aura, a fog, a storm, or twice the rare variants.',
+    'The Hollow Choir: find the Crossroads\' midnight tune with a Gold print in your pocket, then give Lantern Sigils to the people you\'re closest to. Converts wear Mothman pins and paper lanterns, carved masks, and hooded cloaks after dark, and the town changes with them.',
+    'Each path brings its own Field Kit move (Steward Focus, Attune, Flash-Rig), its own gear, its own festival nights and its own dawn after the finale. Ten more cryptids have signature tells in the viewfinder, among them Mothman, the Grafton Monster, the Snallygaster and the Sheepsquatch.',
   ],
 };
 

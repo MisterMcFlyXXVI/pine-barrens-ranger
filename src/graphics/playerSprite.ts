@@ -606,6 +606,23 @@ function drawHat(p: Pen, h: HatDef, view: 'down' | 'up' | 'left', hy: number): v
     case 'mask':
       drawMask(p, h, view, hy);
       return;
+    case 'maskup':
+      // The Hollow Choir by day: the carved mask pushed up on top of the head, face showing.
+      drawMask(p, h, view, hy - 4);
+      return;
+    case 'hood': {
+      // A deep hood: crown, sides to the shoulders, the face in its shadow.
+      if (view === 'up') { p.rect(x0 - 1, hy - 3, x1 - x0 + 3, 12, h.main); p.vline(11, hy - 2, hy + 8, h.shade); p.vline(12, hy - 2, hy + 8, h.shade); return; }
+      p.rect(x0 - (side ? 0 : 1), hy - 3, x1 - x0 + (side ? 1 : 3), 4, h.main);
+      p.hline(x0, x1, hy - 3, h.shade);
+      if (side) { p.rect(10, hy, 5, 9, h.main); p.vline(14, hy, hy + 8, h.shade); p.hline(7, 10, hy + 1, h.shade); p.px(11, hy - 2, h.accent); return; }
+      p.vline(x0 - 1, hy, hy + 8, h.main); p.vline(x1 + 1, hy, hy + 8, h.main);
+      p.vline(x0, hy + 1, hy + 6, h.shade); p.vline(x1, hy + 1, hy + 6, h.shade);
+      p.hline(x0 + 1, x1 - 1, hy + 1, h.shade);
+      // Two little eyes stitched on the brow (red on the Lantern Hood, fern-green on the Choir's).
+      p.px(10, hy - 2, h.accent); p.px(13, hy - 2, h.accent);
+      return;
+    }
     case 'brakeman':
       // A hickory-stripe railroad cap, and a red kerchief knotted at the throat.
       p.rect(x0, hy - 2, x1 - x0 + 1, 4, h.main);

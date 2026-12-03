@@ -5,6 +5,8 @@
  * heart-scene header ("<3 <3   MABEL: ...") gets that speaker's face beside the
  * text and their own typing blip. Narration keeps the plain blip and no portrait.
  */
+import { eventLook } from '../engine/calendar';
+import { choirLook, npcSprite } from '../engine/resonance';
 import type { Game } from '../engine/game';
 import { NPCS_BY_ID } from '../data/npcs';
 import type { NpcId } from '../data/npcs';
@@ -85,7 +87,10 @@ export function speakerSprite(game: Game, id: SpeakerId, frame: number): Canv | 
   if (id === 'buster') return frame ? MISC.busterR1 : MISC.busterR;
   const d = NPCS_BY_ID[id];
   if (!d || d.kind !== 'person') return null;
-  return personFrame(d.body, d.look, 'down', 0, 'walk');
+  // What they're wearing right now: a gathering's costume, else the Hollow Choir's clothes and marks.
+  const ev = eventLook(game, id, d.look);
+  if (ev !== d.look) return personFrame(d.body, ev, 'down', 0, 'walk');
+  return npcSprite(game, id, personFrame(d.body, choirLook(game, id, ev), 'down', 0, 'walk'), 'down');
 }
 
 /** Each voice: waveform, base pitch (Hz, kept well above ~98 Hz for phone speakers), and a little lilt. */

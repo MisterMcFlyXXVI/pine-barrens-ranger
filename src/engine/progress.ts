@@ -18,6 +18,7 @@ import type { Reason } from '../data/campaign';
 import { freshMine, loadMine } from '../data/mine';
 import type { MineSave } from '../data/mine';
 import { FilmState, freshFilm, loadFilm } from '../data/film';
+import { freshResonance, loadResonance, type ResonanceSave } from '../data/resonance';
 
 /** One species in the Angler's Catalogue. */
 export interface AnglerRec { n: number; rec: number; q: number; perfect?: number }
@@ -29,7 +30,8 @@ export interface QuestState {
   found: number[];
 }
 
-export interface ProgressSave {
+/** Valley Resonance's fields (resonancePath, resonanceScore, ...) sit at the top level of the progress save, all optional. */
+export interface ProgressSave extends Partial<ResonanceSave> {
   quests: Record<string, QuestState>;
   donated: string[];
   claimed: number[];
@@ -159,6 +161,8 @@ export class Progress {
   wary: Record<string, number> = {};
   /** Film: exposed frames, Clara's darkroom, and the negatives waiting at the diner. */
   film: FilmState = freshFilm();
+  /** Valley Resonance: the three paths, the Choir, the altars (engine/resonance.ts). */
+  resonance: ResonanceSave = freshResonance();
   private trailCache = new Map<string, Track[]>();
 
   constructor() {
@@ -176,6 +180,7 @@ export class Progress {
       album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], angler: JSON.parse(JSON.stringify(this.angler)) as Record<string, AnglerRec>, spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, forge: this.forge ? { ...this.forge } : null, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
       film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })) },
+      ...this.resonance, convertedNpcs: [...this.resonance.convertedNpcs], altarBoons: { ...this.resonance.altarBoons }, altarsAwake: [...this.resonance.altarsAwake],
     };
   }
 
@@ -222,6 +227,7 @@ export class Progress {
     p.mine = loadMine(d.mine);
     p.wary = { ...(d.wary ?? {}) };
     p.film = loadFilm(d.film);
+    p.resonance = loadResonance(d);
     // The Archive Basement now opens at 6 donations (was 8): don't announce it twice to older saves.
     if (p.claimed.has(8)) p.claimed.add(6);
     return p;

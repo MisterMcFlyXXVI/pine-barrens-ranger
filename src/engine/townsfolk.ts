@@ -10,6 +10,7 @@
  * At night they walk to their bedside and climb in (drawn tucked up in bed).
  * NPCs occupy tiles and block the player.
  */
+import { choirStop } from './resonance';
 import type { Game } from './game';
 import type { MapRuntime } from './world';
 import type { MapId, Portal } from '../data/mapgen';
@@ -258,6 +259,9 @@ export class Townsfolk {
     // A town gathering: everybody comes.
     const ev = eventStop(game, id);
     if (ev) return ev;
+    // The Hollow Choir's gatherings (behind the Society, then the fountain circle).
+    const ch = choirStop(game, id);
+    if (ch) return ch;
     if ((id === 'buster' || id === 'toby') && game.progress.stage(id) === 1 && !game.progress.done(id)) {
       const end = game.progress.trailEnd(id);
       if (end) return { map: id === 'buster' ? 'PINE_TRAIL_AND_ORCHARD' : 'CRANBERRY_BOG_AND_SPRINGS', x: end[0], y: end[1], dir: 'down', wander: 0 };

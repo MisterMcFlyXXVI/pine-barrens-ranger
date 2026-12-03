@@ -13,6 +13,7 @@ import { textRate, settings } from './settings';
 import { arcBonus } from './bonds';
 import { storyEncounter } from './storyMain';
 import { conduct } from './story';
+import { goldNeedBonus, pathMoves, pathOf, resonanceAfterEncounter, resonanceIntro } from './resonance';
 import type { Game } from './game';
 import type { Overlay } from '../ui/overlay';
 import { CryptidDef, STANCE_COUNTERS, Stance, Trait, Variant } from '../data/cryptids';
@@ -138,6 +139,77 @@ const SIGNATURES: Record<string, Signature> = {
     good: 'You stand your ground and ring the bell. It accepts you.',
     bad: 'You flinch, and it screams in contempt.',
   },
+  // ---- Mid and high tiers (Valley Resonance): every third turn, the same tells ----
+  mothman: {
+    tells: ['THE RED EYES FLARE', 'THE WINGS UNFOLD', 'IT HANGS IN THE RAFTERS'],
+    lines: ['The eyes go bright, then dim, then bright, like a signal lamp.', 'It drops one wing, the way a heron does, to see you better.'],
+    answer: ['hold_breath', 'dim_lantern', 'attune'],
+    good: 'You go still under its gaze, and its eyes soften to embers.',
+    bad: 'It flinches up into the dark, and the rafters creak.',
+  },
+  grafton: {
+    tells: ['IT SHIFTS ITS WEIGHT', 'IT TURNS ITS SHOULDERS', 'IT STANDS LIKE A STONE'],
+    lines: ['The ground shakes, very slightly, every time it breathes.', 'It turns its whole headless bulk to face you, and waits.'],
+    answer: ['crouch_step', 'quick_sketch'],
+    good: 'Low and patient, you match its slowness. It lets you closer.',
+    bad: 'You moved too fast for something that never hurries.',
+  },
+  snallygaster: {
+    tells: ['THE BEAK SNAPS', 'THE TENTACLES UNCURL', 'IT SHRIEKS FROM THE ROOF'],
+    lines: ['Its metal beak clacks, testing the air.', 'Tentacles drift down from the eaves, feeling for something.'],
+    answer: ['brass_bell', 'static_radio'],
+    good: 'The bell rings out and it flinches, entranced.',
+    bad: 'It shrieks over your move and lunges at the noise you didn\'t make.',
+  },
+  sheepsquatch: {
+    tells: ['IT STAMPS AND SNORTS', 'THE HORNS LOWER', 'SULFUR ON THE WIND'],
+    lines: ['The fleece rises along its back like a hackle.', 'It tilts the great curled horns toward you, considering.'],
+    answer: ['mimic_call', 'hold_breath'],
+    good: 'You answer it low, the way the ewes do. The horns come up.',
+    bad: 'It stamps, and the ground thuds.',
+  },
+  dwayyo: {
+    tells: ['IT SNIFFS THE AIR', 'THE CLAWS FLEX', 'IT RISES ON TWO LEGS'],
+    lines: ['It scents you, and something you carry.', 'It stands upright, taller than a man, and looks at your hands.'],
+    answer: ['hold_breath', 'dim_lantern'],
+    good: 'You keep your hands still and the lantern low. It drops to all fours.',
+    bad: 'It snarls at the movement.',
+  },
+  hodag: {
+    tells: ['STEAM FROM THE NOSTRILS', 'THE SPINES RISE', 'IT PAWS THE GROUND'],
+    lines: ['Steam curls from its nose in the cold.', 'It paws a furrow in the dirt between you.'],
+    answer: ['hold_breath', 'quick_sketch'],
+    good: 'You keep your distance and let it be territorial. It snorts, satisfied.',
+    bad: 'You came too close. The spines rattle.',
+  },
+  pigman: {
+    tells: ['THE SNOUT TWITCHES', 'IT HEAVES ITS SHOULDERS', 'IT GRUNTS, LOW'],
+    lines: ['It works its snout, reading everything about you.', 'Its overalls creak as it straightens up.'],
+    answer: ['crouch_step', 'quick_sketch'],
+    good: 'You sink low and keep sketching. It grunts, as if that\'s the polite thing to do.',
+    bad: 'It squeals and backs into the dark.',
+  },
+  ozark_howler: {
+    tells: ['IT DRAWS A BREATH', 'THE HORNS TILT BACK', 'ITS THROAT SWELLS'],
+    lines: ['The air goes tight before the howl.', 'Purple waves ripple out from it in the dark.'],
+    answer: ['static_radio', 'parabolic_dish'],
+    good: 'You catch the howl on the dish and send it back softer. It listens.',
+    bad: 'The howl rolls over you.',
+  },
+  jersey_devil: {
+    tells: ['IT HOVERS, WATCHING', 'THE FORKED TAIL LASHES', 'IT SCREAMS IN THE PINES'],
+    lines: ['It hangs in the air on leather wings, the horse-head tilting.', 'The tail snaps like a whip.'],
+    answer: ['hold_breath', 'brass_bell'],
+    good: 'You hold still, then ring once. It wheels, curious, and lands.',
+    bad: 'It screams and climbs out of sight.',
+  },
+  hopkinsville_goblin: {
+    tells: ['THE EARS SWIVEL', 'IT FLOATS UP', 'IT GLINTS SILVER'],
+    lines: ['Its huge ears swivel toward the camera.', 'It rises off the ground, hands up, as if to show they\'re empty.'],
+    answer: ['flash_photo', 'quick_sketch'],
+    good: 'It loves the light. It holds the pose for you.',
+    bad: 'It drifts back toward the trees, disappointed.',
+  },
 };
 
 export function availableBaits(game: Game): string[] {
@@ -156,10 +228,12 @@ export function availableSignals(game: Game): string[] {
 }
 
 function options(game: Game, cat: Category): string[] {
+  // Valley Resonance: each path brings its own move (Steward Focus / Attune / Flash-Rig).
+  const extra = pathMoves(game, cat);
   if (cat === 'bait') return availableBaits(game);
-  if (cat === 'signal') return availableSignals(game);
-  if (cat === 'document') return [...DOCUMENTS];
-  return [...STEALTHS];
+  if (cat === 'signal') return [...availableSignals(game), ...extra];
+  if (cat === 'document') return [...DOCUMENTS, ...extra];
+  return [...STEALTHS, ...extra];
 }
 
 export function moveName(id: string): string {
@@ -219,6 +293,11 @@ export class Encounter implements Overlay {
   private pushed = false;
   /** This species spooked before and starts warier. */
   private wary = false;
+  /** Valley Resonance: Attune this turn (no passive Startle), Steward Focus used, Flash-Rig used. */
+  private attuneTurn = -1;
+  private attuneMissed = false;
+  private stewarded = false;
+  private rigged = false;
   /** Legendary tell phase (0-2), advanced as Trust grows. */
   private sigPhase = 0;
   private readonly def: CryptidDef;
@@ -322,6 +401,13 @@ export class Encounter implements Overlay {
       if (sm.startle) this.startle = Math.min(90, this.startle + sm.startle);
       if (sm.trust) this.trust = Math.min(99, this.trust + sm.trust);
     }
+    {
+      const ph = this.game.clock.phase();
+      const rb = resonanceIntro(this.game, ph === 'night' || ph === 'witching');
+      for (const l of rb.lines) this.say(l);
+      if (rb.trust) this.trust = Math.min(99, this.trust + rb.trust);
+      if (rb.startle) this.startle = Math.max(0, this.startle + rb.startle);
+    }
     const peace = arcBonus(this.game, d.id);
     if (peace) { this.trust = Math.min(99, this.trust + peace); this.say(`It remembers what you did for it. It isn't afraid of you. (+${peace} Trust)`); }
     {
@@ -360,7 +446,8 @@ export class Encounter implements Overlay {
     const breathPrev = this.breathLast;
     this.breathLast = false;
     let used = true;
-    if (cat === 'bait') used = this.doBait(id);
+    if (id === 'attune' || id === 'steward_focus' || id === 'flash_rig') used = this.doPathMove(id);
+    else if (cat === 'bait') used = this.doBait(id);
     else if (cat === 'signal') this.doSignal(id, breathPrev);
     else if (cat === 'document') this.doDocument(id);
     else this.doStealth(id);
@@ -374,6 +461,42 @@ export class Encounter implements Overlay {
       this.checkEnd();
     }
     this.nextMsg();
+  }
+
+  /** The three path moves (Valley Resonance). */
+  private doPathMove(id: string): boolean {
+    const n = this.def.name;
+    if (id === 'attune') {
+      // The note can't be held two turns running.
+      this.attuneMissed = this.attuneTurn === this.turn - 1;
+      if (this.attuneMissed) { this.addStartle(6); this.say('You reach for the hum again, but the note slips away. It flinches at the silence.'); return true; }
+      this.attuneTurn = this.turn;
+      this.say('You hum, low, the way the Choir does at the fountain.');
+      this.addTrust(8);
+      this.obs.behavior = true;
+      this.say(`The ${n} tilts its head, and for a moment you both know what it will do next.`);
+      return true;
+    }
+    if (id === 'steward_focus') {
+      this.stewarded = true;
+      this.addStartle(-12);
+      this.say('You set down everything you carry and simply keep watch, the way a steward does.');
+      if (this.startle <= 0) { this.addTrust(10); sfx.trustChime(); this.say(`The quiet holds. The ${n} steps closer. (+10 Trust)`); }
+      else this.addTrust(4);
+      return true;
+    }
+    // Flash-Rig: a lurid shot for the buyers.
+    if (this.game.inv.count('film_roll') <= 0) { this.say('No film for the rig.'); return false; }
+    this.game.inv.remove('film_roll', 1);
+    this.exposeFrame();
+    this.rigged = true;
+    this.say('You fire the Flash-Rig: three bulbs at once.', () => { this.flash = 1; sfx.shutter(); this.shake = 0.4; });
+    this.addTrust(6); this.addStartle(25);
+    const left = this.game.inv.add('tabloid_print', 1);
+    if (left) this.game.storage.add('tabloid_print', left);
+    this.game.progress.days.rig = this.game.clock.day;
+    this.say(`A glossy, lurid shot of the ${n}. The buyers will love it. (Tabloid Print)`);
+    return true;
   }
 
   private doBait(id: string): boolean {
@@ -494,7 +617,7 @@ export class Encounter implements Overlay {
     if (this.has('flashLove')) { this.addTrust(25); this.obs.photo = true; this.say(`The ${n} basks in the flash! GOLD PHOTO captured!`); return; }
     if (!this.focusSharp) { this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
     const camLv = this.game.progress.tools.camera;
-    const need = ([75, 65, 55, 45][camLv] ?? 75) - (prof(this.game, 'naturalist') ? 10 : 0);
+    const need = ([75, 65, 55, 45][camLv] ?? 75) - (prof(this.game, 'naturalist') ? 10 : 0) - goldNeedBonus(this.game);
     if (chronos || this.trust >= need) {
       this.obs.photo = true; this.addStartle(chronos ? 0 : 5);
       this.say('Click! A crisp, perfectly lit GOLD PHOTO!');
@@ -546,6 +669,8 @@ export class Encounter implements Overlay {
     const meadow = ['PINE_TRAIL_AND_ORCHARD', 'RADIO_RIDGE_AND_CROSSROADS', 'CABIN_YARD'].includes(this.game.cur.id);
     if (this.game.look.hat === 'jackalope_cap' && d.temperament === 'skittish' && meadow) passive = Math.max(0, passive - 2);
     if (this.nightCloak && this.turn <= 2) passive = 0;
+    // Attuned: humming with it, nothing you did this turn reads as a threat.
+    if (this.attuneTurn === this.turn) passive = 0;
     // Knocked down earlier today: your hands still aren't steady.
     if (shaken(this.game)) passive += 2;
     // The closer you get, the more it notices: the last stretch is the dangerous one.
@@ -627,8 +752,11 @@ export class Encounter implements Overlay {
     this.say(firstLog ? `${d.name} LOGGED in the Cryptid-Dex!` : `${d.name} entry updated.`);
     if (firstVariant) this.say(`${this.setup.variant === 'albino' ? 'Albino' : 'Static-Charged'} Rare Variant logged!`);
     // Specimens are rare: if the bag is full, it goes home to the cabin Storage Crate instead.
-    const left = g.inv.add(d.drop.id, 1);
-    const crated = left > 0 && g.storage.add(d.drop.id, 1) === 0;
+    // Keep the Quiet: logged with Startle at zero after a Steward Focus, the specimen comes twice.
+    const quiet = this.stewarded && this.startle <= 0 && pathOf(g) === 'preservation';
+    const left = g.inv.add(d.drop.id, quiet ? 2 : 1);
+    const crated = left > 0 && g.storage.add(d.drop.id, left) === 0;
+    if (quiet) this.say(`Not a sound the whole time. You find a second ${d.drop.name}. (Steward Focus)`);
     this.say(!left ? `Received specimen: ${d.drop.name}!`
       : crated ? `Your bag is full, so the ${d.drop.name} goes home to your Storage Crate.`
       : `Your bag AND storage crate are full... the ${d.drop.name} was lost.`);
@@ -664,6 +792,7 @@ export class Encounter implements Overlay {
     if (this.outcome === 'bolted') conduct(g, 'scared');
     if (this.outcome === 'forced') conduct(g, 'forced');
     if (this.outcome === 'logged' && this.startle < 40) conduct(g, 'gentle');
+    resonanceAfterEncounter(g, this.outcome === 'logged', this.startle, this.rigged);
     if (this.outcome === 'bolted' || this.outcome === 'forced') g.progress.markWary(this.def.id, g.clock.day + 3);
     else if (this.outcome === 'logged') delete g.progress.wary[this.def.id];
     g.encounterEnded();
@@ -725,7 +854,7 @@ export class Encounter implements Overlay {
   /** Resolve the read: answering the tell earns Trust; ignoring a charge costs dearly. */
   private resolveIntent(cat: Category, id: string): void {
     const sig = this.intentSig ? SIGNATURES[this.def.id] : undefined;
-    const answered = sig ? sig.answer.includes(id) : this.answers(this.intent, cat, id);
+    const answered = (id === 'attune' && !this.attuneMissed) || (sig ? sig.answer.includes(id) : this.answers(this.intent, cat, id));
     if (this.intent === 'charge' && !answered) {
       this.addStartle(20);
       this.shake = 1;
@@ -854,7 +983,10 @@ export class Encounter implements Overlay {
             if (!alts.length) { this.say('You have no bait! Forage or grow some lures.'); this.nextMsg(); return; }
             this.game.kit.bait = alts[0];
           }
-          if (cat === 'signal' && !availableSignals(this.game).includes(id)) this.game.kit.signal = 'dim_lantern';
+          if (cat === 'signal' && !options(this.game, 'signal').includes(id)) this.game.kit.signal = 'dim_lantern';
+          // A path move that's no longer yours (the valley turned) falls back to the plain one.
+          if (cat === 'document' && !options(this.game, 'document').includes(this.game.kit.document)) this.game.kit.document = 'quick_sketch';
+          if (cat === 'stealth' && !options(this.game, 'stealth').includes(this.game.kit.stealth)) this.game.kit.stealth = 'hold_breath';
           if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.hasFilm()) {
             this.say('Your camera is out of film. Gideon sells rolls at the General Store (and Dr. Okafor develops them over the diner).');
             this.nextMsg();

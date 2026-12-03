@@ -640,6 +640,8 @@ export const NPCS: readonly NpcDef[] = [
       if (!c.campaignDone) return null;
       const m = c.minutes;
       // A season back up at the warden cabin, earning it (down on Sundays).
+      // The Hollow Choir's dawn: he waits at the warden cabin, humming, until someone brings a light.
+      if (c.flag('elias_hum') && !c.flag('elias_choir')) return at('RADIO_RIDGE_AND_CROSSROADS', 20, 10, 'left', m >= H(7) && m < H(21) ? 2 : 0, 'hum');
       const ridge = c.mark('elias_ridge');
       if (ridge !== undefined && c.day - ridge < 28 && c.weekday !== 'Sun') return at('RADIO_RIDGE_AND_CROSSROADS', 20, 10, 'left', m >= H(7) && m < H(21) ? 2 : 0, 'ridge');
       if (c.festival && m >= H(18)) return town(38, 31, 'down');
@@ -658,6 +660,7 @@ export const NPCS: readonly NpcDef[] = [
     lines: {
       home: ['Agnes kept my room exactly as I left it. Down to the dust, I think.', 'Percival still doesn\'t trust me. Three years is a long time to a cat.'],
       porch: ['Sunday evenings on the porch. Barney brings the coffee. Agnes brings the arguments.', 'Danny used to sit right where you\'re standing. He\'d have liked you.'],
+      hum: ['I can hear them down there, every night at eleven. Agnes sings flat. She always did.', 'Not yet, ranger. Not without a light to carry. I came up here empty-handed once already.'],
       ridge: ['Thursdays I bring the white one its supper. It still won\'t let me close. That\'s fair. It lets YOU close, I hear.'],
       sunday: ['Mabel gave me the biggest stack of pancakes she\'s ever made, then told me she\'d kill me if I ever left again.'],
     },

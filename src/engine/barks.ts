@@ -13,6 +13,7 @@ import { badDayLine } from './oddities';
 import type { Game } from './game';
 import { pastBark } from './storyPast';
 import { storyBark } from './storyBarks';
+import { resonanceBark } from './resonance';
 import { CRYPTID_BY_ID } from '../data/cryptids';
 import { ITEMS } from '../data/items';
 import { eventLine, isBirthday } from './calendar';
@@ -729,6 +730,9 @@ export function barkFor(game: Game, id: string): string | null {
   if (pb && !said(pb.key)) return say(pb.key, pb.line);
   const sb = storyBark(game, id, said);
   if (sb) return say(sb.key, sb.line);
+  // Valley Resonance: what the town says as it turns (once each, town-wide).
+  const rb = resonanceBark(game, id);
+  if (rb) return rb;
   // Milestones (for a few days after).
   if (recent(p.days.m_mothman, 5) && !said('mothman')) return say('mothman', pick(MOTHMAN, id));
   const w = latest(game, 'm_warden_');

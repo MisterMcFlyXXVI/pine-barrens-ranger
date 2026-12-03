@@ -93,6 +93,10 @@ export const RECIPES: readonly Recipe[] = [
   { id: 't_mask_bear', out: 'mask_bear', qty: 1, inputs: [['timber', 1], ['charred_wood', 2]], taught: { flag: 'taught_masks', by: 'MATTHIAS' } },
   { id: 't_barnstar', out: 'barn_star', qty: 1, inputs: [['timber', 2], ['pine_resin', 1], ['cranberries', 1]], taught: { flag: 'taught_barnstar', by: 'OMI LIESL' } },
   { id: 'c_tea', out: 'alpine_tea', qty: 2, station: 'stove', inputs: [['mountain_mint', 1], ['bee_balm', 1]], taught: { flag: 'taught_tea', by: 'OPA WALTER' } },
+  // ---- Valley Resonance: the Hollow Choir's crafts (engine/resonance.ts) ----
+  { id: 'r_sigil', out: 'lantern_sigil', qty: 1, inputs: [['scrap_copper', 1], ['glow_shroom', 1], ['crushed_quartz', 1]], taught: { flag: 'choir_sigil', by: 'THE CROSSROADS' } },
+  { id: 'r_unburdened_m', out: 'unburdened_lantern', qty: 1, inputs: [['radio_key', 1], ['moth_scale', 1], ['lantern_sigil', 1]], taught: { flag: 'elias_lantern_rite', by: 'AGNES' } },
+  { id: 'r_unburdened_s', out: 'unburdened_lantern', qty: 1, inputs: [['radio_key', 1], ['silver_silk', 1], ['lantern_sigil', 1]], taught: { flag: 'elias_lantern_rite', by: 'AGNES' } },
   // ---- Rail Pass: taught up on the High Barrens, cooked at home from Holler ingredients ----
   { id: 'c_rosti', out: 'rosti_egg', qty: 1, station: 'stove', inputs: [['field_potato', 2], ['foraged_egg', 1], ['wild_onion', 1]], taught: { flag: 'taught_rosti', by: 'OPA WALTER' } },
   { id: 'c_corncakes', out: 'corn_cakes', qty: 2, station: 'stove', inputs: [['sweet_corn', 2], ['foraged_egg', 1], ['wild_onion', 1]], taught: { flag: 'taught_corncakes', by: 'CAPT. CALLAHAN' } },

@@ -18,6 +18,7 @@ import { farmLead } from './farm';
 import { forgeLead } from './forge';
 import { railLead } from './rail';
 import { storyLeads } from './storyThreads';
+import { resonanceLead } from './resonance';
 
 export interface Lead {
   text: string;
@@ -77,6 +78,8 @@ export function leads(game: Game): Lead[] {
   if (farm) out.push(farm);
   const rail = railLead(game);
   if (rail) out.push(rail);
+  const resLead = resonanceLead(game);
+  if (resLead) out.push(resLead);
 
   const ori = oriSummary(game);
   if (ori) out.push({ text: ori });

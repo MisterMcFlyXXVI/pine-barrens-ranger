@@ -13,6 +13,8 @@ import { cryptidFrame } from '../graphics/cryptidSprites';
 import { playerFrame, personFrame } from '../graphics/playerSprite';
 import { NPCS_BY_ID } from '../data/npcs';
 import { EPILOGUE_RIDGE, EPILOGUE_TEXT } from '../data/campaign';
+import { EPILOGUE_CHOIR, EPILOGUE_COMMERCIAL } from '../data/resonance';
+import { RS } from '../graphics/choirSprites';
 import { recolor } from '../graphics/canvas';
 import type { Canv } from '../graphics/canvas';
 import { sfx } from '../audio/sfx';
@@ -267,7 +269,47 @@ export function carvingSprite(): Canv {
   return carvingCache;
 }
 
-export function playEpilogue(game: Game, ending: 'platform' | 'ridge', onDone: () => void): void {
+/* ---------------- the path dawns (Valley Resonance) ---------------- */
+
+/** The square at dusk: the fountain shrine, violet-green lamps, a Jackalope on the bench. */
+const shrineArt: Art = (g, x, y, w, h, t) => {
+  [P.TWILIGHT, P.VIOLET, P.MIST, P.MOON].forEach((c, i) => fill(g, c, x, y + (i * h * 0.5) / 4, w, h * 0.5 / 4 + 1));
+  treeline(g, x, y + h * 0.5, w, P.PINE, 11);
+  fill(g, P.SHADOW, x, y + h * 0.6, w, h);
+  for (let k = 0; k < 4; k++) fill(g, P.TWILIGHT, x, y + h * 0.6 + k * 8, w, 1);
+  const sh = RS.shrine?.[Math.floor(t * 1.2) % 2];
+  const base = y + h * 0.86;
+  if (sh) g.drawImage(sh, Math.round(x + w / 2 - sh.width / 2), Math.round(base - sh.height));
+  for (const fx of [0.14, 0.86]) {
+    fill(g, P.VOID, x + w * fx, base - 30, 2, 30);
+    g.globalAlpha = 0.55 + Math.sin(t * 2 + fx * 9) * 0.25; fill(g, Math.floor(t + fx * 3) % 2 ? P.FERN : P.VIOLET, x + w * fx - 2, base - 34, 6, 5); g.globalAlpha = 1;
+  }
+  const j = cryptidFrame('jackalope', 'normal', Math.floor(t * 2) % 2);
+  g.drawImage(j, Math.round(x + w * 0.26 - 12), Math.round(base - 22));
+  g.globalAlpha = 0.6; g.drawImage(cryptidFrame('mothman', 'normal', Math.floor(t * 1.5) % 2), Math.round(x + w * 0.72 - 12), Math.round(base - 34)); g.globalAlpha = 1;
+  fogBands(g, x, y + h * 0.7, w, t, 3);
+};
+
+/** Main Street at dawn: news vans, a satellite mast, a line outside the diner. */
+const vansArt: Art = (g, x, y, w, h, t) => {
+  [P.CRAN, P.AMBER, P.LANTERN, P.FOG].forEach((c, i) => fill(g, c, x, y + (i * h * 0.5) / 4, w, h * 0.5 / 4 + 1));
+  treeline(g, x, y + h * 0.52, w, P.FOREST, 13);
+  fill(g, P.MIST, x, y + h * 0.66, w, h);
+  fill(g, P.TWILIGHT, x, y + h * 0.66, w, 2);
+  const base = y + h * 0.84;
+  for (let k = 0; k < 3; k++) {
+    const vx = x + w * (0.08 + k * 0.3) + Math.sin(t + k) * 0.5;
+    fill(g, P.FOG, vx, base - 14, 30, 12); fill(g, P.TWILIGHT, vx + 20, base - 12, 8, 5); fill(g, P.RED, vx, base - 8, 30, 2);
+    fill(g, P.VOID, vx + 4, base - 2, 5, 3); fill(g, P.VOID, vx + 21, base - 2, 5, 3);
+    fill(g, P.SHADOW, vx + 10, base - 24, 1, 10); fill(g, P.MIST, vx + 6, base - 27, 9, 3);
+    if (Math.floor(t * 2 + k) % 2) fill(g, P.RED, vx + 10, base - 25, 1, 1);
+  }
+  for (let k = 0; k < 7; k++) { const d = NPCS_BY_ID[(['carver', 'voss', 'marsh', 'inspector', 'carver', 'marsh', 'voss'] as const)[k]]; g.drawImage(personFrame(d.body, d.look, 'right', 0, 'walk'), Math.round(x + w * 0.05 + k * 14), Math.round(y + h * 0.66 - 18), 16, 16); }
+};
+
+export function playEpilogue(game: Game, ending: 'platform' | 'ridge' | 'choir' | 'commercial', onDone: () => void): void {
+  if (ending === 'choir') { game.openOverlay(new StoryPanels(EPILOGUE_CHOIR, [ridgeDawnArt, mineArt, shrineArt, ridgeDoorArt, shrineArt], onDone, false)); return; }
+  if (ending === 'commercial') { game.openOverlay(new StoryPanels(EPILOGUE_COMMERCIAL, [vansArt, dawnArt, reunionArt, carvingArt, ridgeDawnArt], onDone, false)); return; }
   if (ending === 'ridge') game.openOverlay(new StoryPanels(EPILOGUE_RIDGE, [ridgeDawnArt, ridgeDoorArt, ridgeReunionArt, mineArt], onDone, false));
   else game.openOverlay(new StoryPanels(EPILOGUE_TEXT, EPILOGUE_ARTS, onDone, false));
 }

@@ -8,6 +8,7 @@ import type { Game } from './game';
 import { PASTS, PASTS_OF, REASON_TEXT, REASON_OF, type Past } from '../data/backstory';
 import { REASONS, type Reason } from '../data/campaign';
 import { Dialog } from '../ui/menus';
+import { resonanceConduct } from './resonance';
 
 export function st(game: Game, key: string): string | undefined { return game.progress.story[key]; }
 export function setSt(game: Game, key: string, value: string): void { game.progress.story[key] = value; }
@@ -33,6 +34,8 @@ const WEIGHT: Partial<Record<ConductKind, number>> = { exposed: 4, sold: 3, heal
 
 export function conduct(game: Game, kind: ConductKind, n = 1): void {
   game.progress.conduct[kind] = (game.progress.conduct[kind] ?? 0) + n;
+  // Valley Resonance: harm drifts toward Strip the Ridge, care back toward the quiet.
+  resonanceConduct(game, kind, n);
 }
 
 /** Care minus harm, weighted (a big betrayal outweighs a lot of small kindnesses). */
