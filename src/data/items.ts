@@ -1,4 +1,5 @@
 /** Items, lure crops and economy data. */
+import { FISH_ITEMS } from './fish';
 import { STORY_ITEMS } from './storyItems';
 import { SECRET_ITEMS } from './secrets';
 import { CRYPTIDS } from './cryptids';
@@ -228,7 +229,7 @@ for (const c of CROPS) {
   });
 }
 
-base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS, ...PRIZE_ITEMS, ...GEAR_ITEMS, ...STORY_ITEMS, ...SECRET_ITEMS, ...REGIONAL_ITEMS, ...RAIL_ITEMS);
+base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS, ...PRIZE_ITEMS, ...GEAR_ITEMS, ...STORY_ITEMS, ...SECRET_ITEMS, ...REGIONAL_ITEMS, ...RAIL_ITEMS, ...FISH_ITEMS);
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(base.map((i) => [i.id, i]));
 

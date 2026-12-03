@@ -262,7 +262,7 @@ export const RECORDS: ReadonlyArray<[string, string]> = [
 ];
 /** Raw things the smokehouse takes, and what they come out as. */
 export const SMOKES: Readonly<Record<string, string>> = {
-  raw_venison: 'smoked_venison', brook_trout: 'smoked_fish', creek_chub: 'smoked_fish', smallmouth_bass: 'smoked_fish', channel_catfish: 'smoked_fish',
+  raw_venison: 'smoked_venison', brook_trout: 'smoked_fish', creek_chub: 'smoked_fish', smallmouth_bass: 'smoked_fish', channel_catfish: 'smoked_fish', brown_trout: 'smoked_fish', walleye: 'smoked_fish', black_crappie: 'smoked_fish', rock_bass: 'smoked_fish', bluegill: 'smoked_fish',
 };
 
 /** The hens' names (Ruth sends three). */

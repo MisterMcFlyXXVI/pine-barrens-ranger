@@ -6,7 +6,7 @@ import { makeCanvas, Pen, outline, flipH, Canv } from './canvas';
 import { P } from './palette';
 import { ICON, OBJ, MISC } from './sprites';
 
-const { VOID, SHADOW, PINE, FOREST, MOSS, FERN, FOG, LANTERN, AMBER, RUST, CRAN, RED, TWILIGHT, MIST, MOON } = P;
+const { VOID, SHADOW, PINE, FOREST, MOSS, FERN, FOG, LANTERN, AMBER, RUST, CRAN, RED, TWILIGHT, MIST, VIOLET, MOON } = P;
 
 function icon(draw: (p: Pen) => void, line = true): Canv {
   const { c, g } = makeCanvas(16, 16);
@@ -242,6 +242,25 @@ export function bakeOutdoors(): void {
   ICON.smallmouth_bass = fish(AMBER, LANTERN, RUST, RUST);
   ICON.channel_catfish = fish(TWILIGHT, FOG, SHADOW, null);
   ICON.muskie = fish(MOSS, FERN, FOREST, PINE, 14);
+  // ---- The Angler's Catalogue: new creek, lake and deep-pool fish ----
+  ICON.mottled_sculpin = icon((p) => { p.ellipse(6, 9, 4, 3, RUST); p.ellipse(11, 9, 3.5, 1.6, AMBER); p.rect(13, 8, 2, 3, RUST); p.px(4, 7, LANTERN); p.px(5, 7, VOID); p.line(6, 12, 9, 13, RUST); for (const [x, y] of [[7, 8], [10, 9], [5, 10]]) p.px(x, y, SHADOW); });
+  ICON.blacknose_dace = icon((p) => { p.ellipse(8, 8, 5, 1.8, FOG); p.hline(3, 12, 8, VOID); p.hline(4, 11, 9, MIST); p.rect(1, 7, 2, 3, MIST); p.px(12, 7, VOID); });
+  ICON.brown_trout = icon((p) => { p.ellipse(8, 8, 5.5, 2.6, AMBER); p.hline(4, 11, 10, LANTERN); p.rect(1, 6, 2, 5, RUST); p.px(8, 5, RUST); p.px(12, 7, VOID); for (const [x, y] of [[5, 7], [7, 8], [9, 7], [6, 9]]) p.px(x, y, VOID); for (const [x, y] of [[8, 9], [10, 8]]) p.px(x, y, RED); });
+  ICON.candy_darter = icon((p) => { p.ellipse(8, 8, 5, 1.8, FOREST); for (const x of [4, 7, 10]) p.vline(x, 7, 9, CRAN); p.hline(4, 11, 9, AMBER); p.rect(2, 7, 2, 3, CRAN); p.px(7, 6, TWILIGHT); p.px(8, 6, RED); p.px(12, 7, VOID); });
+  ICON.bluegill = icon((p) => { p.ellipse(8, 8, 4.5, 4, MOSS); p.ellipse(8, 10, 3, 1.5, AMBER); p.px(11, 7, VOID); p.px(10, 8, SHADOW); p.px(9, 8, SHADOW); p.rect(2, 6, 2, 5, FOREST); p.hline(6, 10, 4, FOREST); p.px(11, 10, TWILIGHT); });
+  ICON.pumpkinseed = icon((p) => { p.ellipse(8, 8, 4.5, 4, AMBER); p.ellipse(8, 10, 3, 1.5, LANTERN); for (const y of [6, 8]) p.hline(6, 10, y, TWILIGHT); p.px(11, 7, VOID); p.px(10, 8, RED); p.rect(2, 6, 2, 5, RUST); p.hline(6, 10, 4, RUST); });
+  ICON.black_crappie = icon((p) => { p.ellipse(8, 8, 5, 3.6, MIST); for (const [x, y] of [[6, 6], [8, 7], [10, 6], [5, 9], [7, 9], [9, 10]]) p.px(x, y, SHADOW); p.px(12, 7, VOID); p.rect(1, 6, 2, 5, SHADOW); p.hline(5, 10, 4, SHADOW); });
+  ICON.rock_bass = icon((p) => { p.ellipse(8, 8, 5, 3.4, RUST); p.hline(4, 11, 10, AMBER); for (const x of [5, 7, 9]) p.vline(x, 7, 9, CRAN); p.px(12, 7, RED); p.rect(1, 6, 2, 5, CRAN); p.hline(6, 10, 4, CRAN); });
+  ICON.walleye = icon((p) => { p.ellipse(8, 8, 6.5, 2.4, AMBER); p.hline(3, 12, 10, FOG); p.ellipse(12, 7, 1.3, 1.3, MOON); p.px(12, 7, VOID); p.rect(0, 6, 2, 5, RUST); for (const x of [5, 8]) p.vline(x, 6, 8, RUST); p.px(6, 5, SHADOW); p.px(7, 5, SHADOW); });
+  ICON.longnose_gar = icon((p) => { p.ellipse(7, 8, 5.5, 1.8, MOSS); p.hline(12, 15, 8, FOREST); p.hline(12, 15, 7, MOSS); p.hline(3, 10, 9, FERN); for (const x of [4, 6, 8]) p.px(x, 7, PINE); p.rect(0, 7, 2, 3, FOREST); p.px(11, 7, VOID); });
+  ICON.antique_tackle = icon((p) => { p.rect(2, 7, 12, 7, TWILIGHT); p.hline(2, 13, 7, MIST); p.rect(4, 9, 5, 2, RED); p.px(8, 9, FOG); p.px(3, 10, VOID); p.ellipse(11, 10, 1.5, 1.5, LANTERN); p.line(6, 5, 9, 3, AMBER); p.px(10, 3, MIST); });
+  // ---- The Chesapeake (Tidewater) ----
+  ICON.atlantic_croaker = icon((p) => { p.ellipse(8, 8, 5.5, 3, AMBER); p.ellipse(8, 7, 4, 1.4, FOG); p.hline(4, 11, 10, LANTERN); for (const [x, y] of [[6, 8], [8, 7], [10, 8]]) p.px(x, y, RUST); p.px(12, 8, VOID); p.rect(1, 6, 2, 5, RUST); p.px(12, 10, FOG); });
+  ICON.summer_flounder = icon((p) => { p.ellipse(8, 8, 6, 4, AMBER); for (const [x, y] of [[5, 7], [8, 6], [10, 9], [6, 10], [9, 8]]) p.ellipse(x, y, 0.8, 0.8, RUST); p.px(11, 6, VOID); p.px(12, 7, VOID); p.rect(1, 7, 2, 3, AMBER); p.px(13, 9, LANTERN); });
+  ICON.weakfish = icon((p) => { p.ellipse(8, 8, 6, 2.4, VIOLET); p.hline(3, 12, 10, FOG); for (const [x, y] of [[5, 7], [7, 6], [9, 7], [6, 8], [10, 8]]) p.px(x, y, LANTERN); p.px(12, 7, VOID); p.rect(0, 6, 2, 5, VIOLET); p.px(13, 8, LANTERN); });
+  ICON.bluefish = icon((p) => { p.ellipse(8, 8, 6, 2.5, TWILIGHT); p.ellipse(8, 7, 5, 1.2, MOSS); p.hline(3, 12, 10, FOG); p.px(12, 7, VOID); p.hline(12, 14, 9, FOG); p.px(13, 8, MIST); p.rect(0, 6, 2, 2, TWILIGHT); p.rect(0, 9, 2, 2, TWILIGHT); });
+  ICON.red_drum = icon((p) => { p.ellipse(8, 8, 6.5, 2.8, RUST); p.ellipse(8, 7, 5, 1.3, AMBER); p.hline(3, 12, 10, LANTERN); p.ellipse(3, 8, 1, 1, VOID); p.px(13, 7, VOID); p.rect(0, 6, 2, 5, CRAN); });
+  ICON.cobia = icon((p) => { p.ellipse(8, 8, 7, 2, SHADOW); p.hline(2, 13, 8, FOG); p.hline(2, 13, 9, SHADOW); p.hline(3, 12, 10, MIST); p.px(14, 7, VOID); p.px(5, 5, SHADOW); p.px(6, 5, SHADOW); p.rect(0, 5, 1, 2, SHADOW); p.rect(0, 9, 1, 2, SHADOW); });
   // ---- cooking ----
   ICON.venison_stew = bowl(RUST, [CRAN, FERN, LANTERN, CRAN]);
   ICON.squirrel_dumplings = bowl(LANTERN, [FOG, AMBER, FOG, FERN]);
@@ -250,6 +269,10 @@ export function bakeOutdoors(): void {
   ICON.catfish_hushpuppies = plate((p) => { p.ellipse(6, 9, 3.5, 1.6, AMBER); for (const [x, y] of [[10, 8], [12, 9], [11, 10]]) p.ellipse(x, y, 1.3, 1.3, RUST); p.px(9, 9, LANTERN); });
   ICON.grouse_apples = plate((p) => { p.ellipse(7, 8, 4, 2.4, RUST); p.ellipse(6, 7, 2, 1, AMBER); p.ellipse(12, 9, 1.6, 1.6, LANTERN); p.px(12, 7, FOREST); });
   ICON.pawpaw_bread = icon((p) => { p.rect(3, 7, 10, 6, AMBER); p.ellipse(8, 7, 5, 2.5, AMBER); p.hline(4, 12, 6, LANTERN); p.px(6, 9, FERN); p.px(10, 10, FERN); p.hline(3, 12, 13, RUST); });
+  ICON.crispy_panfish = plate((p) => { for (const [x, y] of [[5, 8], [10, 9]]) { p.ellipse(x, y, 3, 1.8, AMBER); p.px(x + 2, y - 1, VOID); p.px(x - 3, y, RUST); } p.px(8, 7, LANTERN); });
+  ICON.dace_cakes = plate((p) => { for (const [x, y] of [[5, 8], [9, 9], [12, 8]]) { p.ellipse(x, y, 2.2, 1.6, AMBER); p.px(x, y - 1, LANTERN); } p.px(7, 7, FERN); p.px(11, 7, FERN); });
+  ICON.herb_walleye = plate((p) => { p.ellipse(8, 9, 5.5, 2, AMBER); p.px(12, 8, VOID); for (const x of [4, 6, 8, 10]) p.px(x, 8, FERN); p.px(7, 9, LANTERN); p.px(3, 9, RUST); });
+  ICON.trout_chowder = bowl(FOG, [AMBER, LANTERN, RUST, LANTERN]);
   ICON.rabbit_haunch = icon((p) => { p.ellipse(9, 8, 4, 3, RUST); p.ellipse(8, 7, 2, 1.5, AMBER); p.line(4, 12, 6, 10, FOG); p.px(3, 13, FOG); p.px(4, 13, FOG); });
 
   OBJ.snare = [snareObj(false), snareObj(true)];

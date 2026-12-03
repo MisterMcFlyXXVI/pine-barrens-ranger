@@ -19,6 +19,9 @@ import { freshMine, loadMine } from '../data/mine';
 import type { MineSave } from '../data/mine';
 import { FilmState, freshFilm, loadFilm } from '../data/film';
 
+/** One species in the Angler's Catalogue. */
+export interface AnglerRec { n: number; rec: number; q: number; perfect?: number }
+
 export interface QuestState {
   stage: number;
   done: boolean;
@@ -57,6 +60,8 @@ export interface ProgressSave {
   // Pass C
   album?: Print[];
   sermons?: string[];
+  /** The Angler's Catalogue: per species, catches, record length (inches) and best quality. */
+  angler?: Record<string, AnglerRec>;
   spill?: Spill | null;
   skills?: Record<string, number>;
   artisan?: ArtisanSave;
@@ -128,6 +133,8 @@ export class Progress {
   album: Print[] = [];
   /** Sermon titles heard, in order (the Ranger's Record reads this). */
   sermons: string[] = [];
+  /** The Angler's Catalogue (fish id -> catches, record length, best quality). */
+  angler: Record<string, AnglerRec> = {};
   /** Your pack, spilled where a cryptid knocked you down (one at a time). */
   spill: Spill | null = null;
   /** Things a trickster took, and the day they turn up again. */
@@ -166,7 +173,7 @@ export class Progress {
       act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], encyclopedia: [...this.encyclopedia], friends: JSON.parse(JSON.stringify(this.friends)),
       reason: this.reason ?? undefined, story: { ...this.story }, conduct: { ...this.conduct }, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
-      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, forge: this.forge ? { ...this.forge } : null, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
+      album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], angler: JSON.parse(JSON.stringify(this.angler)) as Record<string, AnglerRec>, spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, forge: this.forge ? { ...this.forge } : null, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
       film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })) },
     };
@@ -209,6 +216,8 @@ export class Progress {
     p.stolen = Array.isArray(d.stolen) ? d.stolen.map((x) => ({ ...x })) : [];
     p.sermons = Array.isArray(d.sermons) ? d.sermons.filter((s) => typeof s === 'string').slice(-200) : [];
     p.barks = { ...(d.barks ?? {}) };
+    p.angler = {};
+    for (const [k, v] of Object.entries(d.angler ?? {})) if (v && typeof v === 'object' && typeof v.n === 'number') p.angler[k] = { n: Math.max(0, v.n | 0), rec: typeof v.rec === 'number' && isFinite(v.rec) ? v.rec : 0, q: typeof v.q === 'number' ? Math.max(0, Math.min(2, v.q | 0)) : 0, perfect: typeof v.perfect === 'number' ? v.perfect | 0 : 0 };
     p.pet = d.pet && PET_KINDS.includes(d.pet.kind) ? { ...d.pet } : null;
     p.mine = loadMine(d.mine);
     p.wary = { ...(d.wary ?? {}) };

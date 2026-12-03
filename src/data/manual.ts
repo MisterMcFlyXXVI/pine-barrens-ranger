@@ -137,6 +137,19 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'fishing', title: 'FISHING & THE CATALOGUE',
+    show: () => true,
+    body: [
+      'Face water with the rod and press A. You can see fish under the surface as dark shadows: small, medium, big and LUNKER. HOLD A to wind up the cast and let go to throw; the marker walks out and back, so let go where you want it. Bigger rods and Fishing 5 reach further. Big fish like long casts and deep water.',
+      'Now and then the water boils with bubbles: a FRENZY. Cast into it and bites come twice as fast, with better odds of Silver and Gold.',
+      'A shadow near the bobber swims over and nibbles once, twice, three times. Don\'t touch it. When the bobber plunges with a splash and a chime, press A.',
+      'Then the catch bar: HOLD A to lift your green bar, let go and it sinks. Keep the fish inside it and the meter fills; let it slip and the meter drains. Fish fight their own way: SMOOTH, DARTING, SINKER (dives low), FLOATER (rides high) and ERRATIC. Better rods and more Fishing skill make it easier. Never let it leave the bar for a PERFECT CATCH: a grade up and a quarter more Fishing XP.',
+      'Sometimes a crate or a shell drifts in the track. Hold your bar over it until it fills to bring it up too: geodes, coins, bait, sea glass or antique tackle.',
+      'Every catch is measured. The Journal\'s ANGLER\'S CATALOGUE keeps your count, record length and best grade for every species, with hints for the ones you haven\'t caught: VALLEY WATERS and REGIONAL (the Rail Pass stops). The candy darter is endangered: you log it and let it go.',
+      'At Tidewater, fish off the old coal pier, the sandbars at low water, or from the skiff out in deep water. Big fish (red drum, the rare cobia by the bell buoys) come up the channels on a high or rising tide. Salt-water fish go in the bushel basket like the rest of your catch: the oyster shanty & chandlery buys them, and the conductor takes what\'s left at 80%.',
+    ],
+  },
+  {
     id: 'tides', title: 'TIDEWATER: TIDES, SKIFF & FOG', announce: true,
     show: (g) => g.rail.pass.stops.includes('tidewater'),
     body: [

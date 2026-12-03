@@ -8,6 +8,7 @@
  * Keep the legends honest (same rule as lore.ts): say where a story comes from,
  * and say when the evidence is a joke, a souvenir or a doubtful photograph.
  */
+import { TIDE_FISH_ITEMS } from './fish';
 import type { CryptidDef } from './cryptids';
 import type { ItemDef } from './items';
 
@@ -163,6 +164,7 @@ export const REGIONAL_ITEMS: readonly ItemDef[] = [
   { id: 'blue_crab', name: 'Blue Crab', kind: 'forage', price: 40, stack: 99, desc: 'Callinectes sapidus, "beautiful swimmer." Snappy. The chandlery will take it off your hands.' },
   { id: 'striped_bass', name: 'Striped Bass (Rockfish)', kind: 'forage', price: 65, stack: 99, desc: 'The bay\'s rockfish: silver with black stripes, Maryland\'s state fish, and the pride of every party boat.' },
   { id: 'oyster_toadfish', name: 'Oyster Toadfish', kind: 'forage', price: 25, stack: 99, desc: 'An ugly, grumpy little fish that lives among the oyster shells and hums to its mate like a foghorn.' },
+  ...TIDE_FISH_ITEMS,
   { id: 'alpine_char', name: 'Alpine Char', kind: 'forage', price: 70, stack: 99, desc: 'What the old Swiss called the deep-pool brook trout: Saibling, alpine char. They weren\'t wrong; a brook trout is a char.' },
 ];
 export const REGIONAL_ITEM_IDS: ReadonlySet<string> = new Set(REGIONAL_ITEMS.map((i) => i.id));

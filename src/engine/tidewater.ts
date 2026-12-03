@@ -136,7 +136,7 @@ const TIDE_TEXT: Readonly<Record<string, string[]>> = {
   'TIDEWATER_INN:bookshelf': ['Mrs. Pearce\'s shelf: tide tables back to 1952, a Bible, "Beautiful Swimmers," and a guest book. In 1927, in pencil: "T. Callahan, mate, S.S. Hinton. Back Tuesday." He did not come back Tuesday.'],
   'TIDEWATER_INN:table': ['Oilcloth, a jar of Old Bay, a dish of saltines. Friday nights the tables go against the wall and somebody brings a concertina.'],
   'TIDEWATER_SHOP:shelf': ['Tarred line, cotton gloves, culling hammers, a box of crab pot zincs, a jar of hard candy, and a postcard rack of the Point Light.'],
-  'TIDEWATER_SHOP:counter': ['A bell and a chalkboard: "WE BUY: OYSTERS, CRABS, ROCKFISH, TOADFISH, GLASSWORT, SEA GLASS. ASK AT THE NETS."'],
+  'TIDEWATER_SHOP:counter': ['A bell and a chalkboard: "WE BUY: OYSTERS, CRABS, ROCKFISH, CROAKER, FLUKE, SEA TROUT, BLUES, DRUM, COBIA, TOADFISH, GLASSWORT, SEA GLASS. ASK AT THE NETS."'],
   'TIDEWATER_LIGHT:bookshelf': ['The keeper\'s logs, 1872 to 1963, in a row of green canvas spines. One volume, 1927, has a page cut out with a razor.'],
   'TIDEWATER_LIGHT:maptable': ['A chart of the lower bay under glass. Somebody has drawn a pencil X on the outer bar off Cedar Island and written beside it: "H."'],
   'TIDEWATER_LIGHT:stove': ['A cast-iron stove with a kettle that is never empty. Maeve takes her coffee black, "like the bay at four in the morning."'],

@@ -15,17 +15,17 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2026-12-sound-pass',
-  kicker: 'THE SOUND OF THE HOLLER',
+  id: '2027-01-angler',
+  kicker: "THE ANGLER'S CATALOGUE",
   notes: [
-    "The music is played on real-sounding folk instruments now, all made in code: a mountain dulcimer on the cabin porch, banjo and guitar on Main Street, a harmonica by Barney's depot, a lonesome fiddle under the hemlocks, guitar and banjo on the Pine Trail, an accordion and zither on the High Barrens and a concertina at Tidewater.",
-    'Every piece is longer and changes as it goes: a tune, a variation, a bridge and a quiet stretch, two or three minutes before it comes round again. Out in the wilds the music also rests a while and lets you hear the woods.',
-    'The music follows the day. Spring is brighter, summer lazier, fall turns minor in the middle and winter thins out to bells. A fiddle takes the tune in town at dusk, and every region has its own slower night music. Rain muffles it and quiets the drums, storms rumble under it and fog thins it to a hush.',
-    'Encounters listen to you. As Trust grows, a warm chord and a dulcimer come in and the music turns to the major; as Startle climbs, a tense fiddle creeps in and the heartbeat quickens. Logging a cryptid ends on a phrase played on its home instrument.',
-    'Short phrases mark the moments: a new morning, a first visit somewhere, a new heart with a friend, a new Dex entry, a finished Ledger project and the train pulling in. The music dips under dialogue and menus.',
-    "Places sound like themselves: the cabin is small and warm, the chapel rings, the mine answers back cold off the rock, and Tidewater's boardwalks are dry and open. Steps, tools and splashes vary every time, an axe bites, cracks, creaks and brings a tree down, a fishing reel ratchets, and menu blips and coins are tuned to the music's key.",
-    "New ambient layers: a creek that grows as you near it, wind on the heights, crickets that hush around you as you walk and start again behind you, the diner's chatter at mealtimes, the woodstove crackling and the surf at Tidewater. Indoors, the weather outside comes through the walls.",
-    "A new Journal page, SOUND TEST & JUKEBOX, plays every piece in any season, time and weather, plus every instrument, phrase, sound effect, ambient layer and room echo.",
+    'Fishing is new from the cast up. You can see fish under the water as shadows, small to LUNKER. HOLD A to wind up the cast and let go to throw: a short flick to the bank or a long cast out to the deep water where the big ones are. Now and then the water boils in a bubble FRENZY: bites come twice as fast and the fish run to Silver and Gold.',
+    'A shadow swims over and nibbles before it takes the bait, so wait for the splash and the chime. Then hold A to keep the fish inside your catch bar. Each kind fights its own way (smooth, darting, sinkers, floaters and erratic ones), and better rods and more Fishing skill make it easier. Never let it slip for a PERFECT CATCH: a grade up and extra XP.',
+    'Treasure drifts through the reel now and then. Hold your bar over it to bring up a River Geode, coins, bait, sea glass or a tin of antique tackle. Every fish is measured, and your record length for each kind is kept.',
+    'Ten new West Virginia fish: mottled sculpin, blacknose dace, brown trout and the rare, endangered candy darter (you log it and let it go) in the creeks; bluegill, pumpkinseed and black crappie in the bog lake; rock bass, walleye and the rare longnose gar in the deep pool.',
+    'Salt-water fishing at Tidewater, off the old coal pier, the sandbars at low water or the skiff: Atlantic croaker, summer flounder, weakfish, bluefish, red drum and the rare cobia by the bell buoys. Big fish come up the channels on a high or rising tide. They go in the bushel basket, and the chandlery buys them.',
+    "A new Journal page, THE ANGLER'S CATALOGUE: every fish in Valley and Regional sections, with your count, record length and best grade, and shadows and where-and-when hints for the ones you haven't caught. Fifteen new Encyclopedia entries tell their real stories.",
+    'Four new stove recipes: Crispy Panfish, Dace & Ramp Fish Cakes, Herb-Baked Walleye and Smoked Trout Chowder.',
+    "Also new: the music is played on folk instruments made in code (a dulcimer on the cabin porch, banjo and guitar on Main Street, a fiddle under the hemlocks) and changes with the season, the hour and the weather. Encounters follow your Trust and Startle, every place has its own echo, and there's a creek, wind, crickets and woodstove all around you. The Journal's new SOUND TEST & JUKEBOX plays it all.",
   ],
 };
 

@@ -1662,9 +1662,9 @@ export class Game {
       // Cast one or two tiles out.
       const [dx, dy] = DIR_VEC[p.dir];
       const spot = [[tx, ty], [tx + dx, ty + dy]].find(([x, y]) => waterAt(this.cur, x, y));
-      if (!spot) { this.notice('Face a creek, the bog lake or the canal to cast.'); return; }
+      if (!spot) { this.notice(this.cur.id.startsWith('TIDEWATER') ? 'Face open water to cast: off the pier, a sandbar or the skiff.' : 'Face a creek, the bog lake or the canal to cast.'); return; }
       if (this.stamina < 2) { sfx.error(); this.notice("You're too exhausted to fish. Eat something or get some sleep."); return; }
-      if (!this.inv.slots.some((s) => !s)) { sfx.error(); this.notice('No room in your bag for a fish. Make space first.'); return; }
+      if (!this.rail.kit && !this.inv.slots.some((s) => !s)) { sfx.error(); this.notice('No room in your bag for a fish. Make space first.'); return; }
       this.stamina -= 2;
       this.openOverlay(new FishingGame(this, waterAt(this.cur, spot[0], spot[1])!, spot[0], spot[1]));
       return;
