@@ -10,7 +10,7 @@ import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import { panel, slotBox, inRect } from './panel';
 import type { Rect } from './panel';
-import { drawText, drawTextCentered, drawTextRight } from '../graphics/font';
+import { drawText, drawTextCentered, drawTextRight, textWidth } from '../graphics/font';
 import { P, hex } from '../graphics/palette';
 import { playerFrame } from '../graphics/playerSprite';
 import type { Dir } from '../util';
@@ -168,10 +168,11 @@ export class CharacterCreator implements Overlay {
 
   draw(game: Game, g: CanvasRenderingContext2D): void {
     if (this.mode !== 'mirror') { g.fillStyle = hex(P.VOID); g.fillRect(0, 0, game.w, game.h); }
-    const w = Math.min(game.w - 8, 236), h = 30 + this.rows.length * ROW_H + 12;
+    const title = this.mode === 'mirror' ? 'THE CABIN MIRROR' : this.mode === 'returning' ? 'A FRESH LOOK IN THE MIRROR' : 'WHO\'S TAKING THE RANGER\'S POST?';
+    // The title is one centred line with no wrapping, so keep the panel wide enough to hold it.
+    const w = Math.min(game.w - 8, Math.max(236, textWidth(title) + 12)), h = 30 + this.rows.length * ROW_H + 12;
     const x = Math.floor((game.w - w) / 2), y = Math.max(2, Math.floor((game.h - h) / 2) - (this.mode === 'mirror' ? 10 : 0));
     panel(g, x, y, w, h);
-    const title = this.mode === 'mirror' ? 'THE CABIN MIRROR' : this.mode === 'returning' ? 'A FRESH LOOK IN THE MIRROR' : 'WHO\'S TAKING THE FIRE-WATCH?';
     drawTextCentered(g, title, x + w / 2, y + 5, P.LANTERN);
 
     // Turning preview
