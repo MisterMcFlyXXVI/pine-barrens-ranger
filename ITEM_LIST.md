@@ -1,6 +1,6 @@
 # Pine Holler Ranger: Complete Item, Tool & Clothing List
 
-Pulled straight from the game data on the current branch (December 2026). Every entry has an **Origin**:
+Pulled straight from the game data on the current branch (December 2026). Every entry has an **Origin** and a **How to get it** column. Where an item has several sources they are separated by semicolons; percentages are drop chances.
 
 - **Base game**: the main Pine Hollow game (sub-labels say which system it belongs to).
 - **Story branch**: only appears if you made a particular backstory or story choice.
@@ -13,18 +13,18 @@ Totals: 358 items, 24 outfits, 24 hats.
 ## 1. Tools
 
 ### Hand tools (in your bag)
-| Tool | Origin | Notes |
-|---|---|---|
-| Deer Rifle | Base game | Long range (6 tiles) and an easier shot, but the report scares cryptids away from this area for the rest of... |
-| Felling Axe | Base game | Chops trees in your yard and clears stumps, logs and old lumber. Gideon can rework it at the forge. |
-| Fishing Rod | Base game | Face a creek, the bog lake or the old canal and press A to cast. Different water, different fish. |
-| Gideon's Loaner Can | Base game | A dented watering can off Gideon's wall, for while yours is at the forge. Works like your own did. He'll... |
-| Gideon's Loaner Hoe | Base game | A plain old hoe off Gideon's wall, for while yours is at the forge. Works like your own did. He'll want it... |
-| Hoe | Base game | Tills garden beds. Gideon's forge can widen its swing to whole rows and squares (hold A to charge). |
-| Hunting Bow | Base game | Quiet: cryptids never hear it. Short range (3 tiles) and a tighter shot, so sneak in close. Uses Arrows,... |
-| Pickaxe | Base game | Breaks rocks, slag and, once reworked at Gideon's forge, boulders and outcrops. |
-| Scythe | Base game | Cuts tall grass (hay), brush, briars and rhododendron. Stumps and logs are axe work now. Gideon's forge... |
-| Watering Can | Base game | Waters crops. Refill at the creek or Rain Barrel. |
+| Tool | Origin | How to get it | What it does |
+|---|---|---|---|
+| Deer Rifle | Base game | Buy: General Store/Outfitter (Gideon), 1400g | Long range (6 tiles) and an easier shot, but the report scares cryptids away from this... |
+| Felling Axe | Base game | Start: in your bag on day one | Chops trees in your yard and clears stumps, logs and old lumber. Gideon can rework it at... |
+| Fishing Rod | Base game | Buy: General Store/Outfitter (Gideon), 250g; Orientation errand gift (first week) | Face a creek, the bog lake or the old canal and press A to cast. Different water,... |
+| Gideon's Loaner Can | Base game | Gideon lends it while your can is at the forge (given back on pickup) | A dented watering can off Gideon's wall, for while yours is at the forge. Works like... |
+| Gideon's Loaner Hoe | Base game | Gideon lends it while your hoe is at the forge (given back on pickup) | A plain old hoe off Gideon's wall, for while yours is at the forge. Works like your own... |
+| Hoe | Base game | Start: in your bag on day one | Tills garden beds. Gideon's forge can widen its swing to whole rows and squares (hold A... |
+| Hunting Bow | Base game | Buy: General Store/Outfitter (Gideon), 700g | Quiet: cryptids never hear it. Short range (3 tiles) and a tighter shot, so sneak in... |
+| Pickaxe | Base game | Start: in your bag on day one | Breaks rocks, slag and, once reworked at Gideon's forge, boulders and outcrops. |
+| Scythe | Base game | Start: in your bag on day one | Cuts tall grass (hay), brush, briars and rhododendron. Stumps and logs are axe work now.... |
+| Watering Can | Base game | Start: in your bag on day one | Waters crops. Refill at the creek or Rain Barrel. |
 
 ### Forge tiers (Gideon upgrades the tool you already own)
 
@@ -51,35 +51,35 @@ Each line goes Tin/Rusted, then Wrought Iron, then Coke-Fired Steel, then Master
 | Pockets (carrying capacity) | Work Jeans (start) > Cargo Pants 450g > Hunting Vest 1200g > Miner's Bib Overalls 3000g | Base game |
 
 ### Field Kit gear (unlocks encounter moves)
-| Item | Origin | What it does |
-|---|---|---|
-| Bog Waders | Base game | Lets you wade through shallow bog water and spring pools. |
-| Brass Bell | Base game | Signal: counters AGITATED and PRIDEFUL stances. |
-| Camera Film Roll | Base game | One exposure. A Flash Photo spends one roll; watch for the PHOTO WINDOW first. |
-| Chronos Shutter Mod | Base game | Flash Photo causes no Startle and always yields Gold. |
-| Parabolic Sound Dish | Base game | Reveals stance on Turn 1; +30% Trust on vocal cryptids. |
-| Scent Mask | Base game | Blocks odor Startle (Skunk Ape, Slippery Skin). |
-| Silver Bell | Base game | Signal: counters SPECTRAL and AGITATED stances. |
-| Static Radio | Base game | Signal: counters AGITATED/SPECTRAL. Tunes Indrid Cold. |
-| Thermal Lens | Base game | Pierces the Flatwoods mist shield. |
+| Item | Origin | How to get it | What it does |
+|---|---|---|---|
+| Bog Waders | Base game | Buy: Bog Waders upgrade at the Outfitter, 800g | Lets you wade through shallow bog water and spring pools. |
+| Brass Bell | Base game | Craft: Porch Workbench (Scrap Copper + Silver Silk + Iron Nail); Quest reward: Slag Heap Salvage | Signal: counters AGITATED and PRIDEFUL stances. |
+| Camera Film Roll | Base game | Buy: General Store/Outfitter (Gideon), 40g for 6; Start: in your bag on day one | One exposure. A Flash Photo spends one roll; watch for the PHOTO WINDOW first. |
+| Chronos Shutter Mod | Base game | Craft: Porch Workbench (Frost-Rim Antler + 2x Crushed Quartz + Silver Silk) [blueprint from Prof. Pike 900g] | Flash Photo causes no Startle and always yields Gold. |
+| Parabolic Sound Dish | Base game | Craft: Porch Workbench (2x Scrap Copper + Crushed Quartz + Moth Scale) [blueprint from Prof. Pike 750g] | Reveals stance on Turn 1; +30% Trust on vocal cryptids. |
+| Scent Mask | Base game | Craft: Porch Workbench (Catnip Mint + Swamp Moss + Charred Wood) | Blocks odor Startle (Skunk Ape, Slippery Skin). |
+| Silver Bell | Base game | Craft: Porch Workbench (2x Silver Silk + Crushed Quartz + Iron Nail) | Signal: counters SPECTRAL and AGITATED stances. |
+| Static Radio | Base game | Craft: Porch Workbench (Scrap Copper + Ionized Battery Pack) | Signal: counters AGITATED/SPECTRAL. Tunes Indrid Cold. |
+| Thermal Lens | Base game | Craft: Porch Workbench (Glow-Shroom + Crushed Quartz + Scrap Copper) | Pierces the Flatwoods mist shield. |
 
 ### Rail Pass travel kit (issued for the trip, not bag items)
-| Item | Origin | What it does |
-|---|---|---|
-| Alpine Crampons | Rail Pass: High Barrens | Steel spikes that strap to your boots. No slipping on wet rock or scree, and rope pitches and ledges cost... |
-| Heavy Wool Loden Cape | Rail Pass: High Barrens | Felted loden, oiled against the weather. Keeps the plateau wind from draining your energy. |
-| Carved Alphorn Call | Rail Pass: High Barrens | A short spruce alphorn, bound in birch bark. Blow it (from the kit tray) to draw shy alpine creatures out,... |
-| Herbalist's Specimen Satchel | Rail Pass: High Barrens | A herbalist's satchel from Walter's hut. Everything you pick or catch up here goes in it, not your bag. Sell... |
-| Cedar Oysterman's Skiff | Rail Pass: Tidewater | A flat-bottomed cedar skiff and a pair of oars. Walk off the dock into open water and you're rowing: across... |
-| Long-Handled Oyster Tongs | Rail Pass: Tidewater | Two long wooden shafts with iron rakes, scissored. Face an oyster bed at low or mid tide and press A; the... |
-| Brass Foghorn & Fresnel Hand-Lamp | Rail Pass: Tidewater | Blow it (from the kit tray) and the sea fog pulls back for a couple of hours while something coastal comes... |
-| Mariner's Tide Table | Rail Pass: Tidewater | Shown under the kit tray: the tide now (LOW, RISING, HIGH, FALLING), and when the next low and high water... |
-| Waterman's Bushel Basket | Rail Pass: Tidewater | Oysters, crabs, fish, glasswort and sea glass go in here, not your bag. The chandlery buys at full price;... |
+| Item | Origin | How to get it | What it does |
+|---|---|---|---|
+| Alpine Crampons | Rail Pass: High Barrens | Issued on the Barrens platform | Steel spikes that strap to your boots. No slipping on wet rock or scree, and rope... |
+| Heavy Wool Loden Cape | Rail Pass: High Barrens | Opa Walter, at his hut (Part 1) | Felted loden, oiled against the weather. Keeps the plateau wind from draining your energy. |
+| Carved Alphorn Call | Rail Pass: High Barrens | Take it from the alphorn stand in the Barrens village | A short spruce alphorn, bound in birch bark. Blow it (from the kit tray) to draw shy... |
+| Herbalist's Specimen Satchel | Rail Pass: High Barrens | Issued on the Barrens platform | A herbalist's satchel from Walter's hut. Everything you pick or catch up here goes in... |
+| Cedar Oysterman's Skiff | Rail Pass: Tidewater | Issued on arrival at Tidewater | A flat-bottomed cedar skiff and a pair of oars. Walk off the dock into open water and... |
+| Long-Handled Oyster Tongs | Rail Pass: Tidewater | Issued on arrival at Tidewater | Two long wooden shafts with iron rakes, scissored. Face an oyster bed at low or mid tide... |
+| Brass Foghorn & Fresnel Hand-Lamp | Rail Pass: Tidewater | Issued on arrival at Tidewater | Blow it (from the kit tray) and the sea fog pulls back for a couple of hours while... |
+| Mariner's Tide Table | Rail Pass: Tidewater | Issued on arrival at Tidewater | Shown under the kit tray: the tide now (LOW, RISING, HIGH, FALLING), and when the next... |
+| Waterman's Bushel Basket | Rail Pass: Tidewater | Issued on arrival at Tidewater | Oysters, crabs, fish, glasswort and sea glass go in here, not your bag. The chandlery... |
 
 ## 2. Clothing
 
 ### Outfits
-| Outfit | Origin | How you get it | Perk |
+| Outfit | Origin | How to get it | Perk |
 |---|---|---|---|
 | Ranger Jacket | Base game: character creator / starting wardrobe | Starting wardrobe (pick it in the character creator) |  |
 | Chore Coat & Jeans | Base game: character creator / starting wardrobe | Starting wardrobe (pick it in the character creator) |  |
@@ -107,7 +107,7 @@ Each line goes Tin/Rusted, then Wrought Iron, then Coke-Fired Steel, then Master
 | Walter's Brass Lapel Tag | Deep Seam (post-epilogue mine) | From Opa Walter, after the Deep Seam is sealed. | Calm breathing: slowly restores energy while worn. Walter, Gideon, Ruth and Elias notice... |
 
 ### Hats & masks
-| Hat | Origin | How you get it | Perk |
+| Hat | Origin | How to get it | Perk |
 |---|---|---|---|
 | Ranger Cap | Base game: character creator / starting wardrobe | Starting wardrobe (pick it in the character creator) |  |
 | Bucket Hat | Base game: character creator / starting wardrobe | Starting wardrobe (pick it in the character creator) |  |
@@ -136,379 +136,379 @@ Each line goes Tin/Rusted, then Wrought Iron, then Coke-Fired Steel, then Master
 
 ## 3. Food & drink (eaten for energy)
 
-| Food | Origin | Made / bought at | Energy | Buff |
+| Food | Origin | How to get it | Energy | Buff |
 |---|---|---|---|---|
-| Black Coffee | Base game | Whistle-Stop Diner | +30 |  |
-| Buckwheat Pancakes | Base game | Whistle-Stop Diner | +60 |  |
-| Catfish & Hushpuppies | Base game | Cabin stove | +65 | Steady Nerves |
-| Cranberry Pie | Base game | Whistle-Stop Diner | +40 | Stealth |
-| Fried Brook Trout | Base game | Cabin stove | +55 | Steady Nerves |
-| Grouse & Golden Apples | Base game | Cabin stove | +60 | Lucky |
-| Lucky Clover | Base game | Left by a Jackalope | +25 | Lucky |
-| Pawpaw Bread | Base game | Cabin stove | +45 | Stealth |
-| Pepperoni Roll | Base game | Whistle-Stop Diner | +45 | Long Haul |
-| Rabbit Pot Pie | Base game | Cabin stove | +70 | Stealth |
-| Soup Beans & Cornbread | Base game | Whistle-Stop Diner | +90 |  |
-| Squirrel & Dumplings | Base game | Cabin stove | +85 |  |
-| Venison Stew | Base game | Cabin stove | +90 | Long Haul |
-| Ghost Pepper Chili | Base game (Diner) | Whistle-Stop Diner | +50 | Steady Nerves |
-| Apple Stack Cake | Base game: artisan machines | Artisan machine / stove | +120 | Lucky |
-| Biscuits & Sorghum | Base game: artisan machines | Artisan machine / stove | +110 | Steady Nerves |
-| Canned Mushrooms | Base game: artisan machines | Artisan machine / stove | +40 |  |
-| Chow-Chow | Base game: artisan machines | Artisan machine / stove | +35 |  |
-| Cranberry Cordial | Base game: artisan machines | Artisan machine / stove | +28 |  |
-| Golden Sorghum Syrup | Base game: artisan machines | Artisan machine / stove | +35 |  |
-| Maple Syrup | Base game: artisan machines | Artisan machine / stove | +30 |  |
-| Pickled Ramps | Base game: artisan machines | Artisan machine / stove | +25 |  |
-| Ramp & Egg Scramble | Base game: artisan machines | Artisan machine / stove | +70 | Stealth |
-| Spiced Apple Butter | Base game: artisan machines | Artisan machine / stove | +45 |  |
-| Sunday Supper | Base game: artisan machines | Artisan machine / stove | +160 | Long Haul |
-| Sweet Cider | Base game: artisan machines | Artisan machine / stove | +30 |  |
-| Buckwheat Cakes & Sausage | Base game: calendar events | Calendar event stall | +90 | Steady Nerves |
-| Old Christmas Hot Cider | Base game: calendar events | Calendar event stall | +40 | Stealth |
-| Ramps & Taters Skillet | Base game: calendar events | Calendar event stall | +100 | Long Haul |
-| Berry Cobbler | Base game: homestead farm | Farm / stove | +80 | Lucky |
-| Biscuits & Gravy | Base game: homestead farm | Farm / stove | +95 | Long Haul |
-| Churned Butter | Base game: homestead farm | Farm / stove | +30 |  |
-| Deviled Eggs | Base game: homestead farm | Farm / stove | +50 | Steady Nerves |
-| Farmhouse Cheese | Base game: homestead farm | Farm / stove | +50 |  |
-| Fresh Milk | Base game: homestead farm | Farm / stove | +30 |  |
-| Fried Eggs | Base game: homestead farm | Farm / stove | +45 |  |
-| Goat Cheese | Base game: homestead farm | Farm / stove | +45 |  |
-| Goat Milk | Base game: homestead farm | Farm / stove | +25 |  |
-| Spring Ramp Scramble | Base game: homestead farm | Farm / stove | +60 | Stealth |
-| Christmas Stollen | Base game: the Meissgeiers / feast days | Omi Liesl's bakery / feast days | +70 | Steady Nerves |
-| Fastnacht Donut | Base game: the Meissgeiers / feast days | Omi Liesl's bakery / feast days | +50 | Long Haul |
-| Lebkuchen | Base game: the Meissgeiers / feast days | Omi Liesl's bakery / feast days | +40 | Lucky |
-| Opa's Mountain Tea | Base game: the Meissgeiers / feast days | Stove (Walter teaches it) / Walter | +35 | Steady Nerves |
-| Pork & Sauerkraut | Base game: the Meissgeiers / feast days | Omi Liesl's bakery / feast days | +85 | Lucky |
-| Springerle | Base game: the Meissgeiers / feast days | Omi Liesl's bakery / feast days | +30 | Stealth |
-| Miner's Biscuit | Deep Seam (post-epilogue mine) | Lamp House | +25 |  |
-| Helvetia Roesti & Fried Egg | Rail Pass: High Barrens | Stove (recipe from the trip) | +60 | Long Haul |
-| Spiced Blueberry Kuchen | Rail Pass: High Barrens | Stove (recipe from the trip) | +45 | Lucky |
-| Sailor's Hardtack & Apple Compote | Rail Pass: Tidewater | Stove (recipe from the trip) | +40 | Long Haul |
-| Tidewater Crab-Style Corn Cakes | Rail Pass: Tidewater | Stove (recipe from the trip) | +50 | Stealth |
+| Black Coffee | Base game | Buy: Whistle-Stop Diner, 40g; Buy: Buckwheat Festival Weekend stall, 40g; Buy: New Year's Pork & Sauerkraut stall, 40g | +30 |  |
+| Buckwheat Pancakes | Base game | Buy: Whistle-Stop Diner, 90g; Buy: Buckwheat Festival Weekend stall, 90g | +60 |  |
+| Catfish & Hushpuppies | Base game | Cook: cabin stove (Channel Catfish + Sweet Corn + Egg) | +65 | Steady Nerves |
+| Cranberry Pie | Base game | Buy: Whistle-Stop Diner, 120g; Quest reward: Festival Pie Fixings | +40 | Stealth |
+| Fried Brook Trout | Base game | Cook: cabin stove (Brook Trout + Sweet Corn); Cook: cabin stove (2x Creek Chub + Sweet Corn) [Fishing level 8]; Cook: cabin stove (Smallmouth Bass + Sweet Corn) [Fishing level 8] | +55 | Steady Nerves |
+| Grouse & Golden Apples | Base game | Cook: cabin stove (Ruffed Grouse + 2x Golden Delicious) | +60 | Lucky |
+| Lucky Clover | Base game | Event: Osterhase egg hunt, find 6 painted eggs in a day; Sometimes left by a Jackalope | +25 | Lucky |
+| Pawpaw Bread | Base game | Cook: cabin stove (2x Pawpaw + Egg); Friendship: sam at 4 hearts; Friendship: Ruth at 4 hearts; Quest reward: Ruth's Ramp Run; Mail: letter at 21 donations; Buy: Old Christmas Gathering stall, 90g | +45 | Stealth |
+| Pepperoni Roll | Base game | Buy: Whistle-Stop Diner, 60g; Mail: letter at 18 donations; Orientation errand gift (first week); Buy: Memorial Night stall, 60g | +45 | Long Haul |
+| Rabbit Pot Pie | Base game | Cook: cabin stove (Raw Rabbit + Ramps + Egg) | +70 | Stealth |
+| Soup Beans & Cornbread | Base game | Buy: Whistle-Stop Diner, 110g; Buy: Pine Holler Ramp Feed stall, 110g | +90 |  |
+| Squirrel & Dumplings | Base game | Cook: cabin stove (Raw Squirrel + Sweet Corn) | +85 |  |
+| Venison Stew | Base game | Cook: cabin stove (Raw Venison + Ramps + Sweet Corn) | +90 | Long Haul |
+| Ghost Pepper Chili | Base game (Diner) | Buy: Whistle-Stop Diner, 150g | +50 | Steady Nerves |
+| Apple Stack Cake | Base game: artisan machines | Cook: big kitchen range (Spiced Apple Butter + 2x Egg + Sweet Corn) | +120 | Lucky |
+| Biscuits & Sorghum | Base game: artisan machines | Cook: big kitchen range (Golden Sorghum Syrup + Egg + Sweet Corn) makes 2 | +110 | Steady Nerves |
+| Canned Mushrooms | Base game: artisan machines | Machine: Canning Rack & Mason Jars (3x Glow-Shroom, 2 days) | +40 |  |
+| Chow-Chow | Base game: artisan machines | Machine: Canning Rack & Mason Jars (2x Sweet Corn + Ghost Pepper, 2 days) | +35 |  |
+| Cranberry Cordial | Base game: artisan machines | Machine: Timber Cider Press (4x Cranberries, 1 day) | +28 |  |
+| Golden Sorghum Syrup | Base game: artisan machines | Machine: Cast-Iron Sorghum Mill (3x Sorghum Cane, 2 days) | +35 |  |
+| Maple Syrup | Base game: artisan machines | Machine: Copper Apple Butter Kettle (4x Maple Sap, 1 day) | +30 |  |
+| Pickled Ramps | Base game: artisan machines | Machine: Canning Rack & Mason Jars (3x Ramps, 2 days) | +25 |  |
+| Ramp & Egg Scramble | Base game: artisan machines | Cook: big kitchen range (2x Ramps + 2x Egg) | +70 | Stealth |
+| Spiced Apple Butter | Base game: artisan machines | Machine: Copper Apple Butter Kettle (3x Golden Delicious + Sweet Sap, 2 days); Machine: Copper Apple Butter Kettle (3x Golden Delicious + Maple Sap, 2 days); Event: Apple Butter Stir-Off (join in: Take a turn stirring); Buy: Apple Butter Stir-Off stall, 60g | +45 |  |
+| Sunday Supper | Base game: artisan machines | Cook: big kitchen range (Raw Venison + Ramps + Sweet Corn + Egg) | +160 | Long Haul |
+| Sweet Cider | Base game: artisan machines | Machine: Timber Cider Press (3x Golden Delicious, 1 day) | +30 |  |
+| Buckwheat Cakes & Sausage | Base game: calendar events | Event: Buckwheat Festival Weekend (join in: Sit down to supper); Buy: Buckwheat Festival Weekend stall, 75g | +90 | Steady Nerves |
+| Old Christmas Hot Cider | Base game: calendar events | Event: Old Christmas Gathering (join in: Share hot cider and a story); Buy: Old Christmas Gathering stall, 45g; Buy: St. Martin's Lantern Walk stall, 45g; Buy: Belsnickel Night stall, 45g; Buy: Fasnacht stall, 45g; Buy: Osterhase Egg Hunt stall, 45g; Event: Memorial Night (join in: Hang a lantern for the twelve); Buy: Memorial Night stall, 45g | +40 | Stealth |
+| Ramps & Taters Skillet | Base game: calendar events | Event: Pine Holler Ramp Feed (join in: Help at the skillets); Buy: Pine Holler Ramp Feed stall, 70g | +100 | Long Haul |
+| Berry Cobbler | Base game: homestead farm | Cook: cabin stove (3x Blackberries + Egg + Sweet Corn) | +80 | Lucky |
+| Biscuits & Gravy | Base game: homestead farm | Cook: cabin stove (Egg + Fresh Milk + Sweet Corn) | +95 | Long Haul |
+| Churned Butter | Base game: homestead farm | Machine: Butter Churn (2x Fresh Milk, 1 day); Machine: Butter Churn (2x Goat Milk, 1 day) | +30 |  |
+| Deviled Eggs | Base game: homestead farm | Cook: cabin stove (3x Egg + Ghost Pepper) makes 2 | +50 | Steady Nerves |
+| Farmhouse Cheese | Base game: homestead farm | Machine: Cheese Press (3x Fresh Milk, 3 days) | +50 |  |
+| Fresh Milk | Base game: homestead farm | Small Barn: milk your cow (order one from Ruth, 1,200g) | +30 |  |
+| Fried Eggs | Base game: homestead farm | Cook: cabin stove (2x Egg) | +45 |  |
+| Goat Cheese | Base game: homestead farm | Machine: Cheese Press (3x Goat Milk, 2 days) | +45 |  |
+| Goat Milk | Base game: homestead farm | Small Barn: milk your goat (order one from Ruth, 400g) | +25 |  |
+| Spring Ramp Scramble | Base game: homestead farm | Cook: cabin stove (Ramps + 2x Egg) | +60 | Stealth |
+| Christmas Stollen | Base game: the Meissgeiers / feast days | Buy: Omi Liesl's bakery, 100g; Friendship: Omi Liesl at 2 hearts; Heart scene: Omi Liesl at 4 hearts ("The sourdough crock"); Buy: New Year's Pork & Sauerkraut stall, 100g; Buy: Osterhase Egg Hunt stall, 100g | +70 | Steady Nerves |
+| Fastnacht Donut | Base game: the Meissgeiers / feast days | Buy: Omi Liesl's bakery, 45g; Event: Fasnacht (join in: Burn Old Man Winter); Buy: Fasnacht stall, 45g | +50 | Long Haul |
+| Lebkuchen | Base game: the Meissgeiers / feast days | Buy: Omi Liesl's bakery, 65g; Friendship: Omi Liesl at 4 hearts; Buy: New Year's Pork & Sauerkraut stall, 65g; Event: St. Martin's Lantern Walk (join in: Walk with the lanterns); Buy: St. Martin's Lantern Walk stall, 65g; Buy: Belsnickel Night stall, 65g | +40 | Lucky |
+| Opa's Mountain Tea | Base game: the Meissgeiers / feast days | Buy: Opa Walter's herbs, 75g; Cook: cabin stove (Mountain Mint + Bee Balm) [taught by Opa Walter] makes 2; Friendship: Opa Walter at 4 hearts | +35 | Steady Nerves |
+| Pork & Sauerkraut | Base game: the Meissgeiers / feast days | Event: New Year's Pork & Sauerkraut (join in: Eat a plate, for luck); Buy: New Year's Pork & Sauerkraut stall, 80g; Buy: Fasnacht stall, 80g | +85 | Lucky |
+| Springerle | Base game: the Meissgeiers / feast days | Buy: Omi Liesl's bakery, 55g; Friendship: Omi Liesl at 4 hearts; Heart scene: Omi Liesl at 1 hearts ("The springerle molds"); Buy: St. Martin's Lantern Walk stall, 55g; Event: Belsnickel Night (join in: Face the Belsnickel); Buy: Belsnickel Night stall, 55g; Event: Osterhase Egg Hunt (join in: Turn in your painted eggs); Buy: Osterhase Egg Hunt stall, 55g | +30 | Stealth |
+| Miner's Biscuit | Deep Seam (post-epilogue mine) | Deep Seam: the Lamp House locker, and the dinner pails below | +25 |  |
+| Helvetia Roesti & Fried Egg | Rail Pass: High Barrens | Cook: cabin stove (2x Pendleton Potatoes + Egg + Ramps) [taught by Opa Walter]; Buy: the Kaeserei in the Barrens village, 45g a plate | +60 | Long Haul |
+| Spiced Blueberry Kuchen | Rail Pass: High Barrens | Cook: cabin stove (2x Dried Barrens Blueberries + Egg + Wild Honeycomb) [taught by The Barrens Baker] makes 2 | +45 | Lucky |
+| Sailor's Hardtack & Apple Compote | Rail Pass: Tidewater | Cook: cabin stove (Flour Sack + 2x Golden Delicious + Sweet Sap) [taught by The Chandler] makes 2 | +40 | Long Haul |
+| Tidewater Crab-Style Corn Cakes | Rail Pass: Tidewater | Cook: cabin stove (2x Sweet Corn + Egg + Ramps) [taught by Capt. Callahan] makes 2; Buy: the Tidewater chandlery, 40g a plate | +50 | Stealth |
 
 ## 4. Crops & seeds
-| Item | Kind | Origin |
-|---|---|---|
-| Catnip Mint | crop | Base game |
-| Catnip Mint Seeds | seed | Base game |
-| Cranberries | crop | Base game |
-| Cranberry Bush Seeds | seed | Base game |
-| Ghost Pepper | crop | Base game |
-| Ghost Pepper Seeds | seed | Base game |
-| Glow-Shroom | crop | Base game |
-| Glow-Shroom Seeds | seed | Base game |
-| Moonberry | crop | Base game |
-| Moonberry Seeds | seed | Base game |
-| Sorghum Seeds | seed | Base game |
-| Swamp Moss | crop | Base game |
-| Swamp Moss Seeds | seed | Base game |
-| Sweet Corn | crop | Base game |
-| Sweet Corn Seeds | seed | Base game |
-| Wild Clover | crop | Base game |
-| Wild Clover Seeds | seed | Base game |
-| Sorghum Cane | crop | Base game: artisan machines |
+| Item | Kind | Origin | How to get it |
+|---|---|---|---|
+| Catnip Mint | crop | Base game | Harvest: grow Catnip Mint from seed |
+| Catnip Mint Seeds | seed | Base game | Buy: General Store/Outfitter (Gideon), 25g; Start: in your bag on day one |
+| Cranberries | crop | Base game | Harvest: grow Cranberry Bush from seed; Forage: Cranberry Glades; Forage: The High Barrens |
+| Cranberry Bush Seeds | seed | Base game | Buy: General Store/Outfitter (Gideon), 40g; Buy: Apple Butter Stir-Off stall, 40g; Start: in your bag on day one |
+| Ghost Pepper | crop | Base game | Harvest: grow Ghost Pepper from seed |
+| Ghost Pepper Seeds | seed | Base game | Buy: General Store/Outfitter (Gideon), 55g; Buy: Apple Butter Stir-Off stall, 55g; Start: in your bag on day one |
+| Glow-Shroom | crop | Base game | Harvest: grow Glow-Shroom from seed |
+| Glow-Shroom Seeds | seed | Base game | Buy: Museum Gift Shop (16 donations), 45g; Friendship: sam at 2 hearts; Start: in your bag on day one |
+| Moonberry | crop | Base game | Harvest: grow Moonberry from seed |
+| Moonberry Seeds | seed | Base game | Buy: Museum Gift Shop (16 donations), 80g; Friendship: pippa at 2 hearts; Quest reward: The Lost Sketchbook; Quest reward: Club Photo Request; Start: in your bag on day one |
+| Sorghum Seeds | seed | Base game | Buy: General Store/Outfitter (Gideon), 40g |
+| Swamp Moss | crop | Base game | Harvest: grow Swamp Moss from seed |
+| Swamp Moss Seeds | seed | Base game | Buy: General Store/Outfitter (Gideon), 30g; Start: in your bag on day one |
+| Sweet Corn | crop | Base game | Harvest: grow Sweet Corn from seed |
+| Sweet Corn Seeds | seed | Base game | Buy: General Store/Outfitter (Gideon), 35g; Buy: Pine Holler Ramp Feed stall, 35g; Start: in your bag on day one |
+| Wild Clover | crop | Base game | Mail: letter at 9 donations; Orientation errand gift (first week); Harvest: grow Wild Clover from seed |
+| Wild Clover Seeds | seed | Base game | Buy: General Store/Outfitter (Gideon), 15g; Buy: Pine Holler Ramp Feed stall, 15g; Buy: Osterhase Egg Hunt stall, 15g; Start: in your bag on day one |
+| Sorghum Cane | crop | Base game: artisan machines | Harvest: grow Sorghum from seed |
 
 ## 5. Lures & bait
-| Item | Origin | Notes |
+| Item | Origin | How to get it |
 |---|---|---|
-| Apple Cider | Base game | Lure: Albatwitch. |
-| Brimstone & Cedar Incense | Base game | Halves Startle spikes from predators for 5 turns. |
-| Cranberry Spinner | Base game | A copper spinner with a cranberry-red skirt. Clips onto a Master Angler rod: faster bites and better fish. |
-| Fermented Berry Mash | Base game | Lure: Skunk Ape, Snallygaster, Pigman. |
-| Ionized Battery Pack | Base game | Lure: Goblins, Flatwoods Monster, Indrid Cold. |
-| Lunar Dew Distillate | Base game | Universal Tier 3/4 lure (+45%) and 3x Rare Variants tonight. |
-| Rabbit Haunch | Base game | Resin-smoked rabbit. Lure: Wampus Cat, Hodag, Dwayyo. |
-| Smoked Fish | Base game | Lure: Altamaha-ha, Thunderbird. |
-| Smoked Venison | Base game | Predator lure. Favored by the Snarly Yow, Ozark Howler, Jersey Devil, Dwayyo, Beast of Bray Road, Wendigo... |
-| Sulfur Rotten Egg | Base game | Lure: Ole Slippery Skin. Pinch your nose. |
-| Wisp-Light Lantern Oil | Base game | Lures spectral cryptids and stops them phasing out tonight. |
+| Apple Cider | Base game | Buy: Whistle-Stop Diner, 60g; Craft: Porch Workbench (2x Golden Delicious + Sweet Sap); Quest reward: The Orchard Thief; Buy: Apple Butter Stir-Off stall, 60g; Buy: Old Christmas Gathering stall, 60g; Buy: Fasnacht stall, 60g |
+| Brimstone & Cedar Incense | Base game | Craft: Porch Workbench (2x Pine Resin + Sulfur Crust + Catnip Mint) [blueprint from Old Ezri 300g] |
+| Cranberry Spinner | Base game | Craft: Porch Workbench (2x Cranberries + Scrap Copper) makes 3 |
+| Fermented Berry Mash | Base game | Craft: Porch Workbench (Cranberries + Golden Delicious) |
+| Ionized Battery Pack | Base game | Buy: Prof. Pike (traveling merchant, festival / foggy nights), 190g; Craft: Porch Workbench (Scrap Copper + Glow-Shroom + Bog Slime); Friendship: Clara at 2 hearts; Quest reward: Audio Proof: Ozark Howler; Quest reward: Night Show: The Lights |
+| Lunar Dew Distillate | Base game | Craft: Porch Workbench (2x Moonberry + Silver Silk + Mineral Salt) [blueprint from Old Ezri 450g]; Friendship: Agnes at 2 hearts |
+| Rabbit Haunch | Base game | Cook: cabin stove (Raw Rabbit + Pine Resin) makes 2 |
+| Smoked Fish | Base game | Buy: General Store/Outfitter (Gideon), 70g; Buy: Whistle-Stop Diner, 70g; Cook: cabin stove (2x Creek Chub + Pine Resin) makes 2; Smokehouse: hang Brook Trout overnight; Smokehouse: hang Creek Chub overnight; Smokehouse: hang Smallmouth Bass overnight; Smokehouse: hang Channel Catfish overnight |
+| Smoked Venison | Base game | Craft: Porch Workbench (Foraged Meat + Pine Resin + Mineral Salt); Cook: cabin stove (Raw Venison + Pine Resin + Mineral Salt) makes 2; Smokehouse: hang Raw Venison overnight; Quest reward: Lost Pet: Buster |
+| Sulfur Rotten Egg | Base game | Craft: Porch Workbench (Egg + Mineral Salt) |
+| Wisp-Light Lantern Oil | Base game | Craft: Porch Workbench (Glow-Shroom + Bog Slime + Ghost Pepper) [blueprint from Old Ezri 350g] |
 
 ## 6. Forage, fish & produce
-| Item | Origin | Notes |
+| Item | Origin | How to get it |
 |---|---|---|
-| Blue Jay Feather | Base game | A barred blue feather. Somebody small and proud left it on your doormat. |
-| Brook Trout | Base game | West Virginia's state fish. Cold, clear creeks. |
-| Chaga Conk | Base game | A charcoal-black fungus off an old birch. Mountain folks brew it into a bitter winter tea. |
-| Channel Catfish | Base game | Bites after dark in the bog lake. |
-| Creek Chub | Base game | Bony little fish. Better smoked into bait. |
-| Egg | Base game | +20 energy. Brown and speckled, from a hen or a wild nest. Eat it, cook it at the stove... |
-| Foraged Meat | Base game | Game left by something bigger. Lure: Thunderbird. |
-| Golden Delicious | Base game | Heirloom apple from the grove -- the variety was born in these hills. Lure: Albatwitch. |
-| Muskie | Base game | The fish of ten thousand casts. Lurks in the deep pool. |
-| Pawpaw | Base game | The hill-country banana: custardy, sweet, gone in a week. Sells well in town. |
-| Pine Resin | Base game | Sticky amber sap. Used in smoking & incense. |
-| Ramps | Base game | Wild mountain leeks. Lure: Squonk. Edible, if pungent -- folks will smell you coming. |
-| Smallmouth Bass | Base game | Bronze fighter of the lake and canal. |
-| Sweet Sap | Base game | Sugary pine sap. Lure: Hoop Snake. |
-| Wild Acorn | Base game | Lure: Wampahoofus. Totem ingredient. |
-| Wild Honeycomb | Base game | Dripping comb. Lure: Pukwudgie, Sasquatch. |
-| Winterberry Sprig | Base game | Bright red holly berries on bare winter twigs. Not for eating; the birds love them, and... |
-| Birch Water | Base game: artisan machines | +15 energy. Clear, cold and very slightly sweet, straight from a sweet birch. |
-| Maple Sap | Base game: artisan machines | Thin, faintly sweet sap from a sugar maple. Boil it down in the apple butter kettle, or... |
-| Blackberries | Base game: homestead farm | Fat, black, warm from the sun. Worth every scratch. |
-| Peach | Base game: homestead farm | Fuzzy, blushing, and running down your wrist before you finish it. |
-| Pear | Base game: homestead farm | An old Seckel-type pear, small and spicy-sweet. Lure: the Albatwitch, at a pinch. |
-| Ripe Persimmon | Base game: homestead farm | Soft as pudding after the frost and sweet as dates. The seeds, split, forecast the... |
-| Unripe Persimmon | Base game: homestead farm | Picked before the first frost. One bite and your whole mouth turns to chalk. Wait for... |
-| Wild Raspberries | Base game: homestead farm | Black-cap raspberries, seedy and intense. The good jam kind. |
-| Bee Balm | Base game: the Meissgeiers / feast days | Ragged scarlet flower heads from the ridge-top meadows. Hummingbirds and Opa Walter both... |
-| Mountain Mint | Base game: the Meissgeiers / feast days | Silvery, peppery mint from the high meadows on Radio Ridge. Opa Walter dries it for tea. |
-| Painted Egg | Base game: the Meissgeiers / feast days | A hard-boiled egg dyed with onion skins and beet juice, hidden in the orchard by the... |
-| Turk's-Cap Lily | Base game: the Meissgeiers / feast days | Orange, freckled, petals swept back like a lantern. Grows only up high where the spruce... |
-| Wild Ginseng Root | Base game: the Meissgeiers / feast days | "Sang." A forked root from the cool north slopes. Worth a fortune; Opa Walter says to... |
-| Blind Cavefish | Deep Seam (post-epilogue mine) | Pale as a candle, no eyes at all. Lives in the black lake of the Old Works and nowhere... |
-| Ghost Crayfish | Deep Seam (post-epilogue mine) | A white crayfish from the Old Works lake. Delicious, Ruth says, if you can get past the... |
-| Alpine Char | Rail Pass: High Barrens | What the old Swiss called the deep-pool brook trout: Saibling, alpine char. They weren't... |
-| Alpine Gentian | Rail Pass: High Barrens | Deep blue bottle gentian from the high meadows. The settlers called it Enzian and made... |
-| Edelweiss Sprig | Rail Pass: High Barrens | Not native here at all: the Swiss families planted it on Bald Knob from seed they... |
-| Golden Trout | Rail Pass: High Barrens | A butter-yellow rainbow trout: the West Virginia golden, bred from one golden fingerling... |
-| Sphagnum Peat | Rail Pass: High Barrens | A wet fistful of peat moss from the Sods bogs. Holds twenty times its weight in water;... |
-| Wild Mountain Blueberry | Rail Pass: High Barrens | Lowbush blueberries from the heath of the High Barrens, small and dark and sweet. The... |
-| Blue Crab | Rail Pass: Tidewater | Callinectes sapidus, "beautiful swimmer." Snappy. The chandlery will take it off your... |
-| Driftwood Sea-Glass | Rail Pass: Tidewater | Old bottle glass the bay has tumbled smooth and frosted: green, brown, now and then a... |
-| Eastern Oyster | Rail Pass: Tidewater | Crassostrea virginica, tonged off the bed at low water. The chandlery buys them by the... |
-| Glasswort (Sea Beans) | Rail Pass: Tidewater | Salicornia: crunchy, salty little stems from the high marsh. Pickled, they taste like... |
-| Oyster Toadfish | Rail Pass: Tidewater | An ugly, grumpy little fish that lives among the oyster shells and hums to its mate like... |
-| Striped Bass (Rockfish) | Rail Pass: Tidewater | The bay's rockfish: silver with black stripes, Maryland's state fish, and the pride of... |
+| Blue Jay Feather | Base game | Forage: Cranberry Glades; Forage: Old Growth & Sawmill; Forage: Radio Ridge & Crossroads; Forage: The High Barrens; Forage: The Crags |
+| Brook Trout | Base game | Fish: creek water; Fish: alpine water |
+| Chaga Conk | Base game | Forage: Old Growth & Sawmill; Forage: any wild region in winter |
+| Channel Catfish | Base game | Fish: lake water (night); Fish: deep water (night) |
+| Creek Chub | Base game | Fish: creek water; Fish: lake water; Fish: cave water |
+| Egg | Base game | Friendship: Ruth at 2 hearts; Forage: Pine Trail & Orchard; Forage: Cranberry Glades; Forage: Old Growth & Sawmill; Forage: Radio Ridge & Crossroads; Forage: The High Barrens; Forage: The Salt Marsh; Forage: The Bay & the Bars; Chicken Coop: Ruth's hens lay each morning |
+| Foraged Meat | Base game | Forage: Old Growth & Sawmill |
+| Golden Delicious | Base game | Forage: Pine Trail & Orchard; Buy: Apple Butter Stir-Off stall, 20g; Buy: Belsnickel Night stall, 25g |
+| Muskie | Base game | Fish: deep water |
+| Pawpaw | Base game | Forage: Pine Trail & Orchard |
+| Pine Resin | Base game | Buy: General Store/Outfitter (Gideon), 40g; Forage: Cabin Yard; Forage: Pine Trail & Orchard; Forage: Cranberry Glades; Forage: Old Growth & Sawmill; Break: Stump with the axe (80%); Break: Fallen Log with the axe (40%); Break: Heavy Deadfall with the axe (40%) |
+| Ramps | Base game | Forage: Cabin Yard; Forage: Pine Trail & Orchard; Forage: Cranberry Glades; Forage: Radio Ridge & Crossroads; Forage: The High Barrens; Forage: The Crags; Forage: The Salt Marsh; Buy: Pine Holler Ramp Feed stall, 25g; Forage: ramps come up two at a time with the Golden Ramp Trowel |
+| Smallmouth Bass | Base game | Fish: lake water; Fish: deep water |
+| Sweet Sap | Base game | Forage: Pine Trail & Orchard |
+| Wild Acorn | Base game | Forage: Cabin Yard; Forage: Pine Trail & Orchard; Forage: Old Growth & Sawmill; Forage: Radio Ridge & Crossroads; Forage: The High Barrens; Break: Brush with the scythe (12%) |
+| Wild Honeycomb | Base game | Forage: Cabin Yard; Forage: Pine Trail & Orchard; Forage: Cranberry Glades; Forage: Old Growth & Sawmill; Bee Skep: every 3 days (not winter) |
+| Winterberry Sprig | Base game | Forage: any wild region in winter |
+| Birch Water | Base game: artisan machines | Tree Tap: on a sweet birch, every 3 days |
+| Maple Sap | Base game: artisan machines | Tree Tap: on a sugar maple, every 2 days |
+| Blackberries | Base game: homestead farm | Berry cane: plant a Blackberry Cane (fruits in summer) |
+| Peach | Base game: homestead farm | Fruit tree: plant a Peach Sapling |
+| Pear | Base game: homestead farm | Fruit tree: plant a Pear Sapling (bears in season once grown) |
+| Ripe Persimmon | Base game: homestead farm | Fruit tree: American Persimmon, picked after the first frost |
+| Unripe Persimmon | Base game: homestead farm | Fruit tree: American Persimmon, picked before the first frost |
+| Wild Raspberries | Base game: homestead farm | Berry cane: plant a Wild Raspberry Cane (fruits in summer) |
+| Bee Balm | Base game: the Meissgeiers / feast days | Buy: Opa Walter's herbs, 45g; Friendship: Opa Walter at 2 hearts; Forage: Radio Ridge & Crossroads (high spots) |
+| Mountain Mint | Base game: the Meissgeiers / feast days | Buy: Opa Walter's herbs, 40g; Friendship: Opa Walter at 2 hearts; Forage: Radio Ridge & Crossroads (high spots); Forage: The High Barrens; Heart scene: Opa Walter at 1 hearts ("The High Bald") |
+| Painted Egg | Base game: the Meissgeiers / feast days | Forage: Pine Trail & Orchard (osterhase only) |
+| Turk's-Cap Lily | Base game: the Meissgeiers / feast days | Buy: Opa Walter's herbs, 60g; Forage: Radio Ridge & Crossroads (high spots) |
+| Wild Ginseng Root | Base game: the Meissgeiers / feast days | Friendship: Opa Walter at 4 hearts; Forage: Radio Ridge & Crossroads |
+| Blind Cavefish | Deep Seam (post-epilogue mine) | Fish: cave water |
+| Ghost Crayfish | Deep Seam (post-epilogue mine) | Fish: cave water |
+| Alpine Char | Rail Pass: High Barrens | Fish: alpine water |
+| Alpine Gentian | Rail Pass: High Barrens | Forage: The High Barrens; Forage: The Crags |
+| Edelweiss Sprig | Rail Pass: High Barrens | Forage: The High Barrens; Forage: The Crags |
+| Golden Trout | Rail Pass: High Barrens | Fish: alpine water |
+| Sphagnum Peat | Rail Pass: High Barrens | Forage: The High Barrens |
+| Wild Mountain Blueberry | Rail Pass: High Barrens | Forage: The High Barrens; Forage: The Crags |
+| Blue Crab | Rail Pass: Tidewater | Fish: bay water |
+| Driftwood Sea-Glass | Rail Pass: Tidewater | Forage: Tidewater; Forage: The Salt Marsh; Forage: The Bay & the Bars |
+| Eastern Oyster | Rail Pass: Tidewater | Tidewater: tong an oyster bed with the Oyster Tongs (low or mid tide, once a day per bed) |
+| Glasswort (Sea Beans) | Rail Pass: Tidewater | Forage: Tidewater; Forage: The Salt Marsh; Forage: The Bay & the Bars |
+| Oyster Toadfish | Rail Pass: Tidewater | Fish: bay water |
+| Striped Bass (Rockfish) | Rail Pass: Tidewater | Fish: bay water |
 
 ## 7. Materials, minerals & artifacts
-| Item | Origin | Notes |
+| Item | Origin | How to get it |
 |---|---|---|
-| Arrow | Base game | Cedar shaft, iron point. Often recovered after a shot. |
-| Charred Wood | Base game | Lightning-scorched timber. Lure: Hodag. |
-| Crushed Quartz | Base game | Glittering crystal grit from broken rocks. |
-| Deer Hide | Base game | Sells well in town. |
-| Field Pumpkin | Base game | A lopsided orange pumpkin from the Haddix patch. Carve it into a jack-o'-lantern at the... |
-| Fieldstone | Base game | A flat grey stone, good for building. Break rocks with the pickaxe. |
-| Iron Nail | Base game | Square-cut sawmill nail. Lure: Snarly Yow. |
-| Mineral Salt | Base game | Coarse salt crust. Lure: Slide-Rock Bolter. |
-| Plant Fiber | Base game | Tough grass fiber from cutting tall grass. |
-| Raw Rabbit | Base game | A cottontail from your snare. Pot pie, or bait. |
-| Raw Squirrel | Base game | Mountain staple. Squirrel and dumplings, anyone? |
-| Raw Venison | Base game | Fresh deer meat. Cook it at the cabin stove, or smoke it into bait. |
-| Rifle Cartridge | Base game | One shot each. Loud. |
-| Ruffed Grouse | Base game | The drummer of the hardwoods. A rare catch. |
-| Scrap Copper | Base game | Salvaged copper wire and fittings. |
-| Sulfur Crust | Base game | Yellow crust from the Sulphur Springs. |
-| Timber | Base game | Sawn planks for building. Salvaged from fallen logs, stumps and old lumber, or bought at... |
-| Whitetail Antler | Base game | From a buck. Collectors pay well. |
-| Developer & Fixer | Base game: artisan machines | A paper packet of developer and a bottle of fixer: enough to develop one roll in a home... |
-| High-Proof Lantern Fuel | Base game: artisan machines | For lantern fuel. Strictly. In the Deep Seam a splash fills your headlamp twice over.... |
-| Almandine Garnet | Base game: dig spots & geodes | MINERAL. A deep red twelve-sided crystal the size of a pea. The old-timers called them... |
-| Amethyst | Base game: dig spots & geodes | MINERAL. Purple quartz points from the heart of a nodule. Moonlight color. (Donate to... |
-| Banded Agate | Base game: dig spots & geodes | MINERAL. Rings of cream, rust and grey, like the cross-section of a very slow tree.... |
-| Blue Canning Jar | Base game: dig spots & geodes | ARTIFACT. A Ball jar in that old aqua glass, the lid rusted solid. Something is still... |
-| Bog Iron | Base game: dig spots & geodes | MINERAL. A lump of iron ore that grows in bogs, bacteria and all. The first ironworks in... |
-| Brass Uniform Button | Base game: dig spots & geodes | ARTIFACT. A brass button with an eagle on it, from the 1860s. West Virginia was born out... |
-| Buckwheat Millstone Chip | Base game: dig spots & geodes | ARTIFACT. A chip of the old French-burr millstone from the gristmill that ground the... |
-| C&O Rail Spike | Base game: dig spots & geodes | ARTIFACT. A square-headed spike stamped C&O, rusted the color of a robin. The line... |
-| Calcite Crystal | Base game: dig spots & geodes | MINERAL. A clear rhomb that doubles everything you look at through it. Pippa says it... |
-| Chert Projectile Point | Base game: dig spots & geodes | ARTIFACT. A knapped point of grey Kanawha chert, thousands of years old, from the... |
-| Clay Marble | Base game: dig spots & geodes | ARTIFACT. A painted clay marble, the paint mostly gone. Every holler had a schoolyard,... |
-| Coal-Seam Geode | Base game: dig spots & geodes | A black concretion out of the coal measures, knobbly and dense. Gideon cracks them for a... |
-| Company Scrip Token | Base game: dig spots & geodes | ARTIFACT. An aluminum token good for 25 cents at the Pine Hollow company store, and... |
-| Fluorite | Base game: dig spots & geodes | MINERAL. Soft green cubes that glow faintly violet under Clara's ultraviolet lamp. She... |
-| Fool's Gold | Base game: dig spots & geodes | MINERAL. Pyrite cubes as square as dice, out of the coal. More than one miner has... |
-| Hand-Forged Horseshoe | Base game: dig spots & geodes | ARTIFACT. Too big for a riding horse. A mule's, from a mine team, Gideon says. He can... |
-| Mica Book | Base game: dig spots & geodes | MINERAL. A stack of mica sheets you can peel thin as a window. Old stoves had mica... |
-| Patent Medicine Bottle | Base game: dig spots & geodes | ARTIFACT. "DR. HALSTEAD'S MOUNTAIN TONIC. CURES CATARRH, MELANCHOLY & FITS." Mostly... |
-| Petrified Wood | Base game: dig spots & geodes | MINERAL. A branch from a forest that stood here three hundred million years ago, turned... |
-| Porcelain Doll Hand | Base game: dig spots & geodes | ARTIFACT. A tiny porcelain hand, fingers curled, from a doll a child loved to pieces.... |
-| Potter's Clay | Base game: dig spots & geodes | Slick grey creek clay. Ruth uses it for marble games and Matthias for mold-making. |
-| Quartz Nodule | Base game: dig spots & geodes | A grey lump with a glint at one cracked corner. Something crystalline inside. Gideon... |
-| Red Jasper | Base game: dig spots & geodes | MINERAL. Brick-red, waxy, opaque. Creek-tumbled smooth as a worry stone. (Donate to the... |
-| River Geode | Base game: dig spots & geodes | A round, plain stone from a creek bed that is too heavy for its size. Gideon cracks them... |
-| Rusted Carbide Lamp | Base game: dig spots & geodes | ARTIFACT. A brass miner's cap lamp, the reflector still bright under the rust.... |
-| Seed-Fern Fossil | Base game: dig spots & geodes | MINERAL. A fern frond pressed into shale between coal seams, every leaflet sharp. The... |
-| Smoky Quartz | Base game: dig spots & geodes | MINERAL. Quartz the color of woodsmoke, clear in the middle and dark at the tips.... |
-| Tin Toy Locomotive | Base game: dig spots & geodes | ARTIFACT. A wind-up tin engine painted C&O blue. The key is long gone. It still rolls,... |
-| Torn Almanac Page | Base game: dig spots & geodes | A page from a very old Farmer's Almanac, soft as cloth. Use it from your hotbar to read... |
-| Barn Manure | Base game: homestead farm | Well-rotted and steaming on a cold morning. Use it on a tilled bed: real odds of Gold... |
-| Hay | Base game: homestead farm | Cut and cured meadow grass. Fork it into the barn loft and the animals eat from it every... |
-| Rich Compost | Base game: homestead farm | Black, crumbly and alive. Use it on a tilled bed: better odds of Silver crops. |
-| Wood Ash | Base game: homestead farm | Sifted stove ash, full of potash. Use it on a tilled bed: the crop grows about a quarter... |
-| Calcined Coal | Deep Seam (post-epilogue mine) | Coal baked hard and clean in a beehive oven: light, gray-silver, and it burns hotter... |
-| Canary Seed | Deep Seam (post-epilogue mine) | Millet and rape seed in a twist of paper. Feed your mine canary once a day (it pecks at... |
-| Carbide Pellets | Deep Seam (post-epilogue mine) | Grey lumps of calcium carbide. Drop one in your headlamp with a splash of water and it... |
-| Coal Lump | Deep Seam (post-epilogue mine) | A fist of good bituminous coal. Gideon sells it, the slag heaps by the old mine give it... |
-| Drip-Seep Water | Deep Seam (post-epilogue mine) | Cold, clean water from a seep in the coal. For your carbide lamp, or a Coal-Chewer's dry... |
-| Dried Barrens Blueberries | Rail Pass: High Barrens | Sun-dried wild blueberries from the High Barrens. Omi Liesl keeps a jar once you've been... |
-| Pendleton Potatoes | Rail Pass: High Barrens | A peck of waxy potatoes from over the mountain in Pendleton County. Roesti wants them... |
-| Flour Sack | Rail Pass: Tidewater | Ten pounds of plain flour from the Outfitter. Hardtack needs nothing fancier. |
-| Bone-Knit Salve | Story: Walter's salve for the Sheepsquatch's leg (also on his herb stock) | Opa Walter's comfrey and bee-balm salve in a tin. "For old wounds that will not close,"... |
+| Arrow | Base game | Buy: General Store/Outfitter (Gideon), 30g for 5; Craft: Porch Workbench (2x Plant Fiber + Iron Nail + Charred Wood) makes 5; Craft: Porch Workbench (3x Plant Fiber + Charred Wood) [Fieldcraft level 3] makes 5; Friendship: Gideon at 2 hearts |
+| Charred Wood | Base game | Forage: Old Growth & Sawmill; Break: Stump with the axe (25%); Break: Fallen Log with the axe (50%); Break: Rotting Lumber with the axe (30%); Break: Heavy Deadfall with the axe (50%) |
+| Crushed Quartz | Base game | Buy: Prof. Pike (traveling merchant, festival / foggy nights), 70g; Quest reward: Wampahoofus Survey; Forage: Cranberry Glades; Forage: Old Growth & Sawmill; Forage: Radio Ridge & Crossroads; Forage: The High Barrens; Forage: The Crags; Break: Rock with the pickaxe (30%); Break: Boulder with the pickaxe (40%); Break: Slag Heap with the pickaxe (30%); Break: Iron Outcrop with the pickaxe (50%) |
+| Deer Hide | Base game | Hunting: every deer you take |
+| Field Pumpkin | Base game | Buy: General Store/Outfitter (Gideon), 40g |
+| Fieldstone | Base game | Buy: General Store/Outfitter (Gideon), 12g; Break: Rock with the pickaxe (75%); Break: Boulder with the pickaxe (100%); Break: Iron Outcrop with the pickaxe (100%) |
+| Iron Nail | Base game | Buy: General Store/Outfitter (Gideon), 18g; Friendship: Toby at 2 hearts; Forage: Old Growth & Sawmill; Forage: Radio Ridge & Crossroads; Break: Rotting Lumber with the axe (60%) |
+| Mineral Salt | Base game | Buy: General Store/Outfitter (Gideon), 45g; Mail: letter at 3 donations; Forage: Cranberry Glades; Forage: Old Growth & Sawmill; Forage: Radio Ridge & Crossroads; Forage: The Crags; Break: Rock with the pickaxe (12%) |
+| Plant Fiber | Base game | Buy: General Store/Outfitter (Gideon), 15g for 5; Break: Brush with the scythe (70%); Break: Tall Grass with the scythe (45%); Break: Fern with the scythe (30%); Break: Shortcut Briar with the scythe (60%); Break: Rhododendron with the scythe (60%) |
+| Raw Rabbit | Base game | Snare Trap: check your snares each morning (most common catch) |
+| Raw Squirrel | Base game | Snare Trap: check your snares each morning |
+| Raw Venison | Base game | Hunting: shoot a deer with the Hunting Bow or Deer Rifle (Pine Trail, Old Growth, Radio Ridge) |
+| Rifle Cartridge | Base game | Buy: General Store/Outfitter (Gideon), 40g for 5; Friendship: Gideon at 2 hearts |
+| Ruffed Grouse | Base game | Snare Trap: rare catch, only in the woods |
+| Scrap Copper | Base game | Buy: Prof. Pike (traveling merchant, festival / foggy nights), 55g; Quest reward: Grounding the Ridge; Mail: letter at 15 donations; Forage: Old Growth & Sawmill; Forage: Radio Ridge & Crossroads; Break: Slag Heap with the pickaxe (70%) |
+| Sulfur Crust | Base game | Buy: Old Ezri (traveling merchant, festival / foggy nights), 60g; Forage: Cranberry Glades |
+| Timber | Base game | Buy: General Store/Outfitter (Gideon), 25g; Friendship: Matthias at 2 hearts; Break: Stump with the axe (50%); Break: Fallen Log with the axe (50%); Break: Rotting Lumber with the axe (50%); Break: Heavy Deadfall with the axe (100%) |
+| Whitetail Antler | Base game | Hunting: take a buck |
+| Developer & Fixer | Base game: artisan machines | Buy: General Store/Outfitter (Gideon), 12g |
+| High-Proof Lantern Fuel | Base game: artisan machines | Machine: Copper Mountain Still (4x Sweet Corn, 3 days); Machine: Copper Mountain Still (5x Golden Delicious, 3 days); Machine: Copper Mountain Still (6x Cranberries, 3 days) |
+| Almandine Garnet | Base game: dig spots & geodes | Crack a River Geode (Gideon 25g, or yourself at Field Craft 7); Crack a Quartz Nodule (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| Amethyst | Base game: dig spots & geodes | Crack a Quartz Nodule (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| Banded Agate | Base game: dig spots & geodes | Crack a River Geode (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes; Forage: Radio Ridge & Crossroads; Forage: The Crags; Break: Boulder with the pickaxe (6%); Break: Iron Outcrop with the pickaxe (25%) |
+| Blue Canning Jar | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Bog Iron | Base game: dig spots & geodes | Buy: General Store/Outfitter (Gideon), 80g; Crack a Coal-Seam Geode (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes; Break: Iron Outcrop with the pickaxe (50%) |
+| Brass Uniform Button | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Buckwheat Millstone Chip | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| C&O Rail Spike | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Calcite Crystal | Base game: dig spots & geodes | Crack a River Geode (Gideon 25g, or yourself at Field Craft 7); Crack a Quartz Nodule (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| Chert Projectile Point | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Clay Marble | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Coal-Seam Geode | Base game: dig spots & geodes | Dig spots (Old Growth, Radio Ridge) |
+| Company Scrip Token | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Fluorite | Base game: dig spots & geodes | Crack a Quartz Nodule (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| Fool's Gold | Base game: dig spots & geodes | Crack a Coal-Seam Geode (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| Hand-Forged Horseshoe | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Mica Book | Base game: dig spots & geodes | Crack a Coal-Seam Geode (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| Patent Medicine Bottle | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Petrified Wood | Base game: dig spots & geodes | Crack a River Geode (Gideon 25g, or yourself at Field Craft 7); Crack a Coal-Seam Geode (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| Porcelain Doll Hand | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Potter's Clay | Base game: dig spots & geodes | Dig spots; now and then from a charged Coke-Fired+ hoe |
+| Quartz Nodule | Base game: dig spots & geodes | Dig spots (Radio Ridge) |
+| Red Jasper | Base game: dig spots & geodes | Crack a River Geode (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| River Geode | Base game: dig spots & geodes | Dig spots (Yard, Pine Trail, Glades); now and then from a charged Coke-Fired+ hoe |
+| Rusted Carbide Lamp | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Seed-Fern Fossil | Base game: dig spots & geodes | Crack a Coal-Seam Geode (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes |
+| Smoky Quartz | Base game: dig spots & geodes | Crack a River Geode (Gideon 25g, or yourself at Field Craft 7); Crack a Quartz Nodule (Gideon 25g, or yourself at Field Craft 7); Dig spots / geodes; Forage: Radio Ridge & Crossroads; Forage: The High Barrens; Forage: The Crags; Break: Boulder with the pickaxe (20%); Break: Iron Outcrop with the pickaxe (20%) |
+| Tin Toy Locomotive | Base game: dig spots & geodes | Dig spots (hoe), all over the valley |
+| Torn Almanac Page | Base game: dig spots & geodes | Dig spots (read it from the hotbar) |
+| Barn Manure | Base game: homestead farm | Small Barn: fed animals leave it; collect at the barn door |
+| Hay | Base game: homestead farm | Buy: General Store/Outfitter (Gideon), 30g for 5; Scythe: cut tall grass (any time) |
+| Rich Compost | Base game: homestead farm | Buy: General Store/Outfitter (Gideon), 25g for 2; Craft: Porch Workbench (3x Plant Fiber + Wild Clover) makes 2 |
+| Wood Ash | Base game: homestead farm | Buy: General Store/Outfitter (Gideon), 20g for 2; Craft: Porch Workbench (2x Charred Wood) makes 3 |
+| Calcined Coal | Deep Seam (post-epilogue mine) | Machine: Beehive Coke Oven (3x Coal Lump, 1 day) |
+| Canary Seed | Deep Seam (post-epilogue mine) | Buy: General Store/Outfitter (Gideon), 10g for 5; Deep Seam: 5 in the Lamp House locker |
+| Carbide Pellets | Deep Seam (post-epilogue mine) | Deep Seam: the Lamp House locker (4 to start), supply crates and kettles below |
+| Coal Lump | Deep Seam (post-epilogue mine) | Buy: General Store/Outfitter (Gideon), 12g; Break: Slag Heap with the pickaxe (60%); Deep Seam: coal seams underground; 3 from Barney's first mine tour |
+| Drip-Seep Water | Deep Seam (post-epilogue mine) | Deep Seam: fill a flask at a drip seep; 2 from the locker to start |
+| Dried Barrens Blueberries | Rail Pass: High Barrens | Buy: Omi Liesl's bakery, 30g |
+| Pendleton Potatoes | Rail Pass: High Barrens | Buy: General Store/Outfitter (Gideon), 16g |
+| Flour Sack | Rail Pass: Tidewater | Buy: General Store/Outfitter (Gideon), 12g |
+| Bone-Knit Salve | Story: Walter's salve for the Sheepsquatch's leg (also on his herb stock) | Buy: Opa Walter's herbs, 70g; Story: Opa Walter gives you 2 for the Sheepsquatch's leg |
 
 ## 8. Placeables (lure mounts, farm, mine)
-| Item | Origin | Notes |
+| Item | Origin | How to get it |
 |---|---|---|
-| Bone & Antler Chime | Base game | Place in the Old Growth. Rings in the witching fog. |
-| Copper Lightning Rod | Base game | Place on Radio Ridge. Calls down storms' guardian. |
-| Painted Barn Star | Base game | A hex sign: an eight-point star in a ring of tulips. Raise it on open ground in your... |
-| Snare Trap | Base game | Set it on open ground in the wild (or your yard). Check it each morning for rabbit,... |
-| Tesla Coil Pylon | Base game | Forces Static-Charged variants and draws electric cryptids nearby. |
-| Wooden Lure Totem | Base game | Place 3 in the Old Growth, then visit at dusk. Something very large answers. |
-| Tree Tap & Pail | Base game: artisan machines | A copper spile and a tin pail. Face a maple, birch or pitch pine and press A to tap it.... |
-| American Persimmon Sapling | Base game: homestead farm | Plant it in the Cabin Yard with clear ground all around it. Bears in about a season,... |
-| Blackberry Cane | Base game: homestead farm | A thorny root-cutting. Plant it in the yard: it fruits every summer and slowly spreads... |
-| Golden Delicious Sapling | Base game: homestead farm | Plant it in the Cabin Yard with clear ground all around it. Bears in about a season,... |
-| Pawpaw Sapling | Base game: homestead farm | Plant it in the Cabin Yard with clear ground all around it. Bears in about a season,... |
-| Peach Sapling | Base game: homestead farm | Plant it in the Cabin Yard with clear ground all around it. Bears in about a season,... |
-| Pear Sapling | Base game: homestead farm | Plant it in the Cabin Yard with clear ground all around it. Bears in about a season,... |
-| Wild Raspberry Cane | Base game: homestead farm | A black-cap raspberry cutting. Plant it in the yard: it fruits every summer and slowly... |
-| Cabin Display Pedestal | Deep Seam (post-epilogue mine) | Place inside your cabin to show off a specimen. |
-| Fresh Hemlock Prop | Deep Seam (post-epilogue mine) | A green hemlock post, cut to roof height. Wedge it beside a Calcified Prop (select it,... |
-| Pitch Torch | Deep Seam (post-epilogue mine) | A hemlock stake wrapped in pitch-soaked fiber. Set it down in the mine (select it, press... |
+| Bone & Antler Chime | Base game | Craft: Porch Workbench (Frost-Rim Antler + Silver Silk + Pine Resin) |
+| Copper Lightning Rod | Base game | Craft: Porch Workbench (3x Scrap Copper + Iron Nail) |
+| Painted Barn Star | Base game | Craft: Porch Workbench (2x Timber + Pine Resin + Cranberries) [taught by Omi Liesl] |
+| Snare Trap | Base game | Craft: Porch Workbench (3x Plant Fiber + Iron Nail) makes 2; Craft: Porch Workbench (3x Plant Fiber + Iron Nail) [Fieldcraft level 7] makes 4; Friendship: Toby at 4 hearts |
+| Tesla Coil Pylon | Base game | Craft: Porch Workbench (3x Scrap Copper + 2x Ionized Battery Pack + Static Feather) [blueprint from Prof. Pike 600g] |
+| Wooden Lure Totem | Base game | Craft: Porch Workbench (Charred Wood + Wild Honeycomb + Wild Acorn); Friendship: pippa at 4 hearts; Friendship: Matthias at 4 hearts |
+| Tree Tap & Pail | Base game: artisan machines | Buy: General Store/Outfitter (Gideon), 60g; Craft: Porch Workbench (Scrap Copper + Iron Nail) makes 2 |
+| American Persimmon Sapling | Base game: homestead farm | Buy: Opa Walter's herbs, 480g |
+| Blackberry Cane | Base game: homestead farm | Buy: General Store/Outfitter (Gideon), 90g |
+| Golden Delicious Sapling | Base game: homestead farm | Buy: General Store/Outfitter (Gideon), 380g |
+| Pawpaw Sapling | Base game: homestead farm | Buy: Opa Walter's herbs, 400g |
+| Peach Sapling | Base game: homestead farm | Buy: General Store/Outfitter (Gideon), 450g |
+| Pear Sapling | Base game: homestead farm | Buy: General Store/Outfitter (Gideon), 420g |
+| Wild Raspberry Cane | Base game: homestead farm | Buy: Opa Walter's herbs, 100g |
+| Cabin Display Pedestal | Deep Seam (post-epilogue mine) | Buy: Museum Gift Shop (16 donations), 500g |
+| Fresh Hemlock Prop | Deep Seam (post-epilogue mine) | Deep Seam: cut from Timber at the prop stack, or salvage one |
+| Pitch Torch | Deep Seam (post-epilogue mine) | Craft: Porch Workbench (Timber + Pine Resin + 2x Plant Fiber) makes 3; Deep Seam: 3 in the Lamp House locker |
 
 ## 9. Homestead decorations & machines
-| Decoration | Origin | How you get it |
+| Decoration | Origin | How to get it |
 |---|---|---|
-| "Almost Heaven" Sampler | Base game | Workbench HOME tab |
-| Basic Sprinkler | Base game | Workbench HOME tab |
-| Bee Skep | Base game | Workbench HOME tab |
-| Beehive Coke Oven | Base game | Workbench HOME tab |
-| Birdhouse | Base game | Workbench HOME tab |
-| Braided Rag Rug | Base game | Workbench HOME tab |
-| Butter Churn | Base game | Workbench HOME tab |
-| Canning Rack & Mason Jars | Base game | Workbench HOME tab |
-| Cast-Iron Sorghum Mill | Base game | Workbench HOME tab |
-| Cheese Press | Base game | Workbench HOME tab |
-| Chicken Coop | Base game | Workbench HOME tab |
-| Christmas Lights | Base game | Workbench HOME tab |
-| Copper Apple Butter Kettle | Base game | Workbench HOME tab |
-| Copper Mountain Still | Base game | Workbench HOME tab |
-| Cuckoo Clock | Base game | Workbench HOME tab |
-| Family Photo | Base game | Workbench HOME tab |
-| Fieldstone Fire Pit | Base game | Workbench HOME tab |
-| Flag Pole | Base game | Workbench HOME tab |
-| Floor Lamp | Base game | Workbench HOME tab |
-| Flower Planter | Base game | Workbench HOME tab |
-| Framed Print | Base game | Workbench HOME tab |
-| Hammock | Base game | Workbench HOME tab |
-| Jack-o'-Lantern | Base game | Workbench HOME tab |
-| Landscape Painting | Base game | Workbench HOME tab |
-| Lantern Post | Base game | Workbench HOME tab |
-| Map of the Park | Base game | Workbench HOME tab |
-| Mothman Carving | Base game | Workbench HOME tab (needs 3 stars on that cryptid) |
-| Mounted Antlers | Base game | Workbench HOME tab |
-| Old Banjo | Base game | Workbench HOME tab |
-| Pet Bed | Base game | Workbench HOME tab |
-| Picnic Table | Base game | Workbench HOME tab |
-| Porch Swing | Base game | Workbench HOME tab |
-| Potted Fern | Base game | Workbench HOME tab |
-| Record Player | Base game | Workbench HOME tab |
-| Root Cellar | Base game | Workbench HOME tab |
-| Rotary Sprinkler | Base game | Workbench HOME tab |
-| Scarecrow | Base game | Workbench HOME tab |
-| Sheepsquatch Carving | Base game | Workbench HOME tab (needs 3 stars on that cryptid) |
-| Smokehouse | Base game | Workbench HOME tab |
-| Split-Log Bench | Base game | Workbench HOME tab |
-| Stepping Stones | Base game | Workbench HOME tab |
-| Timber Cider Press | Base game | Workbench HOME tab |
-| Wall Quilt | Base game | Workbench HOME tab |
-| Weather Vane | Base game | Workbench HOME tab |
-| Wingback Armchair | Base game | Workbench HOME tab |
-| Alpine Pennant Line | Rail Pass: High Barrens | Trip reward / souvenir |
-| Framed Dolly Sods Postcard | Rail Pass: High Barrens | Trip reward / souvenir |
-| Wooden Wolpertinger | Rail Pass: High Barrens | Trip reward / souvenir |
-| Brass Tide-Bell | Rail Pass: Tidewater | Trip reward / souvenir |
-| Framed Tidewater Lighthouse Print | Rail Pass: Tidewater | Trip reward / souvenir |
+| "Almost Heaven" Sampler | Base game | Craft: Workbench HOME tab (4x Plant Fiber + Cranberries + Timber) |
+| Basic Sprinkler | Base game | Craft: Workbench HOME tab (2x Scrap Copper + 2x Iron Nail + Fieldstone) |
+| Bee Skep | Base game | Craft: Workbench HOME tab (8x Plant Fiber + Timber + Wild Honeycomb) |
+| Beehive Coke Oven | Base game | Craft: Workbench HOME tab (12x Fieldstone + 2x Iron Nail + Crushed Quartz) |
+| Birdhouse | Base game | Craft: Workbench HOME tab (2x Timber + Iron Nail + Wild Acorn) |
+| Braided Rag Rug | Base game | Craft: Workbench HOME tab (6x Plant Fiber + Cranberries) |
+| Butter Churn | Base game | Craft: Workbench HOME tab (4x Timber + 2x Iron Nail + Scrap Copper) |
+| Canning Rack & Mason Jars | Base game | Craft: Workbench HOME tab (3x Timber + 2x Crushed Quartz + 2x Iron Nail) |
+| Cast-Iron Sorghum Mill | Base game | Craft: Workbench HOME tab (6x Iron Nail + 2x Scrap Copper + 3x Timber + 4x Fieldstone) |
+| Cheese Press | Base game | Craft: Workbench HOME tab (5x Timber + 4x Iron Nail + 4x Fieldstone) |
+| Chicken Coop | Base game | Craft: Workbench HOME tab (8x Timber + 6x Iron Nail + 10x Plant Fiber) |
+| Christmas Lights | Base game | Craft: Workbench HOME tab (2x Scrap Copper + Crushed Quartz + Glow-Shroom) |
+| Copper Apple Butter Kettle | Base game | Craft: Workbench HOME tab (4x Scrap Copper + 2x Iron Nail + 2x Timber) |
+| Copper Mountain Still | Base game | Craft: Workbench HOME tab (8x Scrap Copper + 3x Iron Nail + 4x Fieldstone) |
+| Cuckoo Clock | Base game | Craft: Workbench HOME tab (2x Timber + 2x Scrap Copper + Iron Nail) |
+| Family Photo | Base game | Craft: Workbench HOME tab (Timber + Crushed Quartz + Scrap Copper) |
+| Fieldstone Fire Pit | Base game | Craft: Workbench HOME tab (6x Fieldstone + 2x Charred Wood) |
+| Flag Pole | Base game | Craft: Workbench HOME tab (3x Timber + Scrap Copper + 4x Plant Fiber) |
+| Floor Lamp | Base game | Craft: Workbench HOME tab (2x Scrap Copper + Timber + Glow-Shroom) |
+| Flower Planter | Base game | Craft: Workbench HOME tab (2x Timber + 2x Fieldstone + 2x Wild Clover) |
+| Framed Print | Base game | Craft: Workbench HOME tab (Timber + Crushed Quartz + 2x Plant Fiber) |
+| Hammock | Base game | Craft: Workbench HOME tab (10x Plant Fiber + 2x Timber) |
+| Jack-o'-Lantern | Base game | Craft: Workbench HOME tab (Field Pumpkin + Pine Resin) |
+| Landscape Painting | Base game | Craft: Workbench HOME tab (Timber + 2x Plant Fiber + Cranberries + Pine Resin) |
+| Lantern Post | Base game | Craft: Workbench HOME tab (2x Timber + 2x Scrap Copper + Pine Resin) |
+| Map of the Park | Base game | Craft: Workbench HOME tab (3x Plant Fiber + Timber + Pine Resin) |
+| Mothman Carving | Base game | Craft: Workbench HOME tab (4x Timber + Pine Resin + Charred Wood) [needs 3 stars on that cryptid] |
+| Mounted Antlers | Base game | Craft: Workbench HOME tab (Whitetail Antler + Timber) |
+| Old Banjo | Base game | Craft: Workbench HOME tab (2x Timber + Deer Hide + Iron Nail) |
+| Pet Bed | Base game | Craft: Workbench HOME tab (6x Plant Fiber + Deer Hide) |
+| Picnic Table | Base game | Craft: Workbench HOME tab (6x Timber + 4x Iron Nail) |
+| Porch Swing | Base game | Craft: Workbench HOME tab (5x Timber + 3x Iron Nail + 4x Plant Fiber) |
+| Potted Fern | Base game | Craft: Workbench HOME tab (Fieldstone + 2x Plant Fiber) |
+| Record Player | Base game | Craft: Workbench HOME tab (2x Timber + 2x Scrap Copper + Crushed Quartz) |
+| Root Cellar | Base game | Craft: Workbench HOME tab (8x Fieldstone + 4x Timber + 2x Iron Nail) |
+| Rotary Sprinkler | Base game | Craft: Workbench HOME tab (4x Scrap Copper + 3x Iron Nail + Crushed Quartz) |
+| Scarecrow | Base game | Craft: Workbench HOME tab (2x Timber + 8x Plant Fiber) |
+| Sheepsquatch Carving | Base game | Craft: Workbench HOME tab (4x Timber + Pine Resin + 4x Plant Fiber) [needs 3 stars on that cryptid] |
+| Smokehouse | Base game | Craft: Workbench HOME tab (8x Timber + 4x Fieldstone + 4x Iron Nail) |
+| Split-Log Bench | Base game | Craft: Workbench HOME tab (3x Timber + 2x Iron Nail) |
+| Stepping Stones | Base game | Craft: Workbench HOME tab (2x Fieldstone) makes 4 |
+| Timber Cider Press | Base game | Craft: Workbench HOME tab (6x Timber + 3x Iron Nail + 2x Fieldstone) |
+| Wall Quilt | Base game | Craft: Workbench HOME tab (6x Plant Fiber + Cranberries + Wild Clover) |
+| Weather Vane | Base game | Craft: Workbench HOME tab (3x Scrap Copper + Timber + Iron Nail) |
+| Wingback Armchair | Base game | Craft: Workbench HOME tab (3x Timber + Deer Hide + 4x Plant Fiber) |
+| Alpine Pennant Line | Rail Pass: High Barrens | Rail Pass reward: the Hutte's gift on your first trip home from the Barrens |
+| Framed Dolly Sods Postcard | Rail Pass: High Barrens | Buy: the Kaeserei in the Barrens village, 40g |
+| Wooden Wolpertinger | Rail Pass: High Barrens | Rail Pass reward: log 3 High Barrens creatures |
+| Brass Tide-Bell | Rail Pass: Tidewater | Rail Pass reward: Maeve's story, Part 3 (bring her the Hinton's bell) |
+| Framed Tidewater Lighthouse Print | Rail Pass: Tidewater | Buy: the Tidewater chandlery, 45g |
 
 ## 10. Keepsakes (can't be sold or gifted)
-| Keepsake | Origin | Notes |
+| Keepsake | Origin | How to get it |
 |---|---|---|
-| Barney's Conductor Whistle | Base game | Brass, worn smooth. Blow it at any repaired handcar stop and Barney comes running, any hour. |
-| Bear Mask | Base game | A Fasnacht mask: a black bear with a friendly snout. It goes straight to your wardrobe. |
-| Climbing Rope | Base game | Sixty feet of braided hemp and a steel carabiner. Keep it in your bag and face an old piton on a cliff (Radio Ridge)... |
-| Elias's Binocular Strap | Base game | Leather, initialed E.V. With it slung round your neck you spot one more cryptid clue at a time. |
-| Elias's Brass Radio Key | Base game | The Morse key from the warden cabin set. Agnes kept it in the Archive. Your porch radio reaches the ridge with it. |
-| Goat Mask | Base game | A Fasnacht mask carved from linden wood: a white billy goat with amber horns. It goes straight to your wardrobe. |
-| Lamp-House Key | Base game | The key to the old Pine Hollow No. 3 lamp house. Gideon kept it 19 years. (Town Restoration: the Mine.) |
-| Opa's Herb Satchel | Base game | Waxed canvas, smelling of mint and woodsmoke, with a bone-handled digging knife. Carry it and the High Bald on Radio... |
-| Owl Mask | Base game | A Fasnacht mask: a barred owl with ear tufts and lantern-ring eyes. It goes straight to your wardrobe. |
-| Reverend Garrett's Order of Service | Base game | A folded bulletin from the churchyard service: a hymn pencilled in the margin, a Psalm, and the line "Go home and eat... |
-| Spare Handcar Crank | Base game | Elias's spare, with a relay note in his hand. Pump the handcar yourself, any hour of the day or night. |
-| Agnes's Field Trowel | Base game: museum wings / year-end review | Agnes's own excavation trowel, worn to a point. Dig spots give a second find more often. |
-| Geode Night-Lamp | Base game: museum wings / year-end review | An amethyst geode with a candle inside it. Geodes give a second mineral now and then. |
-| Gideon's Loupe | Base game: museum wings / year-end review | A jeweler's loupe in a worn leather case. Gideon cracks your geodes free from now on. |
-| Gideon's Masterwork Forge Lantern | Base game: museum wings / year-end review | Brass and blued steel, hand-forged, the glass blown in Morgantown. Warms you on the trail (+1 energy every few seconds... |
-| Valley Heritage Medal | Base game: museum wings / year-end review | A bronze medal from the Historical Society: "FOR THE VALLEY'S MEMORY." Dig spots glint in the light, any hour. |
-| Copper Ladle | Base game: town gathering prize | The Stir-Off ladle, long and copper, with every keeper's name scratched on the handle. Yours is at the bottom. Your... |
-| Golden Ramp Trowel | Base game: town gathering prize | From Ruth at the Ramp Feed, for five Gold ramps: a brass trowel with a ramp leaf etched on the blade. Wild ramps you... |
-| Pewter Hand Bell | Base game: town gathering prize | From Reverend Garrett on Old Christmas, for keeping the Sundays. Ring the chapel bell rope and the calm of the service... |
-| Black Powder Charge | Deep Seam (post-epilogue mine) | A paper cartridge of black powder with a copper lead. One for each Master Timber Crib. |
-| Black-Edged Mine Ledger | Deep Seam (post-epilogue mine) | The company ledger of No. 3, 1909-1914, its edges burned black. Josef Meissgeier wrote in the margins in German... |
-| Deep Seam Club Badge | Deep Seam (post-epilogue mine) | A Junior Cryptid Club badge with "DEEP SEAM DIVISION" lettered on in Pippa's best hand. Carried below, it steadies... |
-| Hand-Crank Blasting Box | Deep Seam (post-epilogue mine) | Wire the four Master Timber Cribs, then crank it at the ore-cart lift. The Deep Seam closes for good. |
-| Danny Vance's Lamp Tag | Deep Seam story: Danny's check, found below and given by Gideon | A brass check, No. 3 mine: D. VANCE. Found under the '78 fall, forty-odd years after the morning he went down. |
-| Uncle Josef's Brass Plumb-Bob | Rail Pass: High Barrens | A heavy brass plumb-bob on a waxed line, "J.M." stamped in the cap. It hung from Josef Meissgeier's tripod in 1913 and... |
-| Honorary C&O Rail Pass | Rail Pass: Tidewater | An engraved brass pass on a fob: "HONORARY -- CHESAPEAKE & OHIO RY. -- ALL STOPS." Repeat tickets on the Rail Pass... |
-| Ship-in-a-Bottle | Rail Pass: Tidewater | The collier S.S. Hinton, rigged in thread inside a rum bottle by her mate, Tom Callahan, in the winter after she was... |
-| The Hinton's Bell | Rail Pass: Tidewater | A ship's brass bell from the outer bar, green with ninety years of salt. |
-| 1918 Armistice Postcard | Secret (Easter egg) | An unmailed postcard of the C&O depot, dated November 11, 1918, to a soldier who never read it. Show it to Agnes or... |
-| C&O Brass Button | Secret (Easter egg) | A uniform button with the Chesapeake & Ohio's initials. A dog's idea of treasure, and a good one. |
-| Chewed Rubber Ball | Secret (Easter egg) | Red once. Somebody's dog buried it by the creek a long time ago and never forgot where. |
-| Moonshiner's Ledger | Secret (Easter egg) | A little oilcloth tally book from the dry years, full of birds and bean rows. Opa Walter might make sense of it over... |
-| Old Soup Bone | Secret (Easter egg) | Boiled white by the creek and the years. Your companion looks at it like it's the crown jewels. |
-| Rail-Tie Love Letters | Secret (Easter egg) | A bundle of letters tied with red ribbon: a C&O telegraph operator and a Pine Hollow schoolteacher, 1952-53. |
-| Surveyor's Field Notes | Secret (Easter egg) | A 1931 field book from a survey party that tried, and failed, to measure a Wampahoofus. |
-| Elias's Last Irons | Story branch: Elias's trap errand, if you chose to carry the irons (not smash them) | A leg-hold trap and three feet of C&O chain, rusted nearly shut. There is white fleece in the jaws, gone yellow with... |
-| A Reel of Tape | Story branch: only if you came because you lost a friend, and chose to save the voicemail for Clara | Quarter-inch tape in a little cardboard box. Clara wrote your friend's name on the label. Play it when you're ready. |
-| Your Wedding Ring | Story branch: only if you came because you lost a spouse, and chose "take it home" at the memorial | Worn smooth on the inside. It lives on the shelf now, where the morning light comes in first. |
-| Check 312 | Story branch: Walter's check from the lamp house, if you choose to carry it to him | Opa Walter's brass lamp check, off the lamp-house board where it hung since the morning of the cave-in. |
+| Barney's Conductor Whistle | Base game | Heart scene: Barney at 5 hearts ("The conductor's whistle") |
+| Bear Mask | Base game | Craft: Porch Workbench (Timber + 2x Charred Wood) [taught by Matthias] |
+| Climbing Rope | Base game | Buy: General Store/Outfitter (Gideon), 180g; Craft: Porch Workbench (8x Plant Fiber + Iron Nail) |
+| Elias's Binocular Strap | Base game | Heart scene: Pippa & Sam at 4 hearts ("The binocular strap") |
+| Elias's Brass Radio Key | Base game | Heart scene: Agnes at 5 hearts ("The brass radio key") |
+| Goat Mask | Base game | Craft: Porch Workbench (Timber + Charred Wood + 2x Plant Fiber) [taught by Matthias] |
+| Lamp-House Key | Base game | Heart scene: Gideon at 4 hearts ("The first carving") |
+| Opa's Herb Satchel | Base game | Heart scene: Opa Walter at 4 hearts ("The high line") |
+| Owl Mask | Base game | Craft: Porch Workbench (Timber + Pine Resin + 2x Plant Fiber) [taught by Matthias] |
+| Reverend Garrett's Order of Service | Base game | Church: attend your first Sunday service (11 AM, chapel/churchyard) |
+| Spare Handcar Crank | Base game | Heart scene: Toby at 4 hearts ("The spare crank") |
+| Agnes's Field Trowel | Base game: museum wings / year-end review | Museum: 8 artifacts donated |
+| Geode Night-Lamp | Base game: museum wings / year-end review | Museum: 12 minerals donated |
+| Gideon's Loupe | Base game: museum wings / year-end review | Museum: 8 minerals donated |
+| Gideon's Masterwork Forge Lantern | Base game: museum wings / year-end review | Gideon's year-end review: earn 4 stars |
+| Valley Heritage Medal | Base game: museum wings / year-end review | Museum: 12 artifacts donated |
+| Copper Ladle | Base game: town gathering prize | Apple Butter Stir-Off (Fall 6): give Mabel 1 Gold-quality apple butter |
+| Golden Ramp Trowel | Base game: town gathering prize | Ramp Feed (Spring 14): give Ruth 5 Gold-quality ramps |
+| Pewter Hand Bell | Base game: town gathering prize | Old Christmas (Winter 6): from Reverend Garrett after 8 Sunday services |
+| Black Powder Charge | Deep Seam (post-epilogue mine) | Deep Seam: appears in the Lamp House locker once all 12 miners are banked |
+| Black-Edged Mine Ledger | Deep Seam (post-epilogue mine) | Deep Seam: the Lamp House locker on your first visit |
+| Deep Seam Club Badge | Deep Seam (post-epilogue mine) | Deep Seam: ask Pippa to come down the mine, then come back the next day ("The club business?") |
+| Hand-Crank Blasting Box | Deep Seam (post-epilogue mine) | Deep Seam: appears in the Lamp House locker once all 12 miners are banked |
+| Danny Vance's Lamp Tag | Deep Seam story: Danny's check, found below and given by Gideon | Deep Seam story: Gideon gives you Danny's check after it turns up below |
+| Uncle Josef's Brass Plumb-Bob | Rail Pass: High Barrens | Rail Pass: bring Walter what you found at Josef's cairn on Bald Knob (Part 3) |
+| Honorary C&O Rail Pass | Rail Pass: Tidewater | Rail Pass: Maeve's story, Part 3 |
+| Ship-in-a-Bottle | Rail Pass: Tidewater | Rail Pass: Maeve's story, Part 3 |
+| The Hinton's Bell | Rail Pass: Tidewater | Rail Pass: dig out the wreck chest on the Tidewater outer bar at dead low water |
+| 1918 Armistice Postcard | Secret (Easter egg) | Secret: a tin box among the old headstones by the chapel in town |
+| C&O Brass Button | Secret (Easter egg) | Secret: the dog's stash, turned earth on the yard creek bank |
+| Chewed Rubber Ball | Secret (Easter egg) | Secret: the dog's stash, turned earth on the yard creek bank (dig with the hoe, or bring your companion) |
+| Moonshiner's Ledger | Secret (Easter egg) | Secret: turned earth among the pines in your yard's southwest corner (dig with the hoe) |
+| Old Soup Bone | Secret (Easter egg) | Secret: the dog's stash, turned earth on the yard creek bank |
+| Rail-Tie Love Letters | Secret (Easter egg) | Secret: a niche in the broken stone wall on the Pine Trail's west side |
+| Surveyor's Field Notes | Secret (Easter egg) | Secret: a surveyor's satchel on top of Eagle Rock, Radio Ridge (needs the Climbing Rope) |
+| Elias's Last Irons | Story branch: Elias's trap errand, if you chose to carry the irons (not smash them) | Story: at the end of Elias's trap errand, choose "Pry it loose and carry it home" (instead of smashing it) |
+| A Reel of Tape | Story branch: only if you came because you lost a friend, and chose to save the voicemail for Clara | Story: only if your story is losing a friend; on the High Bald, choose "Save it for Clara to put on tape" |
+| Your Wedding Ring | Story branch: only if you came because you lost a spouse, and chose "take it home" at the memorial | Story: only if your story is losing a spouse; at the Miners' Memorial with Ruth, choose "Take it home, for the shelf" |
+| Check 312 | Story branch: Walter's check from the lamp house, if you choose to carry it to him | Story: the lamp-house board; choose to carry it to Opa Walter |
 
 ## 11. Cryptid specimens
 
 One drop per cryptid, earned by logging it to 100% Trust. The 37 Holler specimens can be donated to the museum; the 11 regional ones are souvenirs.
 
-| Specimen | Origin |
-|---|---|
-| Jackalope Antler Shed | Base game |
-| Silver Silk | Base game |
-| Hoop Snake Tail-Ring | Base game |
-| Squonk Tear Vial | Base game |
-| Gnawed Apple Core | Base game |
-| Shadow-Hound Tuft | Base game |
-| Wampus Claw | Base game |
-| Bolter Tail Hook | Base game |
-| Wampahoofus Antler Tine | Base game |
-| Wand Spark Crystal | Base game |
-| Bog Slime | Base game |
-| Matted Swamp Hair | Base game |
-| Altamaha Fin Ray | Base game |
-| Wisp Ember | Base game |
-| Chessie Ridge Scale | Base game |
-| Bessie Barbel Whisker | Base game |
-| Pukwudgie Quill | Base game |
-| Howler Horn Chip | Base game |
-| Slick Bear Oil | Base game |
-| Moth Scale | Base game |
-| Devil Wing Membrane | Base game |
-| Snallygaster Beak Shard | Base game |
-| Long-Finger Print | Base game |
-| Pale Hide Strip | Base game |
-| Dwayyo Fang | Base game |
-| Hodag Spine | Base game |
-| Strange Alloy Shard | Base game |
-| Overall Button | Base game |
-| Oily Mist Residue | Base game |
-| Elder Hair Lock | Base game |
-| Static Feather | Base game |
-| Shimmer Suit Thread | Base game |
-| Werewolf Claw | Base game |
-| Frost-Rim Antler | Base game |
-| Weaver's Silk Ribbon | Base game |
-| Awful Talon | Base game |
-| Sulfur-Matted Fleece | Base game |
-| Wolpertinger Tuft | Rail Pass: High Barrens |
-| Elwetritsch Feather | Rail Pass: High Barrens |
-| Moss-Spun Thread | Rail Pass: High Barrens |
-| Tatzelwurm Scale | Rail Pass: High Barrens |
-| Bergmoench's Lamp Wick | Rail Pass: High Barrens |
-| Nachtkrapp Feather | Rail Pass: High Barrens |
-| Sea Serpent Scale | Rail Pass: Tidewater |
-| Phantom Running Light | Rail Pass: Tidewater |
-| Bone Comb | Rail Pass: Tidewater |
-| Masthead Ember | Rail Pass: Tidewater |
-| Seal-Grey Lock | Rail Pass: Tidewater |
+| Specimen | Origin | How to get it |
+|---|---|---|
+| Jackalope Antler Shed | Base game | Specimen drop: log the Jackalope (100% Trust) |
+| Silver Silk | Base game | Buy: Old Ezri (traveling merchant, festival / foggy nights), 140g; Quest reward: Frost on the Antler; Specimen drop: log the Fresno Nightcrawler (100% Trust) |
+| Hoop Snake Tail-Ring | Base game | Specimen drop: log the Hoop Snake (100% Trust) |
+| Squonk Tear Vial | Base game | Specimen drop: log the Squonk (100% Trust) |
+| Gnawed Apple Core | Base game | Specimen drop: log the Albatwitch (100% Trust) |
+| Shadow-Hound Tuft | Base game | Specimen drop: log the Snarly Yow (100% Trust) |
+| Wampus Claw | Base game | Specimen drop: log the Wampus Cat (100% Trust) |
+| Bolter Tail Hook | Base game | Specimen drop: log the Slide-Rock Bolter (100% Trust) |
+| Wampahoofus Antler Tine | Base game | Specimen drop: log the Wampahoofus (100% Trust) |
+| Wand Spark Crystal | Base game | Specimen drop: log the Loveland Frog (100% Trust) |
+| Bog Slime | Base game | Specimen drop: log the Bog Polliwog (100% Trust); Forage: Cranberry Glades |
+| Matted Swamp Hair | Base game | Specimen drop: log the Skunk Ape (100% Trust) |
+| Altamaha Fin Ray | Base game | Specimen drop: log the Altamaha-ha (100% Trust) |
+| Wisp Ember | Base game | Specimen drop: log the Will-o'-the-Wisp (100% Trust) |
+| Chessie Ridge Scale | Base game | Specimen drop: log the Chessie (100% Trust) |
+| Bessie Barbel Whisker | Base game | Specimen drop: log the Bessie (100% Trust) |
+| Pukwudgie Quill | Base game | Specimen drop: log the Pukwudgie (100% Trust) |
+| Howler Horn Chip | Base game | Specimen drop: log the Ozark Howler (100% Trust) |
+| Slick Bear Oil | Base game | Specimen drop: log the Ole Slippery Skin (100% Trust) |
+| Moth Scale | Base game | Specimen drop: log the Mothman (100% Trust) |
+| Devil Wing Membrane | Base game | Specimen drop: log the Jersey Devil (100% Trust) |
+| Snallygaster Beak Shard | Base game | Specimen drop: log the Snallygaster (100% Trust) |
+| Long-Finger Print | Base game | Specimen drop: log the Dover Demon (100% Trust) |
+| Pale Hide Strip | Base game | Specimen drop: log the Grafton Monster (100% Trust) |
+| Dwayyo Fang | Base game | Specimen drop: log the Dwayyo (100% Trust) |
+| Hodag Spine | Base game | Specimen drop: log the Hodag (100% Trust) |
+| Strange Alloy Shard | Base game | Specimen drop: log the Hopkinsville Goblin (100% Trust) |
+| Overall Button | Base game | Specimen drop: log the Pigman of Northfield (100% Trust) |
+| Oily Mist Residue | Base game | Specimen drop: log the Flatwoods Monster (100% Trust) |
+| Elder Hair Lock | Base game | Specimen drop: log the Sasquatch (Elder) (100% Trust) |
+| Static Feather | Base game | Specimen drop: log the Thunderbird (100% Trust) |
+| Shimmer Suit Thread | Base game | Specimen drop: log the Indrid Cold (100% Trust) |
+| Werewolf Claw | Base game | Specimen drop: log the Beast of Bray Road (100% Trust) |
+| Frost-Rim Antler | Base game | Buy: Old Ezri (traveling merchant, festival / foggy nights), 420g; Specimen drop: log the Wendigo (100% Trust); Forage: Old Growth & Sawmill; Forage: any wild region in winter |
+| Weaver's Silk Ribbon | Base game | Specimen drop: log the The Weaver (Fresno Elder) (100% Trust) |
+| Awful Talon | Base game | Specimen drop: log the The Awful (100% Trust) |
+| Sulfur-Matted Fleece | Base game | Specimen drop: log the Sheepsquatch (100% Trust) |
+| Wolpertinger Tuft | Rail Pass: High Barrens | Specimen drop: log the Wolpertinger (Rail Pass) |
+| Elwetritsch Feather | Rail Pass: High Barrens | Specimen drop: log the Elwetritsch (Rail Pass) |
+| Moss-Spun Thread | Rail Pass: High Barrens | Specimen drop: log the Moosweibchen (Rail Pass) |
+| Tatzelwurm Scale | Rail Pass: High Barrens | Specimen drop: log the Tatzelwurm (Rail Pass) |
+| Bergmoench's Lamp Wick | Rail Pass: High Barrens | Specimen drop: log the Bergmoench (Rail Pass) |
+| Nachtkrapp Feather | Rail Pass: High Barrens | Specimen drop: log the Nachtkrapp (Rail Pass) |
+| Sea Serpent Scale | Rail Pass: Tidewater | Specimen drop: log the Gloucester Sea Serpent (Rail Pass) |
+| Phantom Running Light | Rail Pass: Tidewater | Specimen drop: log the Hooper Strait Phantom (Rail Pass) |
+| Bone Comb | Rail Pass: Tidewater | Specimen drop: log the Tidewater Mermaid (Rail Pass) |
+| Masthead Ember | Rail Pass: Tidewater | Specimen drop: log the Teach's Light (Rail Pass) |
+| Seal-Grey Lock | Rail Pass: Tidewater | Specimen drop: log the Selkie of the Outer Shoals (Rail Pass) |
