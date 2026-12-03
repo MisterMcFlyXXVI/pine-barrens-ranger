@@ -424,7 +424,7 @@ Each line goes Tin/Rusted, then Wrought Iron, then Coke-Fired Steel, then Master
 | Elias's Binocular Strap | Base game | Heart scene: Pippa & Sam at 4 hearts ("The binocular strap") |
 | Elias's Brass Radio Key | Base game | Heart scene: Agnes at 5 hearts ("The brass radio key") |
 | Goat Mask | Base game | Craft: Porch Workbench (Timber + Charred Wood + 2x Plant Fiber) [taught by Matthias] |
-| Lamp-House Key | Base game | Heart scene: Gideon at 4 hearts ("The first carving") |
+| Lamp-House Key | Base game | Heart scene: Gideon at 4 hearts ("The carving and the key") |
 | Opa's Herb Satchel | Base game | Heart scene: Opa Walter at 4 hearts ("The high line") |
 | Owl Mask | Base game | Craft: Porch Workbench (Timber + Pine Resin + 2x Plant Fiber) [taught by Matthias] |
 | Reverend Garrett's Order of Service | Base game | Church: attend your first Sunday service (11 AM, chapel/churchyard) |

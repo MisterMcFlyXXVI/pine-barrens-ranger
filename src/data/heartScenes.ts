@@ -166,7 +166,7 @@ export const HEART_SCENES: readonly HeartScene[] = [
     ],
   },
   {
-    id: 'gideon3', hint: 'His house, 9-10 PM', who: 'gideon', hearts: 4, map: 'HOUSE_MILLER', when: (t) => between(t, h(21), h(22)), give: ['lamphouse_key', 1], title: 'The first carving',
+    id: 'gideon3', hint: 'His house, 9-10 PM', who: 'gideon', hearts: 4, map: 'HOUSE_MILLER', when: (t) => between(t, h(21), h(22)), give: ['lamphouse_key', 1], title: 'The carving and the key',
     lines: [
       'Gideon pulls a sack off something in the corner: a half-carved block of white oak. Ram horns, a shaggy shoulder. Then nothing but wood.',
       'GIDEON: "Elias started this in my shop the winter before the storm. A Sheepsquatch. Said he\'d carve it till his hands stopped shaking. They didn\'t stop. Then the storm came, and he never came back for it."',
