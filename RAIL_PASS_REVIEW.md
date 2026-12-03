@@ -59,8 +59,8 @@ Commits, in order:
 - **Loden Cape:** from Walter's first scene. Without it, the high wind costs energy.
 - **Alphorn Call:** from the village alphorn stand. Usable once an hour; it summons a clue from an alpine creature and doubles as an encounter signal.
 
-**Story: Opa Walter and his Uncle Josef**
-1. **Part 1, at the hut.** It was Josef's 1913 survey shanty. Josef's letters are why Walter emigrated in 1962. Walter gives you the cape and the roesti recipe.
+**Story: Opa Walter and his Great-Uncle Josef**
+1. **Part 1, at the hut.** It was Josef's 1913 survey shanty. Josef's letters are why Walter came up from Pennsylvania in 1962. Walter gives you the cape and the roesti recipe.
 2. **Part 2, the cairn on Bald Knob.** Josef's tin and plumb-bob.
 3. **Part 3.** Why Walter stayed after the 1978 cave-in. Rewards: the `plumb_bob` keepsake and the `loden_coat`.
 

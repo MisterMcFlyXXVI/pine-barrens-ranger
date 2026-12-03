@@ -558,7 +558,7 @@ export const NPCS: readonly NpcDef[] = [
     },
     greet: ['Gruss Gott! A good day for walking up.', 'Ah! The young Ranger. Sit with an old man a minute.', 'You smell that? Mountain mint. I have been up the ridge since dawn. My knees are furious.'],
     chat: [
-      'I am from the Allgaeu, in the Alps. Cows with bells, a church on every hill, and mountains you climb all summer for the gentian and the arnica. When I saw these mountains I thought: here, I can breathe.',
+      'I am from the Allgaeu, in the Alps. Cows with bells, a church on every hill, and mountains you climb all summer for the gentian and the arnica. After the war my father died, and I came over in \'48. Fourteen years in Pennsylvania, in the mills, and I met Liesl. Then in 1962 Great-Uncle Josef\'s old place up here came to us, and No. 3 was hiring. When I saw these mountains I thought: here, I can breathe.',
       'I worked No. 3 sixteen years. March of \'78, Danny Vance traded me his place at the face because my knee was bad. When the roof came in I was by the portal. Earl Haddix carried me out. Nobody could get to Danny.',
       'I hung my check on the lamp-house board that morning, and I never took it back. That man stayed down there. This one goes up the mountains instead.',
       'Elias never once said a hard word to me. Not once, in all those years. He taught my grandson to carve instead. That is the kind of man he is.',

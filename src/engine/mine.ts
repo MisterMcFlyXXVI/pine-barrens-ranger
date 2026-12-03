@@ -917,7 +917,7 @@ function enterLampHouse(game: Game, tx: number, ty: number): boolean {
         'Inside, the warm town falls away behind you. Bare boards, lamp hooks, the smell of carbide and cold stone. The light in here is the colour of an old photograph.',
         'Opa Walter is sitting on the bench, his walking stick across his knees. He doesn\'t usually come up this hill.',
         'OPA WALTER: "When Gideon opened the lamp house, he found a second board behind the panel. Older. 1914. Twelve checks still on IN. Nobody ever brought them out."',
-        'OPA WALTER: "My Onkel Josef built the cribs down there. He left warnings in the company ledger, in the old script. I have heard that mountain humming for forty years. I think it is waiting for somebody to finish the shift."',
+        'OPA WALTER: "My great-uncle Josef built the cribs down there. He left warnings in the company ledger, in the old script. I have heard that mountain humming for forty years. I think it is waiting for somebody to finish the shift."',
         ...(s.kit ? [] : ['OPA WALTER: "The locker, there. Everything a man needed in 1914. Take it all. And Ranger: take only your share. Bring every man out."']),
       ]));
     }
@@ -1057,7 +1057,7 @@ function rubble(game: Game, x: number, y: number): void {
   const isKey = c.keystone[0] === x && c.keystone[1] === y;
   if (!isKey || !s.keystones.includes(key(id, x, y))) {
     sfx.blip();
-    game.openOverlay(new Dialog(['A wall of rubble and broken brick, packed into a crosscut. Chalked across it, faded: "SEALED BY ORDER -- 12/3/14." Faintly, from behind it, a tapping. Three slow knocks.', '(Tap the stones with the Sounding Bar, T. One of them won\'t ring: the keystone.)']));
+    game.openOverlay(new Dialog(['A wall of rubble and broken brick, packed into a crosscut. Chalked across it, faded: "SEALED BY ORDER -- 3/12/14." Faintly, from behind it, a tapping. Three slow knocks.', '(Tap the stones with the Sounding Bar, T. One of them won\'t ring: the keystone.)']));
     return;
   }
   game.openOverlay(new Dialog(['The keystone. You get the bar behind it.'], [

@@ -15,11 +15,13 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-03-ranger-post',
-  kicker: 'THE RANGER\'S POST',
+  id: '2027-03-meissgeier-ledger',
+  kicker: 'THE MEISSGEIER LEDGER',
   notes: [
-    'The character creation screen now asks "Who\'s taking the Ranger\'s post?" instead of the old fire-watch wording.',
-    'The heading is measured before it is drawn, so it stays on one line on the narrowest screens rather than running into the panel edge.',
+    'Page 8 of the Deep Seam ledger now tells the truth about February 1914: the Superintendent approved robbing the pillars, and Josef Meissgeier refused to put his name to it. Read the clerk\'s line to Opa Walter, or let him find it with his own eyes.',
+    'Opa Walter\'s road is clearer: he left Germany in \'48 after his father died, spent fourteen years in Pennsylvania (where he met Liesl), and came up to Pine Hollow in 1962 to claim his Great-Uncle Josef\'s old place and work No. 3.',
+    'The chalk in the old works now agrees with the clerk: the crosscuts were sealed on 12 March 1914, and Clement Vance\'s last morning mark carries the same date.',
+    'The character creator asks "Who\'s taking the Ranger\'s post?"',
   ],
 };
 

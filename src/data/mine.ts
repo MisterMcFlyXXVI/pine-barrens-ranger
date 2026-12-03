@@ -117,7 +117,7 @@ export const LEDGER: readonly LedgerPage[] = [
   ] },
   { id: 9, found: 'The last page, its edges burnt black. Josef\'s hand, shaking.', text: [
     'JOSEF: "I leave the timber trade. I will not go under the mountain again. If any of my family comes to this country, they must hear it from me: take only your share. Bring every man out. And when the debt is paid, close the hand."',
-    'In different ink, later, younger: "Read this, Onkel. I came anyway. -- W.M., 1962."',
+    'In different ink, later, younger: "Read this, Grossonkel. I came anyway. -- W.M., 1962."',
   ] },
 ];
 
@@ -316,7 +316,7 @@ export function buildMineL1(): MapDef {
   carve(b, 1, 4, 7, 2);
   put(b, 3, 3, O.CHALK, 'Chalked on the rib, an arrow pointing west and the words "BACK DRIFT -- MANWAY TO DAYLIGHT -- NO LOADS." Under it, newer: "Fell in \'78. You can climb out. You can\'t climb in. -- G.T."');
   put(b, 9, 3, O.TIMBER_RACK);
-  put(b, 18, 3, O.CHALK, 'CHALK ON THE RIB, a fire boss\'s morning mark: "C.V. 3-11-14 -- GAS IN 20 -- ALL CLEAR HERE." Under it, tally marks: one crew\'s cars, shift by shift. The last row of strokes trails off.');
+  put(b, 18, 3, O.CHALK, 'CHALK ON THE RIB, a fire boss\'s morning mark: "C.V. 3-12-14 -- GAS IN 20 -- ALL CLEAR HERE." Under it, tally marks: one crew\'s cars, shift by shift. The last row of strokes trails off.');
   put(b, 33, 3, O.SEEP); put(b, 34, 3, O.CARBIDE);
   put(b, 43, 3, O.BUCKET, 'A dented dinner bucket. Top tier: cold coffee gone to tar. Middle: a heel of cornbread. Bottom: a child\'s drawing of a mule, folded small.');
   put(b, 21, 30, O.TIMBER_RACK);

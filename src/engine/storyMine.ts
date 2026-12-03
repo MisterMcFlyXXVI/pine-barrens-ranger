@@ -2,8 +2,8 @@
  * The Deep Seam's choices:
  *  - Who hears first: carry the news of a banked check to the family yourself, or let Clara
  *    read the names on the radio.
- *  - Josef's countersign: the clerk's English note under page 8 says Josef signed the order to
- *    rob the pillars. Show Walter, or let it stay a margin he never reads.
+ *  - Josef's refusal: the clerk's English note under page 8 says the Superintendent approved robbing
+ *    the pillars and Josef refused to countersign. Read it to Walter, or let him find it himself.
  *  - Danny's own check, found under the '78 fall: who gets it.
  *  - (The rest ending itself is in mine.ts `finale`; its words are here.)
  */
@@ -53,31 +53,31 @@ remember(
   { key: 'kin_way', value: 'self', log: { title: 'Kitchens and Porches', text: 'When the checks come up with family still living, I take the news myself. Kitchen tables. Porches. Hat in my hands. It\'s the hardest walk in Pine Hollow. It should be.' } },
 );
 
-/** Walter reads page 8: the clerk's English countersign under it. True if it opened a choice. */
+/** Walter reads page 8: the clerk's English note under it. True if it opened a choice. */
 export function josefTruth(g: Game, translated: number[]): boolean {
   if (!translated.includes(8) || st(g, 'josef')) return false;
   ask(g, [
     'Under Josef\'s German on page 8, in a clerk\'s round English hand, there\'s a line Walter hasn\'t looked at. You can read it. He can\'t, without his other glasses:',
-    '"Robbing of pillars, old works, approved. Timber boss: J. Meissgeier. Feb. 26, 1914."',
-    'Josef signed it. He warned and warned, and then he signed the order that brought the roof down. Walter is turning the page, waiting for you to say something.',
+    '"Robbing of pillars, old works: APPROVED by order of the Superintendent. Timber boss J. Meissgeier refuses to countersign. Work to proceed without him. Feb. 26, 1914."',
+    'Josef refused. He would not put his name to the cut, and the company cut the pillars anyway. Walter has always said, quietly, that he does not know what Josef did that February. Only what he wrote. He is turning the page, waiting for you to say something.',
   ], [
-    { label: 'Show him the countersign.', fn: () => {
+    { label: 'Read him the clerk\'s line.', fn: () => {
       setSt(g, 'josef', 'truth'); befriend(g, 'walter', 20);
-      say(g, ['You put your finger on the line and read it out. Walter is silent for a very long time.', 'OPA WALTER: "He signed." He takes off his glasses. "Of course he signed. Garrity would have sent him home without his wages, and his wife was in Bremen with three children. He signed, and then he wrote it all down, so somebody would know." He closes the ledger. "Thank you. I would rather have the whole of him than the good half."', 'Later, you hear that Walter told Matthias and Liesl at supper, all of it. Matthias carved a small cross into the back of the ledger\'s cover. Nobody asked him to.']);
+      say(g, ['You put your finger on the line and read it out. Walter is silent for a very long time.', '[sad] OPA WALTER: "He refused." He takes off his glasses. "Sixty years I have wondered. Maybe he signed, I thought, and that is why he wrote so much: to make it right. No. He said no, and they did it without him, and he had to stand at the portal and listen." He closes the ledger. "Saying no was not enough to save them. But it is something to be proud of. Thank you."', 'Later, you hear that Walter told Matthias and Liesl at supper, all of it. Matthias carved three words inside the ledger\'s back cover, small: "J.M. SAGTE NEIN." Josef said no. Nobody asked him to.']);
     } },
-    { label: 'Let it stay a margin note he never reads.', fn: () => {
-      setSt(g, 'josef', 'kind');
-      say(g, ['You turn the page for him. He doesn\'t notice the clerk\'s line. He reads on, Josef\'s German, the warnings and the grief, and when he looks up his eyes are wet and proud.', 'OPA WALTER: "He tried. He tried so hard to stop it." You don\'t say anything. You let it be true.']);
+    { label: 'Let him find it on his own.', fn: () => {
+      setSt(g, 'josef', 'kind'); befriend(g, 'walter', 10);
+      say(g, ['You turn the page for him. He reads on, Josef\'s German, the warnings and the grief, and when he looks up his eyes are wet.', 'OPA WALTER: "He tried. He tried so hard to stop it." You don\'t say anything. The clerk\'s line will keep until he has his other glasses.']);
     } },
   ]);
   return true;
 }
 
 remember(
-  { key: 'josef', value: 'truth', npc: 'matthias', line: 'Opa told us about Josef\'s signature. I carved a little cross inside the cover. Not for forgiveness. For remembering all of him.' },
-  { key: 'josef', value: 'kind', npc: 'walter', line: 'Josef tried so hard. Every page. I am proud of him. It is good to be proud of your people, even the sad ones.' },
-  { key: 'josef', value: 'truth', log: { title: 'Josef\'s Signature', text: 'Josef Meissgeier signed the order to rob the pillars. I showed Walter. He said he\'d rather have the whole of him than the good half.' } },
-  { key: 'josef', value: 'kind', log: { title: 'Josef\'s Signature', text: 'Josef signed the order that killed twelve men. It\'s in English, under page 8. I let Walter turn the page without seeing it. I don\'t know if that was kind or cowardly. Both, maybe.' } },
+  { key: 'josef', value: 'truth', npc: 'matthias', line: 'Opa told us at supper: Josef said no. I carved it inside the ledger\'s cover, small. So nobody in this family ever has to wonder again.' },
+  { key: 'josef', value: 'kind', npc: 'walter', line: 'I found the clerk\'s line, with my other glasses. Josef refused to sign. You saw it first, I think, and let me find it myself. Danke. Some things a man should read with his own eyes.' },
+  { key: 'josef', value: 'truth', log: { title: 'Josef\'s Refusal', text: 'Under page 8 the company clerk wrote it down: the Superintendent approved robbing the pillars, and Josef Meissgeier refused to countersign. I read it to Walter. He\'d wondered for sixty years whether Josef signed.' } },
+  { key: 'josef', value: 'kind', log: { title: 'Josef\'s Refusal', text: 'The clerk\'s line under page 8 says Josef refused to sign the pillar order; the Superintendent approved it without him. I let Walter find it himself, with his other glasses. He did.' } },
 );
 
 /** The rest ending's words (mine.ts `finale` plays them). */

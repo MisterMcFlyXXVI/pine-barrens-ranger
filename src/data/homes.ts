@@ -237,7 +237,7 @@ export function buildMeissgeier(): MapDef {
   put(b, 16, 8, O.BED, 'Matthias\'s narrow bed under the eaves, and a shelf of tiny carved animals, one for every cryptid in the Dex. He is up to thirty-one.', 1, 2);
   frame(b, 3, 'star', 'A painted barn star: eight points, red and gold, ringed with tulips. "For luck, and for the Snallygaster," says Omi. "Mostly for the Snallygaster."');
   frame(b, 7, 'clock', 'A cuckoo clock from the Black Forest. The cuckoo has been replaced with a small carved Mothman. Matthias will not say when this happened.');
-  frame(b, 12, 'photo', 'A photograph: a young man on an alpine meadow, a rucksack of flowers, snow peaks behind. Written on the back: "Allgaeu, 1952 -- Walter, before." The ink has been gone over twice in pencil.');
+  frame(b, 12, 'photo', 'A photograph: a young man on an alpine meadow, a rucksack of flowers, snow peaks behind. Written on the back: "Allgaeu, 1947 -- Walter, before." The ink has been gone over twice in pencil.');
   return house(b, 'HOUSE_MEISSGEIER', 9, [59, 54]);
 }
 

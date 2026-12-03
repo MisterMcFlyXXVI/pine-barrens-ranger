@@ -26,12 +26,12 @@ back entrance stays caved in.
   holding up the roof, for the tonnage bonus). When the roof began to "work", he blew his brass whistle
   to send the men back to the face. Then the roof came down, and the company **sealed the crosscuts with the
   men behind them** to save the haulageway. Twelve brass checks never came off the In-and-Out Board.
-- **The timber-wright.** **Josef Meissgeier**, Opa Walter's uncle, was a *Zimmermann* (timber-wright)
-  from the Allgäu who built No. 3's timber cribs. He refused to rob the pillars, and he wrote his warnings
+- **The timber-wright.** **Josef Meissgeier**, Opa Walter's great-uncle, was a *Zimmermann* (timber-wright)
+  from the Allgäu who built No. 3's timber cribs. He refused to countersign the Superintendent's order to rob the pillars, and he wrote his warnings
   in the company ledger in old German script (Kurrent): *"Der Berg nimmt seinen Zehnten an Stille"*,
   "the mountain takes its tithe of quiet." Take more than your share and it takes the noise back: the
-  whistles, the picks, the men. Josef never went underground again. His letters home are why Walter came
-  to Pine Hollow in 1962.
+  whistles, the picks, the men. Josef never went underground again. His letters home are why Walter, who left Germany in 1948
+  and spent fourteen years in Pennsylvania, came up to Pine Hollow in 1962 to claim Josef's old place.
 - **Walter's own tag.** Walter worked No. 3 from 1962 until the March 1978 cave-in (Danny Vance's death).
   He hung check **312** on the board that morning and walked away: he *turned in* his tag and never went
   underground again. He took it down himself when the town reopened the Lamp House (P4). The 1978 collapse

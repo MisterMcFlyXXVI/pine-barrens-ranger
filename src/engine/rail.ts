@@ -194,7 +194,7 @@ const INVITE: Beat = {
       'Opa Walter comes up the platform at a trot that his knees will make him pay for, waving his hat. Barney is right behind him with a fresh-painted timetable.',
       'OPA WALTER: "The rail car! Barney says the line is sound all the way to the high country. The Spruce Knob branch. Eleven miles up, past the bald, to the Barrens. I told you, when it runs, you go first."',
       'OPA WALTER: "And I go too, of course. I have a little hut up there, by the brook. One room, a stove, a rack for drying. I do not live there, ach, no. Liesl would not have it. It is for the herbs, and for when I need to see a long way."',
-      'OPA WALTER: "There is something of my Onkel Josef\'s on Bald Knob. A cairn. I have not been strong enough to climb to it in years. Will you come up and see it with me?"',
+      'OPA WALTER: "There is something of my great-uncle Josef\'s on Bald Knob. A cairn. I have not been strong enough to climb to it in years. Will you come up and see it with me?"',
       'BARNEY: "Tickets are at the booth on the platform. A hundred and fifty the first time, a hundred after, and a bed at the Hutte up top is in the fare. Bring your tools. They\'ll hand you what you need for the mountain when you get off."',
       '(RAIL PASS: Stop 1, the High Barrens, is open. Buy a ticket at the depot\'s ticket booth, 7 AM to 5 PM.)',
     ]);
@@ -584,7 +584,7 @@ export const TIDE_STAMPS: ReadonlyArray<{ id: string; name: string; how: string 
 export const STAMPS: ReadonlyArray<{ id: string; name: string; how: string }> = [
   { id: 'ride', name: 'ALL ABOARD', how: 'Ride the Spruce Knob branch to the end of the line.' },
   { id: 'hut', name: 'THE HUT', how: 'Find Opa Walter at his forager\'s hut on the plateau.' },
-  { id: 'cairn', name: 'BALD KNOB', how: 'Climb to Uncle Josef\'s cairn.' },
+  { id: 'cairn', name: 'BALD KNOB', how: 'Climb to Great-Uncle Josef\'s cairn.' },
   { id: 'stayed', name: 'WHY HE STAYED', how: 'Bring Walter what you found on Bald Knob.' },
   { id: 'dance', name: 'LAENDLER', how: 'Dance at the Mountain Hall on a Saturday night.' },
   { id: 'chimney', name: 'CHIMNEY FIN', how: 'Climb the iron ladder up the Chimney Fin, in the Crags.' },
@@ -631,7 +631,8 @@ const HUT: Beat = {
       'Opa Walter is sitting on an upturned crate outside a hut no bigger than Barney\'s ticket booth, bundles of herbs hanging from every rafter inside. He is out of breath and grinning.',
       'OPA WALTER: "You found it! My hut. Josef built it, in 1913, for the survey crew: a shanty for the axemen who cut the sight lines for the railroad. He was the timber-wright, so he built their towers. I found it again in 1962, with the roof on the floor, and I put the roof back on."',
       'He holds out a heavy green cape, felted loden, smelling of lanolin and smoke. "Put this on. The wind up here does not care that it is your first day. In the Allgaeu every shepherd has one. Here, only me, and now you." (REGIONAL KIT: Heavy Wool Loden Cape. The plateau wind won\'t drain you now.)',
-      'OPA WALTER: "Josef wrote letters home to my mother, his sister. Forty years of letters. \'Here there is a mountain like home,\' he wrote. \'Cold, high, the flowers small and brave.\' That is why I came, in 1962. Not for the mine. For this."',
+      'OPA WALTER: "Great-Uncle Josef wrote letters home to my grandmother, his sister. Thirty years of letters. \'Here there is a mountain like home,\' he wrote. \'Cold, high, the flowers small and brave.\' My father died after the war, and there was nothing left for me in Germany, so I came over in \'48 and worked in Pennsylvania. Fourteen years. That is where I met Liesl."',
+      'OPA WALTER: "In 1962 Josef\'s old place in Pine Hollow came to the family, and I came up to claim it, and No. 3 was hiring. That is why I came. Not for the mine. For this."',
       'He points north, to a rocky knob above the heath with something standing on top of it, small against the sky. "Bald Knob. Josef raised a cairn up there, for the survey. Something of his is on it still, he wrote. My knees will not go. Will you go, and tell me what is there?"',
       'OPA WALTER: "And tonight eat roesti at the Hutte. Potatoes, grated raw, fried in a skillet with butter till the edges are like glass. An egg on top. I will write it down for you: it is better than anything Mabel makes, and you will never tell her I said so." (New stove recipe: Helvetia Roesti & Fried Egg.)',
     ]);
@@ -647,7 +648,7 @@ const STAYED: Beat = {
     mark(g, 'stayed');
     befriend(g, 'walter', 80);
     g.wardrobe.add('loden_coat');
-    g.rail.trip?.earned.push('Uncle Josef\'s Brass Plumb-Bob (keepsake)', 'Allgaeu Loden Coat (wardrobe)');
+    g.rail.trip?.earned.push('Great-Uncle Josef\'s Brass Plumb-Bob (keepsake)', 'Allgaeu Loden Coat (wardrobe)');
     say(g, [
       'You hand Opa Walter the tin and the plumb-bob. He unfolds the paper inside very carefully, puts on his other glasses, and reads it to himself first. Then aloud, translating as he goes.',
       'OPA WALTER, reading: "\'Bald Knob, September 1913. The line is run. Tomorrow we go down. I leave my plumb-bob on the cairn, so that whoever comes after knows which way is down, and which way is up. In a new country a man needs both. -- J. M.\'"',
@@ -655,7 +656,7 @@ const STAYED: Beat = {
       'OPA WALTER: "You know what they asked me, in \'78, after Danny? My sister wrote: come home, Walter, you have no reason to stay. And she was right, a little. I had no wife yet, no Liesl, a bad knee, and a mountain that had kept the better man."',
       'OPA WALTER: "I stayed because Danny traded me his place, and a man does not walk away from a gift like that. You stay and you make the place better for it, or what was it for? And because Earl Haddix dug me out with his hands, and Elias never said a hard word, and the town brought me soup for a month."',
       'OPA WALTER: "And because of up here. Down and up. A man needs both. I go down to the town, to Liesl, to the boy carving his masks. And then I come up here and I can see the sky all the way round, and I am not angry at the mountain anymore."',
-      'He presses the plumb-bob back into your hand and closes your fingers on it. "Keep it. On a shelf in your cabin, where you can see it. Josef would want it to point somewhere it is needed." (Uncle Josef\'s Brass Plumb-Bob: a keepsake for your study shelf.)',
+      'He presses the plumb-bob back into your hand and closes your fingers on it. "Keep it. On a shelf in your cabin, where you can see it. Josef would want it to point somewhere it is needed." (Great-Uncle Josef\'s Brass Plumb-Bob: a keepsake for your study shelf.)',
       'Then he reaches into the hut and brings out a coat on a hanger, loden green with horn buttons, the twin of his own. "Liesl sent it up. She measured you at the Sunday supper with her eyes; she is never wrong." (The Allgaeu Loden Coat is in your wardrobe.)',
     ]);
     g.afterOverlays(() => giveItem(g, 'plumb_bob'));
@@ -817,7 +818,7 @@ export function railLead(game: Game): { text: string; hot?: boolean } | null {
   if (t && t.stop === 'tidewater') return tideLead(game) ?? { text: 'RAIL PASS: the departure board at the terminus takes you home whenever you like (7 AM to 5 PM).' };
   if (t) {
     if (!f.has('rail_part1')) return { text: 'RAIL PASS: find Opa Walter at his forager\'s hut, up the north trail on the plateau, by the brook (daytime).', hot: true };
-    if (!f.has('rail_bob')) return { text: 'RAIL PASS: climb to Uncle Josef\'s cairn on Bald Knob, at the north end of the plateau.' };
+    if (!f.has('rail_bob')) return { text: 'RAIL PASS: climb to Great-Uncle Josef\'s cairn on Bald Knob, at the north end of the plateau.' };
     if (!f.has('rail_part3')) return { text: 'RAIL PASS: bring the tin from the cairn back to Walter at his hut.', hot: true };
     return { text: 'RAIL PASS: the departure board on the village platform takes you home whenever you like (7 AM to 5 PM).' };
   }

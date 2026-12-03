@@ -34,7 +34,7 @@ export const LODGE_BED = { map: 'BARRENS_LODGE' as MapId, x: 2, y: 5, dir: 'down
 /** Opa Walter's forager's hut on the plateau (its door), and where he stands outside it. */
 export const WALTER_HUT = { x: 14, y: 52, w: 3, h: 3 };
 export const WALTER_SPOT = { map: 'BARRENS_PLATEAU' as MapId, x: 17, y: 55, dir: 'left' as const };
-/** Uncle Josef's surveyor cairn on Bald Knob. */
+/** Great-Uncle Josef's surveyor cairn on Bald Knob. */
 export const CAIRN_AT: [number, number] = [36, 8];
 /** The moonshiner's hut, hidden in a laurel hell in the plateau's southeast corner (its footprint), and the middle of the thicket. */
 export const STILL_HUT = { x: 61, y: 59, w: 3, h: 3 };
