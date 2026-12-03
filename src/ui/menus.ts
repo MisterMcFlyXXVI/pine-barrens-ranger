@@ -1,4 +1,5 @@
 /** Modal menus: dialog boxes, bag, seed catalog, wardrobe, journal/dex, sleep summary. */
+import { resonancePageLines, trackerVisible } from '../engine/resonance';
 import { railPassLines } from '../engine/rail';
 import { EncyclopediaMenu } from './encyclopedia';
 import { JukeboxMenu } from './jukebox';
@@ -574,12 +575,13 @@ export class JournalMenu implements Overlay {
   constructor(start?: JournalShortcut) {
     if (start) this.page = Math.max(0, JournalMenu.IDS.indexOf(JOURNAL_SHORTCUTS[start]));
   }
-  private static readonly IDS = ['campaign', 'firstweek', 'next', 'manual', 'encyclopedia', 'angler', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'railpass', 'skills', 'record', 'almanac', 'controls', 'sound', 'mineledger', 'minealmanac'] as const;
+  private static readonly IDS = ['campaign', 'firstweek', 'next', 'manual', 'encyclopedia', 'angler', 'journal', 'quests', 'materials', 'folks', 'calendar', 'album', 'letters', 'railpass', 'skills', 'record', 'resonance', 'almanac', 'controls', 'sound', 'mineledger', 'minealmanac'] as const;
   /** The pages you have: the MINE LEDGER only once you've geared up in the Lamp House. */
   private static idsFor(game: Game): ReadonlyArray<typeof JournalMenu.IDS[number]> {
     return JournalMenu.IDS.filter((id) =>
       ((id !== 'mineledger' && id !== 'minealmanac') || game.progress.mine.kit) &&
-      (id !== 'firstweek' || (!weekComplete(game) && game.clock.day <= 14)));
+      (id !== 'firstweek' || (!weekComplete(game) && game.clock.day <= 14)) &&
+      (id !== 'resonance' || trackerVisible(game)));
   }
   /** The page's action button (Photo Album, Settings), for A and taps. */
   private action: { rect: Rect; open: () => void } | null = null;
@@ -644,7 +646,7 @@ export class JournalMenu implements Overlay {
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
     const ids = JournalMenu.idsFor(game);
-    const titles: Record<string, string> = { campaign: 'CAMPAIGN', firstweek: 'FIRST WEEK', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', angler: "ANGLER'S CATALOGUE", journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', railpass: "THE RANGER'S RAIL PASS", skills: 'RANGER SKILLS', record: "RANGER'S RECORD", almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', sound: 'SOUND TEST & JUKEBOX', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
+    const titles: Record<string, string> = { campaign: 'CAMPAIGN', firstweek: 'FIRST WEEK', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', angler: "ANGLER'S CATALOGUE", journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', railpass: "THE RANGER'S RAIL PASS", skills: 'RANGER SKILLS', record: "RANGER'S RECORD", resonance: 'VALLEY RESONANCE', almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', sound: 'SOUND TEST & JUKEBOX', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
     drawText(g, titles[ids[this.page]], x + 5, y + 5, P.CRAN);
     this.action = null;
@@ -808,6 +810,25 @@ export class JournalMenu implements Overlay {
         ? `${fresh.length} new manual page${fresh.length === 1 ? '' : 's'}: ${fresh.map((e) => e.title).join(', ')} (H).`
         : `Every system, in plain words: the FIELD MANUAL (H).${unread ? ` ${unread} unread.` : ''}`;
       wrapText(note, w - 12).forEach((l) => line(l, fresh.length ? P.RUST : P.FOREST));
+      return;
+    }
+    if (id === 'resonance') {
+      // The Valley Resonance tracker: which way the valley leans, the Choir, the altars.
+      const r = game.progress.resonance;
+      const col = r.resonancePath === 'worship' ? P.VIOLET : r.resonancePath === 'exploitation' ? P.AMBER : P.FOREST;
+      const bw = w - 12;
+      g.fillStyle = hex(P.MIST); g.fillRect(lx, ly, bw, 5);
+      g.fillStyle = hex(col); g.fillRect(lx, ly, Math.round((bw * r.resonanceScore) / 100), 5);
+      g.fillStyle = hex(P.CRAN); g.fillRect(lx + Math.round(bw / 2), ly - 1, 1, 7);
+      ly += 9;
+      const all = resonancePageLines(game);
+      for (const t of all) {
+        if (ly > y + h - 24) break;
+        if (!t) { ly += 3; continue; }
+        const col = /^[A-Z ]+:/.test(t) ? P.CRAN : P.RUST;
+        for (const l of wrapText(t, w - 12)) { if (ly > y + h - 24) break; line(l, col); }
+      }
+      this.button(g, 'READ IN FULL', x, y + h - 14, w, () => game.openOverlay(new Dialog(chunkLines(all.filter(Boolean)))));
       return;
     }
     if (id === 'letters') {
@@ -1085,4 +1106,11 @@ function drawHeart(g: CanvasRenderingContext2D, x: number, y: number, full: bool
     g.fillStyle = hex(full ? (edge ? P.CRAN : P.RED) : (edge ? P.RUST : P.LANTERN));
     g.fillRect(x + i, y + j, 1, 1);
   } });
+}
+
+/** Lines grouped into dialogue pages of four (the Valley Resonance page's READ IN FULL). */
+function chunkLines(lines: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i += 4) out.push(lines.slice(i, i + 4).map((l) => l.trim()).join('  /  '));
+  return out.length ? out : ['The valley is quiet.'];
 }

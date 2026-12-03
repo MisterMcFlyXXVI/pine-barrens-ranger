@@ -15,6 +15,7 @@ import { bakeTown } from './townSprites';
 import { bakeOutdoors } from './outdoorSprites';
 import { bakeDecor } from './decorSprites';
 import { bakeSecrets } from './secretSprites';
+import { bakeChoir } from './choirSprites';
 import { bakeBarrens } from './barrensSprites';
 import { bakeTide } from './tideSprites';
 import { bakeCoast } from './coastSprites';
@@ -1316,6 +1317,7 @@ export function bakeAll(): void {
   bakeArtisan();
   bakeDigs();
   bakeSecrets();
+  bakeChoir();
   bakeBarrens();
   bakeTide();
   bakeCoast();

@@ -1,5 +1,6 @@
 /** Town Restoration Ledger: funding projects, and what each one changes about town life. */
 import { applySecrets } from './secrets';
+import { applyAltars } from './resonance';
 import { markMilestone } from './barks';
 import type { Game } from './game';
 import { applyStoryProps } from './storyProps';
@@ -87,6 +88,7 @@ function fund(game: Game, p: Project): void {
 export function applyRestoration(game: Game): void {
   applyStoryProps(game);
   applySecrets(game);
+  applyAltars(game);
   const m = game.getMap('PINE_HOLLOW_TOWN');
   // The chapel's sign is rewritten the morning after the roof goes on (the
   // building art keys off the flag in render.ts).

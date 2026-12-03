@@ -12,6 +12,7 @@ import { ask, say, since } from './storyBeats';
 import { past, setSt, st } from './story';
 import { remember } from './storyBarks';
 import { befriend } from './friends';
+import { buyersBarred, shift } from './resonance';
 import { REASON_OF } from '../data/backstory';
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
@@ -23,7 +24,7 @@ const afterFinale = (g: Game, days: number) => g.progress.flags.has('finale') &&
 
 const TOWER_LETTER: StoryLetter = {
   id: 'tower',
-  ready: (g) => afterFinale(g, 35) && g.clock.year >= 2,
+  ready: (g) => afterFinale(g, 35) && g.clock.year >= 2 && !buyersBarred(g),
   read: (g) => {
     g.progress.days.marsh = g.clock.day + 1;
     g.progress.days.tower_vote = g.clock.day + 8;
@@ -92,6 +93,8 @@ const TOWER_VOTE: Beat = {
 function towerResult(g: Game, how: 'built' | 'quiet' | 'built_anyway' | 'line', n: number): void {
   g.progress.flags.add('tower_decided');
   setSt(g, 'tower', how === 'built_anyway' ? 'built' : how);
+  // Valley Resonance: backing the tower turns the valley toward the buyers.
+  if (how === 'built') shift(g, 'exploitation', 15);
   const lines: Record<typeof how, string[]> = {
     built: ['You speak for the tower: for Barney\'s Junie, for Mabel\'s sister, for Pippa\'s homework. Agnes looks at you like you\'ve slapped her, and then, slowly, like she understands.', 'The coffee can fills. The tower wins, two to one. Gideon walks out without a word. Clara stays to the end and shakes Dana Marsh\'s hand.', 'By fall there\'s a red light blinking on the summit, a new one, not Elias\'s. Phones buzz in the diner. Mabel takes cards. The static on the porch radio is thinner now, and some nights it\'s only static.', '(A tower stands on Radio Ridge. Signal in town. The quiet things of the ridge come less often.)'],
     quiet: [`You speak for the Quiet Zone, and because you've listened to ${n} of them, you can speak to each of them: to Barney about the ambulance, to Mabel about her sister, to Ruth about the children. You don't pretend it costs nothing.`, 'It is the closest vote in the history of Pine Hollow. The coffee can comes out four votes short of a tower. Barney cries. So does Agnes, for different reasons. Afterward they sit on the chapel steps together until midnight.', 'Dana Marsh shakes your hand at the door. DANA MARSH: "You listened to them. That\'s more than most." Next month the county quietly puts a landline emergency box at the station, and a satellite terminal in the library. Pruitt\'s doing, Clara says.', '(The Quiet Zone holds. The stories still come to sleep here.)'],

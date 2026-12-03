@@ -1,6 +1,7 @@
 /** NPC conversations: greetings, chat & rumors, quest offers / progress / hand-ins, role menus. */
 import { SellMenu } from '../ui/shipping';
 import { secretTalk } from './secrets';
+import { choirChoices, eliasLantern } from './resonance';
 import { gideonChoices } from './digs';
 import { badDayThanks } from './oddities';
 import { O } from '../data/tiles';
@@ -171,6 +172,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
     game.openOverlay(new Dialog(busterPages(game, npc.stop?.tag)));
     return;
   }
+  if (eliasLantern(game, d.id)) return;
   if (secretTalk(game, d.id)) return;
   if (storyTalk(game, d.id)) return;
   if (d.id === 'inspector') { inspectorTalk(game); return; }
@@ -404,6 +406,8 @@ export function talkTo(game: Game, npc: NpcRT): void {
       game.openOverlay(new Dialog([`ELIAS: "${birthdayLine('vance')}"`]));
     } });
   }
+  // The Hollow Choir: offer a Lantern Sigil.
+  choices.unshift(...choirChoices(game, d.id));
   choices.push({ label: 'Chat', fn: chat }, { label: 'Bye', fn: () => undefined });
   game.openOverlay(new Dialog(pages, choices));
   showScenes();

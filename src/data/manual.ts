@@ -127,6 +127,17 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
+    id: 'resonance', title: 'VALLEY RESONANCE', announce: true,
+    show: (g) => g.progress.act >= 3 || g.progress.resonance.resonanceScore > 0 || g.progress.flags.has('choir_seed'),
+    body: [
+      'How you treat the wild turns the whole valley, one of three ways. KEEP THE QUIET: log gently, let things be, and the valley rests. THE HOLLOW CHOIR: wake the four Cryptid Altars and teach the town to hum with the ridge. STRIP THE RIDGE: sell the pictures, back the tower, and let the buyers in. The Journal\'s VALLEY RESONANCE page shows which way it leans.',
+      'Below 50% nothing is fixed: quiet logs (ending at 0 Startle) pull the needle back, and each path has a Step Back (douse the Crossroads Altar with creek water from your watering can; tear up the exclusivity ledger). At 50% the valley asks you once, plainly, before it locks. Donations, the Ledger, shops, the campaign, the Rail Pass, the Deep Seam and the festivals work the same on every path.',
+      'ALTARS: behind the Historical Society, above the Sulphur Springs, in the Old Growth\'s hemlocks, and at the Crossroads. Each takes its own offering (fruit or honeycomb; a rare or big fish; a geode or quartz; a Gold print, shown and kept) and grants a boon for the day: Calm Aura (+15 starting Trust), Fog-Caller, Rare-Variant Resonance (x2), Storm-Summoner.',
+      'THE CHOIR: founded at the Crossroads at midnight with the Static Radio and a Gold print (Act III), or through the man in green\'s bargain. Lantern Sigils (Workbench: Scrap Copper, Glow-Shroom, Crushed Quartz) ask a friend to join: Tier 1 at 3 hearts; Tier 2 at 3 hearts with two altars awake and an offering (this is the line); Tier 3 at 4 hearts once half the town hums, with a Gold print.',
+      'PATH MOVES: Steward Focus (Stealth, Keep the Quiet), Attune (Signal, the Choir), Flash-Rig (Document, Strip the Ridge). Each path has its own gear, its own festival nights and its own dawn after the finale.',
+    ],
+  },
+  {
     id: 'railtrips', title: 'RAIL TRIPS', announce: true,
     show: (g) => railOpen(g) || g.rail.pass.stops.length > 0,
     body: [

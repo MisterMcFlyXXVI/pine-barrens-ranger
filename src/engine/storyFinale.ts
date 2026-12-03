@@ -8,6 +8,8 @@
  *  - The Weaver speaks to how you treated the wild.
  *  - Then one of two dawns: he comes down to the station, or he can't, and Agnes climbs up.
  */
+import { resonanceEnding } from './resonance';
+import { PATH_EPILOGUE_CARD } from '../data/resonance';
 import type { Game } from './game';
 import type { FinaleBeat } from '../data/campaign';
 import { JOURNAL_PAGES } from '../data/campaign';
@@ -143,16 +145,20 @@ export function finaleBeats(g: Game): FinaleBeat[] {
 }
 
 /** After the last beat: does he come down? Records the ending. */
-export function decideEnding(g: Game, talkScore: number): 'platform' | 'ridge' {
+export type Ending = 'platform' | 'ridge' | 'choir' | 'commercial';
+export function decideEnding(g: Game, talkScore: number): Ending {
   const total = finaleBase(g) + talkScore;
-  const ending = total >= FINALE_REACH ? 'platform' : 'ridge';
+  // A locked Valley Resonance path takes the dawn its own way (engine/resonance.ts).
+  const ending: Ending = resonanceEnding(g) ?? (total >= FINALE_REACH ? 'platform' : 'ridge');
   setSt(g, 'ending', ending);
   setSt(g, 'ending_score', String(total));
   return ending;
 }
 
 /** The last line of the broadcast, by ending. */
-export function closingLine(ending: 'platform' | 'ridge'): string {
+export function closingLine(ending: Ending): string {
+  if (ending === 'choir') return 'ELIAS: "...I can hear them, {name}. The whole town, humming. I can\'t walk down into that with empty hands." The fog does not part. Far up the ridge the warden cabin\'s window glows a soft violet-green.';
+  if (ending === 'commercial') return 'ELIAS: "...Dawn, {name}. The station. Though I hear it\'s busy down there now." A long burst of static, then a cell tower\'s whine where the hum used to be.';
   return ending === 'platform'
     ? 'ELIAS: "...Dawn, {name}. The C&O station. If the mist lifts, I\'ll be on the platform." The fog parts, and far up the ridge the warden cabin\'s window goes dark.'
     : 'ELIAS: "...I can\'t. Not yet. I\'m sorry. I\'m so sorry. Tell her --" The signal breaks up. Far up the ridge the warden cabin\'s window stays lit, all night.';
@@ -162,6 +168,8 @@ export function closingLine(ending: 'platform' | 'ridge'): string {
 export function epilogueCards(g: Game, pastLine: string | null): string[] {
   const out: string[] = [];
   const ending = st(g, 'ending');
+  if (ending === 'choir' || ending === 'commercial') out.push(PATH_EPILOGUE_CARD[ending]);
+  if (ending === 'choir') out.push('ELIAS stays up at the warden cabin, listening to the town hum. He is waiting for a light to carry down. (Craft the Unburdened Lantern and bring it to him.)');
   if (ending === 'ridge') out.push('ELIAS, a month later, comes down the ridge trail on his own two feet with the finished carving in his arms. Agnes is waiting at the bottom. She has been waiting every morning.');
   const board = st(g, 'board');
   if (board === 'cut' && !g.progress.flags.has('cut_bus')) out.push('THE COUNTY: the school bus is running again. Pippa claimed the back seat. Ruth claims she misses the drive.');

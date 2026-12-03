@@ -25,6 +25,7 @@ import { sfx } from '../audio/sfx';
 import { showIrons } from './storyElias';
 import { giveCheck } from './storyTown';
 import { year2Talk, towerHides } from './storyYear2';
+import { buyersBarred, resonanceIndrid } from './resonance';
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
 const YEAR = DAYS_PER_SEASON * 4;
@@ -302,7 +303,8 @@ remember(
 
 const VOSS_LETTER: StoryLetter = {
   id: 'voss',
-  ready: (g) => !!anyRare(g) && g.progress.act >= 2,
+  // Locked to the Hollow Choir, outside buyers won't come up the road.
+  ready: (g) => !!anyRare(g) && g.progress.act >= 2 && !buyersBarred(g),
   read: (g) => {
     g.progress.days.voss = g.clock.day + 1;
     say(g, ['Heavy cream card stock, a monogram pressed into it: A.V.', '"Ranger. I understand you have photographed a true variant. I should very much like to discuss an acquisition. I will be at your station platform from tomorrow, for three days, from ten. Discretion assured. -Anton Voss"']);
@@ -365,6 +367,7 @@ const INDRID_BARGAIN: Beat = {
       sfx.alert();
       g.openOverlay(new Dialog([...ACT4_CALL]));
       g.openOverlay(new ActCard(...ACT_TITLES[4]));
+      resonanceIndrid(g);
       say(g, ['INDRID COLD: "Done." The word lands like a coin in a well. "Bring the radio, at this hour. He will answer."', 'The fog closes. Somewhere far off in the hemlocks, something very large turns its head away.']);
     } },
     { label: 'No. I\'ll earn it, all four. The slow way.', fn: () => {

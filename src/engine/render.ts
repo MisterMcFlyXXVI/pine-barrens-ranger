@@ -6,6 +6,7 @@ import { TIDE, FLAT_DRY, BAR_DRY } from './tideState';
 import { AL } from '../graphics/alpineSprites';
 import { CS } from '../graphics/coastSprites';
 import { shoreDrawables } from './shore';
+import { altarSprite, choirDrawables, choirLook, drawChoirGlow, npcSprite } from './resonance';
 import { alpineDrawables } from './alpineLife';
 import { tideFog, rowing } from './tidewater';
 import { DS, caseWith } from '../graphics/digSprites';
@@ -499,6 +500,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.RANGER_CAMP: return PROP.rangercamp[Math.floor(time * 3) % 2];
     case O.TOAST_BOARD: return PROP.toastboard[0];
     case O.KEEPSAKE_DRAWER: return PROP.drawer[0];
+    case O.ALTAR: return homeGame ? altarSprite(homeGame, m.id, time) : null;
     case O.TRACK_CHEST: return SS.chest;
     case O.GEN_SHED: return SS.shed;
     case O.OILSKIN_BUNDLE: return SS.bundle;
@@ -992,7 +994,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
         continue;
       }
       // Tucked in: just the head on the pillow, quilt pulled up to the chin.
-      const head = personFrame(npc.def.body, eventLook(game, npc.def.id, npc.def.look), 'down', 0, 'walk');
+      const head = personFrame(npc.def.body, choirLook(game, npc.def.id, eventLook(game, npc.def.id, npc.def.look)), 'down', 0, 'walk');
       const bed = OBJ.bed[0];
       list.push({ y: (npc.ty + 1) * 16 + 0.5, fn: () => {
         g.drawImage(head, 5, 0, 14, 12, bx + 1, by + 1, 14, 12);
@@ -1008,7 +1010,9 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       list.push({ y: npc.y + 16.4, fn: () => g.drawImage(img, Math.round(npc.x) - 2 - cx, Math.round(npc.y) + 2 - cy) });
       continue;
     }
-    const img = personFrame(npc.def.body, eventLook(game, npc.def.id, npc.def.look), npc.dir, npc.frame, 'walk');
+    // Event costumes first, else the Hollow Choir's clothes and marks (Valley Resonance).
+    const ev = eventLook(game, npc.def.id, npc.def.look);
+    const img = ev !== npc.def.look ? personFrame(npc.def.body, ev, npc.dir, npc.frame, 'walk') : npcSprite(game, npc.def.id, personFrame(npc.def.body, choirLook(game, npc.def.id, ev), npc.dir, npc.frame, 'walk'), npc.dir);
     const fishing = npc.stop?.tag === 'fishing' && npc.map === npc.stop.map && !npc.moving;
     list.push({
       y: npc.y + 16.4,
@@ -1144,6 +1148,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   for (const sd of shoreDrawables(game, time, cx, cy)) list.push({ y: sd.y, fn: () => sd.fn(g) });
   for (const ad of alpineDrawables(game, time, cx, cy)) list.push({ y: ad.y, fn: () => ad.fn(g) });
   for (const fd of farmDrawables(game, time, cx, cy)) list.push({ y: fd.y, fn: () => fd.fn(g) });
+  for (const rd of choirDrawables(game, time, cx, cy, lights)) list.push({ y: rd.y, fn: () => rd.fn(g) });
   const eaves = eaveLights(game, time, cx, cy);
   if (eaves) { list.push({ y: eaves.y, fn: () => eaves.fn(g) }); lights.push(...eaveLightSources(game, cx, cy)); }
   list.sort((a, b) => a.y - b.y);
@@ -1190,6 +1195,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   if (game.ghost.on) lights.push({ x: game.ghost.x * 16 + 8 - cx, y: game.ghost.y * 16 + 4 - cy, r: 16, flicker: true });
   game.lighting.render(g, game.w, game.h, game.clock.minutes, m.def.indoor, lights, time);
   if (m.id === 'PINE_HOLLOW_TOWN' && night) drawTownShadows(game, g, cx, cy, time);
+  drawChoirGlow(game, g, cx, cy, time);
   drawFireflies(game, g, view);
   drawLivingTop(game, g, view);
   drawSignsGlow(game, g, cx, cy, time);

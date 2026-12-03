@@ -3,7 +3,9 @@
 export type OutfitStyle = 'jacket' | 'flannel' | 'slicker' | 'cloak' | 'mantle' | 'suit' | 'apron'
   | 'tee' | 'dress' | 'gown' | 'stripes' | 'union' | 'blazer' | 'overalls' | 'camo' | 'preacher';
 export type HatStyle = 'none' | 'cap' | 'bucket' | 'antlers' | 'goggles' | 'crown' | 'headphones' | 'mask' | 'alpine' | 'kerchief' | 'minercap' | 'respirator'
-  | 'beanie' | 'sunhat' | 'tophat' | 'cowboy' | 'flowers' | 'veil' | 'stripecap' | 'widebrim' | 'brakeman' | 'foil' | 'souwester';
+  | 'beanie' | 'sunhat' | 'tophat' | 'cowboy' | 'flowers' | 'veil' | 'stripecap' | 'widebrim' | 'brakeman' | 'foil' | 'souwester'
+  /** The Hollow Choir: a deep hood, and a carved mask pushed up on the forehead by day. */
+  | 'hood' | 'maskup';
 
 /** What's below the waist, when an outfit brings its own (default: the body's jeans and boots). */
 export interface Legs {
@@ -67,6 +69,9 @@ export const OUTFITS: readonly OutfitDef[] = [
   { id: 'miner_coveralls', name: "Canvas Miner's Coveralls", style: 'apron', main: 12, shade: 1, trim: 8, accent: 7, starter: false, source: 'The Lamp House locker.' },
   { id: 'fireboss_slicker', name: 'Fire-Boss Oilskin Slicker', style: 'slicker', main: 1, shade: 0, trim: 8, accent: 7, starter: false, source: 'The Deep Seam: 6 tags banked.' },
   { id: 'lapel_tag', name: "Walter's Brass Lapel Tag", style: 'jacket', main: 2, shade: 1, trim: 8, accent: 7, starter: false, source: 'From Opa Walter, after the Deep Seam is sealed.' },
+  // Valley Resonance: path-exclusive (perks only while you walk that path).
+  { id: 'steward_mantle', name: "Ranger Steward's Mantle", style: 'mantle', main: 3, shade: 2, trim: 8, accent: 6, starter: false, source: 'From Agnes, for keeping the quiet (Act III+).' },
+  { id: 'moth_cloak', name: 'Moth-Wing Cloak', style: 'cloak', main: 0, shade: 12, trim: 14, accent: 11, starter: false, source: 'Left on your porch the morning after the Hollow Choir was founded.' },
 ];
 
 /** Townsfolk clothing (never in the player's wardrobe). */
@@ -91,6 +96,9 @@ export const NPC_OUTFITS: readonly OutfitDef[] = [
   { id: 'npc_wireless', name: 'Company Fleece Vest', style: 'jacket', main: 11, shade: 10, trim: 6, accent: 1, starter: false, source: 'npc' },
   { id: 'npc_pike', name: 'Machinist Coat', style: 'slicker', main: 12, shade: 1, trim: 8, accent: 7, starter: false, source: 'npc' },
   // shade is the suspenders (rust leather, so they read against the black coat at 24px).
+  // The Hollow Choir: Tier 2 keepers' loden shawls, Tier 3's slate-green hooded cloaks.
+  { id: 'npc_choir_shawl', name: 'Loden Shawl', style: 'mantle', main: 2, shade: 1, trim: 8, accent: 11, starter: false, source: 'npc' },
+  { id: 'npc_choir_cloak', name: 'Slate-Green Cloak', style: 'cloak', main: 2, shade: 1, trim: 3, accent: 5, starter: false, source: 'npc' },
   { id: 'npc_preacher', name: 'Circuit Rider Black', style: 'preacher', main: 0, shade: 9, trim: 6, accent: 8, starter: false, source: 'npc', legs: { kind: 'pants', main: 0, shade: 1, boot: 0 } },
 ];
 
@@ -112,6 +120,15 @@ export const NPC_HATS: readonly HatDef[] = [
   { id: 'npc_mask_stag', name: 'Stag Mask', style: 'mask', mask: 'stag', main: 8, shade: 9, accent: 7, starter: false, source: 'npc' },
   { id: 'npc_pike_goggles', name: 'Brass Goggles', style: 'goggles', main: 0, shade: 1, accent: 8, starter: false, source: 'npc' },
   { id: 'npc_widebrim', name: 'Wide-Brim Black Hat', style: 'widebrim', main: 0, shade: 1, accent: 1, starter: false, source: 'npc' },
+  { id: 'npc_choir_hood', name: 'Choir Hood', style: 'hood', main: 2, shade: 1, accent: 5, starter: false, source: 'npc' },
+  // Each keeper's carved mask, down over the face at dusk and pushed up on the forehead by day.
+  ...(['goat', 'owl', 'bear', 'stag', 'moth'] as const).flatMap((f): HatDef[] => {
+    const [main, shade, accent] = f === 'goat' ? [6, 13, 8] : f === 'owl' ? [9, 10, 7] : f === 'bear' ? [1, 0, 9] : f === 'stag' ? [8, 9, 7] : [0, 1, 11];
+    return [
+      { id: `npc_choir_mask_${f}`, name: 'Folk Mask', style: 'mask', mask: f, main, shade, accent, starter: false, source: 'npc' },
+      { id: `npc_choir_maskup_${f}`, name: 'Folk Mask (pushed up)', style: 'maskup', mask: f, main, shade, accent, starter: false, source: 'npc' },
+    ];
+  }),
 ];
 
 export const HATS: readonly HatDef[] = [
@@ -140,6 +157,9 @@ export const HATS: readonly HatDef[] = [
   { id: 'souwester_hat', name: "Yellow Oilskin Sou'wester", style: 'souwester', main: 7, shade: 8, accent: 9, starter: false, source: 'Rail Pass, Tidewater: from Mrs. Pearce, for logging three of the bay\'s creatures.' },
   { id: 'tyrolean_hat', name: 'Tyrolean Felt Hat', style: 'alpine', main: 2, shade: 1, accent: 8, starter: false, source: 'Rail Pass, the High Barrens: from the depot agent, for logging all six.' },
   { id: 'ranger_mask', name: "Ranger's Mask", style: 'mask', mask: 'stag', main: 3, shade: 2, accent: 7, starter: false, source: 'Carved for you by Matthias, at 4 hearts.' },
+  // Valley Resonance: path-exclusive (perks only while you walk that path).
+  { id: 'archivist_lens', name: "Agnes's Archivist Lens", style: 'goggles', main: 8, shade: 9, accent: 13, starter: false, source: 'From Agnes, after fifteen gentle logs (Keep the Quiet).' },
+  { id: 'lantern_hood', name: 'Red-Eyed Lantern Hood', style: 'hood', main: 0, shade: 1, accent: 11, starter: false, source: 'From the Hollow Choir, when your path locked.' },
 ];
 
 export function outfitById(id: string): OutfitDef {
@@ -173,4 +193,8 @@ export const OUTFIT_PERKS: Readonly<Record<string, string>> = {
   oilskins: 'Waxed canvas and waders: no extra energy drain for working in the rain.',
   cruiser_flannel: 'Heavy 1920s plaid: axe swings land 10% faster.',
   ranger_mask: 'Carved by Matthias. Shy cryptids find a still, masked face less alarming (-5 starting Startle).',
+  steward_mantle: 'Keep the Quiet only: every encounter starts 10 Startle calmer.',
+  archivist_lens: 'Keep the Quiet only: a Gold photo needs 10 less Trust.',
+  moth_cloak: 'Hollow Choir only: night encounters start at +10 Trust.',
+  lantern_hood: 'Hollow Choir only: rare variants a quarter likelier after dark.',
 };

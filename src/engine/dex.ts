@@ -79,6 +79,7 @@ export const MOVE_NAMES: Readonly<Record<string, string>> = {
   static_radio: 'Static Radio', parabolic_dish: 'Parabolic Dish', alphorn_call: 'Alphorn Call', foghorn_call: 'Foghorn',
   quick_sketch: 'Quick Sketch', flash_photo: 'Flash Photo', plaster_cast: 'Plaster Cast',
   hold_breath: 'Hold Breath', crouch_step: 'Crouch Step',
+  steward_focus: 'Steward Focus', attune: 'Attune', flash_rig: 'Flash-Rig',
 };
 
 export const MOVE_DESC: Readonly<Record<string, string>> = {
@@ -93,4 +94,7 @@ export const MOVE_DESC: Readonly<Record<string, string>> = {
   plaster_cast: 'Cast a track for evidence (2-Star). Needs 40%.',
   hold_breath: 'Freeze. -25% Startle.',
   crouch_step: 'Creep closer. +Trust; needed for stealth cryptids.',
+  steward_focus: 'KEEP THE QUIET. -12 Startle; at 0 Startle, +10 Trust. Log at 0 for a double specimen.',
+  attune: 'HOLLOW CHOIR. Hum with it: +8 Trust, answers any tell, no Startle this turn. Not two turns running.',
+  flash_rig: 'STRIP THE RIDGE. Film + tabloid print (sells high). +25 Startle; rare odds halved today.',
 };

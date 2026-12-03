@@ -399,6 +399,8 @@ export const O = {
   SCENERY: 251,
   TOR: 253,
   HEUSTADEL: 254,
+  /** Valley Resonance: one of the four Cryptid Altars (which one is by map; engine/resonance.ts). The last free object id. */
+  ALTAR: 255,
   DEADRISE: 252,
 } as const;
 
@@ -674,6 +676,7 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.SCENERY]: { name: 'Scenery', solid: true, interact: 'rail' },
   [O.TOR]: { name: 'Sandstone Tor', solid: true, interact: 'rail', fw: 2 },
   [O.HEUSTADEL]: { name: 'Hay Barn', solid: true, interact: 'rail', fw: 3, fh: 2 },
+  [O.ALTAR]: { name: 'Cryptid Altar', solid: true, interact: 'story' },
   [O.DEADRISE]: { name: 'Deadrise Workboat', solid: true, interact: 'rail', fw: 2 },
   [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
   [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },

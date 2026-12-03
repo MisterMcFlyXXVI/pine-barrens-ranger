@@ -3,6 +3,7 @@
  * item quality rolls. Every system calls `gainXp` for what you did and checks
  * `skillLevel` / `prof` for what it changes.
  */
+import { resonancePrice } from './resonance';
 import type { Game } from './game';
 import { storyPrice } from './storyMain';
 import { SKILL_IDS, SKILL_NAME, XP_AT, PERKS, PROFESSIONS, type SkillId, type Profession } from '../data/skills';
@@ -110,6 +111,8 @@ export function sellPrice(game: Game, id: string, base: number, q: Quality, kind
   if (ARTISAN.has(id) && prof(game, 'preserver')) k *= 1.25;
   if (kind === 'specimen' && prof(game, 'naturalist')) k *= 1.15;
   k *= storyPrice(game);
+  // Valley Resonance: the buyers' gear on Strip the Ridge.
+  k *= resonancePrice(game, id);
   return Math.round(base * k);
 }
 

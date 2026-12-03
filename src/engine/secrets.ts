@@ -5,6 +5,7 @@
  * something to say about what you found. Every one-time find is a flag
  * `egg_<id>`, so nothing can be taken twice.
  */
+import { ritualOffer } from './resonance';
 import type { Game } from './game';
 import type { FriendId } from '../data/friends';
 import { O, T } from '../data/tiles';
@@ -352,6 +353,8 @@ export function crossroadsRitual(game: Game, how: 'coin' | 'radio'): boolean {
     'Faint, under the hiss: a fiddle and a banjo and a voice, an old string band on a record nobody has played since 1946, singing about a road that only goes one way. Then static, and the crickets again.',
     '(The night feels lucky. Rare variants are a good deal likelier until morning.)',
   ]));
+  // Valley Resonance: in Act III, with a Gold print, the tune is an invitation.
+  if (how === 'radio') ritualOffer(game);
   return true;
 }
 

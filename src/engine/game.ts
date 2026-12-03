@@ -113,6 +113,8 @@ import { areaTiles, chargedHoe, choppableTree, treeHp, tierShort, swingDamage, f
 import { CHARGE_STEP } from '../data/gear';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
+import type { Ending } from './storyFinale';
+import { altarInteract, altarPrompt, applyAltars, boonWeather, drawResonanceBanner, festivalRareFactor, resonanceOvernight, resonanceRareMult, resonanceTick, resonanceUse } from './resonance';
 import { applySecrets, secretInteract, secretPrompt, secretTool, crossroadsRitual, atCrossroadsMidnight, wishFountain, secretRareMult, secretsTick, wishToday } from './secrets';
 import { SellMenu, type Sale } from '../ui/shipping';
 import { ledgeStep, landed, climbInteract, climbPrompt } from './climb';
@@ -307,6 +309,7 @@ export class Game {
     }
     applyUpgrades(this);
     applySecrets(this);
+    applyAltars(this);
     ensureTools(this);
     seedManual(this);
     // Start on the cabin porch (Act I), after the Firewatch-style intro.
@@ -566,6 +569,8 @@ export class Game {
   private rollDayWeather(): void {
     // Old Man Winter burned at Fasnacht: the last days of winter roll spring weather.
     this.dayWeather = rollWeather(this.clock.day, winterBeaten(this) ? 0 : Math.floor((this.clock.day - 1) / 28) % 4);
+    // An altar's fog or storm boon holds for the evening.
+    boonWeather(this);
   }
 
   weatherNow(): Weather {
@@ -608,7 +613,8 @@ export class Game {
   rareMult(): number {
     let k = 1;
     if (this.lunarNight === this.clock.day) k *= 3;
-    if (this.isFestival()) k *= 3;
+    // Festival nights: x3, or by the valley's path (x4 with the Choir, x1.5 with the buyers).
+    if (this.isFestival()) k *= festivalRareFactor(this);
     if (this.look.outfit === 'shimmer_suit') k *= 2;
     if (this.progress.buffs.lucky === this.clock.day) k *= 2;
     if (this.progress.flags.has('agnes_brooch')) k *= 1.5;
@@ -616,6 +622,7 @@ export class Game {
     if (this.progress.tools.camera >= 2 && this.clock.phase() !== 'day') k *= 1.25;
     k *= foresightMult(this);
     k *= secretRareMult(this);
+    k *= resonanceRareMult(this);
     return k;
   }
 
@@ -909,7 +916,7 @@ export class Game {
     sfx.alert();
     this.openOverlay(new Dialog(['You switch on the Static Radio. The needle swings on its own, and the dead tree at the Crossroads begins to hum...'], [
       { label: 'Listen', fn: () => {
-        let ending: 'platform' | 'ridge' = 'platform';
+        let ending: Ending = 'platform';
         this.openOverlay(new FinaleScene(finaleBeats(this), (score) => { ending = decideEnding(this, score); return closingLine(ending); },
           () => this.finishCampaign(ending), () => this.toast('The fog closed. Try another Witching Hour.')));
       } },
@@ -918,7 +925,7 @@ export class Game {
     return true;
   }
 
-  private finishCampaign(ending: 'platform' | 'ridge' = 'platform'): void {
+  private finishCampaign(ending: Ending = 'platform'): void {
     const p = this.progress;
     p.flags.add('finale');
     p.days.finale = this.clock.day;
@@ -933,6 +940,8 @@ export class Game {
     p.flags.add('carving');
     p.flags.add('cabin_deed');
     if (ending === 'ridge') p.days.elias_ridge = this.clock.day;
+    // The Hollow Choir's dawn: Elias stays up on the ridge until you bring him a light.
+    if (ending === 'choir') p.flags.add('elias_hum');
     // The night passes (crops grow, the journal saves), and you wake at dawn: on the station
     // platform, or on the ridge beside Agnes, if he couldn't come down and she went up.
     sfx.sleep();
@@ -940,12 +949,24 @@ export class Game {
       this.overnight(false);
       this.clock.minutes = 6 * 60;
       if (ending === 'ridge') this.enterMap('RADIO_RIDGE_AND_CROSSROADS', 21, 10, 'left');
+      else if (ending === 'choir') this.enterMap('PINE_HOLLOW_TOWN', 40, 31, 'left');
       else this.enterMap('PINE_HOLLOW_TOWN', 66, 36, 'right');
       this.banner.t = 0;
       this.saveGame();
       sfx.morning();
       playEpilogue(this, ending, () => {
         this.openOverlay(new Dialog(['PINE HOLLOW, AFTERWARD.', ...epilogueCards(this, pastEpilogue(this))]));
+        if (ending === 'choir' || ending === 'commercial') {
+          this.openOverlay(new Dialog(ending === 'choir' ? [
+            'Agnes, at your elbow in the fog, her lantern violet-green: "He\'s listening, dear. I can feel him listening." She squeezes your hand. "We\'ll bring him down. With a light."',
+            '(The Sheepsquatch carving stands in the museum\'s centerpiece case, and the fire-watch cabin is yours for good. Elias waits on the ridge for the Unburdened Lantern.)',
+          ] : [
+            'Elias Vance, squinting at a news van: "Agnes says I\'m sleeping in my old room. If I can get to it past the tour group." He looks at the ridge for a long time. "It\'s quiet up there now. Too quiet."',
+            '(The Sheepsquatch carving stands in the museum\'s centerpiece case, and the fire-watch cabin is yours for good.)',
+          ]));
+          this.toast(ending === 'choir' ? 'CAMPAIGN COMPLETE! The Hollow Choir holds the valley.' : 'CAMPAIGN COMPLETE! Pine Hollow is on the map.');
+          return;
+        }
         this.openOverlay(new Dialog(ending === 'ridge' ? [
           'Elias Vance: "One month, Aggie. I gave you my word." He looks at you. "Thursdays I\'ll still bring the white one its supper. Come sit with me, if you like."',
           '(The fire-watch cabin is yours for good. Elias comes down from the ridge in a month, with the carving for the museum.)',
@@ -1097,7 +1118,7 @@ export class Game {
         if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
       }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); rainTick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); rainTick(this); resonanceTick(this); }
       railTick(this, dt);
       this.updatePlayer(dt);
       mineTick(this, dt);
@@ -1142,6 +1163,7 @@ export class Game {
     } else {
       renderWorld(this, g);
       drawHud(this, g);
+      drawResonanceBanner(this, g);
       for (const o of this.overlays) o.draw(this, g);
     }
     if (this.fade > 0) {
@@ -1652,6 +1674,7 @@ export class Game {
     if (def.edible) { this.eat(); return; }
     if (st.id === 'static_radio' && crossroadsRitual(this, 'radio')) return;
     if (st.id === 'static_radio' && this.tryFinale()) return;
+    if (resonanceUse(this, st.id)) return;
     if (def.kind === 'gear') { this.notice(`${def.name} is part of your Field Kit. Carry it into encounters.`); return; }
     this.notice(`${def.name}: ship it in the bin, or use it as cryptid bait.`);
   }
@@ -2162,6 +2185,7 @@ export class Game {
     if (travelerAt(this, tx, ty)) { travelerTalk(this); return true; }
     if (mineInteract(this, tx, ty)) return true;
     if (climbInteract(this, tx, ty)) return true;
+    if (altarInteract(this, tx, ty)) return true;
     if (secretInteract(this, tx, ty)) return true;
     if (farmInteract(this, tx, ty)) return true;
     if (tapInteract(this, tx, ty)) return true;
@@ -2658,7 +2682,7 @@ export class Game {
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', dig: 'DIG', artcase: 'LOOK', mineralcase: 'LOOK', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
-    const climbLabel = climbPrompt(this, tx, ty) ?? secretPrompt(this, tx, ty);
+    const climbLabel = climbPrompt(this, tx, ty) ?? altarPrompt(this, tx, ty) ?? secretPrompt(this, tx, ty);
     if (climbLabel) return climbLabel;
     if (!kind && atCrossroadsMidnight(this) && this.progress.days.crossroads !== this.clock.day) return 'TOSS A COIN';
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';
@@ -2810,8 +2834,10 @@ export class Game {
     const kids = rescueOvernight(this);
     if (kids) lines.push(kids);
     lines.push(...storyOvernight(this));
+    lines.push(...resonanceOvernight(this));
     applyStoryProps(this);
     applySecrets(this);
+    applyAltars(this);
     this.queueLetters();
     lines.push(...morningNews(this.clock.day, this.progress.flags.has('finale')));
     if (this.progress.days.memorial === this.clock.day) lines.push('Tonight: Memorial Night in the Town Park, 7 to 11 PM. Twelve lanterns for the men of the 1914 shift.');
