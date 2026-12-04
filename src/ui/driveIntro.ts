@@ -90,6 +90,10 @@ export class DriveIntro implements Overlay {
   /** The windshield road's own clock: it runs in draw, so it keeps rolling while Barney's dialog is on top (only the top overlay is updated). */
   private road = 0;
   private lastDraw = -1;
+  /** Seconds this beat has been on screen, counted in draw (the fade-in must finish under a dialog too). */
+  private seen = 0;
+  /** Barney's answer is done: move on to the eyes once his reply dialog has closed. */
+  private toEyes = false;
 
   constructor(private readonly game: Game, private readonly onDone: () => void) {}
 
@@ -110,14 +114,14 @@ export class DriveIntro implements Overlay {
   private minTime(): number { return this.cur === 'arrive' ? 6.5 : this.cur === 'eyes' ? 2.4 : 0.8; }
 
   private go(i: number): void {
-    this.beat = i; this.bt = 0; this.shown = 0;
+    this.beat = i; this.bt = 0; this.shown = 0; this.seen = 0;
     if (this.cur === 'cab') { sfx.radioStatic(); this.road = 0; }
     if (this.cur === 'arrive') sfx.door();
   }
 
   private ask(): void {
     this.asked = true;
-    askWhy(this.game, [BARNEY_ASKS[1]], () => this.go(ORDER.indexOf('eyes')));
+    askWhy(this.game, [BARNEY_ASKS[1]], () => { this.toEyes = true; });
   }
 
   private finish(): void {
@@ -132,6 +136,8 @@ export class DriveIntro implements Overlay {
     }
     this.bt += dt;
     const inp = game.input;
+    // Runs only once Barney's reply has closed (only the top overlay is updated).
+    if (this.toEyes) { this.toEyes = false; this.go(ORDER.indexOf('eyes')); return; }
     // Skip: up to Barney's question (it matters), then to the end.
     if (inp.pressed('b')) {
       sfx.cancel();
@@ -165,7 +171,7 @@ export class DriveIntro implements Overlay {
 
   draw(game: Game, g: G): void {
     const W = game.w, H = game.h, t = game.time;
-    if (this.lastDraw >= 0) this.road += Math.min(0.1, Math.max(0, t - this.lastDraw));
+    if (this.lastDraw >= 0) { const d = Math.min(0.1, Math.max(0, t - this.lastDraw)); this.road += d; this.seen += d; }
     this.lastDraw = t;
     fill(g, P.VOID, 0, 0, W, H);
     const lines = wrapText(fillName(this.text()), Math.min(W - 20, 300));
@@ -183,7 +189,7 @@ export class DriveIntro implements Overlay {
     }
     g.restore();
     // Beat fade-in.
-    if (this.bt < 0.5) alpha(g, 1 - this.bt / 0.5, () => fill(g, P.VOID, 0, sy, W, sh));
+    if (this.seen < 0.5) alpha(g, 1 - this.seen / 0.5, () => fill(g, P.VOID, 0, sy, W, sh));
     // Letterbox and caption (hidden while Barney's dialog is up).
     fill(g, P.VOID, 0, 0, W, barT);
     fill(g, P.VOID, 0, H - capH, W, capH);
