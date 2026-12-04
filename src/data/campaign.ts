@@ -38,7 +38,7 @@ export const REASONS: readonly Reason[] = ['loss', 'mistakes', 'away'];
 /** Barney's question on the drive up (the answers and what follows live in data/backstory.ts). */
 export const BARNEY_ASKS: readonly string[] = [
   'Barney drives with one wrist on the wheel. The radio fades to static somewhere past the Quiet Zone sign.',
-  'Barney: "{name}, right? Agnes read me your letter twice. Can I ask you something, {name}? Folks don\'t take a fire-watch post way up here for the pay. Why\'d you come?"',
+  'Barney: "{name}, right? Agnes read me your letter twice. Can I ask you something, {name}? Folks don\'t take a ranger\'s post way up here for the pay. Why\'d you come?"',
 ];
 
 /* ------------------------------------------------------------------ */
