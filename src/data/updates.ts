@@ -22,6 +22,7 @@ export const UPDATE: GameUpdate = {
     'Opa Walter\'s road is clearer: he left Germany in \'48 after his father died, spent fourteen years in Pennsylvania (where he met Liesl), and came up to Pine Hollow in 1962 to claim his Great-Uncle Josef\'s old place and work No. 3.',
     'The chalk in the old works now agrees with the clerk: the crosscuts were sealed on 12 March 1914, and Clement Vance\'s last morning mark carries the same date.',
     'The character creator asks "Who\'s taking the Ranger\'s post?"',
+    'On the drive up, the road and the pines keep rolling past the windshield while Barney asks why you came, instead of freezing until you answer.',
   ],
 };
 

@@ -87,6 +87,9 @@ export class DriveIntro implements Overlay {
   private fadeOut = -1;
   private nextThunder = 1.2;
   private flash = 0;
+  /** The windshield road's own clock: it runs in draw, so it keeps rolling while Barney's dialog is on top (only the top overlay is updated). */
+  private road = 0;
+  private lastDraw = -1;
 
   constructor(private readonly game: Game, private readonly onDone: () => void) {}
 
@@ -108,7 +111,7 @@ export class DriveIntro implements Overlay {
 
   private go(i: number): void {
     this.beat = i; this.bt = 0; this.shown = 0;
-    if (this.cur === 'cab') sfx.radioStatic();
+    if (this.cur === 'cab') { sfx.radioStatic(); this.road = 0; }
     if (this.cur === 'arrive') sfx.door();
   }
 
@@ -162,6 +165,8 @@ export class DriveIntro implements Overlay {
 
   draw(game: Game, g: G): void {
     const W = game.w, H = game.h, t = game.time;
+    if (this.lastDraw >= 0) this.road += Math.min(0.1, Math.max(0, t - this.lastDraw));
+    this.lastDraw = t;
     fill(g, P.VOID, 0, 0, W, H);
     const lines = wrapText(fillName(this.text()), Math.min(W - 20, 300));
     const capH = Math.max(3, lines.length) * 8 + 12;
@@ -429,7 +434,7 @@ export class DriveIntro implements Overlay {
   private drawCab(g: G, x: number, y: number, w: number, h: number, t: number): void {
     const horizon = y + Math.round(h * 0.4);
     const bottom = y + h;
-    const T = this.bt + (this.cur === 'eyes' ? 20 : 0);
+    const T = this.road;
     fill(g, P.VOID, x, y, w, horizon - y);
     stars(g, x, y, w, horizon - y - 6, t, 35);
     // Mountains on the horizon, and the tower.
