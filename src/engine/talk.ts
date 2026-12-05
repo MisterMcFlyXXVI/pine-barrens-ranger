@@ -15,7 +15,9 @@ import { kidsHiding, rescueKids } from './heartScenes';
 import { Dialog, Choice } from '../ui/menus';
 import { DonateMenu, MerchantMenu, ShopMenu, StoreMenu } from '../ui/shops';
 import { QUESTS, QuestDef } from '../data/quests';
-import { rumorFor } from '../data/npcs';
+import { rumorFor, rumorToday } from '../data/npcs';
+import type { NpcDef, Rumor } from '../data/npcs';
+import { ALWAYS_FULL } from '../data/rumors';
 import { DINER_MENU, STORE_STOCK, BAKERY_STOCK, HERB_STOCK } from '../data/economy';
 import { ITEMS } from '../data/items';
 import { stars } from './dex';
@@ -145,6 +147,50 @@ const NAME_HELLO: Record<string, string> = {
   liesl: 'Ah, {name}! Come, come, the oven is hot.', matthias: 'Hey, {name}.', walter: 'Gruss Gott, {name}!',
 };
 
+/**
+ * Will they tell you the whole story (lure and all)? Friends at 2 hearts, or anyone you've just given something
+ * they liked; the Reverend once you've sat through a few services; Rowan as a mentor; Elias after the ridge.
+ */
+function rumorTrusted(game: Game, id: string): boolean {
+  const p = game.progress;
+  if (p.days[`gift_warm_${id}`] === game.clock.day) return true;
+  if (isFriend(id)) return hearts(game, id) >= 2;
+  if (id === 'garrett') return p.sermons.length >= 4;
+  if (id === 'rowan') return p.story.rowan === 'mentor';
+  if (id === 'vance') return p.flags.has('finale');
+  return ALWAYS_FULL.has(id);
+}
+
+/** A full rumor about a creature you haven't mastered goes in its Field Guide entry (a few kept). */
+function jotRumor(game: Game, d: NpcDef, r: Rumor): void {
+  const e = game.dex[r.cryptid];
+  if (!e || stars(e) >= 3) return;
+  const heard = (e.heard ??= []);
+  if (heard.some((h) => h.note === r.note)) return;
+  heard.push({ by: d.id, day: game.clock.day, note: r.note });
+  if (heard.length > 3) heard.shift();
+  game.toast('Jotted rumor in Field Guide');
+}
+
+/**
+ * Today's rumor, if they have one (about a third of the town does on a given day), told once a day; again only
+ * if they've since warmed up enough to tell the whole thing. Most chats are just chat.
+ */
+function rumorPages(game: Game, d: NpcDef): string[] {
+  const p = game.progress, day = game.clock.day;
+  if (d.kind === 'dog' || !rumorToday(d, day)) return [];
+  const trusted = rumorTrusted(game, d.id);
+  const toldFull = p.days[`rumor_full_${d.id}`] === day;
+  if (toldFull || (p.days[`rumor_${d.id}`] === day && !trusted)) return [];
+  const r = rumorFor(d, day, trusted);
+  p.days[`rumor_${d.id}`] = day;
+  if (r.depth === 'full') p.days[`rumor_full_${d.id}`] = day;
+  // A whisper that never names the creature doesn't give it away in the Dex.
+  if (r.depth !== 'hush') game.markRumor(r.cryptid);
+  if (r.depth === 'full') jotRumor(game, d, r);
+  return [r.text];
+}
+
 export function talkTo(game: Game, npc: NpcRT): void {
   const d = npc.def;
   const p = game.progress;
@@ -241,11 +287,10 @@ export function talkTo(game: Game, npc: NpcRT): void {
 
   const chat = (): void => {
     const line = d.chat[Math.floor(hash2(game.clock.day, game.talkCount(d.id), 5) * d.chat.length)];
-    const r = rumorFor(d, game.clock.day);
-    game.markRumor(r.cryptid);
     // Chat is in their own voice, with their face (a line that already names its speaker keeps it).
     const said = /^[\[A-Z"<(]/.test(line) && /^(\[\w+\]\s*)?[A-Z][A-Za-z .'"]{1,30}:\s/.test(line) ? line : `${d.name}: "${line.replace(/^"|"$/g, '')}"`;
-    game.openOverlay(new Dialog([said, r.text, '(Rumor noted in your Cryptid-Dex.)']));
+    const rumor = rumorPages(game, d);
+    game.openOverlay(new Dialog([said, ...rumor]));
   };
   const choices: Choice[] = [];
   switch (d.id) {

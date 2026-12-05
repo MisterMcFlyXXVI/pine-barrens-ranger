@@ -15,10 +15,12 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-03-drive-up-fix',
-  kicker: 'THE DRIVE UP',
+  id: '2027-03-town-rumors',
+  kicker: 'TOWN TALK',
   notes: [
-    'The road no longer goes dark behind Barney\'s questions on the drive up: the whole conversation plays over the moving windshield, and the red eyes in the headlights come after his last word.',
+    'Townsfolk tell their sightings in their own words now: Agnes digs them out of old clippings, Buster stiffens on the trail for Barney, Mabel\'s crate gets raided, Walter meets things while picking herbs.',
+    'Not everyone has news every day. A few folks will on any given morning, and a chat is just a chat the rest of the time.',
+    'Strangers only whisper the where and when. At 2 hearts, or right after a gift they like, people tell you the whole story, bait and all, and your Cryptid-Dex jots it down for you.',
   ],
 };
 

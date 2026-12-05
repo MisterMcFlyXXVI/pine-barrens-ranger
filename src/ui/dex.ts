@@ -1,5 +1,10 @@
 /** Cryptid-Dex (Tab): list with silhouettes + mastery stars, detail page with Rare Variant toggles. */
 import { rumorLine } from '../engine/presence';
+import { speakerName } from './speaker';
+import type { SpeakerId } from './speaker';
+
+/** Who told you a jotted rumor ("MABEL", "OPA WALTER"). */
+const heardBy = (id: string): string => speakerName(id as SpeakerId);
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import { CRYPTIDS, CryptidDef, Variant } from '../data/cryptids';
@@ -226,6 +231,7 @@ export class DexMenu implements Overlay {
       if (e.rumor || archived) {
         para('RUMOR: ', `Townsfolk speak of something ${habitat(c).toLowerCase()} way.`, P.CRAN);
         para('ACTIVE: ', when(c));
+        for (const h of e.heard ?? []) para(`${heardBy(h.by)}: `, h.note, P.FOREST);
         if (archived) para('ARCHIVE: ', c.summon ? `Summoned via ${c.summon === 'totems' ? '3 Lure Totems at dusk' : c.summon === 'chime' ? 'a Bone & Antler Chime' : 'a Copper Lightning Rod in storms'}.` : c.notes);
       } else if (rumorLine(c.id) && game.progress.donated.size >= 1) para('ON THE RADIO: ', rumorLine(c.id)!, P.RUST);
       else para('', 'No sighting yet. Explore tall grass, bog reeds, ferns, shallow water and fog at different times and weather. Townsfolk rumors help.');
@@ -233,7 +239,8 @@ export class DexMenu implements Overlay {
       para('', c.look, P.CRAN);
       para('HABITAT: ', habitat(c));
       para('ACTIVE: ', c.summon && st < 2 && !archived ? '??? (a summoning ritual -- see the Archive)' : when(c));
-      para('LURE: ', st >= 2 ? c.lures.map((l) => ITEMS[l]?.name ?? l).join(', ') : '??? (observe its behavior)');
+      const last = e.heard?.[e.heard.length - 1];
+      para('LURE: ', st >= 2 ? c.lures.map((l) => ITEMS[l]?.name ?? l).join(', ') : last ? `??? (${heardBy(last.by)} heard: ${last.note})` : '??? (observe its behavior)');
       para('STANCES: ', st >= 2 ? c.stances.join(', ') : '???');
       para('NOTES: ', st >= 2 ? c.notes : 'Earn a 2-Star entry (favorite bait, a stance counter, or a Plaster Cast) to learn more.');
       if (e.logged) para(this.tab === 'regional' ? 'SOUVENIR: ' : 'SPECIMEN: ', c.drop.name, P.FOREST);

@@ -17,6 +17,8 @@ export interface DexEntry {
   encounters: number;
   /** Heard a townsperson's rumor about it (reveals habitat hints). */
   rumor?: boolean;
+  /** Full rumors jotted in the Field Guide (newest last, a few kept): who told it and the gist. */
+  heard?: Array<{ by: string; day: number; note: string }>;
 }
 
 export type Dex = Record<string, DexEntry>;

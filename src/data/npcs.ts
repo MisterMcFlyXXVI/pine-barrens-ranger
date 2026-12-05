@@ -12,6 +12,7 @@ import { CRYPTIDS, CryptidDef } from './cryptids';
 import { ITEMS } from './items';
 import { HOME_SPOTS } from './homes';
 import { serviceHour, serviceVenue } from './church';
+import { RUMOR_POOLS } from './rumors';
 
 export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett' | 'carver' | 'voss' | 'rowan' | 'marsh' | 'maeve';
 
@@ -177,7 +178,7 @@ export const NPCS: readonly NpcDef[] = [
       'The Archive Basement holds survey maps older than the railroad. I only open it for proven researchers.',
       'Mabel thinks I spend too much time with dead things. I think the dead things are better listeners.',
     ],
-    rumor: 'Agnes taps an old ledger: "The {c} was recorded {time} near {place}. Records say it favored {lure}."',
+    rumor: 'Agnes taps an old ledger: "{C} was recorded {time} near {place}. Records say it favored {lure}."',
   },
   {
     id: 'barnaby', name: 'Barnaby "Barney" Finch', title: 'Retired Stationmaster', kind: 'person',
@@ -213,7 +214,7 @@ export const NPCS: readonly NpcDef[] = [
       'Buster\'s a good boy. Nose like a bloodhound, which, well, he is.',
       'The signal lantern still flickers some nights. Nobody\'s wired it in decades.',
     ],
-    rumor: 'Barnaby lowers his voice: "Fellow on the last train saw the {c} {time}, out by {place}. Swore by {lure}."',
+    rumor: 'Barnaby lowers his voice: "Fellow on the last train saw {c} {time}, out by {place}. Swore by {lure}."',
   },
   {
     id: 'mabel', name: 'Mabel Miller', title: 'Diner Cook', kind: 'person',
@@ -242,7 +243,7 @@ export const NPCS: readonly NpcDef[] = [
       'Truckers used to stop here before the highway moved. Now it\'s just us, and whatever howls on the ridge.',
       'Eat something before you go chasing monsters. Nobody earns Trust on an empty stomach.',
     ],
-    rumor: 'Mabel refills your mug: "Trucker swore he saw the {c} {time} near {place}. I told him, try {lure}."',
+    rumor: 'Mabel refills your mug: "Trucker swore he saw {c} {time} near {place}. I told him, try {lure}."',
   },
   {
     id: 'gideon', name: 'Gideon Thorne', title: 'Blacksmith & Outfitter', kind: 'person',
@@ -282,7 +283,7 @@ export const NPCS: readonly NpcDef[] = [
       'Clara develops film over the diner. Chemicals smell like a struck match. She will not let me within ten feet of them, which is fair.',
       'Mabel says I talk to the anvil more than people. The anvil doesn\'t argue.',
     ],
-    rumor: 'Gideon wipes his hands: "Miners used to see the {c} {time}, round {place}. Old-timers left {lure} out for it."',
+    rumor: 'Gideon wipes his hands: "Miners used to see {c} {time}, round {place}. Old-timers left {lure} out for it."',
   },
   {
     id: 'clara', name: 'Dr. Clara Okafor', title: 'Folklorist & Radio Host', kind: 'person',
@@ -318,7 +319,7 @@ export const NPCS: readonly NpcDef[] = [
       'I keep a darkroom over the diner. A negative holds more than its subject -- look at the background of a good frame and the woods look back.',
       'My doctorate is in ethnography. My hobby is getting chased by things with too many teeth.',
     ],
-    rumor: 'Clara checks her call log: "A listener reported the {c} {time} near {place}. Bait of choice: {lure}."',
+    rumor: 'Clara checks her call log: "A listener reported {c} {time} near {place}. Bait of choice: {lure}."',
   },
   {
     id: 'pippa', name: 'Pippa', title: 'Junior Cryptid Club', kind: 'person',
@@ -339,7 +340,7 @@ export const NPCS: readonly NpcDef[] = [
       'When I grow up I\'m going to be a Ranger. Or a Mothman. Whichever has better hours.',
       'Mrs. Vance lets us look at the cases if we don\'t breathe on the glass.',
     ],
-    rumor: 'Pippa whispers: "Club intel! The {c} comes out {time} near {place}. You need {lure}!"',
+    rumor: 'Pippa whispers: "Club intel! {C} comes out {time} near {place}. You need {lure}!"',
   },
   {
     id: 'sam', name: 'Sam', title: 'Junior Cryptid Club', kind: 'person',
@@ -358,7 +359,7 @@ export const NPCS: readonly NpcDef[] = [
       'My uncle saw the Wampus Cat. It had six legs! He had five drinks.',
       'Dr. Okafor read my letter on the radio once. Best day ever.',
     ],
-    rumor: 'Sam flips through a notebook: "Field note: the {c}, {time}, at {place}. Likes {lure}."',
+    rumor: 'Sam flips through a notebook: "Field note: {c}, {time}, at {place}. Likes {lure}."',
   },
   {
     id: 'toby', name: 'Toby', title: "Gideon's Apprentice", kind: 'person',
@@ -394,7 +395,7 @@ export const NPCS: readonly NpcDef[] = [
       'Something big and pink swam under me in the shallows. I think it just wanted to look.',
       'Gideon pretends he wasn\'t worried. He was worried.',
     ],
-    rumor: 'Toby shudders: "Out in the bog I heard about the {c}: {time}, near {place}. Bring {lure}."',
+    rumor: 'Toby shudders: "Out in the bog I heard about {c}: {time}, near {place}. Bring {lure}."',
   },
   {
     id: 'buster', name: 'Buster', title: 'Bloodhound', kind: 'dog',
@@ -446,7 +447,7 @@ export const NPCS: readonly NpcDef[] = [
       'Back in my day we called it "the thing on the ridge" and we didn\'t go up there. Now there\'s a radio show. Times change.',
       'You eat enough? You don\'t look like you eat enough.',
     ],
-    rumor: 'Ruth leans in: "My Earl saw the {c} once, {time}, out by {place}. He swore it came for {lure}."',
+    rumor: 'Ruth leans in: "My Earl saw {c} once, {time}, out by {place}. He swore it came for {lure}."',
     lines: {
       home: ['Sit by the fire, honey. Soup beans are on.', 'That quilt\'s older than me. Don\'t tell it I said so.'],
       porch: ['Best seat in Pine Hollow is a porch rocker and a cup of coffee.', 'I count the trucks go by. Used to be forty a day. Now I count chickens.'],
@@ -484,7 +485,7 @@ export const NPCS: readonly NpcDef[] = [
       'On the old houses in Pennsylvania they paint stars on the barns. Some say for luck. My mother said they were to keep the Snallygaster away. She was a practical woman.',
       'Springerle must dry overnight before you bake them, or the picture puffs away. Patience is the whole recipe. Also anise.',
     ],
-    rumor: 'Omi Liesl lowers her voice over the dough: "My mother saw the {c} once, {time}, by {place}. She left out {lure} and it went away happy. That is how you do it."',
+    rumor: 'Omi Liesl lowers her voice over the dough: "My mother saw {c} once, {time}, by {place}. She left out {lure} and it went away happy. That is how you do it."',
     lines: {
       home: ['Sit, sit. There is always coffee and there is always cake. That is the rule of this house.', 'Opa is up the mountain again. He will come home smelling of mint and complaining about his knees.'],
       bakery: ['Fresh this morning! The stollen is for Christmas but I make it all year. Who is going to stop me?', 'Springerle, lebkuchen, a loaf for your table. Look, look.'],
@@ -523,7 +524,7 @@ export const NPCS: readonly NpcDef[] = [
       'I\'m carving a little one of every cryptid you log. Thirty-something now. Don\'t tell Agnes or she\'ll want them for the museum.',
       'Gideon says my hinges are "artistic." That is not a compliment, from Gideon.',
     ],
-    rumor: 'Matthias turns a half-carved figure in his hands: "Carving the {c} right now. Elias said they turn up {time} near {place}. Something about {lure}."',
+    rumor: 'Matthias turns a half-carved figure in his hands: "Carving {c} right now. Elias said they turn up {time} near {place}. Something about {lure}."',
     lines: {
       carving: ['Mind the chips. This one\'s an owl. Or it will be, once I find it in there.', 'You don\'t make the face. You find it. The wood knows.'],
       forge: ['Gideon\'s teaching me to forge my own chisels. I\'m teaching him that a hinge can have a curl on the end. We\'re both losing.'],
@@ -567,7 +568,7 @@ export const NPCS: readonly NpcDef[] = [
       'The old line goes on past the bald, you know. The Spruce Knob branch. Shay engines climbed up into the red spruce where it is cold even in July. The best herbs on God\'s earth are up there. If Barney ever fixes that railroad, I am on the first car.',
       'In my village the Belsnickel came in furs with a switch and a sack. Good children got nuts and apples. The bad ones got a look. I have perfected the look.',
     ],
-    rumor: 'Opa Walter taps his pipe out: "Up on the ridge, {time}, I saw the {c}. By {place}. It wanted {lure}, I think. Or my lunch."',
+    rumor: 'Opa Walter taps his pipe out: "Up on the ridge, {time}, I saw {c}. By {place}. It wanted {lure}, I think. Or my lunch."',
     lines: {
       herbs: ['Pick only one in five. That is the rule. The mountain keeps four, you take one, and next year there are more.', 'Bee balm! The hummingbirds and I are fighting over this patch. They are winning.', 'You climbed all the way up here? Good legs. Here, chew this. Mountain mint. Now you can climb back down.'],
       hut: ['Up here I am twenty years younger. My knees do not agree.', 'Gentian for the stomach, edelweiss for the heart. That second one, my mother said. I have no evidence.', 'Listen. No cars, no radio, no mine. Only the wind and the brook. Josef wrote: the quiet up here has a sound. He was right.', 'When you go down, say hello to Liesl. Tell her I am eating. Tell her I am wearing the scarf.'],
@@ -610,7 +611,7 @@ export const NPCS: readonly NpcDef[] = [
       'That bell up there has not rung since the mine closed. When they put a roof on the chapel I will ring it myself. I was a blacksmith\'s son before I was a preacher. I have the arms for it.',
       'Suspenders are a theology, Ranger. A man needs something holding him up that he can see.',
     ],
-    rumor: 'Reverend Garrett folds his hands: "I buried a man who swore he saw the {c} {time}, out by {place}. He was not a liar. His people left {lure} out, and it never came to the house."',
+    rumor: 'Reverend Garrett folds his hands: "I buried a man who swore he saw {c} {time}, out by {place}. He was not a liar. His people left {lure} out, and it never came to the house."',
   },
   {
     id: 'inspector', name: 'Harlan Pruitt', title: 'County Inspector', kind: 'person',
@@ -630,7 +631,7 @@ export const NPCS: readonly NpcDef[] = [
     },
     greet: ['Pruitt. County.', 'Don\'t mind me. Just counting things.'],
     chat: ['Every town I visit tells me it\'s special. Most of them are right. That\'s the hard part of this job.'],
-    rumor: 'Pruitt flips a page: "Somebody filed a report about the {c}, {time}, out by {place}. Says it likes {lure}. I don\'t file those."',
+    rumor: 'Pruitt flips a page: "Somebody filed a report about {c}, {time}, out by {place}. Says it likes {lure}. I don\'t file those."',
   },
   {
     id: 'vance', name: 'Ranger Elias Vance', title: 'Former Fire-Watch Ranger', kind: 'person',
@@ -673,7 +674,7 @@ export const NPCS: readonly NpcDef[] = [
       'The mine hums louder now. Gideon hears it too. Keep your lantern lit.',
       'My journal? Keep it. You\'ve earned the pages more than I have.',
     ],
-    rumor: 'Elias taps his old trackman\'s watch: "From the warden cabin I watched the {c}, {time}, near {place}. It always came for {lure}."',
+    rumor: 'Elias taps his old trackman\'s watch: "From the warden cabin I watched {c}, {time}, near {place}. It always came for {lure}."',
   },
   /* ---------------- Visitors the story brings ---------------- */
   {
@@ -688,7 +689,7 @@ export const NPCS: readonly NpcDef[] = [
     },
     greet: ['Carver. "Mountain State Monsters." You\'ve seen it. Everybody\'s seen it.', 'Great light up here. Terrible signal. Great light.'],
     chat: ['Nine seasons. Never once got a monster on camera. Got a lot of men in suits on camera.', 'My viewers want one thing: proof. And a little blood, if I\'m honest.'],
-    rumor: 'Carver checks a notepad: "Locals swear the {c} comes out {time}, near {place}. Something about {lure}. Doesn\'t matter. Fog machine does the rest."',
+    rumor: 'Carver checks a notepad: "Locals swear {c} comes out {time}, near {place}. Something about {lure}. Doesn\'t matter. Fog machine does the rest."',
   },
   {
     id: 'voss', name: 'Mr. Anton Voss', title: 'Private Collector', kind: 'person',
@@ -701,7 +702,7 @@ export const NPCS: readonly NpcDef[] = [
     },
     greet: ['Voss. I collect the singular.', 'Such a quiet town. One could hear a coin drop.'],
     chat: ['There are perhaps four people alive who own a photograph of a true variant. I would like to be the fifth. Or the only.', 'I do not hunt. I acquire. The distinction matters to me.'],
-    rumor: 'Voss smooths his gloves: "My sources place the {c} {time} near {place}. It favours {lure}. Rarer ones even more so."',
+    rumor: 'Voss smooths his gloves: "My sources place {c} {time} near {place}. It favours {lure}. Rarer ones even more so."',
   },
   {
     id: 'rowan', name: 'Rowan Ash', title: 'The New Ranger', kind: 'person',
@@ -725,7 +726,7 @@ export const NPCS: readonly NpcDef[] = [
       diner: ['Saturday pancakes. Mabel says I\'m too skinny. She says it to everybody.'],
       evening: ['Long day. Good day. Is it always like this here?'],
     },
-    rumor: 'Rowan flips a battered notebook open: "I saw the {c}! Well, prints. {time}, out by {place}. It went for {lure}."',
+    rumor: 'Rowan flips a battered notebook open: "I saw {c}! Well, prints. {time}, out by {place}. It went for {lure}."',
   },
   {
     id: 'maeve', name: 'Capt. Maeve Callahan', title: 'Keeper, Tidewater Point Light', kind: 'person',
@@ -747,7 +748,7 @@ export const NPCS: readonly NpcDef[] = [
       'The C&O built this whole shore. Piers, the town, half the families. Then the coal stopped coming down the line and the town went quiet. Like yours, I hear.',
       'Every tonger on this bay has a story about something in the fog. Half are lies. I\'ve never worked out which half.',
     ],
-    rumor: 'Maeve squints at the water: "The tongers say the {c} was out {time}, off {place}. Partial to {lure}. Tongers say a lot."',
+    rumor: 'Maeve squints at the water: "The tongers say {c} was out {time}, off {place}. Partial to {lure}. Tongers say a lot."',
     lines: {
       light: ['Mind the log books; they\'re older than both of us put together.', 'The lens upstairs is a fourth-order Fresnel, 1872. She\'s turned every night since but six.'],
       dock: ['Tide\'s making. Hear it in the pilings?', 'Morning\'s the best of it, before the boats go out.'],
@@ -764,7 +765,7 @@ export const NPCS: readonly NpcDef[] = [
     },
     greet: ['Dana Marsh, Allegheny Wireless. Have you got a minute? Everyone up here has a minute.', 'Imagine calling your mother from the diner. Just imagine it.'],
     chat: ['One tower. Ninety feet. Your kids could do their homework online. Your diner could take cards.', 'I grew up two hollers over. No signal, no jobs. I\'m not the villain here, ranger.'],
-    rumor: 'Dana scrolls a dead phone out of habit: "Someone at the store said the {c} comes {time} near {place}. Likes {lure}. I\'ll take their word."',
+    rumor: 'Dana scrolls a dead phone out of habit: "Someone at the store said {c} comes {time} near {place}. Likes {lure}. I\'ll take their word."',
   },
   {
     id: 'ezri', name: 'Old Ezri Vance-Kerr', title: 'Traveling Apothecary', kind: 'person',
@@ -773,7 +774,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 33, y: 33, dir: 'down' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 38, dir: 'left' } : null),
     greet: ['Mist and moonlight, Ranger. I have just the thing.', 'My cousin Agnes keeps the dead things. I keep the living secrets.'],
     chat: ['Lunar Dew draws the elder spirits. A drop on the tongue of the night.', 'The wisps flee from lies. Bring them oil that does not lie.'],
-    rumor: 'Ezri stirs a vial: "The {c} walks {time} near {place}. It drinks of {lure}."',
+    rumor: 'Ezri stirs a vial: "{C} walks {time} near {place}. It drinks of {lure}."',
   },
   {
     id: 'pike', name: 'Professor Sterling Pike', title: 'Anomaly Machinist', kind: 'person',
@@ -782,7 +783,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 43, y: 33, dir: 'down' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 41, dir: 'left' } : null),
     greet: ['Ah! A field operative! Have you any Static Feathers? No? Pity.', 'Fog is excellent for conductivity. Also for business.'],
     chat: ['My Tesla Pylon is perfectly safe. Mostly safe. Stand back.', 'The Chronos Shutter freezes a fraction of a second. Long enough.'],
-    rumor: 'Pike adjusts his goggles: "Electromagnetic spikes: the {c}, {time}, at {place}. Attracted to {lure}."',
+    rumor: 'Pike adjusts his goggles: "Electromagnetic spikes: {c}, {time}, at {place}. Attracted to {lure}."',
   },
 ];
 
@@ -959,19 +960,74 @@ const PLACE: Record<string, string> = {
   CABIN_YARD: 'your cabin', PINE_TRAIL_AND_ORCHARD: 'Pine Trail', CRANBERRY_BOG_AND_SPRINGS: 'the Cranberry Glades',
   OLD_GROWTH_AND_SAWMILL: 'the Old Growth', RADIO_RIDGE_AND_CROSSROADS: 'Radio Ridge',
 };
+/** Spoken names for the zones (the old "Pine Trail (orchard)" read like an index card). */
+const ZONE_PLACE: Record<string, string> = {
+  orchard: 'the apple grove on Pine Trail', canal: 'the old canal in the Glades', lake: 'the Glades lake',
+  deep: 'the deep water in the Glades', springs: 'the Sulphur Springs', roof: 'the sawmill roof',
+  sawmill: 'the old sawmill', timber: 'the timber stand in the Old Growth', slope: 'the Ridge slopes',
+  cliffs: 'the high cliffs on the Ridge', crossroads: 'the Crossroads',
+};
+/** Creatures that go by a name, not "the ...". */
+const PROPER: Record<string, string> = {
+  chessie: 'Chessie', bessie: 'Bessie', mothman: 'Mothman', indrid_cold: 'Indrid Cold', slippery_skin: 'Ole Slippery Skin',
+  sasquatch: 'the Elder Sasquatch', weaver: 'the Weaver', awful: 'the Awful',
+};
 
+const TIME_WORD: Record<string, string> = { DAWN: 'at dawn', DAY: 'by day', DUSK: 'at dusk', NIGHT: 'after dark', WITCHING: 'in the Witching Hour' };
 function timeText(c: CryptidDef): string {
   if (c.times === 'ANY') return 'at all hours';
-  const t = c.times[0];
-  return t === 'DAWN' ? 'at dawn' : t === 'DAY' ? 'by day' : t === 'DUSK' ? 'at dusk' : t === 'NIGHT' ? 'at night' : 'in the Witching Hour';
+  return c.times.slice(0, 2).map((t) => TIME_WORD[t] ?? 'at night').join(' or ');
+}
+const spokenName = (c: CryptidDef): string => PROPER[c.id] ?? `the ${c.name}`;
+const placeText = (c: CryptidDef): string => (c.zones && ZONE_PLACE[c.zones[0]]) || PLACE[c.maps[0]] || 'the wilds';
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Does this person have a fresh rumor today? About a third of the town does on any given day. */
+export function rumorToday(npc: NpcDef, day: number): boolean {
+  return hash2(day, NPCS.indexOf(npc), 911) < 0.35;
 }
 
-/** The rumor an NPC shares today (rotates daily, different per NPC). */
-export function rumorFor(npc: NpcDef, day: number): { text: string; cryptid: string } {
+/** Which creature they talk about today: never the same one two days running. */
+function rumorSpecies(idx: number, day: number, depth = 3): number {
+  const n = CRYPTIDS.length;
+  const pick = Math.floor(hash2(day, idx, 909) * n);
+  if (depth <= 0) return pick;
+  const prev = rumorSpecies(idx, day - 1, depth - 1);
+  return pick === prev ? (pick + 1 + Math.floor(hash2(day, idx, 910) * (n - 1))) % n : pick;
+}
+
+export type RumorDepth = 'full' | 'vague' | 'hush';
+
+export interface Rumor {
+  text: string;
+  cryptid: string;
+  depth: RumorDepth;
+  /** Short Field Guide note: place, hour and lure. */
+  note: string;
+}
+
+/**
+ * The rumor an NPC shares today (same all day, different per NPC). `trusted` people tell the whole story
+ * with the lure; otherwise it's a vague whisper, sometimes not even naming the creature.
+ */
+export function rumorFor(npc: NpcDef, day: number, trusted = true): Rumor {
   const idx = NPCS.indexOf(npc);
-  const c = CRYPTIDS[Math.floor(hash2(day, idx, 909) * CRYPTIDS.length)];
-  const place = c.zones ? `${PLACE[c.maps[0]] ?? 'the wilds'} (${c.zones[0]})` : PLACE[c.maps[0]] ?? 'the wilds';
+  const c = CRYPTIDS[rumorSpecies(idx, day)];
+  const place = placeText(c), time = timeText(c);
   const lure = ITEMS[c.lures[0]]?.name ?? c.lures[0];
-  const text = npc.rumor.replace('{c}', c.name).replace('{place}', place).replace('{time}', timeText(c)).replace('{lure}', lure);
-  return { text, cryptid: c.id };
+  const pool = RUMOR_POOLS[npc.id];
+  let depth: RumorDepth = 'full';
+  let tpl = npc.rumor;
+  if (pool) {
+    const r = hash2(day, idx, 912);
+    depth = trusted ? 'full' : r < 0.6 ? 'vague' : 'hush';
+    const list = pool[depth];
+    tpl = list[Math.floor(hash2(day, idx, 913) * list.length)];
+  }
+  const fill: Record<string, string> = { c: spokenName(c), place, time, lure };
+  const text = tpl.replace(/\{(c|C|place|Place|time|Time|lure|Lure)\}/g, (_m, k: string) => {
+    const v = fill[k.toLowerCase()];
+    return k === k.toLowerCase() ? v : cap(v);
+  });
+  return { text, cryptid: c.id, depth, note: `${cap(place)}, ${time}; goes for ${lure}.` };
 }

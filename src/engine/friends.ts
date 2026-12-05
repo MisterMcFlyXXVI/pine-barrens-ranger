@@ -86,6 +86,8 @@ export function giveGift(game: Game, npcId: FriendId, npcName: string, item: str
   const st = friendState(game, npcId);
   const t = taste(npcId, item);
   st.gift = game.clock.day;
+  // A liked or loved gift warms them up enough to tell you the whole story today (rumors with the lure).
+  if (t === 'love' || t === 'like') game.progress.days[`gift_warm_${npcId}`] = game.clock.day;
   if (!st.known.includes(item)) st.known.push(item);
   const before = hearts(game, npcId);
   // Birthdays: any gift counts two and a half times (even one they wouldn't normally pick).

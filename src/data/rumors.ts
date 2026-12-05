@@ -1,0 +1,231 @@
+/**
+ * Townsfolk rumors in each person's own voice. Tokens: {c} the creature ("the Jackalope", "Mothman"),
+ * {C} the same with a capital, {place} ("the apple grove on Pine Trail"), {time} ("at dusk") and {lure}.
+ *
+ * `full` stories carry all four details. `vague` ones are what people tell a newcomer: no lure, and
+ * `hush` ones don't even name the creature ("something"), so the player pieces the rest together.
+ * Each line starts with the speaker's label so it gets their portrait and voice.
+ */
+export interface RumorPool {
+  full: string[];
+  /** Names the creature, place and hour, not the lure. */
+  vague: string[];
+  /** Place and hour only: "something". */
+  hush: string[];
+}
+
+export const RUMOR_POOLS: Readonly<Record<string, RumorPool>> = {
+  agnes: {
+    full: [
+      'AGNES: "I was sorting the 1923 county clippings in the back room and found a blurry plate of {c} out by {place}, {time}. It was licking at {lure}. The photographer wrote \'NOT A DOG\' on the back, underlined twice."',
+      'AGNES: "A donor\'s diary came in this week. Page after page of {c} near {place}, {time}. She left {lure} on a fence post every time, and every time it was gone by morning."',
+      'AGNES: [happy] "The Society\'s ledger from 1951 has a sketch of {c} at {place}, {time}. Margin note: \'fond of {lure}.\' Whoever kept that ledger had wonderful handwriting and no sense of fear."',
+    ],
+    vague: [
+      'AGNES: "There\'s a box of clippings I haven\'t finished. Three of them mention {c} near {place}, {time}. What it wanted, the papers never said. Reporters never ask the useful question."',
+      'AGNES: "An old survey map in the archive has a little drawing of {c} by {place}, and a note: {time}. The rest of the note is a coffee ring."',
+    ],
+    hush: [
+      'AGNES: "A letter came in from a family that moved to Ohio. Their grandfather saw something at {place}, {time}, and never said what. The letter just says he stopped going out there."',
+    ],
+  },
+  barnaby: {
+    full: [
+      'BARNEY: "Buster went dead still by {place} {time} yesterday. Hackles straight up. Staring at {c}, right there by some {lure}. Hound\'s never wrong about a thing like that."',
+      'BARNEY: "Section crew in \'61 used to swear by {lure}. Set it on a tie out by {place}, {time}, and {c} would come right up to the rail. Never bothered the trains. Just liked the snack."',
+      'BARNEY: [smirk] "Buster dragged home a bit of {lure} last week, half-chewed. Something else had the other half. Tracks all the way back to {place}. {C}, I\'d bet my watch. Comes {time}."',
+    ],
+    vague: [
+      'BARNEY: "Buster won\'t go near {place} {time} anymore. Last time he came home shaking. I figure it\'s {c}. Don\'t know what draws it."',
+      'BARNEY: "Old brakeman told me about {c} out by {place}, {time}. Rode the C&O forty years and only got spooked the once."',
+    ],
+    hush: [
+      'BARNEY: "Buster stood at the edge of {place} {time} and howled at nothing. Except it wasn\'t nothing. You can tell with a hound."',
+    ],
+  },
+  mabel: {
+    full: [
+      'MABEL: "Something\'s been raiding my supply crate on the way back from {place}, {time}. Looks like {c}, and it went straight for the {lure}. Left the coffee. Rude."',
+      'MABEL: "Trucker ate three plates of soup beans and told me about {c} at {place}, {time}. Said it came right up to his cab for {lure}. I gave him pie for the story."',
+      'MABEL: [happy] "Earl Haddix used to sit at that end stool and swear {c} walked {place} {time}. Said you leave out {lure} and it\'ll let you look. Ruth still says he was right."',
+    ],
+    vague: [
+      'MABEL: "Half my breakfast crowd\'s talking about {c} out at {place}, {time}. Nobody knows what it eats. Folks are guessing it\'s my pie."',
+      'MABEL: "A couple from Elkins came in white as flour. Saw {c} by {place}, {time}. They tipped real good. Shock does that."',
+    ],
+    hush: [
+      'MABEL: "My egg man won\'t drive past {place} {time} anymore. Won\'t say why. Just orders a double coffee and stares at it."',
+    ],
+  },
+  gideon: {
+    full: [
+      'GIDEON: "Found fresh gouges in the timber up near {place} {time}. Right next to trampled {lure}. That\'s {c} territory. You go, you go quiet."',
+      'GIDEON: "Miners used to leave {lure} at the portal for {c}. Came round {place} {time}, regular as the whistle. My father did it. Never said he believed it."',
+      'GIDEON: "Sold a fellow a lantern Tuesday. He came back Thursday and asked for {lure} instead. Said {c} wouldn\'t come near {place} {time} without it. I sold him both."',
+    ],
+    vague: [
+      'GIDEON: "Toby says he saw {c} at {place}, {time}. I said he saw a stump. He drew me the stump. It had eyes."',
+      'GIDEON: "There\'s marks on the old tie plates out by {place}. Something big, {time}. {C}, if you ask the old men."',
+    ],
+    hush: [
+      'GIDEON: "Something\'s been walking {place} {time}. Big feet. Doesn\'t hurry. That\'s all I know and all I want to."',
+    ],
+  },
+  clara: {
+    full: [
+      'CLARA: "Picked up strange static modulation from {place} {time}. It lines up with old Appalachian reports of {c}, always drawn to {lure}. I\'m not saying it\'s connected. I\'m saying I wrote it down."',
+      'CLARA: "A listener called in at two in the morning. {C} at {place}, {time}, nosing at {lure}. She called back an hour later to say it was still there."',
+      'CLARA: [happy] "I found a 1970s field tape from the state university. An old man describes {c} by {place}, {time}, and how his mother set out {lure} for it. You can hear him smiling."',
+    ],
+    vague: [
+      'CLARA: "Three calls this week, all {c}, all {place}, all {time}. The radio doesn\'t make people agree like that unless something\'s there."',
+      'CLARA: "There\'s a dropout on my receiver every time someone reports {c} near {place}, {time}. I\'m keeping a chart. The chart is getting big."',
+    ],
+    hush: [
+      'CLARA: "The signal from {place} goes funny {time}. Not static. Breathing, almost. I turned it off. I\'m a scientist. I turned it off."',
+    ],
+  },
+  pippa: {
+    full: [
+      'PIPPA: [surprised] "Me and Sam were spying past our bedtime near {place}, {time}, and we saw {c} sniffing right around an old box of {lure}! Club oath, it\'s true!"',
+      'PIPPA: "Club intel. Top secret. {C} at {place}, {time}. And it LOVES {lure}. I know because I left some out and it was gone and so was my sandwich."',
+      'PIPPA: "I made a trap. Not a mean trap! A look-at trap. {Lure}, by {place}, {time}. {C} came. I didn\'t breathe for a whole minute."',
+    ],
+    vague: [
+      'PIPPA: "I saw {c}! At {place}, {time}! Okay, Sam saw it. Okay, Sam saw a shadow and I saw Sam\'s face. It counts."',
+      'PIPPA: "The Club\'s next stakeout is {place}, {time}. Target: {c}. Bait: unknown. We\'re working on it."',
+    ],
+    hush: [
+      'PIPPA: "There\'s something at {place}, {time}. It made a noise like a door that isn\'t there. I\'m not scared. I\'m telling you so YOU know."',
+    ],
+  },
+  sam: {
+    full: [
+      'SAM: "Field note forty-one. Subject: {c}. Location: {place}. Time: {time}. Observed eating {lure}. Grandma says forty-one field notes is too many. I disagree."',
+      'SAM: "I timed it. {C} comes to {place} {time}, and if you leave {lure} it stays eleven whole minutes. I had a stopwatch. Pippa had snacks."',
+      'SAM: "Grandpa Earl\'s notebook says {c} came round {place} {time} when he left {lure} by the fence. I checked. It still does. Grandpa was right about everything."',
+    ],
+    vague: [
+      'SAM: "I\'ve got prints from {place}, {time}. I think they\'re {c}. I don\'t know what it eats yet. That\'s the next field note."',
+      'SAM: "Pippa wants to go back to {place} {time}. For {c}. I said only if we bring a grown-up. You\'re a grown-up."',
+    ],
+    hush: [
+      'SAM: "Something walked past our tent at {place}, {time}. Pippa says it was a deer. Deer don\'t hum."',
+    ],
+  },
+  toby: {
+    full: [
+      'TOBY: "Did a delivery run out past {place} {time}. Dropped a sack of {lure} off the wagon and when I turned round, {c} was sitting on it. Just sitting. I left the sack."',
+      'TOBY: "Gideon sends me out to {place} for scrap. Twice now, {time}, there\'s been {c} by the slag. Both times there was {lure} on the ground. Somebody\'s feeding it."',
+      'TOBY: [sad] "When I was lost in the bog I heard about {c} from a fella fishing: {place}, {time}, and you bring {lure}. I didn\'t have any. I just sat real still."',
+    ],
+    vague: [
+      'TOBY: "I saw {c} on a run to {place}, {time}. Didn\'t stop. Gideon says I\'m a good apprentice because I know when not to stop."',
+      'TOBY: "Out at {place}, {time}, there\'s {c}. I\'d tell you what it likes but I didn\'t stay to ask."',
+    ],
+    hush: [
+      'TOBY: "Don\'t go to {place} {time}. Or do. Just... something\'s out there and it watched me fill a whole wagon."',
+    ],
+  },
+  ruth: {
+    full: [
+      'RUTH: "From my porch you can see clear to the trail. My Earl watched {c} come out by {place} {time}, every time he set {lure} by the gate. Forty years. Never missed."',
+      'RUTH: "Sat out late with my chow-chow jars. {C}, plain as day, near {place}, {time}. Went for the {lure} I\'d set aside for the hens. Took it polite, though."',
+      'RUTH: [happy] "You want {c}? {Lure}. {Place}. {Time}. That\'s how Earl did it, and Earl got a good look at everything there was to look at in this county."',
+    ],
+    vague: [
+      'RUTH: "Earl saw {c} once, out by {place}, {time}. He told me what it came for and I\'ve forgot. Isn\'t that the way."',
+      'RUTH: "The hens fuss {time}. Something about {place}. Sam says {c}. Sam\'s usually right."',
+    ],
+    hush: [
+      'RUTH: "Rocking on the porch, {time}, I heard something out toward {place}. Long and low. Earl would\'ve known what. I just went in."',
+    ],
+  },
+  liesl: {
+    full: [
+      'OMI LIESL: "I set my bread to rise by the window. {Time}, from {place}, comes {c}. My mother said: leave out {lure} and it goes away happy. So I do. That is how you do it."',
+      'OMI LIESL: "Delivering rolls to the diner {time}, I see {c} by {place}. Nosing at {lure} someone left. In the old country we had one like it. Ours liked butter."',
+      'OMI LIESL: [happy] "Walter brings me {lure} from his walks, and I leave a little by {place} {time}. Some mornings, prints. {C}. We are old friends now, I think."',
+    ],
+    vague: [
+      'OMI LIESL: "Up at four to bake. {Time} I hear {c} out by {place}. What it wants, I don\'t know. Not my pretzels, I hope."',
+      'OMI LIESL: "The flour man says he saw {c} near {place}, {time}. He talks too much. But he was pale."',
+    ],
+    hush: [
+      'OMI LIESL: "Something walks past the oven window {time}, from {place}. I don\'t look. Bread first."',
+    ],
+  },
+  matthias: {
+    full: [
+      'MATTHIAS: "Carving {c} right now. Elias showed me where to look: {place}, {time}. He said it comes for {lure}. I set some out to get the face right. It sat for me."',
+      'MATTHIAS: "I went for basswood up by {place} {time} and there was {c}, chewing at {lure}. Didn\'t move. I sketched it on a shingle."',
+      'MATTHIAS: "Elias kept a little carving of {c} on his windowsill. Underneath it, in pencil: {place}, {time}, {lure}. He labelled everything."',
+    ],
+    vague: [
+      'MATTHIAS: "The grain in this piece wants to be {c}. I\'ve only seen it once, out at {place}, {time}. I need to look again."',
+      'MATTHIAS: "Elias said {c} walks {place} {time}. He never said what it eats. Maybe he didn\'t want me feeding it."',
+    ],
+    hush: [
+      'MATTHIAS: "Something left marks on the pale wood stacked by {place}, {time}. Not a saw. Not a beaver. I kept the board."',
+    ],
+  },
+  walter: {
+    full: [
+      'OPA WALTER: "Out for herbs, {time}, I saw {c}. By {place}. It wanted {lure}, I think. Or my lunch. I gave it neither and we both walked away embarrassed."',
+      'OPA WALTER: "In the Allgaeu we had a saying: you don\'t look for it, you leave {lure} and wait. So at {place}, {time}, I waited. {C} came. Grandmother was right."',
+      'OPA WALTER: "Picking mint by {place} {time}, I smell {lure}. Someone\'s bait, gone soft. Then I see {c}, two meters off, eating it. I picked very slowly."',
+    ],
+    vague: [
+      'OPA WALTER: "Herb days I see things. {C} at {place}, {time}. It looked at my satchel. I don\'t know what it wanted."',
+      'OPA WALTER: "Josef wrote of {c}, near {place}, {time}. In his old hand. What it ate, the page is torn."',
+    ],
+    hush: [
+      'OPA WALTER: "Something crosses {place} {time}. I find its path through the nettles. It doesn\'t mind nettles. I respect that."',
+    ],
+  },
+  garrett: {
+    full: [
+      'REVEREND GARRETT: "Riding the circuit {time}, I came past {place} and there was {c}, at a little pile of {lure} someone had left like an offering. I tipped my hat. It seemed proper."',
+      'REVEREND GARRETT: "I buried a man who swore he saw {c} {time}, out by {place}. He was not a liar. His people left {lure} out, and it never came to the house."',
+      'REVEREND GARRETT: "A widow up the circuit sets {lure} by {place} {time}, every week. Says {c} comes for it. She says it is the only visitor who never asks her for anything."',
+    ],
+    vague: [
+      'REVEREND GARRETT: "My horse will not pass {place} {time}. A parishioner says it is {c}. I said a prayer and took the long road."',
+      'REVEREND GARRETT: "Four churches, four congregations, and every one has a story of {c} by {place}, {time}. That is a kind of scripture."',
+    ],
+    hush: [
+      'REVEREND GARRETT: "There is something at {place} {time}. I have heard it singing. Not a hymn. But not unholy either."',
+    ],
+  },
+  rowan: {
+    full: [
+      'ROWAN: "I saw {c}! Well, prints, then {c}. On patrol by {place}, {time}. It went for {lure} I\'d dropped. Two seconds. Best two seconds of my life."',
+      'ROWAN: "Trail patrol log: {place}, {time}. {C}, confirmed. Lure: {lure}. I underlined it so hard I tore the page."',
+      'ROWAN: "You\'ll laugh, but I sleep out by {place} on patrol nights. {Time}, {c} comes for the {lure} in my pack. I don\'t zip it anymore."',
+    ],
+    vague: [
+      'ROWAN: "Patrolled {place} {time}. Heard {c}. Didn\'t see it. Heard it real good though."',
+      'ROWAN: "Somebody at the Outfitter said {c} works {place} {time}. I\'m going tonight. You want the spot? Fine. Go first."',
+    ],
+    hush: [
+      'ROWAN: "Patrol tip, ranger to ranger: {place}, {time}. Something big. I\'m not saying what. You\'d think I\'m making it up."',
+    ],
+  },
+  vance: {
+    full: [
+      'ELIAS: "On my rounds from the warden cabin I watched {c}, {time}, near {place}. It always came for {lure}. Thirty years of ridge watch and that was the steadiest thing in it."',
+      'ELIAS: "Danny used to leave {lure} by {place} {time} and wait for {c}. I thought he was soft. He was the only one of us it ever trusted."',
+      'ELIAS: "Fire-watch logbook, any year you like: {place}, {time}, {c}. Margin, in my own hand: {lure}. Some things a man writes down so he won\'t lie about them later."',
+    ],
+    vague: [
+      'ELIAS: "With the fire-tower glass you could see {c} cross {place} {time}. I never went down to meet it. That was the wrong choice, I think."',
+      'ELIAS: "Ask me about {c} and I\'ll tell you {place}, {time}. Ask me what it eats and I\'ll tell you to go find out. That\'s the job."',
+    ],
+    hush: [
+      'ELIAS: "Something crosses {place} {time}. I won\'t name it. You name things, you start owning them."',
+    ],
+  },
+};
+
+/** NPCs who tell everyone everything (visitors and the odd ones out), with no trust tiers. */
+export const ALWAYS_FULL = new Set(['inspector', 'carver', 'voss', 'maeve', 'marsh', 'ezri', 'pike']);

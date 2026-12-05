@@ -254,6 +254,7 @@ export const MANUAL: readonly ManualEntry[] = [
       'Everyone keeps hours. Counters, the diner, the station and the museum open and close; townsfolk walk between home, work and the square. The TOWNSFOLK page shows hearts and where the next memory waits.',
       'Chat once a day and give one gift a day. They remember what they like, and the Townsfolk page records every taste you learn.',
       'Hearts open memories at a certain place and hour. Tap a name in the Journal to read the hint once you are close enough to earn it.',
+      'Some days a neighbor has a sighting to pass on, some days just talk. Folks who barely know you whisper the where and when; at 2 hearts, or right after a gift they like, they tell the whole story, bait and all, and your Cryptid-Dex jots it down.',
     ],
   },
   {
