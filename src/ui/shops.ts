@@ -4,6 +4,7 @@
  * the Bulletin Board and cabin display pedestals.
  */
 import { lureLine } from './hud';
+import { mailOrder, onOrder } from '../engine/mailOrder';
 import { CABIN_UPGRADES } from '../data/artisan';
 import { upgradeBlocked, upgradeBuilt, upgradePending, orderUpgrade } from '../engine/artisan';
 import { skillLevel } from '../engine/skills';
@@ -350,9 +351,13 @@ export class CraftMenu extends ListMenu {
 /** The Porch Workbench's mail-order seed catalog, its own choice at the bench. */
 export class SeedCatalogMenu extends ListMenu {
   title(): string { return 'MAIL-ORDER SEED CATALOG'; }
-  override footer(): string { return 'A: BUY  B: CLOSE'; }
+  override footer(): string { return 'A: ORDER (COMES TOMORROW)  B: CLOSE'; }
   rows(game: Game): Row[] {
-    return CATALOG_SEEDS.map((id) => buyRow(game, { id, cost: CROP_BY_ID[ITEMS[id].crop ?? '']?.seedPrice ?? 0 }, 'MAIL-ORDER '));
+    return CATALOG_SEEDS.map((id) => {
+      const row = buyRow(game, { id, cost: CROP_BY_ID[ITEMS[id].crop ?? '']?.seedPrice ?? 0 }, 'MAIL-ORDER ');
+      const cost = game.priceOf(CROP_BY_ID[ITEMS[id].crop ?? '']?.seedPrice ?? 0), coming = onOrder(game, id);
+      return { ...row, sub: coming ? `${row.sub}  COMING ${coming}` : row.sub, act: () => mailOrder(game, id, cost) };
+    });
   }
 }
 

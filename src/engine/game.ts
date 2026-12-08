@@ -2,6 +2,7 @@
  * Game orchestrator: owns world state, runs the update loop, resolves tool
  * use / interaction, and drives the sleep → grow → ship → save day cycle.
  */
+import { applyParcel, deliveryTick, ordersOvernight, parcelInteract } from './mailOrder';
 import { agnesReaction, totalDonations } from '../data/donations';
 import { digSpot, caseInteract, readAlmanac, selfCrack, GEODE_IDS, plaqueRead, noteCrafted, reviewTick, lanternTick, digsOvernight } from './digs';
 import { tapTree, tapInteract, rackInteract, darkroomInteract, keepsakeShelf, upgradesOvernight, applyUpgrades } from './artisan';
@@ -413,6 +414,7 @@ export class Game {
     // The Grant used to repair the station: keep it repaired for those saves (now a Ledger project).
     if (this.progress.has('grant')) this.progress.flags.add('proj_station');
     applyRestoration(this);
+    applyParcel(this);
     applyUpgrades(this);
     ensureTools(this);
     backfillAlbum(this);
@@ -1120,7 +1122,7 @@ export class Game {
         if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
       }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); rainTick(this); resonanceTick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); deliveryTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); rainTick(this); resonanceTick(this); }
       railTick(this, dt);
       this.updatePlayer(dt);
       mineTick(this, dt);
@@ -2204,6 +2206,7 @@ export class Game {
     if (homeNote) { sfx.blip(); this.openOverlay(new Dialog([homeNote])); return true; }
     if (this.cur.id === 'PINE_HOLLOW_TOWN' && this.isFestival() && tx === FESTIVAL_SPOTS.bonfire[0] && ty === FESTIVAL_SPOTS.bonfire[1]) { this.bonfireRoll(); return true; }
     if (this.stallAt(tx, ty)) { sfx.blip(); this.openOverlay(new Dialog([this.stallNote(tx, ty)])); return true; }
+    if (parcelInteract(this, tx, ty)) return true;
     const kind = this.interactKind(tx, ty);
     if (kind && railInteract(this, tx, ty, kind)) return true;
     if (!kind) return crossroadsRitual(this, 'coin');
@@ -2790,6 +2793,7 @@ export class Game {
     this.shipped = [];
 
     lines.push(...railOvernight(this));
+    lines.push(...ordersOvernight(this, passOut, !passOut && !!this.cur.def.indoor));
     const { grew, ready, thirsty, slow } = growPlots(this);
     if (grew) lines.push(`${grew} crop${grew === 1 ? '' : 's'} grew overnight${slow ? ` (${slow} out of season, at half speed)` : ''}.`);
     if (ready) lines.push(`${ready} crop${ready === 1 ? ' is' : 's are'} ready to harvest!`);
@@ -2839,6 +2843,7 @@ export class Game {
     lines.push(...storyOvernight(this));
     lines.push(...resonanceOvernight(this));
     applyStoryProps(this);
+    applyParcel(this);
     applySecrets(this);
     applyAltars(this);
     this.queueLetters();

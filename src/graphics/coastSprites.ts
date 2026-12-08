@@ -406,6 +406,13 @@ function deadrise(): Canv {
 
 /* ---------- shore props (SCENERY, by meta key) ---------- */
 function props(): void {
+  // A mail-order parcel on the cabin porch: brown paper, twine, a label.
+  CS.prop_parcel = [art((p) => {
+    p.rect(3, 7, 10, 7, AMBER); p.rect(3, 7, 10, 1, LANTERN); p.rect(12, 8, 1, 6, RUST); p.rect(3, 13, 10, 1, RUST);
+    p.rect(7, 7, 1, 7, FOG); p.rect(3, 10, 10, 1, FOG);
+    p.px(6, 6, FOG); p.px(8, 6, FOG); p.px(7, 5, FOG);
+    p.rect(9, 11, 3, 2, FOG); p.px(10, 11, SHADOW);
+  }, 16, 16)];
   CS.prop_riprap = [0, 1].map((k) => art((p) => {
     const r = mulberry32(620 + k);
     for (let i = 0; i < 5; i++) {

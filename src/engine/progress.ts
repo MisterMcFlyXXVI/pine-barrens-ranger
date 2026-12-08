@@ -1,4 +1,5 @@
 /** Phase 3 progression state: quests, donations & milestones, blueprints, tool levels, buffs, displays, board. */
+import { type Orders, loadOrders } from './mailOrder';
 import type { Print } from './album';
 import type { PetState } from '../data/pets';
 import type { Spill, Stolen } from './risk';
@@ -52,6 +53,7 @@ export interface ProgressSave extends Partial<ResonanceSave> {
   // Narrative polish pass
   reason?: string;
   story?: Record<string, string>;
+  orders?: Orders;
   conduct?: Record<string, number>;
   mail?: Record<string, number>;
   radioDay?: number;
@@ -116,6 +118,8 @@ export class Progress {
   reason: Reason | null = null;
   /** Story choices and their dates: key -> value (engine/story.ts). 'past' = what you lost or left. */
   story: Record<string, string> = {};
+  /** Mail-order seeds: ordered today, waiting on the porch, or for Gideon to hand over (engine/mailOrder.ts). */
+  orders: Orders = { pending: [], porch: [], hand: [] };
   /** How you have treated the wild, counted quietly (engine/story.ts regard()). */
   conduct: Record<string, number> = {};
   /** Story letters: id -> the day they arrive in the cabin mailbox. Read ones get a `read_<id>` flag. */
@@ -175,7 +179,7 @@ export class Progress {
       quests: this.quests, donated: [...this.donated], claimed: [...this.claimed], blueprints: [...this.blueprints],
       tools: { ...this.tools }, buffs: { ...this.buffs }, boardDay: this.boardDay, displays: { ...this.displays }, archiveRead: this.archiveRead,
       act: this.act, flags: [...this.flags], pages: [...this.pages], visited: [...this.visited], encyclopedia: [...this.encyclopedia], friends: JSON.parse(JSON.stringify(this.friends)),
-      reason: this.reason ?? undefined, story: { ...this.story }, conduct: { ...this.conduct }, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
+      reason: this.reason ?? undefined, story: { ...this.story }, orders: JSON.parse(JSON.stringify(this.orders)) as Orders, conduct: { ...this.conduct }, mail: { ...this.mail }, radioDay: this.radioDay, festRollDay: this.festRollDay, firstFest: this.firstFest,
       days: { ...this.days },
       album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], angler: JSON.parse(JSON.stringify(this.angler)) as Record<string, AnglerRec>, spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, forge: this.forge ? { ...this.forge } : null, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
@@ -205,6 +209,7 @@ export class Progress {
     p.friends = JSON.parse(JSON.stringify(d.friends ?? {}));
     p.reason = REASONS.includes(d.reason as Reason) ? d.reason as Reason : null;
     p.story = {}; for (const [k, v] of Object.entries(d.story ?? {})) if (typeof v === 'string') p.story[k] = v;
+    p.orders = loadOrders(d.orders);
     p.conduct = {}; for (const [k, v] of Object.entries(d.conduct ?? {})) if (typeof v === 'number' && isFinite(v)) p.conduct[k] = v;
     p.mail = { ...(d.mail ?? {}) };
     p.radioDay = d.radioDay ?? 0;
