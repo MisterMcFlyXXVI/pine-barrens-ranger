@@ -1,6 +1,6 @@
 /**
  * Art for the artisan pass: five machines (idle / working / ready), the cellar
- * aging rack (empty / full), the darkroom bench, the pantry, the six-lid range,
+ * aging rack (empty / full), the tobacco drying rack and the whiskey barrel (fresh and seasoned), the darkroom bench, the pantry, the six-lid range,
  * the keepsake shelf, sugar maples and sweet birches (with and without a tap
  * pail), and bag icons for every new item. Same 16 colours as everything else.
  */
@@ -152,6 +152,36 @@ function keepsakes(): Canv {
   }, 16, 20);
 }
 
+/** Tobacco hang drying rack: a little shingled roof over sticks of hanging leaf (green while curing, gold when done). */
+function dryingRack(s: number): Canv {
+  return art((p) => {
+    p.rect(1, 3, 14, 2, RUST); p.hline(0, 15, 2, CRAN); p.hline(2, 13, 1, CRAN); // roof
+    p.vline(2, 5, 22, AMBER); p.vline(13, 5, 22, AMBER); // posts
+    for (const y of [7, 14]) p.hline(2, 13, y, SHADOW); // tobacco sticks
+    if (s) {
+      const leaf = s === 2 ? [LANTERN, AMBER] : [MOSS, AMBER];
+      for (const y of [7, 14]) for (const x of [4, 7, 10]) { p.vline(x, y + 1, y + 5, leaf[0]); p.vline(x + 1, y + 1, y + 4, leaf[(x + y) % 2]); }
+    }
+    p.hline(1, 14, 22, SHADOW);
+    if (s === 2) state(p, s, 8, 4);
+  }, 16, 24);
+}
+
+/** Charred oak barrel on its cradle; the seasoned one is darker, whiskey-stained, with a chalk mark. */
+function barrel(s: number, seasoned: boolean): Canv {
+  return art((p) => {
+    const stave = seasoned ? [CRAN, RUST] : [AMBER, RUST];
+    p.ellipse(8, 13, 6, 7, stave[0]);
+    for (let x = 4; x <= 12; x += 3) p.vline(x, 7, 19, stave[1]);
+    for (const y of [8, 13, 18]) p.hline(3, 13, y, SHADOW); // hoops
+    p.ellipse(8, 6, 4, 1.5, seasoned ? SHADOW : RUST); p.px(8, 6, VOID); // bung
+    if (seasoned) { p.line(6, 10, 9, 12, FOG); p.line(9, 10, 6, 12, FOG); p.px(11, 16, AMBER); p.px(11, 17, LANTERN); }
+    p.rect(2, 20, 12, 2, SHADOW); // cradle
+    if (s === 1) { p.px(8, 4, MIST); p.px(9, 2, FOG); }
+    if (s === 2) state(p, s, 12, 5);
+  }, 16, 24);
+}
+
 /* ------------------------------ trees ------------------------------ */
 
 function tree(kind: 'maple' | 'birch', fall: boolean, pail: boolean): Canv {
@@ -192,12 +222,21 @@ export function bakeArtisan(): void {
   AS.kettle = [0, 1, 2].map(kettle); AS.press = [0, 1, 2].map(press); AS.mill = [0, 1, 2].map(mill);
   AS.canner = [0, 1, 2].map(canner); AS.still = [0, 1, 2].map(still); AS.coke = [0, 1, 2].map(cokeOven);
   AS.rack = [rack(false), rack(true)];
+  AS.drying = [0, 1, 2].map(dryingRack); AS.barrel = [0, 1, 2].map((k) => barrel(k, false)); AS.seasoned = [0, 1, 2].map((k) => barrel(k, true));
   AS.darkroom = [darkroom()]; AS.pantry = [pantry()]; AS.bigstove = [bigStove()]; AS.keepsakes = [keepsakes()];
   // [summer, fall] x [no pail, pail]
   AS.maple = [tree('maple', false, false), tree('maple', true, false), tree('maple', false, true), tree('maple', true, true)];
   AS.birch = [tree('birch', false, false), tree('birch', true, false), tree('birch', false, true), tree('birch', true, true)];
   const icons: Record<string, Canv> = {
     deco_kettle: shrink(AS.kettle[0]), deco_press: shrink(AS.press[0]), deco_mill: shrink(AS.mill[0]), deco_canner: shrink(AS.canner[0]), deco_still: shrink(AS.still[0]), deco_coke_oven: shrink(AS.coke[0]),
+    deco_drying_rack: shrink(AS.drying[2]), deco_whiskey_barrel: shrink(AS.barrel[0]), deco_seasoned_barrel: shrink(AS.seasoned[0]),
+    fresh_burley: art((p) => { p.ellipse(8, 8, 4, 6, MOSS); p.vline(8, 3, 14, FERN); for (const y of [6, 9, 12]) { p.px(6, y, FOREST); p.px(10, y - 1, FOREST); } p.px(8, 15, FOREST); }),
+    cured_burley: art((p) => { p.ellipse(8, 8, 4, 6, AMBER); p.vline(8, 3, 14, LANTERN); for (const y of [6, 9, 12]) { p.px(6, y, RUST); p.px(10, y - 1, RUST); } p.px(8, 15, RUST); }),
+    perique: art((p) => { for (let k = 0; k < 6; k++) { p.rect(4 + k, 3 + k * 2, 3, 2, k % 2 ? SHADOW : CRAN); } p.px(5, 4, RUST); p.px(9, 10, RUST); p.hline(3, 6, 2, AMBER); }),
+    aged_whiskey: art((p) => { p.rect(5, 6, 6, 8, AMBER); p.rect(6, 7, 4, 6, RUST); p.rect(7, 2, 2, 4, AMBER); p.rect(7, 1, 2, 1, SHADOW); p.rect(6, 9, 4, 2, FOG); p.px(6, 7, LANTERN); }),
+    winter_squash: art((p) => { p.ellipse(8, 10, 6, 4.5, AMBER); for (const x of [5, 8, 11]) p.vline(x, 7, 13, RUST); p.px(6, 8, LANTERN); p.rect(7, 3, 2, 3, FOREST); p.px(9, 3, MOSS); }),
+    roasted_squash: art((p) => { p.ellipse(8, 11, 7, 3.5, FOG); p.ellipse(8, 10, 5, 2.5, AMBER); p.hline(5, 11, 9, RUST); p.px(6, 10, LANTERN); p.px(10, 10, CRAN); p.px(8, 8, RUST); }),
+    perique_censer: art((p) => { p.line(8, 1, 8, 5, SHADOW); p.ellipse(8, 10, 4, 4, MIST); p.hline(4, 12, 9, FOG); for (const x of [6, 8, 10]) p.px(x, 11, VOID); p.px(8, 13, AMBER); p.px(12, 5, MIST); p.px(13, 3, FOG); }),
     calcined_coal: art((p) => { p.ellipse(6, 10, 4, 3, MIST); p.ellipse(11, 9, 3, 2.5, FOG); p.ellipse(8, 12, 3.5, 2, MIST); p.px(5, 9, FOG); p.px(11, 8, MOON); }),
     tree_tap: art((p) => { p.rect(3, 6, 8, 8, MIST); p.hline(3, 10, 6, FOG); p.line(2, 6, 7, 2, SHADOW); p.rect(10, 3, 4, 2, AMBER); }),
     maple_sap: jar(FOG, AMBER), birch_water: jar(MIST, MOSS),

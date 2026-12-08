@@ -1,4 +1,5 @@
 /** Modal menus: dialog boxes, bag, seed catalog, wardrobe, journal/dex, sleep summary. */
+import { ACADIAN_FLAG } from '../data/tobacco';
 import { resonancePageLines, trackerVisible } from '../engine/resonance';
 import { railPassLines } from '../engine/rail';
 import { EncyclopediaMenu } from './encyclopedia';
@@ -719,6 +720,7 @@ export class JournalMenu implements Overlay {
         ['ARTIFACTS / MINERALS', `${p.digs.artifacts.length}/12  ${p.digs.minerals.length}/12`],
         ['IRON-OAK STARS (BEST)', String(plaqueStars(game))],
         ...(p.flags.has('finale') ? [['MINERS BROUGHT UP', `${out}/${MINERS.length}`] as [string, string]] : []),
+        ...(p.flags.has(ACADIAN_FLAG) ? [['RARE: THE ACADIAN SECRET', 'EARNED'] as [string, string]] : []),
       ];
       // The master number, the five parts of it, and the closest things to finish.
       const c = completion(game);

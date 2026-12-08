@@ -399,8 +399,12 @@ export const O = {
   SCENERY: 251,
   TOR: 253,
   HEUSTADEL: 254,
-  /** Valley Resonance: one of the four Cryptid Altars (which one is by map; engine/resonance.ts). The last free object id. */
+  /** Valley Resonance: one of the four Cryptid Altars (which one is by map; engine/resonance.ts). */
   ALTAR: 255,
+  /** Object ids are 16-bit since the tobacco pass (MapDef.objects is a Uint16Array). */
+  WHISKEY_BARREL: 256,
+  SEASONED_BARREL: 257,
+  DRYING_RACK: 258,
   DEADRISE: 252,
 } as const;
 
@@ -677,6 +681,9 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.TOR]: { name: 'Sandstone Tor', solid: true, interact: 'rail', fw: 2 },
   [O.HEUSTADEL]: { name: 'Hay Barn', solid: true, interact: 'rail', fw: 3, fh: 2 },
   [O.ALTAR]: { name: 'Cryptid Altar', solid: true, interact: 'story' },
+  [O.WHISKEY_BARREL]: { name: 'Charred Oak Whiskey Barrel', solid: true, interact: 'machine' },
+  [O.SEASONED_BARREL]: { name: 'Seasoned Whiskey Barrel', solid: true, interact: 'machine' },
+  [O.DRYING_RACK]: { name: 'Tobacco Hang Drying Rack', solid: true, interact: 'machine' },
   [O.DEADRISE]: { name: 'Deadrise Workboat', solid: true, interact: 'rail', fw: 2 },
   [O.AGING_RACK]: { name: 'Aging Rack', solid: true, interact: 'rack' },
   [O.DARKROOM]: { name: 'Darkroom Bench', solid: true, interact: 'darkroom' },

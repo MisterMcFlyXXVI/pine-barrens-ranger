@@ -391,6 +391,9 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.CANNING_RACK: return AS.canner[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
     case O.STILL: return AS.still[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
     case O.COKE_OVEN: return AS.coke[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.DRYING_RACK: return AS.drying[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.WHISKEY_BARREL: return AS.barrel[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
+    case O.SEASONED_BARREL: return AS.seasoned[artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0];
     case O.AGING_RACK: return AS.rack[artGame && `${m.id}:${m.idx(x, y)}` in artGame.progress.artisan.racks ? 1 : 0];
     case O.DARKROOM: return AS.darkroom[0];
     case O.PANTRY: return AS.pantry[0];
@@ -1367,7 +1370,7 @@ function drawSignsGlow(game: Game, g: CanvasRenderingContext2D, cx: number, cy: 
 const WIRE_LIFT = 36;
 
 /** Pole tiles on a map, west to east (cached per map's object grid). */
-const poleCache = new WeakMap<Uint8Array, Array<[number, number]>>();
+const poleCache = new WeakMap<Uint16Array, Array<[number, number]>>();
 function townPoles(m: MapRuntime): Array<[number, number]> {
   const hit = poleCache.get(m.objects);
   if (hit) return hit;

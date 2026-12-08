@@ -1131,6 +1131,7 @@ const SEED_ART = [
 const SEED_COLORS: Record<string, [number, number]> = {
   clover: [P.FERN, P.MOSS], catnip: [P.VIOLET, P.MOSS], moss: [P.FOREST, P.TWILIGHT], corn: [P.LANTERN, P.AMBER],
   shroom: [P.MOON, P.MIST], pepper: [P.RED, P.CRAN], cranberry: [P.CRAN, P.RED], moonberry: [P.MOON, P.VIOLET], sorghum: [P.CRAN, P.RUST],
+  tobacco: [P.AMBER, P.RUST], squash: [P.LANTERN, P.AMBER],
 };
 
 function bakeIcons(): void {
@@ -1155,6 +1156,18 @@ function bakeIcons(): void {
 /* ------------------------------------------------------------------ */
 
 const CROP_ART: Record<string, string[]> = {
+  tobacco: [
+    '......f..f......', '.....f6ff6f.....', '......4..4......', '.......44.......',
+    '..55..444..55...', '.5445.444.5445..', '54444544454444..', '.5444.444.4445..',
+    '..554.444.455...', '.55..54445..55..', '5444.44444.4445.', '54444.444.44445.',
+    '.5544.444.4455..', '....5.444.5.....', '......33433.....', '................',
+  ],
+  squash: [
+    '................', '................', '................', '....55.....55...',
+    '...5445...5445..', '..544445.544445.', '...5445.4.5445..', '....4..4.4..4...',
+    '...4..4...4..4..', '..4.888..8.4....', '..8898988.4.....', '.889798988......',
+    '.8898989888.55..', '..88888888.5445.', '......33433.....', '................',
+  ],
   sorghum: [
     '.....9a....a9...', '....9aa9..9aa9..', '....a99a..a99a..', '.....aa....aa...',
     '......4....4....', '....4.4..4.4....', '...45.4.45.4....', '..4.5.4.4..4.5..',
@@ -1221,6 +1234,8 @@ const CROP_COLORS: Record<string, { leaf: number; dark: number; fruit: number; t
   cranberry: { leaf: P.MOSS, dark: P.FOREST, fruit: P.CRAN },
   moonberry: { leaf: P.FERN, dark: P.FOREST, fruit: P.MOON },
   sorghum: { leaf: P.MOSS, dark: P.FOREST, fruit: P.CRAN, tall: true },
+  tobacco: { leaf: P.FERN, dark: P.FOREST, fruit: P.MOON, tall: true },
+  squash: { leaf: P.MOSS, dark: P.FOREST, fruit: P.AMBER },
 };
 
 function cropStage(id: string, stage: number): Canv {

@@ -426,6 +426,13 @@ export class Encounter implements Overlay {
     if (this.has('mistShield') && !this.gear('thermal_lens') && this.game.look.hat !== 'mothman_goggles') this.say('A shimmering mist shield surrounds it. Trust gains are halved.');
     if (this.has('timer4')) this.say('Its tail hook is slipping. You have 4 turns!');
     if (this.gear('parabolic_dish')) { this.stanceKnown = true; this.say(`Your Parabolic Dish reads its stance: ${this.stance}.`); }
+    if (this.stance === 'AGITATED' && this.gear('perique_censer')) {
+      const calmer = this.def.stances.filter((st) => st !== 'AGITATED');
+      this.stance = calmer.length ? calmer[Math.floor(this.rnd() * calmer.length)] : 'CURIOUS';
+      this.startle = Math.max(0, this.startle - 10);
+      this.stanceKnown = true;
+      this.say(`Your Perique Hearth Censer smoulders on its chain. The slow, sweet smoke drifts over, and the AGITATED creature lowers its head and breathes it in. It settles: ${this.stance} now. (-10 Startle)`);
+    }
     // First time through: a quick field guide, once.
     if (!this.game.progress.flags.has('tut_enc')) {
       this.game.progress.flags.add('tut_enc');

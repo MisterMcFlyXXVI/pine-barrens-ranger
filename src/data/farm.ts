@@ -12,6 +12,7 @@ export const SEASON_NAMES = ['Spring', 'Summer', 'Fall', 'Winter'] as const;
 export const CROP_SEASONS: Record<string, readonly number[]> = {
   clover: [0, 1], catnip: [0, 1], moss: [0, 2], corn: [1], shroom: [2, 3],
   pepper: [1], cranberry: [2, 3], sorghum: [1, 2], moonberry: [2, 3],
+  tobacco: [1, 2], squash: [2, 3],
 };
 
 export function seasonsLabel(s: readonly number[]): string {

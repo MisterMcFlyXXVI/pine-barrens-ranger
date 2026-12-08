@@ -4,6 +4,7 @@
  * (This file must not import items.ts: items.ts imports it.)
  */
 import type { ItemDef } from './items';
+import { DRYING_RECIPES, BARREL_RECIPES, SEASONED_RECIPES } from './tobacco';
 
 /* ------------------------------------------------------------------ */
 /* New items                                                           */
@@ -41,7 +42,7 @@ export const SORGHUM_CROP = { id: 'sorghum', name: 'Sorghum', seed: 'seed_sorghu
 /* Machines                                                            */
 /* ------------------------------------------------------------------ */
 
-export type MachineId = 'kettle' | 'press' | 'mill' | 'canner' | 'still' | 'churn' | 'cheese' | 'coke';
+export type MachineId = 'kettle' | 'press' | 'mill' | 'canner' | 'still' | 'churn' | 'cheese' | 'coke' | 'drying' | 'barrel' | 'seasoned';
 
 export interface Process { inputs: Array<[string, number]>; out: string; n: number; days: number }
 
@@ -71,6 +72,9 @@ export const MACHINES: Record<MachineId, { name: string; item: string; verb: str
   coke: { name: 'Beehive Coke Oven', item: 'deco_coke_oven', verb: 'baking down', recipes: [
     { inputs: [['coal_lump', 3]], out: 'calcined_coal', n: 2, days: 1 },
   ] },
+  drying: { name: 'Tobacco Hang Drying Rack', item: 'deco_drying_rack', verb: 'curing', recipes: DRYING_RECIPES },
+  barrel: { name: 'Charred Oak Whiskey Barrel', item: 'deco_whiskey_barrel', verb: 'aging', recipes: BARREL_RECIPES },
+  seasoned: { name: 'Seasoned Whiskey Barrel', item: 'deco_seasoned_barrel', verb: 'fermenting', recipes: SEASONED_RECIPES },
   churn: { name: 'Butter Churn', item: 'deco_churn', verb: 'churning', recipes: [
     { inputs: [['cow_milk', 2]], out: 'butter', n: 1, days: 1 },
     { inputs: [['goat_milk', 2]], out: 'butter', n: 1, days: 1 },
@@ -82,7 +86,7 @@ export const MACHINES: Record<MachineId, { name: string; item: string; verb: str
 };
 
 /** Goods the root cellar's racks will age from plain to Silver to Gold (cheese, when there is any). */
-export const AGEABLE: ReadonlySet<string> = new Set(['apple_butter', 'sweet_cider', 'lantern_fuel', 'cheese', 'goat_cheese', 'maple_syrup', 'sorghum_syrup']);
+export const AGEABLE: ReadonlySet<string> = new Set(['apple_butter', 'sweet_cider', 'lantern_fuel', 'cheese', 'goat_cheese', 'maple_syrup', 'sorghum_syrup', 'aged_whiskey']);
 /** Days on a rack for each grade step (Cellar Master: 25% faster). */
 export const AGE_DAYS = 7;
 

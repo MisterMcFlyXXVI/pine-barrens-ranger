@@ -40,6 +40,8 @@ export interface DecoDef {
   machine?: boolean;
   /** A souvenir (Rail Pass): never crafted, only given. */
   reward?: boolean;
+  /** Locked on the Workbench until this Ranger Skill level. */
+  skill?: [string, number];
 }
 
 export const DECOS: readonly DecoDef[] = [
@@ -100,6 +102,15 @@ export const DECOS: readonly DecoDef[] = [
   { item: 'deco_coke_oven', obj: O.COKE_OVEN, name: 'Beehive Coke Oven', where: 'yard', machine: true,
     inputs: [['field_stone', 12], ['iron_nail', 2], ['crushed_quartz', 1]],
     desc: 'A little brick-and-fieldstone dome like the ones that lined the coal hollows. Three lumps of coal in, two of Calcined Coal out by morning: the hot, clean fuel Gideon\'s forge needs for Coke-Fired Steel and Blue-Steel.', look: '' },
+  { item: 'deco_drying_rack', obj: O.DRYING_RACK, name: 'Tobacco Hang Drying Rack', where: 'yard', machine: true, skill: ['homestead', 3],
+    inputs: [['timber', 4], ['plant_fiber', 6], ['iron_nail', 3]],
+    desc: 'A roofed rack of tobacco sticks, like a slice of an old burley barn. Hang Fresh Burley Leaf and it cures to Cured Golden Burley (2 days).', look: '' },
+  { item: 'deco_whiskey_barrel', obj: O.WHISKEY_BARREL, name: 'Charred Oak Whiskey Barrel', where: 'yard', machine: true,
+    inputs: [['timber', 4], ['iron_nail', 4], ['charred_wood', 2]],
+    desc: 'A new white-oak barrel, charred black inside. A jug of High-Proof Lantern Fuel ages into two bottles of Aged Holler Whiskey (4 days), and the barrel comes out seasoned.', look: '' },
+  { item: 'deco_seasoned_barrel', obj: O.SEASONED_BARREL, name: 'Seasoned Whiskey Barrel', where: 'yard', machine: true, reward: true,
+    inputs: [],
+    desc: 'A charred oak barrel that has held whiskey and still smells of it. Pack three Cured Golden Burley in under pressure and it ferments into two Perique Tobacco (5 days); then the barrel is ready for whiskey again.', look: '' },
   // ---- Garden & barn ----
   { item: 'deco_sprinkler', obj: O.SPRINKLER, name: 'Basic Sprinkler', where: 'yard', stack: 20,
     inputs: [['scrap_copper', 2], ['iron_nail', 2], ['field_stone', 1]],
@@ -247,7 +258,7 @@ export const WALL_DECOS: ReadonlySet<number> = new Set(DECOS.filter((d) => d.whe
 export const FLAT_DECOS: ReadonlySet<number> = new Set(DECOS.filter((d) => d.where === 'wall' || d.flat).map((d) => d.obj));
 
 export const DECO_ITEMS: readonly ItemDef[] = DECOS.map((d) => ({ id: d.item, name: d.name, kind: 'placeable', price: 0, stack: d.stack ?? 9, desc: d.desc }));
-export const DECO_RECIPES: readonly Recipe[] = DECOS.filter((d) => !d.reward).map((d) => ({ id: `h_${d.item.slice(5)}`, out: d.item, qty: d.qty ?? 1, inputs: d.inputs, homestead: true, dex: d.dex }));
+export const DECO_RECIPES: readonly Recipe[] = DECOS.filter((d) => !d.reward).map((d) => ({ id: `h_${d.item.slice(5)}`, out: d.item, qty: d.qty ?? 1, inputs: d.inputs, homestead: true, dex: d.dex, skill: d.skill }));
 
 /** Flags you can run up the pole (index kept in progress.days.flag). */
 export const POLE_FLAGS = ['West Virginia', 'the Mothman', 'the Junior Cryptid Club pennant', 'Old Glory'];

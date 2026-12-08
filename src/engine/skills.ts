@@ -119,7 +119,7 @@ export function sellPrice(game: Game, id: string, base: number, q: Quality, kind
 /** Fish ids (filled from the fishing tables at startup, to avoid an import cycle). */
 export const FISH_IDS = new Set<string>();
 /** Processed homestead goods (smokehouse, skeps). */
-export const ARTISAN = new Set<string>(['smoked_venison', 'smoked_fish', 'wild_honeycomb', 'apple_butter', 'maple_syrup', 'sweet_cider', 'cranberry_cordial', 'sorghum_syrup', 'pickled_ramps', 'chow_chow', 'canned_goods', 'lantern_fuel']);
+export const ARTISAN = new Set<string>(['smoked_venison', 'smoked_fish', 'wild_honeycomb', 'apple_butter', 'maple_syrup', 'sweet_cider', 'cranberry_cordial', 'sorghum_syrup', 'pickled_ramps', 'chow_chow', 'canned_goods', 'lantern_fuel', 'cured_burley', 'aged_whiskey', 'perique']);
 
 /** Every skill as [id, level], for menus. */
 export function allSkills(game: Game): Array<[SkillId, number]> { return SKILL_IDS.map((s) => [s, skillLevel(game, s)]); }

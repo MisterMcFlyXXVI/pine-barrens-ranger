@@ -335,7 +335,7 @@ export class CraftMenu extends ListMenu {
         const who = CRYPTID_BY_ID[r.dex]?.name ?? r.dex;
         return { icon: r.out, label: `??? ${ITEMS[r.out].name}`, sub: `NEEDS 3-STAR ${who.toUpperCase()}`, right: 'LOCKED', dim: true, desc: `A chainsaw carving. Get a 3-star ${who} entry in your Cryptid-Dex (Gold Photo and specimen) and you'll know it well enough to carve it.` };
       }
-      return this.recipeRow(game, r);
+      return r.skill ? skillRow(r) : this.recipeRow(game, r);
     })];
     if (tab === 'BLUEPRINTS') {
       return [...RECIPES.filter((r) => r.taught && !r.station).map(taughtRow), ...RECIPES.filter((r) => r.blueprint).map((r) => {

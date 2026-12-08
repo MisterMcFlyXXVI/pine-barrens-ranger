@@ -15,15 +15,15 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-03-curator-desk',
-  kicker: 'SPLIT STACKS & THE CURATOR\'S DESK',
+  id: '2027-04-tobacco-barrel',
+  kicker: 'TOBACCO, SQUASH & THE WHISKEY BARREL',
   notes: [
-    'You can now part with just some of a stack. In the Shipping Bin, at Gideon\'s counter, in the Storage Crate, Root Cellar and Pantry, and in your bag, press V or tap SPLIT.',
-    'A slider opens at half the stack: slide it, use - and +, or the arrow keys, then press A to ship, sell, move or take back that many. The coins it fetches add up as you slide.',
-    'Splitting in your bag puts the new stack in your hand, ready to set down in any empty slot.',
-    'Agnes now has something to say about every piece you give the Historical Society: each of the 37 specimens, every artifact and every mineral, and a welcome for the very first. Milestone awards follow her words instead of cutting them off.',
-    'Seeds, crops, forage and baits no longer name the cryptids they draw. They give a hint instead, and once a creature\'s favourite bait is in your Dex, the item says so.',
-    'The Porch Workbench has a new ORDER SEEDS choice. Mail-order seeds now come on the morning mail truck: a parcel waits on your porch when you wake. Not home in bed that night? Gideon signs for it and brings it by.',
+    'Two new seeds at Gideon\'s counter and in the mail-order catalogue. Heirloom Tobacco grows in summer and fall (6 days) into Fresh Burley Leaf, which you can toss as bait in the field. Winter Squash grows in fall and winter (5 days).',
+    'At the stove, Winter Squash and Maple Syrup make Roasted Squash & Maple: +75 energy and Steady Nerves.',
+    'At Homesteading 3 the Workbench HOME tab builds a Tobacco Hang Drying Rack. Hang Fresh Burley Leaf on it and it cures to Cured Golden Burley in 2 days.',
+    'The HOME tab also builds a Charred Oak Whiskey Barrel. One High-Proof Lantern Fuel from the still ages in it for 4 days into two Aged Holler Whiskey, and the barrel comes out seasoned: darker, with a chalk mark.',
+    'Pack three Cured Golden Burley into a seasoned barrel and in 5 days you have two Perique Tobacco. Then the barrel is ready for whiskey again.',
+    'Your first Perique earns a rare achievement, a new Hollow Encyclopedia entry and a keepsake that settles an agitated creature on the first turn of an encounter.',
   ],
 };
 

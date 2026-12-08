@@ -28,7 +28,7 @@ const WINTER_FORAGE: readonly string[] = ['winterberry', 'winterberry', 'chaga',
 
 export class MapRuntime {
   readonly def: MapDef;
-  readonly objects: Uint8Array;
+  readonly objects: Uint16Array;
   readonly removed = new Set<number>();
   readonly hp = new Map<number, number>();
   readonly forage = new Map<number, string>();

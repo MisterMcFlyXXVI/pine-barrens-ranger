@@ -39,6 +39,7 @@ export const RECIPES: readonly Recipe[] = [
   // ---- Cabin stove ----
   { id: 'c_stew', out: 'venison_stew', qty: 1, station: 'stove', inputs: [['raw_venison', 1], ['wild_onion', 1], ['sweet_corn', 1]] },
   { id: 'c_trout', out: 'fried_trout', qty: 1, station: 'stove', inputs: [['brook_trout', 1], ['sweet_corn', 1]] },
+  { id: 'c_squash', out: 'roasted_squash', qty: 1, station: 'stove', inputs: [['winter_squash', 1], ['maple_syrup', 1]] },
   { id: 'c_pie', out: 'rabbit_pot_pie', qty: 1, station: 'stove', inputs: [['cottontail', 1], ['wild_onion', 1], ['foraged_egg', 1]] },
   { id: 'c_dumplings', out: 'squirrel_dumplings', qty: 1, station: 'stove', inputs: [['squirrel', 1], ['sweet_corn', 1]] },
   { id: 'c_catfish', out: 'catfish_hushpuppies', qty: 1, station: 'stove', inputs: [['channel_catfish', 1], ['sweet_corn', 1], ['foraged_egg', 1]] },
@@ -210,7 +211,7 @@ export interface ShopEntry {
 /** General Store counter (Gideon). */
 export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'seed_clover', cost: 15 }, { id: 'seed_catnip', cost: 25 }, { id: 'seed_moss', cost: 30 }, { id: 'seed_corn', cost: 35 },
-  { id: 'seed_pepper', cost: 55 }, { id: 'seed_cranberry', cost: 40 }, { id: 'seed_sorghum', cost: 40 }, { id: 'darkroom_chems', cost: 12 }, { id: 'tree_tap', cost: 60 },
+  { id: 'seed_pepper', cost: 55 }, { id: 'seed_cranberry', cost: 40 }, { id: 'seed_sorghum', cost: 40 }, { id: 'seed_tobacco', cost: 40 }, { id: 'seed_squash', cost: 30 }, { id: 'darkroom_chems', cost: 12 }, { id: 'tree_tap', cost: 60 },
   { id: 'mineral_salt', cost: 45 }, { id: 'bird_seed', cost: 10, qty: 5 }, { id: 'iron_nail', cost: 18 }, { id: 'timber', cost: 25 }, { id: 'field_stone', cost: 12 }, { id: 'field_pumpkin', cost: 40 }, { id: 'field_potato', cost: 16 }, { id: 'flour_sack', cost: 12 }, { id: 'pine_resin', cost: 40 }, { id: 'smoked_fish', cost: 70 },
   { id: 'fishing_rod', cost: 250 }, { id: 'hunting_bow', cost: 700 }, { id: 'arrow', cost: 30, qty: 5 },
   { id: 'deer_rifle', cost: 1400 }, { id: 'rifle_cartridge', cost: 40, qty: 5 },

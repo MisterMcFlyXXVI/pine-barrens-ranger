@@ -109,7 +109,7 @@ export interface MapDef {
   /** Wilderness regions host cryptid encounters and weather. */
   wild: boolean;
   ground: Uint8Array;
-  objects: Uint8Array;
+  objects: Uint16Array;
   /** Filler tile index -> anchor tile index for multi-tile objects. */
   anchors: Map<number, number>;
   /** Tile index -> structure index for building footprints. */
@@ -144,7 +144,7 @@ export interface Climb {
 
 export class Builder {
   ground: Uint8Array;
-  objects: Uint8Array;
+  objects: Uint16Array;
   anchors = new Map<number, number>();
   structAt = new Map<number, number>();
   structures: Structure[] = [];
@@ -154,7 +154,7 @@ export class Builder {
 
   constructor(readonly w: number, readonly h: number, fill: number) {
     this.ground = new Uint8Array(w * h).fill(fill);
-    this.objects = new Uint8Array(w * h);
+    this.objects = new Uint16Array(w * h);
   }
 
   in(x: number, y: number): boolean { return x >= 0 && y >= 0 && x < this.w && y < this.h; }

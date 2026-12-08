@@ -220,7 +220,7 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'snallygaster', num: 22, name: 'Snallygaster', tier: 3, maps: ['OLD_GROWTH_AND_SAWMILL'], zones: ['roof'], times: ['DUSK'], weather: 'ANY',
-    lures: ['fermented_mash'], stances: ['AGITATED'], temperament: 'predator', traits: ['bellWeak'],
+    lures: ['fermented_mash', 'fresh_burley'], stances: ['AGITATED'], temperament: 'predator', traits: ['bellWeak'],
     drop: d('snally_beak', 'Snallygaster Beak Shard', 'Metal-hard. Dwayyos can smell it.', 140),
     look: 'A winged reptile with a steel beak and dangling red tentacles.',
     notes: 'Perches on the collapsed sawmill roof at dusk. Weak to Brass Bells and Static Radios.',
@@ -248,7 +248,7 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'hodag', num: 26, name: 'Hodag', tier: 3, maps: ['OLD_GROWTH_AND_SAWMILL'], zones: ['timber'], times: ['NIGHT'], weather: 'ANY',
-    lures: ['charred_wood', 'rabbit_haunch'], stances: ['AGITATED', 'PRIDEFUL'], temperament: 'territorial', traits: ['crouchHate'],
+    lures: ['charred_wood', 'rabbit_haunch', 'fresh_burley'], stances: ['AGITATED', 'PRIDEFUL'], temperament: 'territorial', traits: ['crouchHate'],
     drop: d('hodag_spine', 'Hodag Spine', 'A curved dorsal spike, warm to the touch.', 130),
     look: 'A spiny reptilian bulldog snorting steam.',
     notes: 'Territorial: Crouch Step creeping closer raises Startle. Toss bait from afar.',

@@ -8,6 +8,7 @@ import type { Game } from './game';
 import type { MapId } from '../data/mapgen';
 import { O, T } from '../data/tiles';
 import { ITEMS } from '../data/items';
+import { ACADIAN_FLAG, ACADIAN_TEXT } from '../data/tobacco';
 import { MACHINES, TAP_YIELD, AGEABLE, AGE_DAYS, CABIN_UPGRADES, UPGRADE_BY_ID, type MachineId, type Process, type UpgradeId } from '../data/artisan';
 import { Dialog, type Choice } from '../ui/menus';
 import { sfx } from '../audio/sfx';
@@ -34,6 +35,7 @@ const key = (map: MapId, i: number) => `${map}:${i}`;
 export const MACHINE_OF: Record<number, MachineId> = {
   [O.KETTLE]: 'kettle', [O.CIDER_PRESS]: 'press', [O.SORGHUM_MILL]: 'mill', [O.CANNING_RACK]: 'canner', [O.STILL]: 'still',
   [O.BUTTER_CHURN]: 'churn', [O.CHEESE_PRESS]: 'cheese', [O.COKE_OVEN]: 'coke',
+  [O.DRYING_RACK]: 'drying', [O.WHISKEY_BARREL]: 'barrel', [O.SEASONED_BARREL]: 'seasoned',
 };
 
 /** Consume ingredients: bag first, then the crate, then the pantry. */
@@ -74,6 +76,7 @@ export function machineInteract(game: Game, x: number, y: number, pickUp: () => 
     sfx.harvest();
     game.particles.sparkle(x * 16 + 8, y * 16 + 4);
     game.toast(`${st.n} ${ITEMS[st.out].name} from the ${def.name.toLowerCase()}.${left ? ' (Some went to your Storage Crate.)' : ''}`);
+    barrelTurns(game, id, i);
     return true;
   }
   if (st) {
@@ -99,6 +102,30 @@ export function machineInteract(game: Game, x: number, y: number, pickUp: () => 
   sfx.blip();
   game.openOverlay(new Dialog([`${def.name.toUpperCase()}. ${menu.join('. ')}.${choices.length > 2 ? '' : ' (You don\'t have what any of these need yet.)'}`], choices));
   return true;
+}
+
+/**
+ * The whiskey barrel's loop: a fresh barrel that has given up its whiskey is
+ * seasoned (its own object, so it keeps that through a save or a pick-up);
+ * a seasoned barrel that has given up its Perique is fresh again. The first
+ * Perique ever is the rare achievement and the censer.
+ */
+function barrelTurns(game: Game, id: MachineId, i: number): void {
+  const m = game.cur;
+  if (id === 'barrel') {
+    m.placeObject(i, O.SEASONED_BARREL);
+    game.toast('The barrel smells of whiskey now: a Seasoned Whiskey Barrel, ready for Cured Golden Burley.');
+  } else if (id === 'seasoned') {
+    m.placeObject(i, O.WHISKEY_BARREL);
+    if (!game.progress.flags.has(ACADIAN_FLAG)) {
+      game.progress.flags.add(ACADIAN_FLAG);
+      const left = game.inv.add('perique_censer', 1);
+      if (left) game.storage.add('perique_censer', left);
+      gainXp(game, 'homestead', 60);
+      sfx.levelUp();
+      game.openOverlay(new Dialog([...ACADIAN_TEXT]));
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */

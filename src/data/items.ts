@@ -7,6 +7,7 @@ import { CRYPTIDS } from './cryptids';
 import { REGIONAL, REGIONAL_ITEMS, RAIL_ITEMS } from './regional';
 import { DECO_ITEMS } from './homestead';
 import { ARTISAN_ITEMS, SORGHUM_CROP } from './artisan';
+import { TOBACCO_CROPS, TOBACCO_ITEMS } from './tobacco';
 import { DIG_ITEMS } from './digs';
 import { PRIZE_ITEMS } from './townPrizes';
 import { GEAR_ITEMS } from './gear';
@@ -58,6 +59,7 @@ export const CROPS: readonly CropDef[] = [
   { id: 'cranberry', name: 'Cranberry Bush', seed: 'seed_cranberry', produce: 'cranberries', days: 5, seedPrice: 40, sellPrice: 26, regrow: 3, yield: [2, 4], lore: 'Regrows every 3 days.' },
   SORGHUM_CROP,
   { id: 'moonberry', name: 'Moonberry', seed: 'seed_moonberry', produce: 'moonberry', days: 6, seedPrice: 80, sellPrice: 170, yield: [1, 1], lore: 'Ripens silver. Pale walkers in the night fog are said to love it.' },
+  ...TOBACCO_CROPS,
 ];
 
 export const CROP_BY_ID: Record<string, CropDef> = Object.fromEntries(CROPS.map((c) => [c.id, c]));
@@ -230,7 +232,7 @@ for (const c of CROPS) {
   });
 }
 
-base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS, ...PRIZE_ITEMS, ...GEAR_ITEMS, ...STORY_ITEMS, ...SECRET_ITEMS, ...REGIONAL_ITEMS, ...RAIL_ITEMS, ...FISH_ITEMS, ...RES_ITEMS);
+base.push(...DECO_ITEMS, ...ARTISAN_ITEMS, ...TOBACCO_ITEMS, ...DIG_ITEMS, ...FARM_ITEMS, ...PRIZE_ITEMS, ...GEAR_ITEMS, ...STORY_ITEMS, ...SECRET_ITEMS, ...REGIONAL_ITEMS, ...RAIL_ITEMS, ...FISH_ITEMS, ...RES_ITEMS);
 
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(base.map((i) => [i.id, i]));
 
@@ -242,7 +244,7 @@ export function item(id: string): ItemDef {
 
 /** Mail-order seeds available from the Porch Workbench catalog (Phase 1). */
 export const CATALOG_SEEDS: readonly string[] = [
-  'seed_clover', 'seed_catnip', 'seed_moss', 'seed_corn', 'seed_pepper', 'seed_cranberry',
+  'seed_clover', 'seed_catnip', 'seed_moss', 'seed_corn', 'seed_pepper', 'seed_cranberry', 'seed_tobacco', 'seed_squash',
 ];
 
 export interface CatalogTab {

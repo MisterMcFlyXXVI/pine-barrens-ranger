@@ -106,6 +106,7 @@ export const MANUAL: readonly ManualEntry[] = [
       'The HOME tab also builds rooms. Gideon works overnight. ARTISAN SHED: the old padlocked shed, opened for machines. FULL KITCHEN: a six-lid range for the long four-ingredient recipes, and a pantry. SIDE STUDY: wall space for prints, a keepsake shelf, and a darkroom bench. ROOT CELLAR (after the kitchen): aging racks that take apple butter, cider, syrup and lantern fuel from plain to Silver to Gold, a week at a time.',
       'THE HOME DARKROOM: once Clara has shown you how (3 hearts with her), the study bench develops your exposed rolls overnight, one packet of Developer & Fixer a roll (Gideon stocks them). Reading the negatives is still Clara\'s gift; at Folklore 6 you can read them yourself.',
       'High-Proof Lantern Fuel is worth a lot at the Shipping Bin. Down in the Deep Seam, one splash refills your headlamp and makes it burn half as fast for the day.',
+      'TOBACCO & THE WHISKEY BARREL: grow Heirloom Tobacco (summer and fall) and hang the Fresh Burley Leaf on a TOBACCO HANG DRYING RACK (HOME tab, Homesteading 3): Cured Golden Burley in 2 days. A CHARRED OAK WHISKEY BARREL ages one High-Proof Lantern Fuel into two Aged Holler Whiskey in 4 days, and comes out SEASONED (darker, chalk-marked). Pack three Cured Golden Burley into a seasoned barrel and in 5 days you have two Perique Tobacco, and the barrel is fresh again for whiskey. The first Perique is worth a look.',
     ],
   },
   {
