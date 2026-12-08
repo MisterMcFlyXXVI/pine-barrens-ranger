@@ -268,15 +268,14 @@ export class GearMenu extends ListMenu {
   }
 }
 
-/** Porch Workbench (crafting + mail-order seeds) or, with station 'stove', the cabin stove (cooking). */
+/** Porch Workbench (crafting; seeds are SeedCatalogMenu) or, with station 'stove', the cabin stove (cooking). */
 export class CraftMenu extends ListMenu {
   constructor(private readonly station: 'workbench' | 'stove' = 'workbench', private readonly kitchen = false) { super(); }
-  override tabs(): string[] { return this.station === 'stove' ? ['COOK', 'LIST'] : ['CRAFT', 'HOME', 'BLUEPRINTS', 'SEEDS', 'LIST']; }
+  override tabs(): string[] { return this.station === 'stove' ? ['COOK', 'LIST'] : ['CRAFT', 'HOME', 'BLUEPRINTS', 'LIST']; }
   title(): string { return this.station === 'stove' ? 'CABIN STOVE' : 'PORCH WORKBENCH'; }
   private tabName(): string { return this.tabs()[this.tab] ?? ''; }
   override footer(): string {
     const verb = this.station === 'stove' ? 'COOK' : 'CRAFT';
-    if (this.tabName() === 'SEEDS') return 'L/R: TAB  A: BUY  B: CLOSE';
     if (this.tabName() === 'LIST') return `A: ${verb}  DEX: REMOVE  B: CLOSE`;
     return `A: ${verb}  DEX: +LIST  B: CLOSE`;
   }
@@ -344,6 +343,15 @@ export class CraftMenu extends ListMenu {
         return { icon: r.out, label: `??? ${bp.name}`, sub: `BLUEPRINT: ${bp.merchant === 'ezri' ? 'OLD EZRI' : 'PROF. PIKE'}`, right: 'LOCKED', dim: true, desc: 'Traveling Merchants sell this blueprint on foggy nights and during the Folklore Festival.' };
       })];
     }
+    return [];
+  }
+}
+
+/** The Porch Workbench's mail-order seed catalog, its own choice at the bench. */
+export class SeedCatalogMenu extends ListMenu {
+  title(): string { return 'MAIL-ORDER SEED CATALOG'; }
+  override footer(): string { return 'A: BUY  B: CLOSE'; }
+  rows(game: Game): Row[] {
     return CATALOG_SEEDS.map((id) => buyRow(game, { id, cost: CROP_BY_ID[ITEMS[id].crop ?? '']?.seedPrice ?? 0 }, 'MAIL-ORDER '));
   }
 }

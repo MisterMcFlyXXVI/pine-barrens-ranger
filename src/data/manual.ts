@@ -271,7 +271,7 @@ export const MANUAL: readonly ManualEntry[] = [
     id: 'bench', title: 'THE WORKBENCH',
     body: [
       'Your porch workbench crafts from your bag and the cabin Storage Crate both. Hold A to make more than one.',
-      'The catalog tab mail-orders seeds. The LIST tab tracks the parts for anything you are saving up to build, and the Journal Materials page reads the same list.',
+      'Order Seeds at the bench opens the mail-order seed catalog. The LIST tab tracks the parts for anything you are saving up to build, and the Journal Materials page reads the same list.',
     ],
   },
   {

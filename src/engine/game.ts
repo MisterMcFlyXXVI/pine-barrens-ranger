@@ -83,7 +83,7 @@ import { HOMES, isHome } from '../data/homes';
 import { FESTIVAL_SPOTS, FESTIVAL_STALLS } from '../data/town';
 import type { HomeId } from '../data/homes';
 import { hearts } from './friends';
-import { CraftMenu, BoardMenu, PedestalMenu, ShopMenu } from '../ui/shops';
+import { CraftMenu, SeedCatalogMenu, BoardMenu, PedestalMenu, ShopMenu } from '../ui/shops';
 import { GIFT_STOCK, MILESTONES, Recipe, ShopLine, UPGRADES } from '../data/economy';
 import { QUESTS } from '../data/quests';
 import { CRYPTIDS } from '../data/cryptids';
@@ -2274,6 +2274,7 @@ export class Game {
         sfx.open();
         this.openOverlay(new Dialog(['The Porch Workbench. Your tools hang on nails, and the Town Restoration Ledger is tacked up over the vise.'], [
           { label: 'Craft', fn: () => this.openOverlay(new CraftMenu()) },
+          { label: 'Order Seeds', fn: () => this.openOverlay(new SeedCatalogMenu()) },
           { label: 'Restoration Ledger', fn: () => openLedger(this, 'bench') },
           { label: 'Leave', fn: () => undefined },
         ]));
