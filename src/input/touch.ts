@@ -186,15 +186,23 @@ export class TouchControls {
 
 /** Canvas taps (hotbar slots, menu advance) mapped to logical pixels. */
 export function bindCanvasTaps(canvas: HTMLCanvasElement, input: Input, onGesture: () => void): void {
+  const toCanvas = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * canvas.width, y: ((e.clientY - r.top) / r.height) * canvas.height };
+  };
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     onGesture();
-    const r = canvas.getBoundingClientRect();
-    input.taps.push({
-      x: ((e.clientX - r.left) / r.width) * canvas.width,
-      y: ((e.clientY - r.top) / r.height) * canvas.height,
-    });
+    const at = toCanvas(e);
+    input.taps.push(at);
+    input.pointer = at;
   });
+  // Dragging (a finger, or the mouse with a button down) keeps the pointer current for sliders.
+  canvas.addEventListener('pointermove', (e) => { if (input.pointer && e.buttons) input.pointer = toCanvas(e); });
+  const up = () => { input.pointer = null; };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerleave', up);
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     input.wheel += e.deltaY > 0 ? 1 : -1;

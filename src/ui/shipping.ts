@@ -1,7 +1,7 @@
 /**
  * Selling: the cabin's Shipping Bin and Gideon's counter share one menu. Your bag is on top;
  * below it is what you've sold today. Tap a bag stack (or press A) to sell the whole stack;
- * tap a sold stack to take it back.
+ * tap a sold stack to take it back. SPLIT (V) opens a slider for part of a stack, starting at half.
  *  - The bin: paid at dawn, so anything in it can be taken back free until you sleep.
  *  - Gideon: pays on the spot, at the same price; today's sales can be bought back for what he paid.
  */
@@ -18,6 +18,7 @@ import { drawClipped, More, tapMore } from './readMore';
 import { ITEMS } from '../data/items';
 import { sellPrice, QNAME } from '../engine/skills';
 import { noteShipped } from '../engine/digs';
+import { SplitPicker, drawSplitButton, splitButton } from './split';
 
 const COLS = 9, S = 18, GAP = 1;
 
@@ -67,11 +68,11 @@ export class SellMenu implements Overlay {
     return { x, y, w, h, bag, sold, bagRows, soldTop, bagTop };
   }
 
-  private sell(game: Game, i: number): void {
+  private sell(game: Game, i: number, count?: number): void {
     const slot = game.inv.slots[i];
     if (!slot) { sfx.error(); return; }
     // Copy it first: removing from the bag changes the slot's stack in place.
-    const id = slot.id, n = slot.n, q = slot.q ?? 0, unit = unitPrice(game, id, q);
+    const id = slot.id, n = Math.min(slot.n, count ?? slot.n), q = slot.q ?? 0, unit = unitPrice(game, id, q);
     if (!unit) { sfx.error(); game.toast(this.mode === 'bin' ? `${ITEMS[id].name} can't be shipped.` : `Gideon shakes his head: "Keep that one."`); return; }
     game.inv.removeAt(i, n);
     noteShipped(game, id);
@@ -93,15 +94,16 @@ export class SellMenu implements Overlay {
     }
   }
 
-  private takeBack(game: Game, i: number): void {
+  private takeBack(game: Game, i: number, count?: number): void {
     const list = this.sold(game);
     const st = list[i];
     if (!st) { sfx.error(); return; }
     const q = st.q ?? 0;
-    const cost = this.mode === 'gideon' ? (st as Sale).unit * st.n : 0;
+    const want = Math.min(st.n, count ?? st.n);
+    const cost = this.mode === 'gideon' ? (st as Sale).unit * want : 0;
     if (cost > game.gold) { sfx.error(); game.toast(`Buying it back costs ${cost}g.`); return; }
-    const left = game.inv.add(st.id, st.n, q as 0 | 1 | 2);
-    const got = st.n - left;
+    const left = game.inv.add(st.id, want, q as 0 | 1 | 2);
+    const got = want - left;
     if (!got) { sfx.error(); game.toast('Your bag is full.'); return; }
     const paid = this.mode === 'gideon' ? (st as Sale).unit * got : 0;
     game.gold -= paid;
@@ -110,6 +112,30 @@ export class SellMenu implements Overlay {
     if (st.n <= 0) list.splice(i, 1);
     sfx.plant();
     game.toast(this.mode === 'bin' ? `Took ${got} ${ITEMS[st.id].name} back out of the bin.` : `Bought back ${got} ${ITEMS[st.id].name} for ${paid}g.`);
+  }
+
+  /** Part of a stack: the slider opens at half, then sells or takes back that many. */
+  private split(game: Game): void {
+    const bin = this.mode === 'bin';
+    if (this.side === 0) {
+      const st = game.inv.slots[this.cursor];
+      if (!st) { sfx.error(); return; }
+      const unit = unitPrice(game, st.id, st.q ?? 0);
+      if (!unit || st.n < 2) { this.sell(game, this.cursor); return; }
+      const i = this.cursor;
+      sfx.open();
+      game.openOverlay(new SplitPicker({ id: st.id, q: st.q, max: st.n, verb: bin ? 'SHIP' : 'SELL', unit, onPick: (n) => this.sell(game, i, n) }));
+    } else {
+      const st = this.sold(game)[this.cursor];
+      if (!st) { sfx.error(); return; }
+      if (st.n < 2) { this.takeBack(game, this.cursor); return; }
+      const i = this.cursor;
+      sfx.open();
+      game.openOverlay(new SplitPicker({
+        id: st.id, q: st.q, max: st.n, verb: bin ? 'TAKE BACK' : 'BUY BACK',
+        unit: bin ? undefined : (st as Sale).unit, sign: '-', onPick: (n) => this.takeBack(game, i, n),
+      }));
+    }
   }
 
   update(game: Game): void {
@@ -138,8 +164,10 @@ export class SellMenu implements Overlay {
       }
     }
     let act = inp.pressed('a');
+    if (inp.pressed('split')) { this.split(game); return; }
     for (const t of inp.taps) {
       if (tapMore(game, this.mores, t)) return;
+      if (inRect(splitButton(L), t.x, t.y)) { this.split(game); return; }
       let hit = false;
       L.bag.forEach((r, j) => { const idx = j + this.scroll * COLS; if (!hit && inRect(r, t.x, t.y) && idx < game.inv.slots.length) { this.side = 0; this.cursor = idx; act = true; hit = true; } });
       L.sold.forEach((r, j) => { if (!hit && inRect(r, t.x, t.y)) { this.side = 1; this.cursor = j; act = true; hit = true; } });
@@ -196,5 +224,6 @@ export class SellMenu implements Overlay {
       drawText(g, bin ? 'TAKE THINGS BACK OUT ANY TIME TODAY.' : 'BUY IT BACK TODAY FOR WHAT HE PAID.', L.x + 5, iy + 9, P.MIST);
     }
     drawText(g, this.side === 0 ? (bin ? 'A: SHIP STACK  B: CLOSE' : 'A: SELL STACK  B: CLOSE') : (bin ? 'A: TAKE BACK  B: CLOSE' : 'A: BUY BACK  B: CLOSE'), L.x + 5, L.y + L.h - 9, P.MIST);
+    drawSplitButton(g, splitButton(L), !!st && st.n > 1);
   }
 }

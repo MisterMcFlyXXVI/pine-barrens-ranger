@@ -1,7 +1,8 @@
 /**
  * Cabin Storage Crate: the crate's slots on top, your bag below. Tap a slot
- * (or press A) to move that whole stack to the other side. Each grid scrolls
- * on its own when the screen is short.
+ * (or press A) to move that whole stack to the other side; SPLIT (V) opens a
+ * slider (starting at half) to move part of it. Each grid scrolls on its own
+ * when the screen is short.
  */
 import { qualityBadge } from './hud';
 import type { Game } from '../engine/game';
@@ -14,6 +15,7 @@ import { itemDesc, itemName } from './hud';
 import { sfx } from '../audio/sfx';
 import { inRect, panel, slotBox, Rect } from './panel';
 import { drawClipped, More, tapMore } from './readMore';
+import { SplitPicker, drawSplitButton, splitButton } from './split';
 
 const COLS = 9, S = 18, GAP = 1;
 
@@ -67,14 +69,27 @@ export class StorageMenu implements Overlay {
     if (row >= this.scrolls[this.side] + g.rows) this.scrolls[this.side] = row - g.rows + 1;
   }
 
-  private moveStack(game: Game, from: Inventory, to: Inventory, i: number): void {
+  private moveStack(game: Game, from: Inventory, to: Inventory, i: number, count?: number): void {
     const st = from.slots[i];
     if (!st) { sfx.error(); return; }
-    const left = to.add(st.id, st.n, st.q ?? 0);
-    const moved = st.n - left;
-    if (!moved) { sfx.error(); game.toast(to === game.inv ? 'Your bag is full.' : 'The crate is full.'); return; }
+    const want = Math.min(st.n, count ?? st.n);
+    const left = to.add(st.id, want, st.q ?? 0);
+    const moved = want - left;
+    if (!moved) { sfx.error(); game.toast(to === game.inv ? 'Your bag is full.' : `The ${this.boxName().toLowerCase()} is full.`); return; }
     from.removeAt(i, moved);
     sfx.plant();
+  }
+
+  private boxName(): string { return this.cellar === 'pantry' ? 'PANTRY' : this.cellar ? 'CELLAR' : 'CRATE'; }
+
+  /** Move part of the stack under the cursor: the slider opens at half. */
+  private split(game: Game): void {
+    const [from, to] = this.side === 0 ? [this.box(game), game.inv] : [game.inv, this.box(game)];
+    const i = this.cursor, st = from.slots[i];
+    if (!st) { sfx.error(); return; }
+    if (st.n < 2) { this.moveStack(game, from, to, i); return; }
+    sfx.open();
+    game.openOverlay(new SplitPicker({ id: st.id, q: st.q, max: st.n, verb: this.side === 0 ? 'MOVE TO BAG' : `MOVE TO ${this.boxName()}`, onPick: (n) => this.moveStack(game, from, to, i, n) }));
   }
 
   update(game: Game): void {
@@ -97,8 +112,10 @@ export class StorageMenu implements Overlay {
     }
     if (moved) { sfx.blip(); this.follow(L); L = this.layout(game); }
     let act = inp.pressed('a');
+    if (inp.pressed('split')) { this.split(game); return; }
     for (const t of inp.taps) {
       if (tapMore(game, this.mores, t)) return;
+      if (inRect(splitButton(L), t.x, t.y)) { this.split(game); return; }
       let hit = false;
       L.cells.forEach((cs, k) => cs.forEach((r, j) => {
         const idx = j + L.grids[k].scroll * COLS;
@@ -153,7 +170,7 @@ export class StorageMenu implements Overlay {
     const st = (this.side === 0 ? this.box(game) : game.inv).slots[this.cursor];
     if (st) {
       drawText(g, `${itemName(game, st.id)}${st.n > 1 ? ` x${st.n}` : ''}`, L.x + 5, iy + 1, P.LANTERN);
-      drawTextRight(g, `BAG ${game.inv.count(st.id)}  ${this.cellar === 'pantry' ? 'PANTRY' : this.cellar ? 'CELLAR' : 'CRATE'} ${this.box(game).count(st.id)}`, L.x + L.w - 5, iy + 1, P.AMBER);
+      drawTextRight(g, `BAG ${game.inv.count(st.id)}  ${this.boxName()} ${this.box(game).count(st.id)}`, L.x + L.w - 5, iy + 1, P.AMBER);
       this.mores = [drawClipped(g, itemDesc(game, st.id), L.x + 5, iy + 9, L.w - 10, 2, 7, P.MIST, itemName(game, st.id), [P.FOREST, P.LANTERN])];
     } else {
       this.mores = [];
@@ -161,6 +178,7 @@ export class StorageMenu implements Overlay {
       drawText(g, 'THE PORCH WORKBENCH CAN CRAFT', L.x + 5, iy + 9, P.MIST);
       drawText(g, 'WITH WHAT YOU KEEP IN HERE.', L.x + 5, iy + 16, P.MIST);
     }
-    drawText(g, 'A: MOVE TO OTHER SIDE  B: CLOSE', L.x + 5, L.y + L.h - 9, P.MIST);
+    drawText(g, 'A: MOVE STACK  B: CLOSE', L.x + 5, L.y + L.h - 9, P.MIST);
+    drawSplitButton(g, splitButton(L), !!st && st.n > 1);
   }
 }

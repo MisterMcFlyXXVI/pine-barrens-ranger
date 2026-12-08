@@ -15,6 +15,8 @@ const KEYMAP: Record<string, Action> = {
   KeyM: 'mute',
   // The Deep Seam: headlamp shutter, Sounding Bar, refill the carbide.
   KeyF: 'shutter', KeyT: 'tap', KeyR: 'refill',
+  // Storage, bag and selling: split a stack with the slider.
+  KeyV: 'split',
 };
 
 /** Binds WASD/Arrows, Space/E interact, Shift/Esc cancel+sprint, 1-9 hotbar, Tab dex, M mute. */

@@ -15,12 +15,12 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-03-town-rumors',
-  kicker: 'TOWN TALK',
+  id: '2027-03-split-stacks',
+  kicker: 'SPLIT STACKS',
   notes: [
-    'Townsfolk tell their sightings in their own words now: Agnes digs them out of old clippings, Buster stiffens on the trail for Barney, Mabel\'s crate gets raided, Walter meets things while picking herbs.',
-    'Not everyone has news every day. A few folks will on any given morning, and a chat is just a chat the rest of the time.',
-    'Strangers only whisper the where and when. At 2 hearts, or right after a gift they like, people tell you the whole story, bait and all, and your Cryptid-Dex jots it down for you.',
+    'You can now part with just some of a stack. In the Shipping Bin, at Gideon\'s counter, in the Storage Crate, Root Cellar and Pantry, and in your bag, press V or tap SPLIT.',
+    'A slider opens at half the stack: slide it, use - and +, or the arrow keys, then press A to ship, sell, move or take back that many. The coins it fetches add up as you slide.',
+    'Splitting in your bag puts the new stack in your hand, ready to set down in any empty slot.',
   ],
 };
 

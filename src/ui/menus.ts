@@ -57,6 +57,7 @@ import type { Dir } from '../util';
 import { touchOn } from '../util';
 import { accountEmail } from '../engine/account';
 import { drawClipped, More, tapMore, TextPopup } from './readMore';
+import { SplitPicker, drawSplitButton, half, splitButton } from './split';
 import { listStatus } from '../engine/materials';
 import { friendState, giftedToday, hearts, taste } from '../engine/friends';
 import { FRIENDS, FriendId, MAX_HEARTS, POINTS_PER_HEART } from '../data/friends';
@@ -309,7 +310,7 @@ export class BagMenu implements Overlay {
     const w = gridW + 10;
     const rows = Math.ceil(game.inv.slots.length / cols);
     // An extra line under the header carries the film state (shot / developing / ready).
-    const h = 14 + 9 + rows * (S + gap) + 4 + 34;
+    const h = 14 + 9 + rows * (S + gap) + 4 + 44; // room for three lines of description above the SPLIT button
     const x = Math.floor((game.w - w) / 2);
     const y = Math.max(2, Math.floor((game.h - h) / 2) - 8);
     const slots: Rect[] = [];
@@ -332,8 +333,10 @@ export class BagMenu implements Overlay {
     if (moved) sfx.blip();
     let act = inp.pressed('a');
     const L = this.layout(game);
+    if (inp.pressed('split')) { this.split(game); return; }
     for (const t of inp.taps) {
       if (tapMore(game, this.mores, t)) return;
+      if (inRect(splitButton(L), t.x, t.y)) { this.split(game); return; }
       const hit = L.slots.findIndex((r) => inRect(r, t.x, t.y));
       if (hit >= 0) { this.cursor = hit; act = true; }
       else if (!inRect(L, t.x, t.y)) { this.close(game); return; }
@@ -353,6 +356,29 @@ export class BagMenu implements Overlay {
       if (this.held !== null) { this.held = null; sfx.cancel(); }
       else this.close(game);
     }
+  }
+
+  /**
+   * Split the stack under the cursor (or the one picked up) into the first empty slot; the slider opens at half.
+   * The new stack comes up in your hand, so the next A puts it where you want it.
+   */
+  private split(game: Game): void {
+    const i = this.held ?? this.cursor;
+    const st = game.inv.slots[i];
+    if (!st || st.n < 2) { sfx.error(); game.toast(st ? 'Only one there: nothing to split.' : 'Pick a stack to split.'); return; }
+    if (!game.inv.slots.some((s) => !s)) { sfx.error(); game.toast('No empty slot to split into.'); return; }
+    sfx.open();
+    game.openOverlay(new SplitPicker({ id: st.id, q: st.q, max: st.n - 1, verb: 'SPLIT OFF', onPick: (n) => {
+      const src = game.inv.slots[i];
+      const to = game.inv.slots.findIndex((s) => !s);
+      if (!src || to < 0) { sfx.error(); return; }
+      const k = Math.min(n, src.n - 1);
+      game.inv.removeAt(i, k);
+      game.inv.slots[to] = src.q ? { id: src.id, n: k, q: src.q } : { id: src.id, n: k };
+      this.held = to; this.cursor = to;
+      sfx.plant();
+      game.toast(`Split off ${k}. A: put them down.`);
+    } }, half(st.n, st.n - 1)));
   }
 
   private close(game: Game): void {
@@ -394,6 +420,8 @@ export class BagMenu implements Overlay {
       this.mores = [];
       drawText(g, this.held !== null ? 'A: PLACE  B: CANCEL' : 'A: PICK UP / SWAP  B: CLOSE', L.x + 5, iy, P.MIST);
     }
+    const sp = game.inv.slots[this.held ?? this.cursor];
+    drawSplitButton(g, splitButton(L), !!sp && sp.n > 1);
   }
 }
 

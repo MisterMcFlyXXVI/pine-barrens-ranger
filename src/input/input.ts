@@ -5,7 +5,7 @@
 import type { Dir } from '../util';
 
 export type Action = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'dex' | 'bag' | 'map' | 'mute' | 'shutter' | 'tap' | 'refill'
-  | 'campaign' | 'journal' | 'quests' | 'materials' | 'manual';
+  | 'campaign' | 'journal' | 'quests' | 'materials' | 'manual' | 'split';
 
 const DIR_ACTIONS: readonly Action[] = ['up', 'down', 'left', 'right'];
 const REPEAT_DELAY = 0.32;
@@ -31,6 +31,8 @@ export class Input {
   wheel = 0;
   /** Canvas taps/clicks in logical pixel coordinates. */
   taps: Tap[] = [];
+  /** Where a finger or held mouse button is on the canvas right now (null when up): sliders drag with it. */
+  pointer: Tap | null = null;
 
   press(a: Action, src: string): void {
     let s = this.holders.get(a);
