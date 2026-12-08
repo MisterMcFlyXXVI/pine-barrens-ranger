@@ -118,7 +118,7 @@ export const FARM_ITEMS: readonly ItemDef[] = [
   { id: 'cane_blackberry', name: 'Blackberry Cane', kind: 'placeable', price: 0, stack: 20, desc: 'A thorny root-cutting. Plant it in the yard: it fruits every summer and slowly spreads into the open ground beside it.' },
   { id: 'cane_raspberry', name: 'Wild Raspberry Cane', kind: 'placeable', price: 0, stack: 20, desc: 'A black-cap raspberry cutting. Plant it in the yard: it fruits every summer and slowly spreads into the open ground beside it.' },
   // Fruit
-  { id: 'pear', name: 'Pear', kind: 'forage', price: 32, stack: 99, edible: 14, desc: 'An old Seckel-type pear, small and spicy-sweet. Lure: the Albatwitch, at a pinch.' },
+  { id: 'pear', name: 'Pear', kind: 'forage', price: 32, stack: 99, edible: 14, desc: 'An old Seckel-type pear, small and spicy-sweet. Something small in the orchard will take it, at a pinch.' },
   { id: 'peach', name: 'Peach', kind: 'forage', price: 38, stack: 99, edible: 16, desc: 'Fuzzy, blushing, and running down your wrist before you finish it.' },
   { id: 'persimmon', name: 'Ripe Persimmon', kind: 'forage', price: 45, stack: 99, edible: 20, desc: 'Soft as pudding after the frost and sweet as dates. The seeds, split, forecast the winter: spoon, fork or knife.' },
   { id: 'green_persimmon', name: 'Unripe Persimmon', kind: 'forage', price: 6, stack: 99, desc: 'Picked before the first frost. One bite and your whole mouth turns to chalk. Wait for the frost.' },

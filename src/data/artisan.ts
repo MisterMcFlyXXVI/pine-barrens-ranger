@@ -22,7 +22,7 @@ export const ARTISAN_ITEMS: readonly ItemDef[] = [
   { id: 'sweet_cider', name: 'Sweet Cider', kind: 'food', price: 85, stack: 50, edible: 30, desc: '+30 energy. Cloudy, fresh-pressed Golden Delicious. The Albatwitch would trade its soul for a jug. Ages well in the root cellar.' },
   { id: 'cranberry_cordial', name: 'Cranberry Cordial', kind: 'food', price: 95, stack: 50, edible: 28, desc: '+28 energy. Bright, tart, Glades-red. Ruth says it fixes everything but heartbreak.' },
   { id: 'sorghum_syrup', name: 'Golden Sorghum Syrup', kind: 'food', price: 130, stack: 50, edible: 35, desc: '+35 energy. Biscuit gold, thick as August. Every holler used to have a mill.' },
-  { id: 'pickled_ramps', name: 'Pickled Ramps', kind: 'food', price: 70, stack: 50, edible: 25, desc: '+25 energy. Spring in a jar, garlic-loud. Lure: the Squonk will not resist.' },
+  { id: 'pickled_ramps', name: 'Pickled Ramps', kind: 'food', price: 70, stack: 50, edible: 25, desc: '+25 energy. Spring in a jar, garlic-loud. Something that weeps in the rainy woods will not resist.' },
   { id: 'chow_chow', name: 'Chow-Chow', kind: 'food', price: 110, stack: 50, edible: 35, desc: '+35 energy. Sweet-hot mountain relish of corn and peppers. Goes on beans, goes on everything.' },
   { id: 'canned_goods', name: 'Canned Mushrooms', kind: 'food', price: 120, stack: 50, edible: 40, desc: '+40 energy. Glow-shrooms put up in brine. They still glow a little, in the dark of the pantry.' },
   { id: 'lantern_fuel', name: 'High-Proof Lantern Fuel', kind: 'material', price: 260, stack: 50, desc: 'For lantern fuel. Strictly. In the Deep Seam a splash fills your headlamp twice over. Ages well in the root cellar. Sells very well, quietly.' },

@@ -52,7 +52,7 @@ import { MANUAL } from '../data/manual';
 import { leads } from '../engine/hints';
 import { HOTBAR_SIZE } from '../engine/inventory';
 import { panel, slotBox, inRect, Rect } from './panel';
-import { drawItemSlot, itemDesc, itemName } from './hud';
+import { drawItemSlot, itemDesc, itemName, lureLine } from './hud';
 import type { Dir } from '../util';
 import { touchOn } from '../util';
 import { accountEmail } from '../engine/account';
@@ -509,7 +509,7 @@ export class CatalogMenu implements Overlay {
     });
     if (entries.length > L.visible) drawTextRight(g, `${this.cursor + 1}/${entries.length}`, L.x + L.w - 5, L.y + L.h - 11, P.RUST);
     const def = ITEMS[entries[this.cursor].id];
-    const desc = def.crop ? CROP_BY_ID[def.crop]?.lore ?? def.desc : def.desc;
+    const desc = def.crop ? (CROP_BY_ID[def.crop]?.lore ?? def.desc) + lureLine(game, CROP_BY_ID[def.crop]?.produce ?? '') : def.desc + lureLine(game, def.id);
     this.mores = [drawClipped(g, desc, L.x + 5, L.y + L.h - 28, L.w - 10, 2, 7, P.CRAN, def.crop ? CROP_BY_ID[def.crop]?.name ?? def.name : def.name)];
     drawText(g, 'L/R: TAB  A: BUY (HOLD)  B: CLOSE', L.x + 5, L.y + L.h - 11, P.RUST);
   }

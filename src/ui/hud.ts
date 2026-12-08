@@ -5,7 +5,10 @@ import type { Game } from '../engine/game';
 import { drawText, drawTextCentered, drawTextRight, textWidth, wrapText } from '../graphics/font';
 import { hex, P } from '../graphics/palette';
 import { toolIcon } from '../graphics/sprites';
-import { ITEMS } from '../data/items';
+import { ITEMS, CROP_BY_ID } from '../data/items';
+import { CRYPTID_BY_ID } from '../data/cryptids';
+import { stars } from '../engine/dex';
+import { dexEntry } from '../engine/rail';
 import { UPGRADES } from '../data/economy';
 import { FORGE_NAMES, FORGE_DESC, type ForgeLine } from '../data/gear';
 import { HOTBAR_SIZE } from '../engine/inventory';
@@ -93,7 +96,18 @@ export function itemDesc(game: Game, id: string): string {
   const line = FORGE_ITEM_LINE[id];
   if (line) return FORGE_DESC[line][game.progress.tools[line] ?? 0] ?? ITEMS[id].desc;
   if (id === 'fishing_rod') return UPGRADES.rod[game.progress.tools.rod]?.desc ?? ITEMS[id].desc;
-  return ITEMS[id].desc;
+  return ITEMS[id].desc + lureLine(game, id);
+}
+
+/**
+ * Item text never names the cryptids a lure draws; once the Dex has
+ * learned a creature's favourite bait (2 stars), its name is added here.
+ */
+export function lureLine(game: Game, id: string): string {
+  const crop = ITEMS[id]?.crop;
+  const lure = crop ? CROP_BY_ID[crop]?.produce ?? id : id;
+  const known = Object.values(CRYPTID_BY_ID).filter((c) => c.lures.includes(lure) && stars(dexEntry(game, c.id)) >= 2).map((c) => c.name);
+  return known.length ? ` Known to draw: ${known.join(', ')}.` : '';
 }
 
 export function drawHud(game: Game, g: CanvasRenderingContext2D): void {

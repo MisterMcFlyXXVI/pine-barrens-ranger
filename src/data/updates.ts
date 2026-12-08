@@ -22,6 +22,7 @@ export const UPDATE: GameUpdate = {
     'A slider opens at half the stack: slide it, use - and +, or the arrow keys, then press A to ship, sell, move or take back that many. The coins it fetches add up as you slide.',
     'Splitting in your bag puts the new stack in your hand, ready to set down in any empty slot.',
     'Agnes now has something to say about every piece you give the Historical Society: each of the 37 specimens, every artifact and every mineral, and a welcome for the very first. Milestone awards follow her words instead of cutting them off.',
+    'Seeds, crops, forage and baits no longer name the cryptids they draw. They give a hint instead, and once a creature\'s favourite bait is in your Dex, the item says so.',
   ],
 };
 

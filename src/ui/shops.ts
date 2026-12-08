@@ -3,6 +3,7 @@
  * shops, Outfitter upgrades, Workbench crafting, merchants, donations,
  * the Bulletin Board and cabin display pedestals.
  */
+import { lureLine } from './hud';
 import { CABIN_UPGRADES } from '../data/artisan';
 import { upgradeBlocked, upgradeBuilt, upgradePending, orderUpgrade } from '../engine/artisan';
 import { skillLevel } from '../engine/skills';
@@ -194,7 +195,7 @@ function buyRow(game: Game, e: ShopEntry, note = ''): Row {
   const sub = crop ? `${crop.days}D ${home}${crop.regrow ? ' REGROWS' : ''}${crop.bogOnly ? ' BOG' : ''}  OWNED ${game.inv.count(e.id)}` : `${note}OWNED ${game.inv.count(e.id)}`;
   const qty = e.qty ?? 1;
   return {
-    icon: e.id, label: `${crop?.name ?? def.name}${qty > 1 ? ` x${qty}` : ''}`, sub, right: `${cost}G`, desc: crop ? `Grows best in ${seasonsLabel(CROP_SEASONS[crop.id] ?? [0, 1, 2, 3])} (half speed otherwise). ${crop.lore}` : def.desc,
+    icon: e.id, label: `${crop?.name ?? def.name}${qty > 1 ? ` x${qty}` : ''}`, sub, right: `${cost}G`, desc: crop ? `Grows best in ${seasonsLabel(CROP_SEASONS[crop.id] ?? [0, 1, 2, 3])} (half speed otherwise). ${crop.lore}${lureLine(game, crop.produce)}` : def.desc + lureLine(game, e.id),
     act: () => game.buy(e.id, cost, qty),
   };
 }
