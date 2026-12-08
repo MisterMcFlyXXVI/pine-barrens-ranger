@@ -3,6 +3,7 @@
  * the Hollow Completion tracker, and Gideon's year-end review (data in
  * src/data/digs.ts).
  */
+import { agnesReaction, totalDonations } from '../data/donations';
 import { applyUpgrades } from './artisan';
 import { NPCS_BY_ID } from '../data/npcs';
 import type { Game } from './game';
@@ -197,12 +198,14 @@ function donate(game: Game, id: string, kind: 'artifact' | 'mineral'): void {
   game.toast(`Donated ${ITEMS[id].name}! (${list.length}/12 ${kind === 'artifact' ? 'artifacts' : 'minerals'})`);
   const steps = kind === 'artifact' ? ARTIFACT_MILESTONES : MINERAL_MILESTONES;
   const hit = steps.find(([n]) => n === list.length);
-  if (!hit) return;
+  const d = game.progress.digs;
+  const pages = agnesReaction(id, kind, totalDonations(game.progress.donations, d.artifacts.length, d.minerals.length));
+  if (!hit) { game.openOverlay(new Dialog(pages)); return; }
   const [, gold, keep, line] = hit;
   game.gold += gold;
   if (keep) { const left = game.inv.add(keep, 1); if (left) game.storage.add(keep, 1); }
   sfx.fanfare();
-  game.openOverlay(new Dialog([`AGNES: "${line}"`, `(+${gold}g${keep ? `, and ${ITEMS[keep].name}: ${ITEMS[keep].desc}` : ''})`]));
+  game.openOverlay(new Dialog([...pages, `AGNES: "${line}"`, `(+${gold}g${keep ? `, and ${ITEMS[keep].name}: ${ITEMS[keep].desc}` : ''})`]));
 }
 
 /* ------------------------------------------------------------------ */

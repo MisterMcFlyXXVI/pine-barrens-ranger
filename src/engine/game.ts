@@ -2,6 +2,7 @@
  * Game orchestrator: owns world state, runs the update loop, resolves tool
  * use / interaction, and drives the sleep → grow → ship → save day cycle.
  */
+import { agnesReaction, totalDonations } from '../data/donations';
 import { digSpot, caseInteract, readAlmanac, selfCrack, GEODE_IDS, plaqueRead, noteCrafted, reviewTick, lanternTick, digsOvernight } from './digs';
 import { tapTree, tapInteract, rackInteract, darkroomInteract, keepsakeShelf, upgradesOvernight, applyUpgrades } from './artisan';
 import { ProfessionChoice } from '../ui/skillsMenu';
@@ -740,12 +741,13 @@ export class Game {
     const stipend = (skillLevel(this, 'folklore') >= 3 ? 10 : 0) + (prof(this, 'scholar') ? 25 * c.tier : 0);
     if (stipend) { this.gold += stipend; this.toast(`Agnes presses an envelope on you: a research stipend. +${stipend}g`); }
     this.queueLetters();
+    const d = this.progress.digs;
+    const pages = agnesReaction(c.drop.id, 'specimen', totalDonations(this.progress.donations, d.artifacts.length, d.minerals.length));
     const reached = this.progress.newlyReached();
-    if (!reached.length) return;
-    const pages: string[] = [];
+    if (!reached.length) { this.openOverlay(new Dialog(pages)); return; }
     for (const m of reached) {
       for (const w of m.wear ?? []) this.wardrobe.add(w);
-      pages.push(`Agnes: "${m.count} specimens! The Society awards you: ${m.title}." ${m.desc}${m.wear ? ' (Wear it from your cabin Wardrobe.)' : ''}`);
+      pages.push(`AGNES: "[happy] ${m.count} specimens! The Society awards you: ${m.title}."`, `${m.desc}${m.wear ? ' (Wear it from your cabin Wardrobe.)' : ''}`);
       if (m.flag === 'grant') pages.push('The County Restoration Grant is approved! From now on the County matches every coin the town puts in: Restoration Ledger projects cost half. Work crews start on the old rail car.');
     }
     sfx.fanfare();
