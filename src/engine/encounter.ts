@@ -465,9 +465,29 @@ export class Encounter implements Overlay {
     this.advancePhase();
     if (!this.checkEnd()) {
       this.react();
-      this.checkEnd();
+      if (!this.checkEnd()) this.goldNudge();
     }
     this.nextMsg();
+  }
+
+  /** Trust a Gold Flash Photo needs with this camera (lower with better lenses, Naturalist, the Archivist's Lens). */
+  private goldNeed(): number {
+    const camLv = this.game.progress.tools.camera;
+    return ([75, 65, 55, 45][camLv] ?? 75) - (prof(this.game, 'naturalist') ? 10 : 0) - goldNeedBonus(this.game);
+  }
+
+  private nudged = false;
+  /** Once per encounter: when Trust first reaches Gold range, put the Flash Photo in the DOCUMENT slot and say so,
+   *  because Trust 100 ends the encounter and the window is easy to miss. */
+  private goldNudge(): void {
+    if (this.nudged || this.obs.photo || this.trust < this.goldNeed() || this.trust >= 100) return;
+    if (this.has('flashImmune') || !this.hasFilm()) return;
+    const e = dexEntry(this.game, this.def.id);
+    if (e?.photo) return;
+    this.nudged = true;
+    const swapped = this.game.kit.document !== 'flash_photo';
+    if (swapped) this.game.kit.document = 'flash_photo';
+    this.say(`Trust is high enough for a GOLD PHOTO!${swapped ? ' FLASH PHOTO is now in your DOCUMENT slot.' : ''} Shoot before Trust hits 100.`);
   }
 
   /** The three path moves (Valley Resonance). */
@@ -624,8 +644,7 @@ export class Encounter implements Overlay {
     if (this.has('flashLove')) { this.addTrust(25); this.obs.photo = true; this.say(`The ${n} basks in the flash! GOLD PHOTO captured!`); return; }
     if (!this.focusSharp) { this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
     const camLv = this.game.progress.tools.camera;
-    const need = ([75, 65, 55, 45][camLv] ?? 75) - (prof(this.game, 'naturalist') ? 10 : 0) - goldNeedBonus(this.game);
-    if (chronos || this.trust >= need) {
+    if (chronos || this.trust >= this.goldNeed()) {
       this.obs.photo = true; this.addStartle(chronos ? 0 : 5);
       this.say('Click! A crisp, perfectly lit GOLD PHOTO!');
     } else {
@@ -770,7 +789,7 @@ export class Encounter implements Overlay {
     if (firstLog) this.say('A Museum Specimen is now available for the Historical Society.');
     const after = stars({ ...e, ...this.mergedObs(e), logged: true });
     if (after === 3 && before < 3) this.say('3-STAR MASTERY: Gold Photo + Specimen!');
-    else if (!this.obs.photo && !e.photo) this.say('Tip: a Gold Flash Photo (75%+ Trust) completes 3-Star mastery.');
+    else if (!this.obs.photo && !e.photo) this.say('Tip: a Gold Flash Photo completes 3-Star mastery. Put FLASH PHOTO in your DOCUMENT slot (KIT) and shoot at 75%+ Trust.');
   }
 
   private mergedObs(e: { sketch: boolean; cast: boolean; behavior: boolean; photo: boolean }) {

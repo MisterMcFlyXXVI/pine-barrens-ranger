@@ -15,15 +15,12 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-04-tobacco-barrel',
-  kicker: 'TOBACCO, SQUASH & THE WHISKEY BARREL',
+  id: '2027-04-gold-photo-hint',
+  kicker: 'FINDING THE GOLD PHOTO',
   notes: [
-    'Two new seeds at Gideon\'s counter and in the mail-order catalogue. Heirloom Tobacco grows in summer and fall (6 days) into Fresh Burley Leaf, which you can toss as bait in the field. Winter Squash grows in fall and winter (5 days).',
-    'At the stove, Winter Squash and Maple Syrup make Roasted Squash & Maple: +75 energy and Steady Nerves.',
-    'At Homesteading 3 the Workbench HOME tab builds a Tobacco Hang Drying Rack. Hang Fresh Burley Leaf on it and it cures to Cured Golden Burley in 2 days.',
-    'The HOME tab also builds a Charred Oak Whiskey Barrel. One High-Proof Lantern Fuel from the still ages in it for 4 days into two Aged Holler Whiskey, and the barrel comes out seasoned: darker, with a chalk mark.',
-    'Pack three Cured Golden Burley into a seasoned barrel and in 5 days you have two Perique Tobacco. Then the barrel is ready for whiskey again.',
-    'Your first Perique earns a rare achievement, a new Hollow Encyclopedia entry and a keepsake that settles an agitated creature on the first turn of an encounter.',
+    'The Flash Photo was easy to miss: it lives in the encounter\'s DOCUMENT button (third button), which starts out as Quick Sketch. You can swap it any time with KIT > DOCUMENT.',
+    'Now, the first time Trust gets high enough for a Gold Photo and you have film, the game puts FLASH PHOTO in that slot for you and says so. Shoot before Trust reaches 100, when the encounter ends.',
+    'The rubbed-tree camera clue has been redrawn, so the scraped bark no longer looks like a box on the trunk.',
   ],
 };
 
