@@ -536,9 +536,16 @@ function wildFrame(v: number): Canv {
       for (const [x, y] of [[4, 9], [5, 8], [9, 10], [10, 9], [6, 12], [7, 11]]) { p.px(x, y, SHADOW); p.px(x + 1, y, SHADOW); }
       p.px(13, 5, LANTERN);
     } else if (v === 1) {
-      p.rect(6, 1, 5, 14, RUST); p.vline(6, 1, 14, AMBER); p.vline(10, 1, 14, CRAN);
-      p.rect(6, 5, 5, 4, LANTERN); p.hline(7, 9, 6, FOG); p.px(7, 7, AMBER); // the rub: bark scraped pale at shoulder height
-      p.px(4, 13, FERN); p.px(12, 12, FERN); p.px(3, 12, MOSS); p.px(11, 4, LANTERN);
+      // A young snag with the bark rubbed off: an uneven blaze, claw grooves, curls of bark and a tuft of hair.
+      p.rect(6, 2, 4, 13, RUST); p.vline(5, 3, 14, SHADOW); p.vline(10, 2, 14, SHADOW); p.vline(6, 2, 14, AMBER);
+      p.px(7, 1, RUST); p.px(8, 0, RUST); p.px(8, 1, AMBER); p.px(11, 3, RUST); p.px(12, 2, RUST); // the broken top and a stub branch
+      p.hline(4, 11, 15, SHADOW); p.px(4, 14, CRAN); p.px(11, 14, CRAN); // root flare
+      for (const [y, a, b] of [[5, 8, 9], [6, 7, 9], [7, 7, 9], [8, 7, 8], [9, 7, 8], [10, 8, 8]] as const) p.hline(a, b, y, AMBER);
+      p.px(8, 6, LANTERN); p.px(8, 7, LANTERN); p.px(7, 8, LANTERN);
+      p.vline(8, 6, 9, CRAN); p.px(9, 7, CRAN); // claw grooves through the rub
+      p.px(5, 6, AMBER); p.px(4, 7, AMBER); p.px(10, 9, AMBER); p.px(11, 10, AMBER); // bark curls peeling off
+      p.px(10, 6, FOG); p.px(11, 6, FOG); p.px(11, 7, LANTERN); // a tuft of hair caught on the bark
+      p.px(3, 13, MOSS); p.px(13, 13, FERN); p.px(2, 14, FERN); p.px(12, 4, LANTERN);
     } else if (v === 2) {
       p.ellipse(8, 10, 7, 4, FOREST); p.ellipse(8, 10, 5.5, 2.8, MOSS);
       for (const [x, y] of [[5, 9], [7, 11], [10, 10], [8, 8], [11, 11], [4, 11]]) p.px(x, y, FERN);
