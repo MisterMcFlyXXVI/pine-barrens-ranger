@@ -74,6 +74,17 @@ const INTENT_LABEL: Record<Intent, string> = {
   charge: 'IT COILS TO CHARGE',
 };
 
+/** The tell, as the timing line names it ("right for its display"). */
+const INTENT_NOUN: Record<Intent, string> = {
+  approach: 'its approach',
+  display: 'its display',
+  feint: 'its feint',
+  watch: 'its watching',
+  forage: 'its foraging',
+  withdraw: 'it turning away',
+  charge: 'its charge',
+};
+
 /** Tier 4 encounters get their own recurring tell, keyed to how deep into the encounter you are. */
 interface Signature {
   tells: string[];
@@ -286,6 +297,8 @@ export class Encounter implements Overlay {
   /** The creature's next move, telegraphed before your turn. */
   private intent: Intent = 'watch';
   private intentTag = '';
+  /** How the move itself went over this turn (bait, signal), so the timing line can say "but" or "and". */
+  private verdict: 'good' | 'bad' | null = null;
   private intentSig = false;
   /** Turns left in which a Flash Photo is a guaranteed gold shot. */
   private window = 0;
@@ -450,6 +463,7 @@ export class Encounter implements Overlay {
     this.turn++;
     this.gainThisTurn = 0;
     this.curCat = cat;
+    this.verdict = null;
     const breathPrev = this.breathLast;
     this.breathLast = false;
     let used = true;
@@ -540,8 +554,8 @@ export class Encounter implements Overlay {
     }
     if (id === 'wisp_oil') this.game.wispNight = this.game.clock.day;
     if (id === 'lunar_dew') this.game.lunarNight = this.game.clock.day;
-    if (this.has('foodImmune') && id !== 'wisp_oil' && id !== 'lunar_dew') { this.addStartle(3); this.say(`The ${n} ignores physical food.`); return true; }
-    if (this.has('dodgeBait') && !this.mimicUsed) { this.addStartle(6); this.say(`The ${n} bats the ${it.name} away! (Try Mimic Call first.)`); return true; }
+    if (this.has('foodImmune') && id !== 'wisp_oil' && id !== 'lunar_dew') { this.addStartle(3); this.verdict = 'bad'; this.say(`The ${n} ignores physical food.`); return true; }
+    if (this.has('dodgeBait') && !this.mimicUsed) { this.addStartle(6); this.verdict = 'bad'; this.say(`The ${n} bats the ${it.name} away! (Try Mimic Call first.)`); return true; }
     if (this.has('wendigo') && this.eyesRed) { this.addStartle(20); this.say('Its eyes blaze -- it lunges at the movement!'); return true; }
     if (this.has('pukwudgie') && this.turn === 1 && id === 'wild_honeycomb') this.honeyFed = true;
     const lunar = id === 'lunar_dew' && this.def.tier >= 3;
@@ -550,9 +564,10 @@ export class Encounter implements Overlay {
       this.fedBait = true;
       this.obs.behavior = true;
       sfx.trustChime();
+      this.verdict = 'good';
       this.say(`The ${n} LOVES the ${it.name}! Trust soars.`);
     } else if (this.def.dislikes?.includes(id)) {
-      this.addStartle(15);
+      this.addStartle(15); this.verdict = 'bad';
       this.say(`The ${n} recoils from the ${it.name}!`);
     } else {
       this.addTrust(6);
@@ -570,10 +585,10 @@ export class Encounter implements Overlay {
     if (id === 'parabolic_dish') this.stanceKnown = true;
     const win = (trust: number, msg: string, calm = 0) => {
       this.addTrust(trust); if (calm) this.addStartle(-calm);
-      this.obs.behavior = true; sfx.trustChime(); this.say(msg);
+      this.obs.behavior = true; sfx.trustChime(); this.say(msg); this.verdict = 'good';
     };
     if (this.def.id === 'mothman' && id === 'dim_lantern' && this.game.progress.tools.lantern >= 2) return win(30, 'The High-Beam Lantern blazes -- the Mothman glides toward the light, transfixed!');
-    if (this.has('loudSpook') && LOUD.has(id)) { this.addStartle(30); this.say(`The noise shrieks through the rafters! The ${n} recoils.`); return; }
+    if (this.has('loudSpook') && LOUD.has(id)) { this.addStartle(30); this.verdict = 'bad'; this.say(`The noise shrieks through the rafters! The ${n} recoils.`); return; }
     if (this.has('lanternMesmer') && id === 'dim_lantern') return win(35, `Mesmerized, the ${n} sways toward the lantern light.`);
     // Clara calibrated it on the ridge: it finds a calm voice between stations for anyone.
     if (id === 'static_radio' && this.game.progress.flags.has('radio_calibrated') && !this.has('loudSpook')) {
@@ -593,18 +608,18 @@ export class Encounter implements Overlay {
     if (this.has('howl') && (id === 'static_radio' || id === 'parabolic_dish')) { this.howlSuppressed = true; this.say('Your signal drowns out its howling!'); }
     if (id === 'foghorn_call') {
       if (this.has('coastal')) return win(30, `The foghorn moans out over the water, and far off a bell buoy answers. The ${n} turns toward the sound, settled, as if it knows the call.`, 10);
-      this.addStartle(15); this.say(`The foghorn blares across the water. The ${n} doesn't care for it at all.`); return;
+      this.addStartle(15); this.verdict = 'bad'; this.say(`The foghorn blares across the water. The ${n} doesn't care for it at all.`); return;
     }
     if (id === 'alphorn_call') {
       if (this.has('alpine')) return win(30, `The long, low note rolls out over the mountain. The ${n} lifts its head as if it has heard it all its life.`, 10);
-      this.addStartle(15); this.say(`The alphorn's blare bounces off the rock. The ${n} does not care for it at all.`); return;
+      this.addStartle(15); this.verdict = 'bad'; this.say(`The alphorn's blare bounces off the rock. The ${n} does not care for it at all.`); return;
     }
     if (STANCE_COUNTERS[this.stance].includes(id)) {
-      this.addTrust(20); this.addStartle(-10); this.obs.behavior = true; sfx.trustChime();
+      this.addTrust(20); this.addStartle(-10); this.obs.behavior = true; sfx.trustChime(); this.verdict = 'good';
       this.say(`It works! The ${this.stance} ${n} settles down.`);
     } else {
-      this.addTrust(3); this.addStartle(6);
-      this.say(`The ${n} doesn't respond well to that.`);
+      this.addTrust(3); this.addStartle(6); this.verdict = 'bad';
+      this.say(`The ${moveName(id)} isn't what the ${this.stance} ${n} wants.`);
     }
   }
 
@@ -892,11 +907,25 @@ export class Encounter implements Overlay {
       const calm = sig ? 8 : this.intent === 'charge' ? 12 : 4;
       this.addTrust(trust); this.addStartle(-calm); this.obs.behavior = true;
       sfx.trustChime();
-      this.say(sig ? sig.good : this.intent === 'charge' ? 'You hold your ground, and it pulls up short.' : 'You read the moment right, and it settles a little.');
+      this.say(sig ? sig.good : this.intent === 'charge' ? 'You hold your ground, and it pulls up short.' : this.timingLine(true));
     } else {
       this.addStartle(sig ? 12 : 6);
-      this.say(sig ? sig.bad : 'You misread it, and it tenses.');
+      this.say(sig ? sig.bad : this.timingLine(false));
     }
+  }
+
+  /** The second verdict of a turn: whether the move fit what the creature was doing (the tell above it).
+   *  It joins the first verdict (whether the move suits its mood) with "but" or "and", so the two never read as a contradiction. */
+  private timingLine(answered: boolean): string {
+    const what = INTENT_NOUN[this.intent];
+    if (answered) {
+      if (this.verdict === 'bad') return `But your timing was right for ${what}, so it settles a little anyway.`;
+      if (this.verdict === 'good') return `Your timing was right for ${what}, too. It settles a little more.`;
+      return `Good timing for ${what}. It settles a little.`;
+    }
+    if (this.verdict === 'good') return `But the timing was wrong for ${what}, so it tenses a little.`;
+    if (this.verdict === 'bad') return `The timing was wrong for ${what}, too. It tenses.`;
+    return `Wrong timing for ${what}. It tenses.`;
   }
 
   /** Legendary beats: a line each time the encounter deepens. */

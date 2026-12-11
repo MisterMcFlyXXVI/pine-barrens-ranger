@@ -15,12 +15,11 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-04-gold-photo-hint',
-  kicker: 'FINDING THE GOLD PHOTO',
+  id: '2027-04-encounter-lines',
+  kicker: 'CLEARER ENCOUNTER MESSAGES',
   notes: [
-    'The Flash Photo was easy to miss: it lives in the encounter\'s DOCUMENT button (third button), which starts out as Quick Sketch. You can swap it any time with KIT > DOCUMENT.',
-    'Now, the first time Trust gets high enough for a Gold Photo and you have film, the game puts FLASH PHOTO in that slot for you and says so. Shoot before Trust reaches 100, when the encounter ends.',
-    'The rubbed-tree camera clue has been redrawn, so the scraped bark no longer looks like a box on the trunk.',
+    'Each turn in an encounter is judged twice: once on whether your move suits the creature\'s mood (its stance), and once on whether you timed it to what it was doing (the line above it, like IT EDGES CLOSER).',
+    'Those two used to read like they contradicted each other ("doesn\'t respond well", then "you read the moment right"). Now the second message says it is about timing and links to the first with "But" or "too", for example: "The Mimic Call isn\'t what the SHY Jackalope wants. But your timing was right for its approach, so it settles a little anyway."',
   ],
 };
 
