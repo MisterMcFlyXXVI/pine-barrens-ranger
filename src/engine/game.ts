@@ -114,6 +114,7 @@ import { digBed, canTill, inSeason, growPlots, fertQuality, farmOvernight, farmU
 import { areaTiles, chargedHoe, choppableTree, treeHp, tierShort, swingDamage, fellTree, pickBonus, hayFor, scytheReach, scytheHarvest, canCap, maxCharge, toolVerb, tier, forgeOvernight, ensureTools } from './forge';
 import { CHARGE_STEP } from '../data/gear';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
+import { dropInReach, pickUp } from './drops';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
 import type { Ending } from './storyFinale';
 import { altarInteract, altarPrompt, applyAltars, boonWeather, drawResonanceBanner, festivalRareFactor, resonanceOvernight, resonanceRareMult, resonanceTick, resonanceUse } from './resonance';
@@ -2175,6 +2176,8 @@ export class Game {
   }
 
   private tryInteract(tx: number, ty: number): boolean {
+    const pile = dropInReach(this, tx, ty);
+    if (pile) { pickUp(this, pile); return true; }
     const page = this.journalPagesOn(this.cur.id).find((p) => p.x === tx && p.y === ty);
     if (page) {
       this.progress.pages.add(page.id);
@@ -2687,6 +2690,7 @@ export class Game {
       bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', dig: 'DIG', artcase: 'LOOK', mineralcase: 'LOOK', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
+    if (dropInReach(this, tx, ty)) return 'PICK UP';
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
     const climbLabel = climbPrompt(this, tx, ty) ?? altarPrompt(this, tx, ty) ?? secretPrompt(this, tx, ty) ?? visitorPrompt(this, tx, ty);
     if (climbLabel) return climbLabel;

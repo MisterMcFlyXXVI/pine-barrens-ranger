@@ -17,6 +17,8 @@ const KEYMAP: Record<string, Action> = {
   KeyF: 'shutter', KeyT: 'tap', KeyR: 'refill',
   // Storage, bag and selling: split a stack with the slider.
   KeyV: 'split',
+  // Bag: set a stack (or part of it) down on the ground.
+  KeyO: 'drop',
 };
 
 /** Binds WASD/Arrows, Space/E interact, Shift/Esc cancel+sprint, 1-9 hotbar, Tab dex, M mute. */
