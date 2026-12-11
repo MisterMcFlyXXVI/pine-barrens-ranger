@@ -92,7 +92,7 @@ import { hash2, touchOn } from '../util';
 import { campaignTick, setAct } from './campaign';
 import { heartTick, sceneWaitingIn, rescueOvernight } from './heartScenes';
 import { openLedger, gazeboRest, applyRestoration, handcarClosed, porchMusic, funded, friendMult } from './restoration';
-import { bondsTick, visitorAt, dismantleTrap, wardenMount, wardenUse, awfulTick, foresightMult } from './bonds';
+import { bondsTick, visitorAt, visitorPrompt, dismantleTrap, wardenMount, wardenUse, awfulTick, foresightMult } from './bonds';
 import { playIntro, playEpilogue } from '../ui/intro';
 import { VanceJournal } from '../ui/vanceJournal';
 import { FinaleScene } from '../ui/finale';
@@ -2688,7 +2688,7 @@ export class Game {
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', dig: 'DIG', artcase: 'LOOK', mineralcase: 'LOOK', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
-    const climbLabel = climbPrompt(this, tx, ty) ?? altarPrompt(this, tx, ty) ?? secretPrompt(this, tx, ty);
+    const climbLabel = climbPrompt(this, tx, ty) ?? altarPrompt(this, tx, ty) ?? secretPrompt(this, tx, ty) ?? visitorPrompt(this, tx, ty);
     if (climbLabel) return climbLabel;
     if (!kind && atCrossroadsMidnight(this) && this.progress.days.crossroads !== this.clock.day) return 'TOSS A COIN';
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';

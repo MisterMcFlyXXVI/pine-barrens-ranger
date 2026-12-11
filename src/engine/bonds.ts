@@ -25,6 +25,8 @@ import { hash2 } from '../util';
 import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
 import { P } from '../graphics/palette';
+import { CRYPTID_BY_ID } from '../data/cryptids';
+import { rollVariant } from './spawn';
 
 /* ================= Homestead visits ================= */
 
@@ -114,7 +116,10 @@ export function bondsTick(game: Game): void {
   const p = game.player;
   const [vx, vy] = visitorPos(game, v);
   const d = Math.abs(p.tx - vx) + Math.abs(p.ty - vy);
-  if ((v.id === 'mothman' && d <= 7) || (v.id === 'nightcrawler' && d <= 2)) meet(game, v);
+  if (((v.id === 'mothman' && d <= 7) || (v.id === 'nightcrawler' && d <= 2)) && game.progress.days[`visitoffer_${v.id}`] !== game.clock.day) {
+    game.progress.days[`visitoffer_${v.id}`] = game.clock.day;
+    offer(game, v);
+  }
   if (v.id === 'loveland_frog' && game.progress.days.frogWater !== game.clock.day) {
     game.progress.days.frogWater = game.clock.day;
     let n = 0;
@@ -123,15 +128,38 @@ export function bondsTick(game: Game): void {
   }
 }
 
-/** Walk up and press A. */
-export function visitorAt(game: Game, x: number, y: number): boolean {
+/** Is the faced tile on or right beside today's visitor? (Its sprite is bigger than one tile.) */
+function facingVisitor(game: Game, x: number, y: number): Visitor | null {
   const v = visitorHere(game);
-  if (!v) return false;
+  if (!v) return null;
   const [vx, vy] = visitorPos(game, v);
-  const roof = v.id === 'mothman' ? Math.abs(x - vx) <= 2 && y >= vy && y <= vy + 4 : false;
-  if (!(roof || (Math.abs(x - vx) <= (v.id === 'nightcrawler' ? 1 : 0) && y === vy))) return false;
-  meet(game, v);
+  const hit = v.id === 'mothman' ? Math.abs(x - vx) <= 2 && y >= vy && y <= vy + 4 : Math.abs(x - vx) <= 1 && Math.abs(y - vy) <= 1;
+  return hit ? v : null;
+}
+
+/** The A label when you face the visitor. */
+export function visitorPrompt(game: Game, x: number, y: number): string | null {
+  return facingVisitor(game, x, y) ? 'APPROACH' : null;
+}
+
+/** Walk up and press A: sit with it, or raise the camcorder. */
+export function visitorAt(game: Game, x: number, y: number): boolean {
+  const v = facingVisitor(game, x, y);
+  if (!v) return false;
+  offer(game, v);
   return true;
+}
+
+function offer(game: Game, v: Visitor): void {
+  const def = CRYPTID_BY_ID[v.id];
+  game.openOverlay(new Dialog([visitorLines[v.id][0], `It knows you. You could sit with it a while, or film it again: a calm, quiet start, and another chance at a Rare Variant or a specimen.`], [
+    { label: 'Sit with it', fn: () => meet(game, v) },
+    { label: 'Raise the camcorder', fn: () => {
+      game.progress.days[`visit_${v.id}`] = game.clock.day; // it wanders off after
+      const variant = rollVariant(Math.random, game.rareMult(), false);
+      game.startEncounter(def, variant, false, false, 'quiet');
+    } },
+  ]));
 }
 
 function meet(game: Game, v: Visitor): void {
@@ -139,7 +167,7 @@ function meet(game: Game, v: Visitor): void {
   p.days[`visit_${v.id}`] = game.clock.day;
   p.flags.add(`bond_${v.id}`);
   sfx.trustChime();
-  const lines = [...visitorLines[v.id]];
+  const lines = visitorLines[v.id].slice(1); // the first line was shown by offer()
   const [vx, vy] = visitorPos(game, v);
   const px = vx * 16 + 8, py = vy * 16 + 8 - (v.lift ?? 0);
   if (v.id === 'jackalope') game.give('lucky_clover', 1, px, py);
