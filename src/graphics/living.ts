@@ -195,24 +195,30 @@ function perch(g: CanvasRenderingContext2D, key: number, x: number, y: number, d
 function squirrel(g: CanvasRenderingContext2D, key: number, bx: number, by: number, d: number, chipmunk: boolean, h: number): void {
   const left = fled.get(key);
   if (left === undefined && d < 3) { fled.set(key, lt); sfx.rustle(); }
-  const fur = chipmunk ? P.AMBER : P.RUST, tail = chipmunk ? P.RUST : P.AMBER;
+  // A fox squirrel is one rusty colour, tail and all (no pale upright bits that read as ears or
+  // antlers); a chipmunk is smaller and amber with a dark stripe and a thin tail.
+  const fur = chipmunk ? P.AMBER : P.RUST;
   if (left !== undefined) {
     const t = lt - left;
     if (t > 40 + h * 40 && d > 5) { fled.delete(key); return; }
     if (t > 1 || !spend()) return;
     // Up the trunk in a few bounds, then gone into the crown.
     const sy = by + 8 - t * 34, sx = bx + 7;
-    dot(g, sx, sy, fur, 2, 4); dot(g, sx - 1, sy + 3 + (Math.floor(lt * 14) % 2), tail, 2, 3);
+    dot(g, sx, sy, fur, chipmunk ? 1 : 2, 3); dot(g, sx, sy + 3 + (Math.floor(lt * 14) % 2), chipmunk ? P.RUST : fur, 1, 2);
     return;
   }
   if (!spend()) return;
   const k = (lt * 0.4 + h * 30) % 6, run = k < 0.6 ? k / 0.6 : 0;
-  const sx = bx + 3 + Math.round(Math.sin((lt * 0.4 + h * 30) / 6 * Math.PI * 2) * 4 + run * 2), sy = by + 9;
-  const sit = Math.floor(lt * 0.7 + h * 9) % 4 === 0;
-  dot(g, sx, sy + (sit ? -1 : 0), fur, 3, sit ? 3 : 2); dot(g, sx + 3, sy - 1 + (sit ? -1 : 0), fur, 2, 2);
-  dot(g, sx + 4, sy - 1 + (sit ? -1 : 0), P.VOID);
-  dot(g, sx - 2, sy - 2, tail, 2, 3); dot(g, sx - 1, sy - 3, tail);
-  if (chipmunk) dot(g, sx, sy, P.SHADOW, 3, 1);
+  const sx = bx + 4 + Math.round(Math.sin((lt * 0.4 + h * 30) / 6 * Math.PI * 2) * 4 + run * 2), sy = by + 10;
+  const up = Math.floor(lt * 0.7 + h * 9) % 4 === 0 ? -1 : 0; // sits up now and then
+  if (chipmunk) {
+    dot(g, sx, sy, fur, 3, 1); dot(g, sx, sy - 1, P.SHADOW, 2, 1); dot(g, sx + 2, sy - 1 + up, fur);
+    dot(g, sx - 1, sy - 2, P.RUST, 1, 2);
+    return;
+  }
+  // Body, a small head with one dark eye, and the plume curled up over the back.
+  dot(g, sx, sy + up, fur, 2, 2 - up); dot(g, sx + 2, sy - 1 + up, fur, 2, 1); dot(g, sx + 2, sy + up, fur); dot(g, sx + 2, sy - 1 + up, P.VOID);
+  dot(g, sx - 1, sy - 2, fur, 1, 3); dot(g, sx - 2, sy - 1, fur, 1, 2); dot(g, sx, sy - 3, fur, 2, 1);
 }
 
 function hare(g: CanvasRenderingContext2D, key: number, bx: number, by: number, d: number, season: number, h: number, fromRight: boolean): void {
