@@ -169,8 +169,10 @@ export class SellMenu implements Overlay {
       if (tapMore(game, this.mores, t)) return;
       if (inRect(splitButton(L), t.x, t.y)) { this.split(game); return; }
       let hit = false;
-      L.bag.forEach((r, j) => { const idx = j + this.scroll * COLS; if (!hit && inRect(r, t.x, t.y) && idx < game.inv.slots.length) { this.side = 0; this.cursor = idx; act = true; hit = true; } });
-      L.sold.forEach((r, j) => { if (!hit && inRect(r, t.x, t.y)) { this.side = 1; this.cursor = j; act = true; hit = true; } });
+      // One tap picks the stack (its name and price show below); a second tap on it ships, sells or takes it back.
+      const pick = (side: number, idx: number) => { if (this.side === side && this.cursor === idx) act = true; else sfx.blip(); this.side = side; this.cursor = idx; hit = true; };
+      L.bag.forEach((r, j) => { const idx = j + this.scroll * COLS; if (!hit && inRect(r, t.x, t.y) && idx < game.inv.slots.length) pick(0, idx); });
+      L.sold.forEach((r, j) => { if (!hit && inRect(r, t.x, t.y)) pick(1, j); });
       if (!hit && !inRect(L, t.x, t.y)) { this.close(game); return; }
     }
     if (act) { if (this.side === 0) this.sell(game, this.cursor); else this.takeBack(game, this.cursor); }
@@ -223,7 +225,7 @@ export class SellMenu implements Overlay {
       drawText(g, bin ? 'PAYMENT ARRIVES AT DAWN.' : 'GIDEON PAYS ON THE SPOT.', L.x + 5, iy + 1, P.MIST);
       drawText(g, bin ? 'TAKE THINGS BACK OUT ANY TIME TODAY.' : 'BUY IT BACK TODAY FOR WHAT HE PAID.', L.x + 5, iy + 9, P.MIST);
     }
-    drawText(g, this.side === 0 ? (bin ? 'A: SHIP STACK  B: CLOSE' : 'A: SELL STACK  B: CLOSE') : (bin ? 'A: TAKE BACK  B: CLOSE' : 'A: BUY BACK  B: CLOSE'), L.x + 5, L.y + L.h - 9, P.MIST);
+    drawText(g, this.side === 0 ? (bin ? 'A / TAP TWICE: SHIP  B: CLOSE' : 'A / TAP TWICE: SELL  B: CLOSE') : (bin ? 'A / TAP TWICE: TAKE BACK' : 'A / TAP TWICE: BUY BACK'), L.x + 5, L.y + L.h - 9, P.MIST);
     drawSplitButton(g, splitButton(L), !!st && st.n > 1);
   }
 }

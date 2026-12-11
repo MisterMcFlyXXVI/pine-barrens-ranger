@@ -119,7 +119,11 @@ export class StorageMenu implements Overlay {
       let hit = false;
       L.cells.forEach((cs, k) => cs.forEach((r, j) => {
         const idx = j + L.grids[k].scroll * COLS;
-        if (!hit && inRect(r, t.x, t.y) && idx < invs[k].slots.length) { this.side = k; this.cursor = idx; act = true; hit = true; }
+        if (!hit && inRect(r, t.x, t.y) && idx < invs[k].slots.length) {
+          // One tap picks the stack (its name shows below); a second tap on it moves it.
+          if (this.side === k && this.cursor === idx) act = true; else sfx.blip();
+          this.side = k; this.cursor = idx; hit = true;
+        }
       }));
       // Tap the grid's label to scroll it (when it has hidden rows).
       L.grids.forEach((g, k) => {
@@ -145,7 +149,7 @@ export class StorageMenu implements Overlay {
     const L = this.layout(game);
     panel(g, L.x, L.y, L.w, L.h);
     drawText(g, 'CABIN STORAGE', L.x + 5, L.y + 4, P.LANTERN);
-    drawTextRight(g, 'TAP: MOVE', L.x + L.w - 5, L.y + 4, P.MIST);
+    drawTextRight(g, 'TAP TWICE: MOVE', L.x + L.w - 5, L.y + 4, P.MIST);
     L.grids.forEach((gr, k) => {
       const total = Math.ceil(gr.inv.slots.length / COLS);
       const used = gr.inv.slots.filter((s) => s).length;
@@ -178,7 +182,7 @@ export class StorageMenu implements Overlay {
       drawText(g, 'THE PORCH WORKBENCH CAN CRAFT', L.x + 5, iy + 9, P.MIST);
       drawText(g, 'WITH WHAT YOU KEEP IN HERE.', L.x + 5, iy + 16, P.MIST);
     }
-    drawText(g, 'A: MOVE STACK  B: CLOSE', L.x + 5, L.y + L.h - 9, P.MIST);
+    drawText(g, 'A / TAP TWICE: MOVE  B: CLOSE', L.x + 5, L.y + L.h - 9, P.MIST);
     drawSplitButton(g, splitButton(L), !!st && st.n > 1);
   }
 }

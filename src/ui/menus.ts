@@ -339,7 +339,8 @@ export class BagMenu implements Overlay {
       if (tapMore(game, this.mores, t)) return;
       if (inRect(splitButton(L), t.x, t.y)) { this.split(game); return; }
       const hit = L.slots.findIndex((r) => inRect(r, t.x, t.y));
-      if (hit >= 0) { this.cursor = hit; act = true; }
+      // One tap picks a slot (its name shows below); a second tap picks it up. While holding, one tap places.
+      if (hit >= 0) { if (this.held !== null || hit === this.cursor) act = true; else sfx.blip(); this.cursor = hit; }
       else if (!inRect(L, t.x, t.y)) { this.close(game); return; }
     }
     if (act) {
@@ -419,7 +420,7 @@ export class BagMenu implements Overlay {
       this.mores = [drawClipped(g, itemDesc(game, st.id), L.x + 5, iy + 8, L.w - 10, 3, 7, P.MIST, itemName(game, st.id), [P.FOREST, P.LANTERN])];
     } else {
       this.mores = [];
-      drawText(g, this.held !== null ? 'A: PLACE  B: CANCEL' : 'A: PICK UP / SWAP  B: CLOSE', L.x + 5, iy, P.MIST);
+      drawText(g, this.held !== null ? 'A: PLACE  B: CANCEL' : 'A / TAP TWICE: PICK UP  B: CLOSE', L.x + 5, iy, P.MIST);
     }
     const sp = game.inv.slots[this.held ?? this.cursor];
     drawSplitButton(g, splitButton(L), !!sp && sp.n > 1);
