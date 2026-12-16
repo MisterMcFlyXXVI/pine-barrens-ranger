@@ -15,14 +15,14 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-05-field-observation',
-  kicker: 'ENCOUNTERS: FIELD OBSERVATION THROUGH THE CAMCORDER',
+  id: '2027-06-county-audit',
+  kicker: 'ACT II: THE COUNTY AUDIT',
   notes: [
-    'Each region now has its own backdrop behind the creature: ridge lines and misty pines, the radio tower, hemlock trunks, Glades reeds, Barrens heath and crags, the Tidewater sea line. They follow the hour (lantern glow at night) and the weather, and the grain and vignette deepen after dark.',
-    'ZOOM is a real choice. Tap ZOOM (or press TAB / the DEX pill) for 1.0x wide or 2.0x tight. Tight reads fine tells and shows which moves answer them, but a sudden lunge or shift startles you a little more.',
-    'You can now see its stance, whether the turn is an OPENING, STEADY or GUARDED, and a plain line on what it is about to do. A dot by each move shows how it should go: green safe, grey untried, amber off-mood, red risky.',
-    'After every turn, TURN RESULT lists each Trust and Startle change with the reason. Using the same move three turns running dulls it, so read the rhythm.',
-    'Logging ends on ENTRY SAVED. If it bolts or wanders off, you watch it slip into the brush or mist.',
+    'Restoring the town is now a small-town mystery. A county notice reaches the mailbox early, and Mabel, Gideon and Barney talk it over at the diner.',
+    'Barney hands you the Station Freight Book. Four townsfolk each hold a piece of Elias\'s story: talk to Agnes, Barney, Gideon and Ruth, and read your journal pages.',
+    'A quiet-coin offer may come by letter. What you do with it is remembered by the woods and the town.',
+    'Inspector Pruitt walks the town and asks what you have rebuilt. Your restorations decide how the rally goes, and the festival opens with your answer.',
+    'Nothing is missed for good: moments you were away for close on their own and show on your Quest Log.',
   ],
 };
 

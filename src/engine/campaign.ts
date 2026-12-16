@@ -18,6 +18,9 @@ import { sfx } from '../audio/sfx';
 import { bonfireToast } from './storyPast';
 import { boardLeft } from './storyMain';
 import { decodeEcho } from './storyTown';
+import { act2Echo, act2Tick, webCount } from './storyAct2';
+import { st } from './story';
+import { WEB_ENOUGH } from '../data/act2';
 
 export interface Objective {
   text: string;
@@ -58,8 +61,12 @@ export function objectives(game: Game, act: number): Objective[] {
         { text: 'Explore the Old Growth & Sawmill', done: visited('OLD_GROWTH_AND_SAWMILL') },
         { text: `Find torn journal pages in the wilds (${Math.min(4, pagesFound(game))}/4)`, done: pagesFound(game) >= 4 },
         { text: `6 donations: read Agnes's letter about the Archive (${Math.min(6, p.donations)}/6)`, done: p.flags.has('read_agnes6') },
+        { text: '  Optional: read the County Notice, then hear the Whistle-Stop out (afternoons)', done: st(game, 'doubt') !== undefined, optional: true },
         { text: `12 donations: meet the County Inspector at the station (${Math.min(12, p.donations)}/12)`, done: p.flags.has('inspector_done') },
+        { text: '  Optional: the station\'s freight book (Barney, daytime)', done: st(game, 'a2_freight') !== undefined, optional: true },
+        { text: `  Optional: Elias's trail, what the town remembers (${Math.min(WEB_ENOUGH, webCount(game))}/${WEB_ENOUGH} neighbours, from 15 donations)`, done: st(game, 'a2_web_done') !== undefined, optional: true },
         { text: `18 donations: read Mabel's letter, see the park get ready (${Math.min(18, p.donations)}/18)`, done: p.flags.has('read_mabel18') },
+        { text: '  Optional: Pruitt\'s walk-through of the Town Square (his letter names the day)', done: st(game, 'rally') !== undefined, optional: true },
         { text: `24 donations: the Folklore Festival in the Town Park (${Math.min(24, p.donations)}/24)`, done: p.flags.has('festival') },
       ];
       const left = boardLeft(game);
@@ -100,6 +107,7 @@ export function setAct(game: Game, act: number): void {
 export function campaignTick(game: Game): void {
   const p = game.progress;
   if (game.overlays.length || game.fading) return;
+  act2Tick(game);
   // Festival attendance: be in the Town Square on a festival night.
   if (!p.flags.has('festival') && game.isFestival() && game.cur.id === 'PINE_HOLLOW_TOWN') {
     const t = game.player;
@@ -132,7 +140,7 @@ export function agnesStory(game: Game): boolean {
   // First the town asks you for a toast; then Agnes takes you aside with the map.
   bonfireToast(game, () => {
     game.openOverlay(new ActCard(...ACT_TITLES[3]));
-    game.openOverlay(new Dialog([...DECODE_SCENE, ...decodeEcho(game), 'Agnes presses Elias\'s Ridge Survey Map into your hands. (It\'s copied into your journal.) ACT III: earn the four Wardens\' trust.']));
+    game.openOverlay(new Dialog([...act2Echo(game), ...DECODE_SCENE, ...decodeEcho(game), 'Agnes presses Elias\'s Ridge Survey Map into your hands. (It\'s copied into your journal.) ACT III: earn the four Wardens\' trust.']));
   });
   return true;
 }

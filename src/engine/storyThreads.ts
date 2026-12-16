@@ -10,6 +10,7 @@ import { setSt, st } from './story';
 import { remember } from './storyBarks';
 import { boardLeft } from './storyMain';
 import { DAYS_PER_SEASON } from './clock';
+import { act2Missed, act2Threads, act2Timed } from './storyAct2';
 
 const SEASONS = ['Spring', 'Summer', 'Fall', 'Winter'];
 /** "Fall 28" for an absolute day number. */
@@ -41,6 +42,7 @@ export function missedOvernight(g: Game): string[] {
     p.flags.add('tower_decided'); setSt(g, 'tower', 'built'); setSt(g, 'tower_missed', '1');
     out.push('The town voted on the tower last night without you. It passed. There will be a red light on the summit by fall.');
   }
+  out.push(...act2Missed(g));
   return out;
 }
 
@@ -71,6 +73,7 @@ export function storyThreads(g: Game): Thread[] {
     out.push({ text: `Indrid's omen: ${where}, ${p.days.omen === d ? 'TODAY' : dateOf(p.days.omen)}.`, hot: p.days.omen === d });
   }
   if (p.days.tower_vote !== undefined && !p.flags.has('tower_decided')) out.push({ text: `The tower vote: the chapel, ${dateOf(p.days.tower_vote)} at 7 PM. Talk to people first.`, hot: p.days.tower_vote === d });
+  out.push(...act2Threads(g));
   if (st(g, 'sheep') === 'once') {
     const ok = (p.days.sheep_salve ?? 0) + 3;
     out.push({ text: d >= ok ? 'The white one\'s leg needs one more treatment. Hold Bone-Knit Salve when you log it.' : `The white one's leg needs one more treatment, after ${dateOf(ok)}.`, hot: false });
@@ -92,6 +95,8 @@ export function timedSoon(g: Game, within: number): string | null {
   if (p.days.rowan !== undefined && !st(g, 'rowan') && open(p.days.rowan, p.days.rowan + 6)) return 'the new ranger waiting on the platform';
   const left = boardLeft(g);
   if (left !== null && left >= 0 && left <= within) return 'the county board meeting';
+  const act2 = act2Timed(g, within);
+  if (act2) return act2;
   if (st(g, 'omen') && near(p.days.omen)) return 'Indrid\'s omen';
   if (p.days.tower_vote !== undefined && !p.flags.has('tower_decided') && near(p.days.tower_vote)) return 'the tower vote';
   return null;

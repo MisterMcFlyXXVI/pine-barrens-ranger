@@ -25,6 +25,7 @@ import { sfx } from '../audio/sfx';
 import { showIrons } from './storyElias';
 import { giveCheck } from './storyTown';
 import { year2Talk, towerHides } from './storyYear2';
+import { act2Talk, vossWary } from './storyAct2';
 import { buyersBarred, resonanceIndrid } from './resonance';
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
@@ -515,6 +516,7 @@ export function storyTalk(g: Game, id: string): boolean {
   if (g.selected?.id === 'rusted_irons' && showIrons(g, id)) return true;
   if (g.selected?.id === 'check_312' && giveCheck(g, id)) return true;
   if (year2Talk(g, id)) return true;
+  if (act2Talk(g, id)) return true;
   if (id === 'carver') { carverTalk(g); return true; }
   if (id === 'voss') { vossTalk(g); return true; }
   if (id === 'inspector') return pruittTalk(g);
@@ -551,6 +553,9 @@ export function storyEncounter(g: Game, cid: string): { startle: number; trust: 
   if (cid === 'sasquatch' && ew >= 0 && ew < 28) { startle += 15; lines.push('It remembers the stranger you brought to the hemlocks.'); }
   if (warden && st(g, 'indrid') === 'bargain' && !g.dex[cid].logged) { startle += 20; lines.push('It knows you came the short way.'); }
   if (st(g, 'indrid') === 'refused' && warden) { trust += 5; }
+  // Strangers Voss's buyers sent into the woods after the Act II sale.
+  const vw = vossWary(g);
+  if (vw) { startle += vw; lines.push('Strangers have walked these woods lately. It is watching the edges of the path.'); }
   return { startle, trust, lines };
 }
 

@@ -57,6 +57,10 @@ const HEADLINES: Array<[string, string | undefined, string]> = [
   ['tower', 'quiet', 'QUIET ZONE HOLDS BY FOUR VOTES. Emergency box installed at station. Mr. Finch and Mrs. Vance seen on chapel steps until midnight.'],
   ['tower', 'line', 'TOWER GOES UP AT COUNTY LINE. Signal reaches the school "on a good day." Ridge remains dark. Everybody sort of wins.'],
   ['rowan', 'rival', 'RANGER RIVALRY! Diner corkboard betting pool now exceeds forty dollars. Proprietor denies all knowledge.'],
+  ['rally', 'strong', 'PRUITT WALKS THE SQUARE, WRITES "THIS IS A TOWN." County man seen asking Mabel for the cranberry pie recipe in front of witnesses.'],
+  ['rally', 'thin', 'COUNTY CALLS SOCIETY "A VERY GOOD MUSEUM." Town resolves to be more than that by the festival.'],
+  ['voss2', 'open', 'COLLECTOR READS SOCIETY NOTEBOOK FOR FOUR HOURS, BUYS NOTHING. Curator charged him a penny for the pencil.'],
+  ['voss2', 'took', 'STRANGERS ON THE TRAILS. Residents report boot prints off the path and "a feeling of being counted."'],
   ['omen_fire', 'met', 'GRASS FIRE ON HIGH BALD PUT OUT BY RANGER. "A fire-watch ranger who watches for fire," says Opa Meissgeier. "What a novelty."'],
 ];
 

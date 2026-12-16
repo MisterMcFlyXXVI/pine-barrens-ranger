@@ -51,6 +51,8 @@ export interface ScheduleCtx {
   campaignDone: boolean;
 }
 
+const arrivesForFestival = (c: ScheduleCtx): boolean => { const l = c.mailDay('mabel18'); return !!l && c.day >= l + 2 && !c.flag('festival') && c.flag('read_mabel18') && c.minutes >= H(11) && c.minutes < H(17); };
+
 export interface NpcDef {
   id: NpcId;
   name: string;
@@ -622,12 +624,18 @@ export const NPCS: readonly NpcDef[] = [
       // He comes back up once more, on his own time, to see something real.
       const back = c.mark('pruitt2');
       if (back && c.day === back) return between(m, H(9), H(18)) ? town(65, 35, 'right', 0, 'station') : null;
+      // Act II: the day he walks the Town Square to see the town working (his letter names it).
+      const walk = c.mark('walk');
+      if (walk && c.day === walk) return between(m, H(9), H(17)) ? town(36, 30, 'down', 1, 'walk') : null;
       if (c.flag('funded')) return null;
       // He comes back to see the festival for himself.
       if (c.flag('inspector_done')) return c.festival && m >= H(18) ? town(45, 31, 'left', 0, 'festival') : null;
       const arrives = c.mailDay('barney12');
       if (!arrives || c.day < arrives) return null;
       return between(m, H(9), H(17)) ? town(65, 35, 'right', 0, 'station') : null;
+    },
+    lines: {
+      walk: ['I said the Square at ten, and I meant it. Show me a town on an ordinary day.', 'Not a show, ranger. I can smell a show from the county road.'],
     },
     greet: ['Pruitt. County.', 'Don\'t mind me. Just counting things.'],
     chat: ['Every town I visit tells me it\'s special. Most of them are right. That\'s the hard part of this job.'],
@@ -696,8 +704,11 @@ export const NPCS: readonly NpcDef[] = [
     body: body('voss', P.FOG, P.MIST, P.FOG, P.MIST, P.VOID, 'short'),
     look: { outfit: 'npc_collector', hat: 'npc_bowler' },
     where: (c) => {
-      const a = c.mark('voss');
-      if (!a || c.day < a || c.day > a + 3 || c.flag('voss_gone')) return null;
+      const a = c.mark('voss'), b = c.mark('voss_a2');
+      const first = !!a && c.day >= a && c.day <= a + 3 && !c.flag('voss_gone');
+      // Act II: he comes for your field notes while the county reviews the town.
+      const second = !!b && c.day >= b && c.day <= b + 3 && !c.flag('voss2_gone');
+      if (!first && !second) return null;
       return between(c.minutes, H(10), H(16)) ? town(67, 35, 'left', 0, 'station') : null;
     },
     greet: ['Voss. I collect the singular.', 'Such a quiet town. One could hear a coin drop.'],
@@ -771,7 +782,8 @@ export const NPCS: readonly NpcDef[] = [
     id: 'ezri', name: 'Old Ezri Vance-Kerr', title: 'Traveling Apothecary', kind: 'person',
     body: body('ezri', P.LANTERN, P.AMBER, P.MOON, P.FOG, P.SHADOW, 'long'),
     look: { outfit: 'npc_ezri', hat: 'none' },
-    where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 33, y: 33, dir: 'down' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 38, dir: 'left' } : null),
+    where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 33, y: 33, dir: 'down' } : arrivesForFestival(c) ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 38, dir: 'left', tag: 'arrive' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 38, dir: 'left' } : null),
+    lines: { arrive: ['Off the afternoon freight, Ranger. A festival, I hear? My cousin Agnes wrote me three times. The fog\'s been following me up the valley all week. I believe it wants to come.', 'I have vials for the fire and a pocketful of lunar dew. Don\'t ask what it does. Come after dark.'] },
     greet: ['Mist and moonlight, Ranger. I have just the thing.', 'My cousin Agnes keeps the dead things. I keep the living secrets.'],
     chat: ['Lunar Dew draws the elder spirits. A drop on the tongue of the night.', 'The wisps flee from lies. Bring them oil that does not lie.'],
     rumor: 'Ezri stirs a vial: "{C} walks {time} near {place}. It drinks of {lure}."',
@@ -780,7 +792,8 @@ export const NPCS: readonly NpcDef[] = [
     id: 'pike', name: 'Professor Sterling Pike', title: 'Anomaly Machinist', kind: 'person',
     body: body('pike', P.LANTERN, P.AMBER, P.MIST, P.TWILIGHT, P.SHADOW, 'short'),
     look: { outfit: 'npc_pike', hat: 'npc_pike_goggles' },
-    where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 43, y: 33, dir: 'down' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 41, dir: 'left' } : null),
+    where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 43, y: 33, dir: 'down' } : arrivesForFestival(c) ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 41, dir: 'left', tag: 'arrive' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 41, dir: 'left' } : null),
+    lines: { arrive: ['Professor Sterling Pike, early, as ever. I have a crate of Static Feathers. Not for sale. Possibly for sale. What is a festival without one modest electrical incident?', 'Do not stand near the pylon. Do stand near the pylon after dark. It is much better after dark.'] },
     greet: ['Ah! A field operative! Have you any Static Feathers? No? Pity.', 'Fog is excellent for conductivity. Also for business.'],
     chat: ['My Tesla Pylon is perfectly safe. Mostly safe. Stand back.', 'The Chronos Shutter freezes a fraction of a second. Long enough.'],
     rumor: 'Pike adjusts his goggles: "Electromagnetic spikes: {c}, {time}, at {place}. Attracted to {lure}."',

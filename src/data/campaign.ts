@@ -104,15 +104,15 @@ export const JOURNAL_PAGES: readonly JournalPage[] = [
   },
   {
     id: 4, title: 'Torn Page: The White One', map: 'OLD_GROWTH_AND_SAWMILL', x: 40, y: 38,
-    text: '"Saw it by the sawmill. Big as a bear, white fleece gone yellow with sulfur, ram\'s horns. It stood on the ridge path and LOOKED at the mine, the way I do. A Sheepsquatch. Proof, walking around on two legs. God help me, my first thought was: how do I bring it to town."',
+    text: '"Saw it by the sawmill, where the road runs down toward the Glades. Big as a bear, white fleece gone yellow with sulfur from the springs it beds in, ram\'s horns. It stood on the ridge path and LOOKED at the mine, the way I do. A Sheepsquatch. Proof, walking around on two legs. God help me, my first thought was: how do I bring it to town."',
   },
   {
     id: 5, title: 'Torn Page: The Irons', map: 'OLD_GROWTH_AND_SAWMILL', x: 20, y: 62,
-    text: '"Pulled spikes and chain from the old C&O yard. Gideon asked what for and I lied to him. Set the irons along the bog path where its tracks run. I told myself nobody would get hurt. I told myself a lot of things that week."',
+    text: '"Pulled spikes and chain from the old C&O yard. Forty pounds, signed for as a culvert. Gideon asked what for and I lied to him. Set the irons along the bog path where its tracks run, down where the sawmill road meets the Glades. I told myself nobody would get hurt. I told myself a lot of things that week. The county\'s letter was in my pocket the whole time."',
   },
   {
     id: 6, title: 'Torn Page: The Storm', map: 'RADIO_RIDGE_AND_CROSSROADS', x: 30, y: 40,
-    text: '"It stepped in the irons. I heard it from the cabin. I went after it with a lantern and the chain and drove it up the ridge in the worst storm I ever saw. Then the woods closed. The Elder in the hemlocks. The Wendigo in the fog. The Thunderbird over the tower. The Awful on the cliffs. They let it pass and stood between us. Four Wardens. I have never been looked at like that."',
+    text: '"It stepped in the irons. I heard it from the cabin. I went after it with a lantern and the chain and drove it up the ridge in the worst storm I ever saw. Then the woods closed. The Elder in the hemlocks. The Wendigo in the fog. The Thunderbird over the tower. The Awful on the cliffs. They let it pass and stood between us. Four Wardens. I have never been looked at like that. So I knelt in the mud at the foot of the tower and cut the chain off its leg with Gideon\'s bolt cutters. It let me. It stood there and let me. Then it went up into the dark and I went the other way, and I haven\'t stopped going."',
   },
   {
     id: 7, title: 'Torn Page: The Warden Cabin', map: 'RADIO_RIDGE_AND_CROSSROADS', x: 18, y: 10,
@@ -199,6 +199,15 @@ export const LETTERS: readonly Letter[] = [
       'A letter from Agnes, on Historical Society stationery:',
       '"Six specimens! Dear, I have decided you are a proper researcher, and proper researchers get keys. The Archive Basement is open to you."',
       '"The old county survey maps are down there, and some of Elias\'s notes in the margins. He drew the four Wardens\' ranges like a trackman draws switches. I can\'t bear to read them. Perhaps you can. -A.V."',
+    ],
+  },
+  {
+    id: 'county6', donations: 6,
+    pages: [
+      'A long county envelope with a window and a stamp that says OFFICIAL BUSINESS. Inside, a single typed sheet: NOTICE OF REVIEW, Form 14-C.',
+      '"The following Pine Hollow line items are under review for the coming fiscal year: the branch line and station; the school bus route; the post office; the Fire-Watch ranger post (forestry); and the county charter of the Pine Hollow Historical Society and its holdings."',
+      '"The Office has also received two inquiries. Allegheny Wireless, Inc., asks to lease the county parcel on the Radio Ridge summit and to seek a hardship exemption to the Quiet Zone. A private party, A. Voss, asks to be considered for the orderly acquisition of the Society\'s collection should its charter lapse. A reviewer will visit. -H. Pruitt, for the Office."',
+      'Under the signature, in pen: "P.S. I can put the rest of it on a spreadsheet. I can\'t put the ranger post on one. Give me a reason. -H.P." Down in town, somebody is going to want to talk about this. Try the Whistle-Stop in the afternoon.',
     ],
   },
   {
