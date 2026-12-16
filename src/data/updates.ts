@@ -15,14 +15,14 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-04-tap-twice',
-  kicker: 'TAP TWICE, YARD VISITORS & CLEARER ENCOUNTERS',
+  id: '2027-05-field-observation',
+  kicker: 'ENCOUNTERS: FIELD OBSERVATION THROUGH THE CAMCORDER',
   notes: [
-    'Cryptids you have fully logged sometimes drop by the cabin yard (a Jackalope in the clover on clear early mornings, and others). Walk up next to one and press A: sit with it for its gift as before, or RAISE THE CAMCORDER for a calm encounter and another shot at a Rare Variant or specimen.',
-    'The squirrels and chipmunks at the foot of the trees are smaller and drawn as real squirrels now (one rusty colour with a curled tail), so they no longer look like little antlered rabbits.',
-    'Shipping Bin, selling to Gideon, the Storage Crate, cellar, pantry and your bag: one tap now picks an item and shows its name and description. Tap it again to ship, sell, move or pick it up. No more selling something by accident just to see what it is.',
-    'Each turn in an encounter is judged twice: once on whether your move suits the creature\'s mood (its stance), and once on whether you timed it to what it was doing (the line above it, like IT EDGES CLOSER).',
-    'Those two used to read like they contradicted each other ("doesn\'t respond well", then "you read the moment right"). Now the second message says it is about timing and links to the first with "But" or "too", for example: "The Mimic Call isn\'t what the SHY Jackalope wants. But your timing was right for its approach, so it settles a little anyway."',
+    'Each region now has its own backdrop behind the creature: ridge lines and misty pines, the radio tower, hemlock trunks, Glades reeds, Barrens heath and crags, the Tidewater sea line. They follow the hour (lantern glow at night) and the weather, and the grain and vignette deepen after dark.',
+    'ZOOM is a real choice. Tap ZOOM (or press TAB / the DEX pill) for 1.0x wide or 2.0x tight. Tight reads fine tells and shows which moves answer them, but a sudden lunge or shift startles you a little more.',
+    'You can now see its stance, whether the turn is an OPENING, STEADY or GUARDED, and a plain line on what it is about to do. A dot by each move shows how it should go: green safe, grey untried, amber off-mood, red risky.',
+    'After every turn, TURN RESULT lists each Trust and Startle change with the reason. Using the same move three turns running dulls it, so read the rhythm.',
+    'Logging ends on ENTRY SAVED. If it bolts or wanders off, you watch it slip into the brush or mist.',
   ],
 };
 

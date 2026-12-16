@@ -238,6 +238,8 @@ export const MANUAL: readonly ManualEntry[] = [
     body: [
       'An encounter is a conversation, not a fight. Offer bait it likes, answer its mood with a signal that counters it, keep the Startle bar low, and document it.',
       'Trust fills the meter. Photos, behavior notes and variants deepen the Dex entry, and a 3-star Gold mastery prints in your Photo Album. Donate the specimen to Agnes for coin and Society rewards.',
+      'Through the camcorder you read the creature before you move. The badge shows its stance (its mood) and the beat: an OPENING when it pauses to sniff or settle, STEADY, or GUARDED and tense. The line under the picture says what it is about to do. A colored dot by each move tells you how it is likely to go: green is safe or fits, grey is untried, amber is off-mood, red is risky.',
+      'ZOOM (TAB, the DEX pill, or tap ZOOM) flips between 1.0x wide and 2.0x tight. Wide merges look-alike tells (a feint and a charge both read as stiffening). Tight resolves them, shows which moves answer the tell and reads its stance at once, but a sudden lunge or stance shift startles you a little more. After every turn, TURN RESULT lists each change to Trust and Startle and why. Repeating the same move three turns running dulls it.',
       'The KIT row in the encounter menu changes bait, signal, document and stealth. Better gear (bells, parabolic dish, static radio, Chronos shutter) opens new answers as you find or craft it.',
     ],
   },
