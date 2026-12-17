@@ -324,7 +324,7 @@ export const NPCS: readonly NpcDef[] = [
     rumor: 'Amara checks her call log: "A listener reported {c} {time} near {place}. Bait of choice: {lure}."',
   },
   {
-    id: 'pippa', name: 'Tessa', title: 'Junior Cryptid Club', kind: 'person',
+    id: 'pippa', name: 'Wren', title: 'Junior Cryptid Club', kind: 'person',
     body: body('pippa', P.LANTERN, P.AMBER, P.AMBER, P.RUST, P.TWILIGHT, 'pigtails'),
     look: { outfit: 'npc_kid_green', hat: 'npc_red_cap' },
     where: (c) => kidDay(c, 'pippa', 0),
@@ -335,14 +335,14 @@ export const NPCS: readonly NpcDef[] = [
       sunday: ['Pancakes! The Club runs on pancakes.'],
       rain: ['Rain means the Squonk is out crying somewhere. Poor Squonk.'],
     },
-    greet: ['Junior Cryptid Club, Field Agent Tessa reporting!', 'Did you see one?! Did you?!', 'Leo says Bigfoot is real. I KNOW Bigfoot is real.'],
+    greet: ['Junior Cryptid Club, Field Agent Wren reporting!', 'Did you see one?! Did you?!', 'Leo says Bigfoot is real. I KNOW Bigfoot is real.'],
     chat: [
       'Our club has two members, a sketchbook, and a secret handshake. Want to learn it? ...It\'s secret.',
       'I drew the Hoop Snake once! It rolled right past me. Mom says it was a bike tire.',
       'When I grow up I\'m going to be a Ranger. Or a Mothman. Whichever has better hours.',
       'Mrs. Vance lets us look at the cases if we don\'t breathe on the glass.',
     ],
-    rumor: 'Tessa whispers: "Club intel! {C} comes out {time} near {place}. You need {lure}!"',
+    rumor: 'Wren whispers: "Club intel! {C} comes out {time} near {place}. You need {lure}!"',
   },
   {
     id: 'sam', name: 'Leo', title: 'Junior Cryptid Club', kind: 'person',
@@ -351,13 +351,13 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => kidDay(c, 'sam', 1),
     lines: {
       home: ['This is my room. That\'s my bed. The glowing box under it is... nothing. It\'s nothing.', 'Grandma says you can stay for supper. It\'s soup beans. It\'s always soup beans.'],
-      visit: ['We\'re documenting your garden. For science. Tessa\'s idea. My notebook.'],
+      visit: ['We\'re documenting your garden. For science. Wren\'s idea. My notebook.'],
       museum: ['I\'m drawing every case. I\'m on case nine. It\'s going to take till I\'m old.'],
       sunday: ['Grandma lets me have coffee on Sundays. Half a cup. It\'s mostly milk.'],
     },
-    greet: ['I\'m the club\'s official photographer. I don\'t have a camera yet.', 'Tessa\'s in charge. Technically.', 'Shh! I\'m listening for the Jackalope.'],
+    greet: ['I\'m the club\'s official photographer. I don\'t have a camera yet.', 'Wren\'s in charge. Technically.', 'Shh! I\'m listening for the Jackalope.'],
     chat: [
-      'If we get a gold photo of a Nightcrawler, the club gets famous. Tessa says.',
+      'If we get a gold photo of a Nightcrawler, the club gets famous. Wren says.',
       'My uncle saw the Wampus Cat. It had six legs! He had five drinks.',
       'Dr. Okafor read my letter on the radio once. Best day ever.',
     ],
@@ -876,7 +876,7 @@ const MORE_LINES: Partial<Record<NpcId, Partial<Record<string, string[]>>>> = {
     summer: ['It\'s hot. I\'m drawing in the shade. The shade is my office.'],
     fall: ['The leaves are good for drawing. They hold still.'],
     winter: ['My hands are too cold to draw. I\'m drawing anyway. Badly.'],
-    morning: ['I had cereal. Tessa had three breakfasts. She says expeditions need fuel.'],
+    morning: ['I had cereal. Wren had three breakfasts. She says expeditions need fuel.'],
     evening: ['Grandma\'s making soup beans. I can smell them from here. Probably.'],
   },
   toby: {

@@ -22,7 +22,7 @@ export type SpeakerId = NpcId | 'player' | 'indrid';
 /** Words in a speaker label -> who it is (first match wins, so "Nora Vance" is Nora). */
 const ALIASES: Record<string, SpeakerId> = {
   nora: 'agnes', artie: 'barnaby', arthur: 'barnaby', ida: 'mabel', caleb: 'gideon', amara: 'clara', okafor: 'clara',
-  tessa: 'pippa', leo: 'sam', milo: 'toby', esther: 'ruth', harlan: 'vance', pruitt: 'inspector', lloyd: 'inspector',
+  wren: 'pippa', tessa: 'marsh', leo: 'sam', milo: 'toby', esther: 'ruth', harlan: 'vance', pruitt: 'inspector', lloyd: 'inspector',
   ezri: 'ezri', pike: 'pike', indrid: 'indrid', you: 'player',
   omi: 'liesl', liesl: 'liesl', matthias: 'matthias', opa: 'walter', walter: 'walter',
   reverend: 'garrett', garrett: 'garrett', amos: 'garrett',
@@ -52,7 +52,7 @@ export function speakerOf(page: string): SpeakerId | null {
   const m = LABEL.exec(stripExpression(page));
   if (!m) return null;
   const words = m[1].toLowerCase().replace(/"/g, ' ').split(/[\s.]+/);
-  // Two Tessas: "TESSA MARSH" is the tower's representative, a bare "TESSA" is the kids' club.
+  // "TESSA MARSH" (or any bare TESSA) is the tower's representative; "WREN" is the kids' club.
   if (words.includes('marsh')) return 'marsh';
   for (const word of words) {
     const id = ALIASES[word];

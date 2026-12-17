@@ -16,7 +16,7 @@ export interface SceneTime { minutes: number; weekday: string; wet: boolean; fog
 
 export interface HeartScene {
   id: string;
-  /** Whose friendship unlocks it ('kids' = Tessa or Leo, whichever you're closer to). */
+  /** Whose friendship unlocks it ('kids' = Wren or Leo, whichever you're closer to). */
   who: FriendId | 'kids';
   /** Hearts needed (half hearts allowed). */
   hearts: number;
@@ -279,17 +279,17 @@ export const HEART_SCENES: readonly HeartScene[] = [
       '(Your Static Radio is calibrated: it calms cryptids more reliably in encounters.)',
     ],
   },
-  /* ---------------- Tessa Calloway & Leo Haddix ---------------- */
+  /* ---------------- Wren Calloway & Leo Haddix ---------------- */
   {
     id: 'kids1', hint: 'Your cabin, Saturday morning', who: 'kids', hearts: 1, map: 'CABIN_YARD', when: (t) => t.weekday === 'Sat' && !t.wet && between(t, h(9), h(12)), title: 'The crayon patrol map',
     post: [
-      "Tessa and Leo spread a huge crayon map across your porch boards, weighing the corners with rocks.",
-      "TESSA: \"Official Junior Cryptid Club patrol map! Red X's are sightings. Blue X's are 'maybe.' Green X's are Leo being scared of a stump.\"",
-      "[surprised] LEO: \"It moved.\" He points at a little house on the ridge, crossed out in red. \"That was the haunted cabin. There used to be a light every night. Now Mr. Vance lives at Mrs. Vance's and the light's gone.\" TESSA: \"We demoted it to a Blue X.\"",
+      "Wren and Leo spread a huge crayon map across your porch boards, weighing the corners with rocks.",
+      "WREN: \"Official Junior Cryptid Club patrol map! Red X's are sightings. Blue X's are 'maybe.' Green X's are Leo being scared of a stump.\"",
+      "[surprised] LEO: \"It moved.\" He points at a little house on the ridge, crossed out in red. \"That was the haunted cabin. There used to be a light every night. Now Mr. Vance lives at Mrs. Vance's and the light's gone.\" WREN: \"We demoted it to a Blue X.\"",
     ],
     lines: [
-      'Tessa and Leo spread a huge crayon map across your porch boards, weighing the corners with rocks.',
-      '[happy] TESSA: "Official Junior Cryptid Club patrol map! Red X\'s are sightings. Blue X\'s are \'maybe.\' Green X\'s are Leo being scared of a stump."',
+      'Wren and Leo spread a huge crayon map across your porch boards, weighing the corners with rocks.',
+      '[happy] WREN: "Official Junior Cryptid Club patrol map! Red X\'s are sightings. Blue X\'s are \'maybe.\' Green X\'s are Leo being scared of a stump."',
       '[surprised] LEO: "It moved." He points at a little drawing on the ridge: a house with a lit window. "That\'s the haunted cabin. There\'s a light every night. Grandma says don\'t go up there. So we haven\'t." A pause. "Much."',
     ],
   },
@@ -304,9 +304,9 @@ export const HEART_SCENES: readonly HeartScene[] = [
   {
     id: 'kids3', hint: 'Calloway house, 7-8:30 PM', who: 'kids', hearts: 4, map: 'HOUSE_CALLOWAY', when: (t) => between(t, h(19), h(20, 30)), give: ['binocular_strap', 1], title: 'The binocular strap',
     lines: [
-      'Tessa digs in the Club HQ crate and comes out holding a leather strap, initialed H.V.',
-      '[happy] TESSA: "We found it at the sawmill last summer. Snagged on a nail. It\'s the haunted cabin man\'s. We think. Leo did a handwriting analysis on the initials."',
-      'LEO: "It was very scientific." TESSA: "We voted. Club property goes to the Club\'s best ranger. That\'s you. Unanimous."',
+      'Wren digs in the Club HQ crate and comes out holding a leather strap, initialed H.V.',
+      '[happy] WREN: "We found it at the sawmill last summer. Snagged on a nail. It\'s the haunted cabin man\'s. We think. Leo did a handwriting analysis on the initials."',
+      'LEO: "It was very scientific." WREN: "We voted. Club property goes to the Club\'s best ranger. That\'s you. Unanimous."',
       '(You received Harlan\'s Binocular Strap.)',
     ],
   },
@@ -458,9 +458,9 @@ export const RESCUE = {
   kids: [[40, 40], [41, 40]] as Array<[number, number]>,
   watcher: 'sheepsquatch',
   found: [
-    'Tessa and Leo are huddled behind a stack of rotten lumber, flashlight dying. Tessa\'s chin is up. Leo\'s eyes are huge.',
-    '[surprised] TESSA: "We were TRACKING. For science. And then something big started breathing and we did the distress whistle like the handbook says."',
+    'Wren and Leo are huddled behind a stack of rotten lumber, flashlight dying. Wren\'s chin is up. Leo\'s eyes are huge.',
+    '[surprised] WREN: "We were TRACKING. For science. And then something big started breathing and we did the distress whistle like the handbook says."',
     'LEO: "It\'s handbook page three." You walk them home through the dark, one hand each. Neither of them lets go until the porch lights of town.',
-    '(The Junior Cryptid Club is very, very grateful. +friendship with Tessa and Leo.)',
+    '(The Junior Cryptid Club is very, very grateful. +friendship with Wren and Leo.)',
   ],
 };

@@ -14,7 +14,7 @@ export interface Lore { legend: string; local: string }
 export const LORE: Record<string, Lore> = {
   jackalope: {
     legend: 'Made famous by 1930s Wyoming taxidermists and older frontier tall tales, in which prairie travelers swore that horned jackrabbits could mimic cowboys singing around the campfire. A small colony seems to have followed the rail lines east into the quiet clover meadows.',
-    local: 'Nests in the clover borders along the Pine Trail. Tessa and Leo swear one has been stealing ribbon scraps from their clubhouse, and Buster refuses to bark at it.',
+    local: 'Nests in the clover borders along the Pine Trail. Wren and Leo swear one has been stealing ribbon scraps from their clubhouse, and Buster refuses to bark at it.',
   },
   nightcrawler: {
     legend: 'First glimpsed on grainy security footage in Fresno, California, in the late 2000s, and later in the Yosemite foothills: armless, pale-legged wanderers that step quietly along moonlit fence rows wherever human noise fades.',
@@ -54,7 +54,7 @@ export const LORE: Record<string, Lore> = {
   },
   polliwog: {
     legend: 'No legend outside Pine Holler. Berry pickers say it hatches only in the tannin-dark peat pools of the high cranberry glades and fattens on fallen bog berries every autumn.',
-    local: 'A plump, cranberry-stained giant tadpole of the acid bog pools. Tessa and Leo once kept one in a washbasin until Nora made them carry it back.',
+    local: 'A plump, cranberry-stained giant tadpole of the acid bog pools. Wren and Leo once kept one in a washbasin until Nora made them carry it back.',
   },
   skunk_ape: {
     legend: 'Famous across Florida\'s cypress swamps and sawgrass marshes for its sulfur-and-wet-dog musk. A solitary wanderer seems to have followed the misty river valleys north into the bog thickets.',

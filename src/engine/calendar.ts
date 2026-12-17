@@ -116,7 +116,7 @@ function eventEffect(game: Game, e: TownEvent): void {
 /** Memorial Night's lantern: who hangs which, and the quiet after. */
 const MEMORIAL_LINES: readonly string[] = [
   'A rope runs across the park between two posts, and on it, one by one, the town hangs twelve paper lanterns. Each has a name on it in Matthias\'s neat carving.',
-  'Tessa hangs Dewey Calloway\'s, very carefully. Esther and Leo hang Silas Haddix\'s. Nora and Harlan hang Clement Vance\'s together, and Harlan has to stop for a second before he lets go.',
+  'Wren hangs Dewey Calloway\'s, very carefully. Esther and Leo hang Silas Haddix\'s. Nora and Harlan hang Clement Vance\'s together, and Harlan has to stop for a second before he lets go.',
   'Opa Walter hangs Anselm Kessler\'s, for Josef. Then he hangs a thirteenth one with no name on it, and nobody asks.',
   'They hand you the last lantern: Benjy Lusk, 11, trapper boy. You hang it. Somewhere up the hill, the station bell rings twelve times, slow.',
   'Nobody says anything for a long while. Then Esther starts a hymn, and everybody who knows it joins in, and everybody who doesn\'t hums. (Everyone here likes you a little more.)',
@@ -147,7 +147,7 @@ function turnInEggs(game: Game): void {
     p.days.event_osterhase = game.clock.day;
     const left = game.inv.add('lucky_clover', 1);
     if (left) game.storage.add('lucky_clover', left);
-    pages.push(`That makes ${total} today, the most anybody's found. Tessa, outraged, has to admit it. Omi presses something into your palm: a four-leaf clover, pressed in wax paper. "From the Osterhase. Or a Jackalope. Who can say."`);
+    pages.push(`That makes ${total} today, the most anybody's found. Wren, outraged, has to admit it. Omi presses something into your palm: a four-leaf clover, pressed in wax paper. "From the Osterhase. Or a Jackalope. Who can say."`);
   } else if (total < 6) pages.push(`(${total} so far today. Find 6 for the hunter's prize.)`);
   sfx.harvest();
   game.openOverlay(new Dialog(pages));
@@ -172,7 +172,7 @@ export function morningNews(day: number, finale: boolean): string[] {
 }
 
 const NAMES: Record<string, string> = {
-  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Dr. Okafor', pippa: 'Tessa', sam: 'Leo', toby: 'Milo', ruth: 'Esther', vance: 'Harlan',
+  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Dr. Okafor', pippa: 'Wren', sam: 'Leo', toby: 'Milo', ruth: 'Esther', vance: 'Harlan',
   liesl: 'Omi Liesl', matthias: 'Matthias', walter: 'Opa Walter',
 };
 export function friendName(id: string): string { return NAMES[id] ?? id; }

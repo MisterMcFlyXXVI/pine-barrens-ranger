@@ -124,21 +124,21 @@ const KIDS_SURVEY: Beat = {
   when: (t) => !t.wet && t.minutes >= h(15) && t.minutes < h(18, 30),
   req: (g) => Math.max(hearts(g, 'pippa'), hearts(g, 'sam')) >= 2 && !g.progress.flags.has('heart_kids2'),
   run: (g) => ask(g, [
-    'TESSA plants herself in front of you, Leo half a step behind her. TESSA: "The Junior Cryptid Club formally requests to accompany the ranger on an official survey. For science."',
-    'LEO: "A night one. With the big stuff." TESSA: "Leo." LEO: "...Or a day one. Day is also good."',
-    'They wait. Tessa is holding her breath. You know exactly what they\'ll do if you say no. You did it too, at their age.',
+    'WREN plants herself in front of you, Leo half a step behind her. WREN: "The Junior Cryptid Club formally requests to accompany the ranger on an official survey. For science."',
+    'LEO: "A night one. With the big stuff." WREN: "Leo." LEO: "...Or a day one. Day is also good."',
+    'They wait. Wren is holding her breath. You know exactly what they\'ll do if you say no. You did it too, at their age.',
   ], [
     { label: 'A day survey, Saturday. Safe and proper.', fn: () => {
       setSt(g, 'kids', 'day'); kidsDone(g);
-      say(g, ['Saturday you take them up Pine Trail with a lunch and a rule book. You teach them to read prints, to sit still, to never run. They find a Jackalope scrape on their own and are insufferable about it for the whole walk home.', 'TESSA, at the bottom of the trail, very solemnly: "This was the best day of the Club\'s entire history." LEO: "The Club is eight months old." TESSA: "And THIS was the best day."', '(Tessa and Leo are very, very grateful. They won\'t need to sneak off to the sawmill now.)']);
+      say(g, ['Saturday you take them up Pine Trail with a lunch and a rule book. You teach them to read prints, to sit still, to never run. They find a Jackalope scrape on their own and are insufferable about it for the whole walk home.', 'WREN, at the bottom of the trail, very solemnly: "This was the best day of the Club\'s entire history." LEO: "The Club is eight months old." WREN: "And THIS was the best day."', '(Wren and Leo are very, very grateful. They won\'t need to sneak off to the sawmill now.)']);
     } },
     { label: 'A night survey. With you, with rules.', fn: () => {
       setSt(g, 'kids', 'night'); kidsDone(g);
-      say(g, ['You clear it with Esther first. ESTHER: "If anything happens to them I will haunt you before I die." Fair.', 'At dusk you take them into the Old Growth with a dim lantern and three rules: stay close, no running, hold your breath when you\'re told. At the edge of the sawmill clearing, two red eyes open in the dark, high up, very big.', 'You feel two small hands grab your coat. Nobody runs. Nobody screams. You all hold your breath together, the way you practiced, until the eyes close and something heavy moves off into the hemlocks.', 'LEO, on the walk home, very quietly: "I wasn\'t scared." TESSA: "You were." LEO: "I was a little scared." You: "Me too." They both look up at you like you\'ve handed them the moon.', '(Tessa and Leo are very, very grateful. Esther is merely relieved.)']);
+      say(g, ['You clear it with Esther first. ESTHER: "If anything happens to them I will haunt you before I die." Fair.', 'At dusk you take them into the Old Growth with a dim lantern and three rules: stay close, no running, hold your breath when you\'re told. At the edge of the sawmill clearing, two red eyes open in the dark, high up, very big.', 'You feel two small hands grab your coat. Nobody runs. Nobody screams. You all hold your breath together, the way you practiced, until the eyes close and something heavy moves off into the hemlocks.', 'LEO, on the walk home, very quietly: "I wasn\'t scared." WREN: "You were." LEO: "I was a little scared." You: "Me too." They both look up at you like you\'ve handed them the moon.', '(Wren and Leo are very, very grateful. Esther is merely relieved.)']);
     } },
     { label: '"Not yet. When you\'re older."', fn: () => {
       setSt(g, 'kids', 'no');
-      say(g, ['TESSA: "Fine." It is very much not fine. LEO: "Fine." He looks at Tessa. Tessa looks at the Old Growth.', 'You have a feeling you\'ll be hearing a distress whistle sooner or later.']);
+      say(g, ['WREN: "Fine." It is very much not fine. LEO: "Fine." He looks at Wren. Wren looks at the Old Growth.', 'You have a feeling you\'ll be hearing a distress whistle sooner or later.']);
     } },
   ]),
 };
@@ -151,7 +151,7 @@ function kidsDone(g: Game): void {
 remember(
   { key: 'kids', value: 'night', npc: 'ruth', line: 'You took those two into the woods at NIGHT. They haven\'t stopped talking about it. Not for one minute. Thank you. I\'m furious.' },
   { key: 'kids', value: 'day', npc: 'pippa', line: 'Rule six: the ranger knows the best lunch spots. I added it this morning.' },
-  { key: 'kids', value: 'night', log: { title: '*Night Survey', text: 'Took Tessa and Leo into the Old Growth after dark. Red eyes at the sawmill. Nobody ran. Two small hands on my coat the whole time. Best night I\'ve had in years.' } },
+  { key: 'kids', value: 'night', log: { title: '*Night Survey', text: 'Took Wren and Leo into the Old Growth after dark. Red eyes at the sawmill. Nobody ran. Two small hands on my coat the whole time. Best night I\'ve had in years.' } },
 );
 
 /* ---------------- Check 312 ---------------- */

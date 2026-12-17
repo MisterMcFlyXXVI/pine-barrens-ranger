@@ -18,7 +18,7 @@ const h = (hh: number, mm = 0) => hh * 60 + mm;
 
 /** Kin of the 1914 shift who live in town (miner id -> townsfolk). */
 const KIN_OF: Record<string, Array<'ruth' | 'agnes' | 'walter' | 'pippa'>> = { calloway: ['pippa'], haddix: ['ruth'], vance: ['agnes'], kessler: ['walter'] };
-const KIN_NAME: Record<string, string> = { calloway: 'the Calloways (Tessa)', haddix: 'Esther Haddix', vance: 'Nora and Harlan Vance', kessler: 'Opa Walter' };
+const KIN_NAME: Record<string, string> = { calloway: 'the Calloways (Wren)', haddix: 'Esther Haddix', vance: 'Nora and Harlan Vance', kessler: 'Opa Walter' };
 
 /** After a banking: the first time a check with living kin goes OUT, decide how they hear. */
 export function kinNews(g: Game, banked: string[]): void {

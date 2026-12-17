@@ -160,7 +160,7 @@ const BUS_BACK: StoryLetter = {
   read: (g) => say(g, [
     'A postcard: a yellow school bus, and on the back, three words in Lloyd Pruitt\'s hand.',
     '"Bus is back. -L.P."',
-    'Underneath, in a crayon you recognize: "THANK YOU RANGER!!! -Tessa (and Leo)". They must have intercepted the mail at the store.',
+    'Underneath, in a crayon you recognize: "THANK YOU RANGER!!! -Wren (and Leo)". They must have intercepted the mail at the store.',
   ]),
 };
 
@@ -217,7 +217,7 @@ function pruittTalk(g: Game): boolean {
       g.progress.days.pruitt_memorial = g.clock.day;
       say(g, [
         'You walk him to the memorial and let him read the names. All of them, 1914 and 1978. Somebody has left ramps again. You tell him about Danny Vance, and Walter\'s check, and Earl Haddix digging with his hands.',
-        'Then you take him to the diner. Ida feeds him until he begs for mercy. Artie beats him at checkers. Esther tells him about Earl. Tessa interviews him for the Club newsletter.',
+        'Then you take him to the diner. Ida feeds him until he begs for mercy. Artie beats him at checkers. Esther tells him about Earl. Wren interviews him for the Club newsletter.',
         'PRUITT, at the station, when the sun\'s going down: "That\'s the realest thing I\'ve seen in twenty years." He shakes your hand. "Next session I\'m going to fight for this town like it\'s mine. Give me a month."',
       ]);
     } },
@@ -450,9 +450,9 @@ const OMEN_KIDS: Beat = {
   run: (g) => {
     befriend(g, 'pippa', 30); befriend(g, 'sam', 30);
     omenMet(g, 'kids', [
-      'Two small figures on the boardwalk, heading for the springs, one with a flashlight and one with a net. TESSA: "We\'re TRACKING. It\'s science."',
+      'Two small figures on the boardwalk, heading for the springs, one with a flashlight and one with a net. WREN: "We\'re TRACKING. It\'s science."',
       'You walk out to them, slowly. Three planks past where they\'re standing, the boardwalk is rotten straight through, black water underneath.',
-      'You show them. Leo goes quiet. Tessa puts it in her notebook: "RULE FIVE: ASK THE RANGER ABOUT THE BOARDWALK." You walk them home, one hand each.',
+      'You show them. Leo goes quiet. Wren puts it in her notebook: "RULE FIVE: ASK THE RANGER ABOUT THE BOARDWALK." You walk them home, one hand each.',
     ]);
   },
 };
@@ -465,7 +465,7 @@ export function omenOvernight(g: Game): string | null {
   delete g.progress.story.omen;
   if (o === 'fire') { g.progress.days.bald_burned = g.clock.day; return 'Word came down the ridge: a grass fire burned half the High Bald yesterday. Opa Walter\'s herb days are off for a week.'; }
   if (o === 'buster') return 'Artie spent all of yesterday hunting the hills for Buster. The dog came home at midnight, muddy and proud of himself.';
-  return 'Tessa and Leo went through the rotten boardwalk in the Glades last night, up to their chests. Esther pulled them out. Everybody is fine. Everybody is grounded.';
+  return 'Wren and Leo went through the rotten boardwalk in the Glades last night, up to their chests. Esther pulled them out. Everybody is fine. Everybody is grounded.';
 }
 
 remember(

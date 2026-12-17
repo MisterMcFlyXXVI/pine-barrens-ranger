@@ -500,7 +500,7 @@ function eventProp(kind: string, f: number): Canv {
       return;
     }
     if (kind === 'osterhase') {
-      // A moss-lined basket of painted eggs and Matthias's wooden hare (with antlers, at Tessa's insistence).
+      // A moss-lined basket of painted eggs and Matthias's wooden hare (with antlers, at Wren's insistence).
       p.ellipse(13, 25, 10, 5, AMBER); p.hline(3, 23, 22, RUST); for (let x = 5; x < 23; x += 3) p.vline(x, 22, 29, RUST);
       p.line(4, 22, 13, 12, RUST); p.line(22, 22, 13, 12, RUST);
       p.hline(5, 21, 21, MOSS);

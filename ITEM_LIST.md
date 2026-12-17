@@ -129,7 +129,7 @@ Each line goes Tin/Rusted, then Wrought Iron, then Coke-Fired Steel, then Master
 | Wet-Wool Respirator & Goggles | Deep Seam (post-epilogue mine) | The Deep Seam: Level 2 first-aid box. | Breath lasts far longer in chokedamp and haze; lets you reach the crosscut buckets. |
 | C&O Brakeman's Cap & Kerchief | Secret (Easter egg) | Found in the trackman's chest at the dead end of the town tracks, past the station. | +10% walking speed along railroad ties. Artie approves. |
 | Tin-Foil Quiet Zone Hat | Secret (Easter egg) | Found behind the generator shed at the Radio Tower. | Cleaner Static Radio tuning (+Trust in encounters, one more turn of the dial at the... |
-| Mothman Festival Mask | Secret (Easter egg) | Found in a gap in the orchard wall: the Junior Cryptid Club's stash. | Tessa and Leo's papier-mache Mothman. Townsfolk will do a double take. |
+| Mothman Festival Mask | Secret (Easter egg) | Found in a gap in the orchard wall: the Junior Cryptid Club's stash. | Wren and Leo's papier-mache Mothman. Townsfolk will do a double take. |
 | Yellow Oilskin Sou'wester | Rail Pass: Tidewater | Rail Pass, Tidewater: from Mrs. Pearce, for logging three of the bay's creatures. |  |
 | Tyrolean Felt Hat | Rail Pass: High Barrens | Rail Pass, the High Barrens: from the depot agent, for logging all six. |  |
 | Ranger's Mask | Base game | Carved for you by Matthias, at 4 hearts. | Carved by Matthias. Shy cryptids find a still, masked face less alarming (-5 starting... |
@@ -421,7 +421,7 @@ Each line goes Tin/Rusted, then Wrought Iron, then Coke-Fired Steel, then Master
 | Artie's Conductor Whistle | Base game | Heart scene: Artie at 5 hearts ("The conductor's whistle") |
 | Bear Mask | Base game | Craft: Porch Workbench (Timber + 2x Charred Wood) [taught by Matthias] |
 | Climbing Rope | Base game | Buy: General Store/Outfitter (Caleb), 180g; Craft: Porch Workbench (8x Plant Fiber + Iron Nail) |
-| Harlan's Binocular Strap | Base game | Heart scene: Tessa & Leo at 4 hearts ("The binocular strap") |
+| Harlan's Binocular Strap | Base game | Heart scene: Wren & Leo at 4 hearts ("The binocular strap") |
 | Harlan's Brass Radio Key | Base game | Heart scene: Nora at 5 hearts ("The brass radio key") |
 | Goat Mask | Base game | Craft: Porch Workbench (Timber + Charred Wood + 2x Plant Fiber) [taught by Matthias] |
 | Lamp-House Key | Base game | Heart scene: Caleb at 4 hearts ("The carving and the key") |
@@ -439,7 +439,7 @@ Each line goes Tin/Rusted, then Wrought Iron, then Coke-Fired Steel, then Master
 | Pewter Hand Bell | Base game: town gathering prize | Old Christmas (Winter 6): from Reverend Garrett after 8 Sunday services |
 | Black Powder Charge | Deep Seam (post-epilogue mine) | Deep Seam: appears in the Lamp House locker once all 12 miners are banked |
 | Black-Edged Mine Ledger | Deep Seam (post-epilogue mine) | Deep Seam: the Lamp House locker on your first visit |
-| Deep Seam Club Badge | Deep Seam (post-epilogue mine) | Deep Seam: ask Tessa to come down the mine, then come back the next day ("The club business?") |
+| Deep Seam Club Badge | Deep Seam (post-epilogue mine) | Deep Seam: ask Wren to come down the mine, then come back the next day ("The club business?") |
 | Hand-Crank Blasting Box | Deep Seam (post-epilogue mine) | Deep Seam: appears in the Lamp House locker once all 12 miners are banked |
 | Danny Vance's Lamp Tag | Deep Seam story: Danny's check, found below and given by Caleb | Deep Seam story: Caleb gives you Danny's check after it turns up below |
 | Uncle Josef's Brass Plumb-Bob | Rail Pass: High Barrens | Rail Pass: bring Walter what you found at Josef's cairn on Bald Knob (Part 3) |

@@ -437,9 +437,9 @@ export const HAT_REMARKS: Readonly<Record<string, Readonly<Record<string, string
   },
   mothman_mask: {
     _: 'AH! Oh. Oh, it\'s you. Lord, don\'t do that.',
-    mabel: 'AAH! ...Ranger, I nearly threw a skillet at you. Is that Tessa\'s mask? It is. Lord have mercy.',
+    mabel: 'AAH! ...Ranger, I nearly threw a skillet at you. Is that Wren\'s mask? It is. Lord have mercy.',
     pippa: 'THAT\'S OURS! You found the stash! ...Okay, you can keep it, but you have to say "THE MOTHMAN LIVES" every time you wear it into town.',
-    sam: 'I made the antennae. Tessa did the eyes. The glitter was an accident that became a lifestyle.',
+    sam: 'I made the antennae. Wren did the eyes. The glitter was an accident that became a lifestyle.',
     barnaby: 'Saw a fella in a mask like that at the Point Pleasant festival in \'09. Walked right into the statue. Watch your step.',
     gideon: '...I\'m not going to ask.',
     agnes: 'Papier-mache! The Junior Cryptid Club\'s finest work. I\'ll want that for the museum when you\'re done with it, dear. In a hundred years.',

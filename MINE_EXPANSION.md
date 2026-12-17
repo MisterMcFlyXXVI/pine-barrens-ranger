@@ -109,7 +109,7 @@ along the haulage lines: the Foreman walks past anyone standing in one.
 | 11 | 97 | Clement Vance | 44 | fire boss (Nora and Harlan's great-uncle) | Sealed Crosscut | 3 |
 | 12 | 103 | Benjy Lusk | 11 | trapper boy | Sealed Crosscut | 3 |
 
-Dewey is Tessa's great-great-uncle; Silas was Earl Haddix's grandfather (Esther's family).
+Dewey is Wren's great-great-uncle; Silas was Earl Haddix's grandfather (Esther's family).
 
 ### The three rescue puzzles (none of them is combat)
 
@@ -220,7 +220,7 @@ Dewey is Tessa's great-great-uncle; Silas was Earl Haddix's grandfather (Esther'
 - Caleb **tempers the Sounding Bar** once three tags are out: it hums near hidden kettle-bottoms, and taps carry
   less far.
 - Amara reads the **names on the porch radio**, a few each night, as you bring them out.
-- Tessa asks to come down the mine. You say no. The next day she gives you the **Deep Seam Club badge**
+- Wren asks to come down the mine. You say no. The next day she gives you the **Deep Seam Club badge**
   (steadies your breathing a little underground).
 
 **Polish**

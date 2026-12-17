@@ -37,7 +37,7 @@ import { FORGE_NAMES } from '../data/gear';
 import { forgeChoices } from './forge';
 import { ForgeMenu, GearMenu } from '../ui/shops';
 
-/** Quest givers (Leo shares Tessa's club quests). */
+/** Quest givers (Leo shares Wren's club quests). */
 function giverMatches(q: QuestDef, npcId: string): boolean {
   return q.giver === npcId || (q.giver === 'pippa' && npcId === 'sam');
 }
@@ -70,8 +70,8 @@ const OFFER: Record<string, string[]> = {
   buster: ['"Ranger! Buster slipped his collar chasing a rabbit -- one with ANTLERS -- down Pine Trail. He\'s never been gone this long."', '"Follow his pawprints from the east road. Please bring my boy home."'],
   telegraph: ['"Buster\'s home, so I\'ve got time to fix the old telegraph. If it worked, I could post sighting reports from all down the line."', '"Bring me 5 Scrap Copper and an Ionized Battery Pack. The sawmill and the mine slag have copper aplenty."'],
   toby: ['"My apprentice Milo went into the Cranberry Glades after a floating light. That was yesterday. He hasn\'t come back."', '"His boot tracks start at the west boardwalk. You\'ll want Bog Waders. I sell them. ...I\'ll owe you, Ranger."'],
-  sketchbook: ['Tessa: "Ranger! Our club sketchbook is GONE. All our drawings! We were near the Hoop Snake meadow on Pine Trail."', 'Leo: "The wind took some pages too. Three of them. They\'re red. The book. Not the pages."'],
-  nightcrawler_photo: ['Tessa: "The club needs proof. A GOLD photo of a Fresno Nightcrawler. They walk near your cabin at night!"', 'Leo: "Get its Trust up first or the flash scares it. That\'s what Dr. Okafor says."'],
+  sketchbook: ['Wren: "Ranger! Our club sketchbook is GONE. All our drawings! We were near the Hoop Snake meadow on Pine Trail."', 'Leo: "The wind took some pages too. Three of them. They\'re red. The book. Not the pages."'],
+  nightcrawler_photo: ['Wren: "The club needs proof. A GOLD photo of a Fresno Nightcrawler. They walk near your cabin at night!"', 'Leo: "Get its Trust up first or the flash scares it. That\'s what Dr. Okafor says."'],
   mabel_harvest: ['"Festival pie season, hon! I need 5 Sweet Corn and 10 Cranberries from that garden of yours."', '"You bring me the fixings, I\'ll pay you fair and save you a pie."'],
   albatwitch: ['"Something keeps stealing my orchard apples at dusk. Little hairy thing, quick as a cat."', '"Nora calls it an Albatwitch. Log the little thief and I\'ll make it worth your while."'],
   wampa_survey: ['"The Society\'s Wampahoofus records are a scandal. Two sketches and a hoofprint that might be a cow."', '"Log one up on Radio Ridge and bring me a Plaster Cast of its tracks. Science, dear!"'],
@@ -88,8 +88,8 @@ const DONE_TEXT: Record<string, string> = {
   buster: '"BUSTER! Who\'s a good boy! ...Thank you, Ranger. Truly. Take these, and this venison -- Buster won\'t miss it."',
   telegraph: '"Dot-dash-dot! She sings again! I\'ll wire sighting reports to the Bulletin Board every morning."',
   toby: '"Milo\'s home. Shaken, muddy, alive. Hand me that Scythe -- I\'ll put a proper edge on it. No charge."',
-  sketchbook: 'Tessa: "OUR SKETCHBOOK! You\'re an honorary club member now!" Leo: "That means you get seeds."',
-  nightcrawler_photo: 'Leo: "It\'s PERFECT. Look at those LEGS." Tessa: "This is going on the clubhouse wall."',
+  sketchbook: 'Wren: "OUR SKETCHBOOK! You\'re an honorary club member now!" Leo: "That means you get seeds."',
+  nightcrawler_photo: 'Leo: "It\'s PERFECT. Look at those LEGS." Wren: "This is going on the clubhouse wall."',
   mabel_harvest: '"Look at this corn! You\'ve got a green thumb, hon. Here -- payment, and two slices of the good pie."',
   albatwitch: '"So THAT\'S my thief. Cute little bandit. Here, take some cider. Don\'t let it near the apples."',
   wampa_survey: '"A proper cast! Look at the asymmetry! The Society thanks you, Ranger. Here, quartz from the archive."',
@@ -339,9 +339,9 @@ export function talkTo(game: Game, npc: NpcRT): void {
       if (p.mine.kit && !p.flags.has('pippa_mine')) choices.unshift({ label: 'About the mine...', fn: () => {
         p.flags.add('pippa_mine'); p.days.pippa_mine = game.clock.day;
         game.openOverlay(new Dialog([
-          'TESSA: "Take me down the mine. I\'m serious. I have a flashlight AND a whistle AND Leo says I\'m brave in a way that worries him."',
+          'WREN: "Take me down the mine. I\'m serious. I have a flashlight AND a whistle AND Leo says I\'m brave in a way that worries him."',
           'You tell her no. Not even a little bit. Not even to the first level.',
-          'TESSA: "...Fine." She sulks magnificently for about four seconds. "Then I\'m making you something. Club business. Come back tomorrow."',
+          'WREN: "...Fine." She sulks magnificently for about four seconds. "Then I\'m making you something. Club business. Come back tomorrow."',
         ]));
       } });
       else if (p.flags.has('pippa_mine') && !p.flags.has('pippa_badge') && game.clock.day > (p.days.pippa_mine ?? 0)) choices.unshift({ label: 'The club business?', fn: () => {
@@ -349,8 +349,8 @@ export function talkTo(game: Game, npc: NpcRT): void {
         const left = game.inv.add('club_badge', 1); if (left) game.storage.add('club_badge', left);
         sfx.trustChime();
         game.openOverlay(new Dialog([
-          'Tessa presses a badge into your hand: a bottle cap, painted, with a safety pin glued on. "JUNIOR CRYPTID CLUB -- DEEP SEAM DIVISION."',
-          'TESSA: "You\'re the whole division. It\'s an honor. Breathe slow down there, okay? Leo looked it up. Breathing slow is the main thing."',
+          'Wren presses a badge into your hand: a bottle cap, painted, with a safety pin glued on. "JUNIOR CRYPTID CLUB -- DEEP SEAM DIVISION."',
+          'WREN: "You\'re the whole division. It\'s an honor. Breathe slow down there, okay? Leo looked it up. Breathing slow is the main thing."',
           '(The club badge steadies your breathing a little underground while you carry it.)',
         ]));
       } });

@@ -33,7 +33,7 @@ export interface ChoirMember { id: ChoirId; tier: 1 | 2 | 3 | 4; name: string; m
 
 /** 14 townsfolk in three tiers, and Harlan last (tier 4: only the Unburdened Lantern brings him). */
 export const CHOIR: readonly ChoirMember[] = [
-  { id: 'pippa', tier: 1, name: 'Tessa' }, { id: 'sam', tier: 1, name: 'Leo' }, { id: 'clara', tier: 1, name: 'Dr. Okafor' },
+  { id: 'pippa', tier: 1, name: 'Wren' }, { id: 'sam', tier: 1, name: 'Leo' }, { id: 'clara', tier: 1, name: 'Dr. Okafor' },
   { id: 'toby', tier: 1, name: 'Milo' }, { id: 'barnaby', tier: 1, name: 'Artie' },
   { id: 'walter', tier: 2, name: 'Opa Walter', mask: 'stag' }, { id: 'liesl', tier: 2, name: 'Omi Liesl', mask: 'owl' },
   { id: 'matthias', tier: 2, name: 'Matthias', mask: 'bear' }, { id: 'ruth', tier: 2, name: 'Esther', mask: 'goat' },
@@ -54,7 +54,7 @@ export const TIER2_OFFERINGS: readonly string[] = ['wild_honeycomb', 'apple_butt
 
 /** What a convert says when they take the Sigil (by tier, then a personal line). */
 export const CONVERT_LINES: Record<ChoirId, string[]> = {
-  pippa: ['TESSA: "[happy] It HUMS. Leo, it hums! Rule six: the ranger is allowed to say the secret word."', 'She pins a red glass bead to her jacket, right over her heart. "Like Mothman\'s eyes. So he knows we\'re on his side."'],
+  pippa: ['WREN: "[happy] It HUMS. Leo, it hums! Rule six: the ranger is allowed to say the secret word."', 'She pins a red glass bead to her jacket, right over her heart. "Like Mothman\'s eyes. So he knows we\'re on his side."'],
   sam: ['LEO: "I knew it. I knew it the whole time. I said it and nobody wrote it down."', 'He holds the Sigil up to his ear. "...It\'s like the springs. Like the springs are inside it."'],
   clara: ['AMARA: "[surprised] There\'s a carrier under the static. There always was. I just never had the... key."', 'She turns the Sigil over and over. "I\'m a folklorist. I\'m supposed to write these down, not sing them." A long pause. "Ask me again at dusk."'],
   toby: ['MILO: "The light in the bog. The one I followed. It was this colour." He swallows. "It wasn\'t trying to drown me. It was trying to show me something."'],

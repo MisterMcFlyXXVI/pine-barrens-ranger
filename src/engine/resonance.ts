@@ -733,7 +733,7 @@ export function resonanceLead(game: Game): { text: string; hot?: boolean } | nul
   if (game.inv.count('unburdened_lantern') && lockedTo(game, 'worship') && !converted(game, 'vance')) return { text: 'THE CHOIR: carry the Unburdened Lantern up Radio Ridge to Harlan at the warden cabin.' };
   if (f.has('elias_lantern_rite') && !r.eliasLanternCrafted) return { text: 'THE CHOIR: make the Unburdened Lantern at the Workbench (radio key, moth scale or silver silk, a Sigil).' };
   if (game.inv.count('exclusivity_ledger')) return { text: 'THE LEDGER: sign it or tear it up (use it from the hotbar). Signing locks Strip the Ridge.' };
-  if (f.has('choir_seed') && !r.choirFounded) return { text: 'THE CHOIR: give a Lantern Sigil to a friend with 3 hearts (Tessa, Leo, Amara, Milo or Artie).' };
+  if (f.has('choir_seed') && !r.choirFounded) return { text: 'THE CHOIR: give a Lantern Sigil to a friend with 3 hearts (Wren, Leo, Amara, Milo or Artie).' };
   if (!f.has('choir_seed') && game.progress.act >= 3 && goldCount(game) && choirOpen(game) && !r.resonanceScore) return { text: 'Folks say the Crossroads plays an old tune at midnight, if you bring the Static Radio and a Gold print.' };
   return null;
 }

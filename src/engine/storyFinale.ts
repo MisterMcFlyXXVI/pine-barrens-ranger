@@ -172,7 +172,7 @@ export function epilogueCards(g: Game, pastLine: string | null): string[] {
   if (ending === 'choir') out.push('HARLAN stays up at the warden cabin, listening to the town hum. He is waiting for a light to carry down. (Craft the Unburdened Lantern and bring it to him.)');
   if (ending === 'ridge') out.push('HARLAN, a month later, comes down the ridge trail on his own two feet with the finished carving in his arms. Nora is waiting at the bottom. She has been waiting every morning.');
   const board = st(g, 'board');
-  if (board === 'cut' && !g.progress.flags.has('cut_bus')) out.push('THE COUNTY: the school bus is running again. Tessa claimed the back seat. Esther claims she misses the drive.');
+  if (board === 'cut' && !g.progress.flags.has('cut_bus')) out.push('THE COUNTY: the school bus is running again. Wren claimed the back seat. Esther claims she misses the drive.');
   else if (board === 'cut') out.push('THE COUNTY: the branch line and the post office stayed. The school bus didn\'t, not yet. Esther drives the kids to Elkins, singing.');
   else if (board === 'tv') out.push('THE COUNTY: funded, all of it, after the Mountain State Monsters special aired. People still ask Nora about the white one in the floodlights. She doesn\'t answer.');
   else if (board === 'kept') out.push('THE COUNTY: funded, all of it. Lloyd Pruitt keeps a pepperoni roll on his desk in Elkins, "for morale."');

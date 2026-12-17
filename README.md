@@ -70,13 +70,13 @@ No environment variables or API keys are needed.
   labeled landmarks and trailheads, compass, scale bar and fog over ground you haven't explored yet (fog clears as
   you walk and is saved); VALLEY overview with fog over unexplored regions (info only: travel is by handcar, from a stop).
 - **Townsfolk friendships**: chat daily and give one gift a day (talk while holding an item). Ida, Caleb, Nora,
-  Artie, Dr. Okafor, Tessa, Leo, Milo and Esther each have 5 hearts, loves/likes/dislikes, and rewards at 2 and 4 hearts
+  Artie, Dr. Okafor, Wren, Leo, Milo and Esther each have 5 hearts, loves/likes/dislikes, and rewards at 2 and 4 hearts
   (e.g. Ida's skillet doubles stove meals, Artie's handcar, Nora's lucky brooch, discounts). The Journal's
   Townsfolk page shows hearts and the tastes you've discovered.
 
 ## Town life & homes
 - **Everyone has a home**: Nora's cottage (Harlan moves in after the campaign), Artie and Buster's house, the
-  Miller-Thorne house (Ida & Caleb), the Calloway house (Tessa), Esther Haddix's house (Leo and his grandma Esther,
+  Miller-Thorne house (Ida & Caleb), the Calloway house (Wren), Esther Haddix's house (Leo and his grandma Esther,
   who keeps chickens), Milo's loft over the store and Dr. Okafor's room over the diner.
 - **Visit at 4 hearts**: knock on a front door (or climb the stairs) while someone's home and awake. Until you're
   close friends you hear them through the door; once you are, you're welcomed in. Every object in a home has its
@@ -175,10 +175,10 @@ Handy URL flags for trying things out:
   - a boarded-up Coal Mine adit in the north-east foothills (the `MINE_ENTRANCE_PORTAL` stub)
 - **Historical Society**: donate specimens to Nora Vance. Each donation fills one of the 37 museum display cases (36 in the wings, plus a Sheepsquatch centerpiece).
   - The 10 donation milestones unlock the 6 wearable reward outfits (each with a gameplay perk), the Archive Basement, the Gift Shop, the Folklore Festival (Sunday nights) and the Town Restoration Grant.
-- **Townsfolk**: Nora, Arthur, Ida, Caleb, Dr. Amara Okafor, and Tessa & Leo each follow a daily schedule and share a different cryptid rumor each day.
+- **Townsfolk**: Nora, Arthur, Ida, Caleb, Dr. Amara Okafor, and Wren & Leo each follow a daily schedule and share a different cryptid rumor each day.
   - Milo and Buster join the town once you rescue them.
   - Old Ezri and Professor Pike, the Traveling Merchants, visit the Square on foggy nights and festival nights.
-- **10 side quests**, including following pawprints to find Buster, boot tracks to rescue Milo, and Tessa's scattered sketch pages, all tracked in the Journal's Quest Log.
+- **10 side quests**, including following pawprints to find Buster, boot tracks to rescue Milo, and Wren's scattered sketch pages, all tracked in the Journal's Quest Log.
 - **Economy**:
   - Porch Workbench crafting: 13 recipes, plus 6 merchant blueprints.
   - Outfitter upgrades for the Machete, Bog Waders, Lantern, Camera and Field Pack.
@@ -224,7 +224,7 @@ Handy URL flags for trying things out:
   scenes, Nora's 24-specimen letter, the porch radio after the ending, the finale (Indrid Cold and Harlan) and the
   epilogue. Everyone else still calls you "Ranger". Dialogue text can use `{name}`.
 - **Portraits & voices**: when a townsperson talks, their face appears beside the text with a name plate, and their
-  words come in their own voice (Caleb low and slow, Tessa high and quick, Indrid Cold an eerie hum).
+  words come in their own voice (Caleb low and slow, Wren high and quick, Indrid Cold an eerie hum).
 - **The cabin mirror**: the wardrobe now offers "Look in the mirror" to change your look any time. Saves from before the
   creator open it once on load.
 
@@ -324,7 +324,7 @@ A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the fu
   - Caleb (4): **Lamp-House Key** (needed for Ledger P4).
   - Ida (4): **Harlan's wool coat** (wardrobe).
   - Amara (4, Radio Ridge in fog or storm): calibrates your Static Radio, which then calms every cryptid a little more.
-  - Tessa (4): **binocular strap** (one more cryptid clue out at a time).
+  - Wren (4): **binocular strap** (one more cryptid clue out at a time).
   - Milo (4): **spare handcar crank** (the handcar at any hour).
   - The kids' 2.5-heart scene is a small rescue: they sneak out to the sawmill at dusk; follow their boot prints past a
     Sheepsquatch (walk, don't run) and walk them home. The Journal's Townsfolk page (tap a name) lists each person's

@@ -95,7 +95,7 @@ export function gazettePages(game: Game): string[] {
 
 /** A handwritten note on the Bulletin Board (different every few days). */
 const NOTES: readonly [string, string][] = [
-  ['CRAYON NOTE', 'TRADE: 1 PEPPERONI ROL FOR 1 GOOD ROCK. ROCK IS VERY GOOD. ASK LEO. (Tessa has added: "it is a normal rock")'],
+  ['CRAYON NOTE', 'TRADE: 1 PEPPERONI ROL FOR 1 GOOD ROCK. ROCK IS VERY GOOD. ASK LEO. (Wren has added: "it is a normal rock")'],
   ['NOTE IN PENCIL', 'Whoever keeps leaving ramps on the Miners\' Memorial: thank you. -- R.H.'],
   ['TYPED CARD', 'PIANO LESSONS. Patient teacher. Will not tell your mother. Inquire at the Meissgeier house, ask for Liesl.'],
   ['NOTE ON A NAPKIN', 'Lost: one glove, left, brown. If found please return to the diner. It has been with me for 30 years. -- A.F.'],

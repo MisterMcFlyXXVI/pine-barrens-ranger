@@ -134,7 +134,7 @@ export function buildTown(): MapDef {
   house(12, 42, 0, "Nora Vance's cottage.");
   house(24, 44, 2, "Arthur Finch's house. A dog bowl sits by the door, labeled BUSTER.");
   house(38, 44, 1, 'The Miller-Thorne house. You smell pie... and hot iron.');
-  // Tessa's family, up the east lane; Grandma Esther and Leo, down the south lane.
+  // Wren's family, up the east lane; Grandma Esther and Leo, down the south lane.
   for (let y = 42; y <= 46; y++) for (let x = 49; x <= 54; x++) b.setO(x, y, O.NONE);
   house(49, 42, 3, 'The Calloway house. A sticker on the door: "JUNIOR CRYPTID CLUB -- MEMBERS ONLY."');
   for (let y = 51; y <= 55; y++) for (let x = 31; x <= 36; x++) b.setO(x, y, O.NONE);
@@ -251,7 +251,7 @@ export function buildTown(): MapDef {
   // Coal works: tipple over a short loading track, ore carts, and the lamp house.
   for (const [ax, ay] of [[60, 7], [61, 7], [59, 6]] as Array<[number, number]>) if (put(ax, ay, O.TIPPLE, 3, 2, 'THE TIPPLE. Coal came out of No. 3 in cars, got tipped and screened here, and dropped into hoppers on the C&O. Rust has eaten most of the screens.')) break;
   for (let x = 55; x <= 63; x++) if (b.o(x, 8) === O.NONE && b.g(x, 8) !== T.PATH) b.setG(x, 8, T.RAIL);
-  for (const x of [57, 61]) if (b.o(x, 8) === O.NONE && b.g(x, 8) === T.RAIL) { b.setO(x, 8, O.MINE_CART); b.signs.set(b.i(x, 8), 'An ore car, rusted to the rails and still half full of coal. Someone has chalked "TESSA + LEO CRYPTID CLUB HQ" on the side.'); }
+  for (const x of [57, 61]) if (b.o(x, 8) === O.NONE && b.g(x, 8) === T.RAIL) { b.setO(x, 8, O.MINE_CART); b.signs.set(b.i(x, 8), 'An ore car, rusted to the rails and still half full of coal. Someone has chalked "WREN + LEO CRYPTID CLUB HQ" on the side.'); }
   for (const [ax, ay] of [[47, 8], [45, 8], [46, 11], [50, 11]] as Array<[number, number]>) if (put(ax, ay, O.LAMP_HOUSE, 2, 2, 'LAMP HOUSE. Each miner hung a brass check on the board going in, and took it back coming out. A few checks are still hanging. Caleb won\'t say whose.')) break;
 
   // Main Street's creosote poles. The renderer hangs the wires between them (and down to the eaves).

@@ -253,7 +253,7 @@ const RESCUED: Record<string, string> = {
 const HEARD: Lines = {
   mabel: 'IDA: "Heard you had a night of it. Sit. The first plate\'s free and the second one\'s mandatory."',
   agnes: '[sad] NORA: "Harlan came home like that once. Muddy to the knees and not saying what he saw. Please be more careful than he was."',
-  pippa: 'TESSA: "Is it true something knocked you over?! Was it big? Was it BIGGER than Buster?"',
+  pippa: 'WREN: "Is it true something knocked you over?! Was it big? Was it BIGGER than Buster?"',
   sam: 'LEO: "Grandma says you got knocked down by something in the woods. I made you a get-well rock."',
   _: '"Heard you got knocked flat out there. Glad you\'re in one piece."',
 };
@@ -475,7 +475,7 @@ const SEASON: Record<string, Lines> = {
     agnes: 'Winter. Woodsmoke and old ledgers. I don\'t mind the dark.',
     barnaby: 'Snow on the rails. Clean as a fresh sheet. Prettiest the line ever looks.',
     clara: 'Long winter nights mean more hours of static. I\'m thrilled. Honestly.',
-    sam: 'Tessa says snowmen don\'t count as cryptids. I disagree.',
+    sam: 'Wren says snowmen don\'t count as cryptids. I disagree.',
     liesl: 'Winter! Lebkuchen and stollen. Come in, the oven is always on.',
     matthias: 'Good carving weather. Too cold to do anything but sit still.',
   },

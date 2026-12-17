@@ -46,7 +46,7 @@ export const PROJECTS: readonly Project[] = [
     mats: [['timber', 12], ['crushed_quartz', 4]], gold: 450,
     pitch: 'Raise a lantern-lit gazebo on the west lawn of the Town Park. Sunday afternoons the town would bring out fiddles and banjos, and a rest in the gazebo restores you fully.',
     done: [
-      'The whole town turns out for the raising: Caleb on the ridgepole, Tessa and Leo handing up pegs, Esther directing everybody from a lawn chair. By evening there are lanterns strung all round the eaves.',
+      'The whole town turns out for the raising: Caleb on the ridgepole, Wren and Leo handing up pegs, Esther directing everybody from a lawn chair. By evening there are lanterns strung all round the eaves.',
       'ESTHER: "Sundays, we play. That\'s how it was, and that\'s how it\'s going to be again." She pats the rail. "Earl would\'ve liked this."',
       '(Sunday afternoons 1-5 PM: porch music in the park. Sit in the gazebo once a Sunday to restore all your stamina.)',
     ],

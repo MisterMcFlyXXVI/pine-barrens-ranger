@@ -52,7 +52,7 @@ export const MINERS: readonly Miner[] = [
   ] },
   { id: 'calloway', check: 63, name: 'Dewey Calloway', age: 17, job: 'brakeman', puzzle: 'chewer', level: 'MINE_L1', memory: [
     'Check 63 goes on the OUT peg. A boy\'s whistle, two notes, the brakeman\'s all-clear.',
-    'Dewey riding the back of a coal trip out of the drift mouth into sunlight, cap pushed back, grinning like it\'s the best job in the world. He looks a lot like Tessa. He has her chin.',
+    'Dewey riding the back of a coal trip out of the drift mouth into sunlight, cap pushed back, grinning like it\'s the best job in the world. He looks a lot like Wren. He has her chin.',
   ] },
   { id: 'pritchard', check: 71, name: 'Owen Pritchard', age: 46, job: 'motorman, from Wales', puzzle: 'chewer', level: 'MINE_L1', memory: [
     'Check 71 goes on the OUT peg. Four voices in harmony, a Welsh hymn, gently.',

@@ -215,7 +215,7 @@ export const LETTERS: readonly Letter[] = [
     pages: [
       'A crayon envelope, sealed with a sticker of a jackalope. Inside, the Junior Cryptid Club Newsletter, Issue 1:',
       '"CLUB RULES: 1. No running near cryptids (they get scared). 2. Bait goes FIRST. 3. Snacks are for members. HOT TIPS: Hoop Snakes like SUNNY days. Albatwitches are in the APPLE TREES at DUSK. Leo saw a Wampahoofus but it was a cow."',
-      '"You are now an HONORARY MEMBER. Your dues are clover. We have enclosed clover so you can pay your dues. -Tessa (President) and Leo (Also President)"',
+      '"You are now an HONORARY MEMBER. Your dues are clover. We have enclosed clover so you can pay your dues. -Wren (President) and Leo (Also President)"',
     ],
   },
   {

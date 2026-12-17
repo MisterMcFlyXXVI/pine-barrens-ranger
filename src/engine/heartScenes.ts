@@ -69,13 +69,13 @@ export function scenesSeen(game: Game): HeartScene[] {
 }
 
 function header(s: HeartScene): string {
-  const name = s.who === 'kids' ? 'Tessa & Leo' : FRIEND_NAMES[s.who];
+  const name = s.who === 'kids' ? 'Wren & Leo' : FRIEND_NAMES[s.who];
   const full = Math.floor(s.hearts), half = s.hearts % 1 ? ' 1/2' : '';
   return `${'<3 '.repeat(full).trim()}${half}   ${name.toUpperCase()}: "${s.title.toUpperCase()}"`;
 }
 
 const FRIEND_NAMES: Record<string, string> = {
-  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Amara', pippa: 'Tessa', sam: 'Leo', toby: 'Milo', ruth: 'Esther',
+  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Amara', pippa: 'Wren', sam: 'Leo', toby: 'Milo', ruth: 'Esther',
   liesl: 'Omi Liesl', matthias: 'Matthias', walter: 'Opa Walter',
 };
 
@@ -178,5 +178,5 @@ export function rescueOvernight(game: Game): string | null {
   p.flags.delete('kids_lost');
   p.days.scene = 0;
   rescueTrail = null;
-  return 'Esther phoned: Tessa and Leo crept home by themselves after dark. They\'re grounded. They\'ll try again some dusk.';
+  return 'Esther phoned: Wren and Leo crept home by themselves after dark. They\'re grounded. They\'ll try again some dusk.';
 }

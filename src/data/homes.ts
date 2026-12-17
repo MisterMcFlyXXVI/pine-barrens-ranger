@@ -48,8 +48,8 @@ export const HOMES: Record<HomeId, HomeDef> = {
   },
   HOUSE_CALLOWAY: {
     id: 'HOUSE_CALLOWAY', name: 'The Calloway House', residents: ['pippa'], friends: ['pippa'],
-    knock: 'Tessa shouts through the mail slot: "PASSWORD?" ...You don\'t know it. "Club members only! Sorry!"',
-    welcome: ['Tessa: "You\'re here! Official Club HQ tour! Wipe your feet -- Mom and Dad work nights at the hospital in Elkins, so I\'m in charge of floors."'],
+    knock: 'Wren shouts through the mail slot: "PASSWORD?" ...You don\'t know it. "Club members only! Sorry!"',
+    welcome: ['Wren: "You\'re here! Official Club HQ tour! Wipe your feet -- Mom and Dad work nights at the hospital in Elkins, so I\'m in charge of floors."'],
   },
   HOUSE_RUTH: {
     id: 'HOUSE_RUTH', name: "Esther Haddix's House", residents: ['ruth', 'sam'], friends: ['sam', 'ruth'],
@@ -184,19 +184,19 @@ export function buildMiller(): MapDef {
 export function buildCalloway(): MapDef {
   const b = shell(16, 11, T.FLOOR, 8);
   b.rectG(9, 6, 5, 2, T.RUG);
-  put(b, 1, 3, O.STOVE, 'A stove with a note taped on: "TESSA -- soup in the fridge, heat it on 4, NOT 9. Love, Mom."');
+  put(b, 1, 3, O.STOVE, 'A stove with a note taped on: "WREN -- soup in the fridge, heat it on 4, NOT 9. Love, Mom."');
   put(b, 2, 3, O.SHELF, 'Cereal boxes, a cookie jar shaped like a Sasquatch, and a shoebox labeled "EVIDENCE."');
   put(b, 6, 3, O.PLANT, 'A bean plant in a cup. A label says "Experiment 4: Does Bigfoot Like Beans?" The data is inconclusive.');
   put(b, 4, 6, O.TABLE, 'Homework, half-done. The margins are full of very good drawings of the Hoop Snake.');
-  put(b, 3, 6, O.CHAIR, 'A kitchen chair with a booster cushion Tessa insists she does not need.');
+  put(b, 3, 6, O.CHAIR, 'A kitchen chair with a booster cushion Wren insists she does not need.');
   put(b, 5, 6, O.CHAIR, 'Dad\'s chair. A hospital ID badge on a lanyard hangs off the back: "R. CALLOWAY, R.N. -- NIGHTS."');
   put(b, 1, 8, O.BED, 'Mr. and Mrs. Calloway\'s bed, neatly made. They sleep days, between shifts.', 1, 2);
   put(b, 13, 3, O.BOOKSHELF, 'Field guides, comics, and "The Junior Cryptid Club Official Handbook," handwritten, 3 pages. Page 3 is just the secret handshake, drawn as diagrams.');
-  put(b, 14, 8, O.BED, 'Tessa\'s bed: glow-in-the-dark stars on the ceiling above it, arranged as the Mothman constellation (she made it up).', 1, 2);
+  put(b, 14, 8, O.BED, 'Wren\'s bed: glow-in-the-dark stars on the ceiling above it, arranged as the Mothman constellation (she made it up).', 1, 2);
   put(b, 11, 9, O.CRATE, 'JUNIOR CRYPTID CLUB HQ. Contents: two flashlights, a jar of "Jackalope fur" (dryer lint), and a membership roster with your name on it.');
   frame(b, 10, 'drawing', 'A crayon drawing of you, the Ranger, shaking hands with a Wampus Cat. All six of its legs are waving.');
   frame(b, 12, 'poster', 'A poster: "THE TRUTH IS OUT THERE (IN WEST VIRGINIA)."');
-  frame(b, 4, 'photo', 'A school photo of Tessa with her red cap on. She was asked to take it off. She did not.');
+  frame(b, 4, 'photo', 'A school photo of Wren with her red cap on. She was asked to take it off. She did not.');
   return house(b, 'HOUSE_CALLOWAY', 8, [51, 47]);
 }
 

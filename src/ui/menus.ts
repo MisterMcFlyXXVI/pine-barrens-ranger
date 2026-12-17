@@ -1021,7 +1021,7 @@ export class JournalMenu implements Overlay {
       if (shown < list.length) drawText(g, `+${list.length - shown} MORE: SEE THE WORKBENCH LIST TAB`, lx, bottom, P.CRAN);
     } else if (page === 3) {
       // Townsfolk friendships: hearts, today's gift, and (on tap) tastes found + rewards.
-      const names: Record<FriendId, string> = { mabel: 'IDA', gideon: 'CALEB', agnes: 'NORA', barnaby: 'ARTIE', clara: 'DR. OKAFOR', pippa: 'TESSA', sam: 'LEO', toby: 'MILO', ruth: 'ESTHER', liesl: 'OMI LIESL', matthias: 'MATTHIAS', walter: 'OPA WALTER' };
+      const names: Record<FriendId, string> = { mabel: 'IDA', gideon: 'CALEB', agnes: 'NORA', barnaby: 'ARTIE', clara: 'DR. OKAFOR', pippa: 'WREN', sam: 'LEO', toby: 'MILO', ruth: 'ESTHER', liesl: 'OMI LIESL', matthias: 'MATTHIAS', walter: 'OPA WALTER' };
       for (const id of Object.keys(names) as FriendId[]) {
         const h = hearts(game, id);
         const st = friendState(game, id);

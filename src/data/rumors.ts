@@ -87,30 +87,30 @@ export const RUMOR_POOLS: Readonly<Record<string, RumorPool>> = {
   },
   pippa: {
     full: [
-      'TESSA: [surprised] "Me and Leo were spying past our bedtime near {place}, {time}, and we saw {c} sniffing right around an old box of {lure}! Club oath, it\'s true!"',
-      'TESSA: "Club intel. Top secret. {C} at {place}, {time}. And it LOVES {lure}. I know because I left some out and it was gone and so was my sandwich."',
-      'TESSA: "I made a trap. Not a mean trap! A look-at trap. {Lure}, by {place}, {time}. {C} came. I didn\'t breathe for a whole minute."',
+      'WREN: [surprised] "Me and Leo were spying past our bedtime near {place}, {time}, and we saw {c} sniffing right around an old box of {lure}! Club oath, it\'s true!"',
+      'WREN: "Club intel. Top secret. {C} at {place}, {time}. And it LOVES {lure}. I know because I left some out and it was gone and so was my sandwich."',
+      'WREN: "I made a trap. Not a mean trap! A look-at trap. {Lure}, by {place}, {time}. {C} came. I didn\'t breathe for a whole minute."',
     ],
     vague: [
-      'TESSA: "I saw {c}! At {place}, {time}! Okay, Leo saw it. Okay, Leo saw a shadow and I saw Leo\'s face. It counts."',
-      'TESSA: "The Club\'s next stakeout is {place}, {time}. Target: {c}. Bait: unknown. We\'re working on it."',
+      'WREN: "I saw {c}! At {place}, {time}! Okay, Leo saw it. Okay, Leo saw a shadow and I saw Leo\'s face. It counts."',
+      'WREN: "The Club\'s next stakeout is {place}, {time}. Target: {c}. Bait: unknown. We\'re working on it."',
     ],
     hush: [
-      'TESSA: "There\'s something at {place}, {time}. It made a noise like a door that isn\'t there. I\'m not scared. I\'m telling you so YOU know."',
+      'WREN: "There\'s something at {place}, {time}. It made a noise like a door that isn\'t there. I\'m not scared. I\'m telling you so YOU know."',
     ],
   },
   sam: {
     full: [
       'LEO: "Field note forty-one. Subject: {c}. Location: {place}. Time: {time}. Observed eating {lure}. Grandma says forty-one field notes is too many. I disagree."',
-      'LEO: "I timed it. {C} comes to {place} {time}, and if you leave {lure} it stays eleven whole minutes. I had a stopwatch. Tessa had snacks."',
+      'LEO: "I timed it. {C} comes to {place} {time}, and if you leave {lure} it stays eleven whole minutes. I had a stopwatch. Wren had snacks."',
       'LEO: "Grandpa Earl\'s notebook says {c} came round {place} {time} when he left {lure} by the fence. I checked. It still does. Grandpa was right about everything."',
     ],
     vague: [
       'LEO: "I\'ve got prints from {place}, {time}. I think they\'re {c}. I don\'t know what it eats yet. That\'s the next field note."',
-      'LEO: "Tessa wants to go back to {place} {time}. For {c}. I said only if we bring a grown-up. You\'re a grown-up."',
+      'LEO: "Wren wants to go back to {place} {time}. For {c}. I said only if we bring a grown-up. You\'re a grown-up."',
     ],
     hush: [
-      'LEO: "Something walked past our tent at {place}, {time}. Tessa says it was a deer. Deer don\'t hum."',
+      'LEO: "Something walked past our tent at {place}, {time}. Wren says it was a deer. Deer don\'t hum."',
     ],
   },
   toby: {

@@ -189,7 +189,7 @@ export const OUTFIT_PERKS: Readonly<Record<string, string>> = {
   lapel_tag: 'Calm breathing: slowly restores energy while worn. Walter, Caleb, Esther and Harlan notice it.',
   brakeman_cap: '+10% walking speed along railroad ties. Artie approves.',
   tinfoil_hat: 'Cleaner Static Radio tuning (+Trust in encounters, one more turn of the dial at the Crossroads).',
-  mothman_mask: 'Tessa and Leo\'s papier-mache Mothman. Townsfolk will do a double take.',
+  mothman_mask: 'Wren and Leo\'s papier-mache Mothman. Townsfolk will do a double take.',
   oilskins: 'Waxed canvas and waders: no extra energy drain for working in the rain.',
   cruiser_flannel: 'Heavy 1920s plaid: axe swings land 10% faster.',
   ranger_mask: 'Carved by Matthias. Shy cryptids find a still, masked face less alarming (-5 starting Startle).',

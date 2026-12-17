@@ -37,9 +37,9 @@ export const QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'sketchbook', title: 'The Lost Sketchbook', giver: 'pippa',
-    steps: ["Find Tessa's 3 sketch pages and her sketchbook in the Pine Trail meadows.", 'Return the sketchbook to Tessa & Leo.'],
+    steps: ["Find Wren's 3 sketch pages and her sketchbook in the Pine Trail meadows.", 'Return the sketchbook to Wren & Leo.'],
     reward: { gold: 250, items: [['seed_moonberry', 3]] },
-    notice: 'LOST: Junior Cryptid Club sketchbook (red cover). Probably near the Hoop Snake meadow. -Tessa & Leo',
+    notice: 'LOST: Junior Cryptid Club sketchbook (red cover). Probably near the Hoop Snake meadow. -Wren & Leo',
   },
   {
     id: 'nightcrawler_photo', title: 'Club Photo Request', giver: 'pippa', after: 'sketchbook',

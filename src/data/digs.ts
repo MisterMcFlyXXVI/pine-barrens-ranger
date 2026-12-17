@@ -27,7 +27,7 @@ export const MINERALS: ReadonlyArray<[string, string, string]> = [
   ['bog_iron', 'Bog Iron', 'A lump of iron ore that grows in bogs, bacteria and all. The first ironworks in the valley smelted this.'],
   ['amethyst', 'Amethyst', 'Purple quartz points from the heart of a nodule. Moonlight color.'],
   ['fluorite', 'Fluorite', 'Soft green cubes that glow faintly violet under Amara\'s ultraviolet lamp. She has checked.'],
-  ['calcite', 'Calcite Crystal', 'A clear rhomb that doubles everything you look at through it. Tessa says it shows you the other world.'],
+  ['calcite', 'Calcite Crystal', 'A clear rhomb that doubles everything you look at through it. Wren says it shows you the other world.'],
   ['jasper', 'Red Jasper', 'Brick-red, waxy, opaque. Creek-tumbled smooth as a worry stone.'],
   ['fern_fossil', 'Seed-Fern Fossil', 'A fern frond pressed into shale between coal seams, every leaflet sharp. The coal is the rest of that forest.'],
   ['mica', 'Mica Book', 'A stack of mica sheets you can peel thin as a window. Old stoves had mica windows.'],
@@ -71,7 +71,7 @@ export const ARTIFACT_MILESTONES: ReadonlyArray<[number, number, string, string]
 export const MINERAL_MILESTONES: ReadonlyArray<[number, number, string, string]> = [
   [4, 200, '', 'Four minerals! A finder\'s fee from the Society.'],
   [8, 300, 'gideon_loupe', 'Caleb came by to look at the cases. He left this for you, and says your geodes are free from now on.'],
-  [12, 600, 'crystal_lamp', 'The Hollow Minerals wing is complete. Tessa made you a lamp out of an amethyst geode. It took her a week and most of a candle.'],
+  [12, 600, 'crystal_lamp', 'The Hollow Minerals wing is complete. Wren made you a lamp out of an amethyst geode. It took her a week and most of a candle.'],
 ];
 
 /* ------------------------------------------------------------------ */

@@ -791,7 +791,7 @@ export class Game {
     const st = this.prepStage();
     if (st < 2) return ['Four posts and a pile of lumber. Caleb\'s chalked "PIE" on one of them.', 'The frame\'s up. Milo is hammering with great enthusiasm and moderate accuracy.'][st];
     return {
-      pie: 'Ida\'s pie stand: cranberry, apple, buckwheat-honey. A sign says "NO CRYPTIDS (TESSA THIS MEANS YOU)."',
+      pie: 'Ida\'s pie stand: cranberry, apple, buckwheat-honey. A sign says "NO CRYPTIDS (WREN THIS MEANS YOU)."',
       lantern: 'Paper lanterns and hand-painted signs: the Junior Cryptid Club\'s booth. Leo drew every lantern a different cryptid.',
       cider: 'Artie\'s cider stand, built from old C&O ties. The cider is cold, the price is "whatever you got."',
       crafts: 'Esther\'s quilt stall. A Bear\'s Paw quilt hangs in front, and a jar labeled "CHICKEN MONEY."',
@@ -2559,7 +2559,7 @@ export class Game {
       const pages = q.found.length;
       if (pages >= t.total) {
         this.progress.setStage('sketchbook', 2);
-        this.openOverlay(new Dialog(['You found the red sketchbook and all its loose pages! Drawings of Jackalopes, a Hoop Snake... and a very tall pair of legs.', 'Quest updated: return it to Tessa & Leo.']));
+        this.openOverlay(new Dialog(['You found the red sketchbook and all its loose pages! Drawings of Jackalopes, a Hoop Snake... and a very tall pair of legs.', 'Quest updated: return it to Wren & Leo.']));
       } else this.toast(t.kind === 'book' ? `Found the sketchbook! (${pages}/${t.total}) Some pages are still missing.` : `Found a sketch page! (${pages}/${t.total})`);
       return;
     }
@@ -2950,7 +2950,7 @@ export class Game {
 
 /** How the game refers to each friend in hints. */
 const FRIEND_SHORT: Record<string, string> = {
-  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Dr. Okafor', pippa: 'Tessa', sam: 'Leo', toby: 'Milo', ruth: 'Esther',
+  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Dr. Okafor', pippa: 'Wren', sam: 'Leo', toby: 'Milo', ruth: 'Esther',
   liesl: 'Omi Liesl', matthias: 'Matthias', walter: 'Opa Walter',
 };
 

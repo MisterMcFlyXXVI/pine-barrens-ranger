@@ -100,7 +100,7 @@ export const EVENTS: readonly TownEvent[] = [
     talk: {
       liesl: ['Apple butter! In Pennsylvania we call it Lattwaerick. You stir it till your arms fall off, and then you stir it with somebody else\'s arms.'],
       walter: ['Figure eights, never stop, never scrape the bottom. The same as climbing a mountain. And the same as a marriage.'],
-      matthias: ['I carved the paddle. It\'s got a little Wampus Cat on the handle. Six legs. Tessa checked.'],
+      matthias: ['I carved the paddle. It\'s got a little Wampus Cat on the handle. Six legs. Wren checked.'],
       gideon: ['Copper kettle\'s older than me. My grandmother\'s. Don\'t knock the paddle on the rim.'],
       ruth: ['You stir in figure eights, and you don\'t stop till dark. That\'s the whole recipe. That and forty pounds of apples.'],
       mabel: ['Half these jars go to the diner. The other half go missing. I have suspicions.'],
@@ -205,7 +205,7 @@ export const EVENTS: readonly TownEvent[] = [
     activity: {
       label: 'Walk with the lanterns',
       lines: [
-        'Tessa hands you a paper lantern on a stick, a candle flickering inside. "You hold it like THIS. And you sing. You don\'t know the song? Nobody knows the song. Just go la la la."',
+        'Wren hands you a paper lantern on a stick, a candle flickering inside. "You hold it like THIS. And you sing. You don\'t know the song? Nobody knows the song. Just go la la la."',
         'You walk the lane twice round the square in a ragged line of little lights, Omi Liesl singing the old words in German and everybody else going la la la.',
         'At the end, Omi hands out lebkuchen. Saint Martin cut his cloak in half for a beggar in the snow, she says. So tonight, you share. (Everybody walking with you likes you a little more.)',
       ],
@@ -216,7 +216,7 @@ export const EVENTS: readonly TownEvent[] = [
     talk: {
       liesl: ['Laterne, Laterne, Sonne, Mond und Sterne! ...You see, nobody sings it right but me. That is how you know it is tradition.'],
       walter: ['Saint Martin gave half his cloak away. So I give away half my lebkuchen. The other half I hide.'],
-      matthias: ['I cut the lantern frames. The kids paint them. Tessa\'s has six-legged cats on it. Of course it does.'],
+      matthias: ['I cut the lantern frames. The kids paint them. Wren\'s has six-legged cats on it. Of course it does.'],
       pippa: ['I\'m the LEADER. I go first. Leo goes second. You can go third if you sing.'], sam: ['I\'m second. Second is also important.'],
       ruth: ['Look at all those little lights. Earl would\'ve cried. He was soft like that.'],
       mabel: ['I brought cider for the walkers. And for the people watching the walkers. And for me.'],
@@ -236,7 +236,7 @@ export const EVENTS: readonly TownEvent[] = [
       label: 'Face the Belsnickel',
       lines: [
         'A hunched figure in a ragged fur coat and a hood of matted fleece stamps out of the dark, ringing a cowbell. The Belsnickel! (It is Opa Walter. Everybody knows it is Opa Walter.)',
-        'Behind him, rattling a length of chain, is something with black fur, curling horns and a long red tongue: Krampus. Krampus is wearing Caleb\'s boots. Tessa screams with joy.',
+        'Behind him, rattling a length of chain, is something with black fur, curling horns and a long red tongue: Krampus. Krampus is wearing Caleb\'s boots. Wren screams with joy.',
         'The Belsnickel peers at you with the Look. "And you, Ranger. You have been good? You have been kind to the creatures? You have been eating?" He fishes in his sack and presses springerle and an apple into your hands. "Ja. Good enough."',
       ],
       give: ['springerle', 3],
@@ -308,7 +308,7 @@ export const EVENTS: readonly TownEvent[] = [
     talk: {
       liesl: ['The Osterhase came in the night and hid them. Not me. I was asleep. With onion skins on my hands. For no reason.', 'Onion skins make the gold eggs. Beets make the red. The blue ones are a secret.'],
       walter: ['In the old country the hare brings the eggs. Here you have a hare with antlers. Perhaps it is time it did its share.'],
-      matthias: ['I carved a wooden hare for the basket. Tessa says it needs antlers. I said no. It now has antlers.'],
+      matthias: ['I carved a wooden hare for the basket. Wren says it needs antlers. I said no. It now has antlers.'],
       pippa: ['The Osterhase is OBVIOUSLY a Jackalope. Rabbits don\'t lay eggs. Jackalopes are mysterious. Case closed.'], sam: ['Rabbits also don\'t paint. I\'m just saying.'],
       ruth: ['My hens laid every one of those eggs, and nobody thanks the hens.'],
       mabel: ['Bring me the cracked ones, hon. Deviled eggs for a week.'],
@@ -316,7 +316,7 @@ export const EVENTS: readonly TownEvent[] = [
       barnaby: ['Found one in my mailbox. The Osterhase knows where I live.'],
       gideon: ['There\'s one on top of the anvil. I didn\'t put it there. I\'m not moving it.'],
       toby: ['I found nine! Seven! Six. Some were rocks.'],
-      clara: ['The Osterhase: a Germanic springtime folk figure. Also apparently Tessa\'s nemesis.'],
+      clara: ['The Osterhase: a Germanic springtime folk figure. Also apparently Wren\'s nemesis.'],
       vance: ['Liesl\'s been hiding eggs in that orchard since before the trees were grown. I used to help. She said I hid them too well.'],
     },
   },
@@ -361,7 +361,7 @@ export const BIRTHDAY_LINES: Record<FriendId | 'vance', string> = {
   gideon: '...You remembered my birthday. Milo forgot. Milo\'s been forgetting for four years. Thank you. I mean it.',
   clara: 'A birthday present! WKPB is announcing it on the air tonight, and you can\'t stop me.',
   pippa: 'IT\'S MY BIRTHDAY AND YOU BROUGHT A PRESENT. Leo! LEO! The Ranger is now an honorary lifetime member of the Club!',
-  sam: 'You remembered. Tessa didn\'t. I\'m going to tell her that very calmly.',
+  sam: 'You remembered. Wren didn\'t. I\'m going to tell her that very calmly.',
   toby: 'Nobody ever remembers my birthday! I mean Caleb makes a cake. But nobody REMEMBERS. Thank you!',
   ruth: 'Well, aren\'t you the sweetest thing. Eighty-one years and I still love a present. Come here, honey.',
   liesl: 'For me? Ach, Schatz. Eighty-four years and still somebody brings the baker a present. Sit. You are getting cake whether you like it or not.',

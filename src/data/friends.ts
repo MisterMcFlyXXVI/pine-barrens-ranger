@@ -86,9 +86,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     likes: ['wild_clover', 'wild_apple', 'pawpaw', 'cranberry_pie'],
     dislikes: ['raw_venison', 'squirrel', 'sulfur_egg', 'bog_slime'],
     rewards: [
-      { hearts: 2, give: [['seed_moonberry', 3]], note: '3 Moonberry seeds.', lines: ['Tessa: "Official Junior Cryptid Club supplies! Nightcrawlers LOVE these. Plant them!"'] },
-      { hearts: 4, give: [['lure_totem', 1]], note: 'A hand-carved Lure Totem.', lines: ['Tessa: "I carved you a totem! Leo helped. Mostly with the bandages."'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Tessa: "You\'re an honorary Club member. Forever. It\'s in the bylaws now."'] },
+      { hearts: 2, give: [['seed_moonberry', 3]], note: '3 Moonberry seeds.', lines: ['Wren: "Official Junior Cryptid Club supplies! Nightcrawlers LOVE these. Plant them!"'] },
+      { hearts: 4, give: [['lure_totem', 1]], note: 'A hand-carved Lure Totem.', lines: ['Wren: "I carved you a totem! Leo helped. Mostly with the bandages."'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Wren: "You\'re an honorary Club member. Forever. It\'s in the bylaws now."'] },
     ],
   },
   sam: {
