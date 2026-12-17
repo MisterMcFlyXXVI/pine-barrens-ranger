@@ -2,7 +2,7 @@
  * Pocket map, styled like a national-park trail brochure: a black title band,
  * flat park colors, red dashed trails, labeled landmarks, compass and scale bar.
  * REGION is the map you're on, fogged where you haven't explored; VALLEY is the
- * whole valley with Barney's handcar fast travel.
+ * whole valley with Artie's handcar fast travel.
  */
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
@@ -51,7 +51,7 @@ function links(): Array<[MapId, MapId]> {
   return out;
 }
 
-/** Barney's handcar: after the Telegraph Repair quest, or once Barney trusts you (2 hearts). */
+/** Artie's handcar: after the Telegraph Repair quest, or once Artie trusts you (2 hearts). */
 export function handcarUnlocked(game: Game): boolean {
   return game.progress.done('telegraph') || game.progress.flags.has('handcar');
 }
@@ -194,7 +194,7 @@ export class WorldMap implements Overlay {
   private img: Canv | null = null;
   private imgFor = '';
 
-  /** Opened by talking to Barney at a handcar stop: the VALLEY tab picks a destination. */
+  /** Opened by talking to Artie at a handcar stop: the VALLEY tab picks a destination. */
   constructor(game: Game, private readonly fromStop: MapId | null = null) {
     // Indoors (or riding) the valley is what matters.
     this.tab = game.cur.def.indoor || fromStop ? 1 : 0;
@@ -248,7 +248,7 @@ export class WorldMap implements Overlay {
     const stop = STOPS.get(to);
     if (!stop || !game.stopRepaired(to)) { sfx.error(); game.toast(`The ${name} stop needs repairs first. Walk there and fix it.`); return; }
     sfx.open();
-    game.openOverlay(new Dialog([`Ride Barney's handcar to the ${name} stop? (About an hour.)`], [
+    game.openOverlay(new Dialog([`Ride Artie's handcar to the ${name} stop? (About an hour.)`], [
       { label: 'Ride the handcar', fn: () => {
         this.closed = true;
         game.transition(() => {
@@ -277,7 +277,7 @@ export class WorldMap implements Overlay {
     else this.drawValley(game, g, B.body);
     const foot = this.tab === 0 ? 'L/R: VALLEY  B: CLOSE'
       : this.fromStop ? 'TAP A WORKING STOP TO RIDE  B: CLOSE'
-      : handcarUnlocked(game) ? 'RIDE FROM ANY WORKING HANDCAR STOP' : 'HANDCAR: ASK BARNEY AT THE STATION';
+      : handcarUnlocked(game) ? 'RIDE FROM ANY WORKING HANDCAR STOP' : 'HANDCAR: ASK ARTIE AT THE STATION';
     drawText(g, foot, B.x + 5, B.y + B.h - 9, P.RUST);
   }
 

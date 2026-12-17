@@ -22,7 +22,7 @@ type G = CanvasRenderingContext2D;
 const fill = (g: G, c: number, x: number, y: number, w: number, h: number) => { g.fillStyle = hex(c); g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
 /* ------------------------------------------------------------------ */
-/* The ticket board at Barney's depot                                  */
+/* The ticket board at Artie's depot                                  */
 /* ------------------------------------------------------------------ */
 
 interface Row { label: string; sub: string; open: boolean; go?: () => void }
@@ -38,7 +38,7 @@ export class TicketBoard implements Overlay {
       { label: 'STOP 1: THE HIGH BARRENS', sub: barrens ? `Spruce Knob branch, 11 mi. ${fareFor(game, 'barrens')}G (Hutte incl.)` : 'Opa Walter has been asking about the line...', open: barrens, go: () => beginDeparture(game, 'barrens') },
       stopOpen(game, 'tidewater')
         ? { label: 'STOP 2: TIDEWATER', sub: `Chesapeake terminus. ${fareFor(game, 'tidewater')}G (boarding house incl.)`, open: true, go: () => beginDeparture(game, 'tidewater') }
-        : { label: 'STOP 2: TIDEWATER', sub: 'Line east closed. Barney is looking into it.', open: false },
+        : { label: 'STOP 2: TIDEWATER', sub: 'Line east closed. Artie is looking into it.', open: false },
     ];
   }
 

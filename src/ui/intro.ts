@@ -52,7 +52,7 @@ function fogBands(g: CanvasRenderingContext2D, x: number, y: number, w: number, 
 
 /* ---------------- epilogue art ---------------- */
 
-/** Dawn at the C&O station: rails running into mist, and Elias walking the ties with the carving. */
+/** Dawn at the C&O station: rails running into mist, and Harlan walking the ties with the carving. */
 const dawnArt: Art = (g, x, y, w, h, t) => {
   const bands = [P.VIOLET, P.CRAN, P.AMBER, P.LANTERN];
   bands.forEach((c, i) => fill(g, c, x, y + (i * h * 0.5) / 4, w, h * 0.5 / 4 + 1));
@@ -84,7 +84,7 @@ const carvingArt: Art = (g, x, y, w, h, t) => {
   if (Math.floor(t * 2) % 3 === 0) fill(g, P.FOG, x + w / 2 + 4 * s, y + h * 0.84 - 18 * s, 2, 2);
 };
 
-/** Agnes coming down the platform; Barney at the whistle; the ranger holding a brass key. */
+/** Nora coming down the platform; Artie at the whistle; the ranger holding a brass key. */
 const reunionArt: Art = (g, x, y, w, h, t) => {
   const bands = [P.CRAN, P.AMBER, P.LANTERN, P.LANTERN];
   bands.forEach((c, i) => fill(g, c, x, y + (i * h * 0.5) / 4, w, h * 0.5 / 4 + 1));
@@ -125,7 +125,7 @@ function wardenCabin(g: CanvasRenderingContext2D, cx: number, by: number, s: num
   fill(g, P.RUST, cx - 8 * s, by, 10 * s, s);
 }
 
-/** First light on the switchbacks: Agnes and the ranger climbing. */
+/** First light on the switchbacks: Nora and the ranger climbing. */
 const ridgeDawnArt: Art = (g, x, y, w, h, t) => {
   [P.VIOLET, P.CRAN, P.AMBER, P.LANTERN].forEach((c, i) => fill(g, c, x, y + (i * h * 0.45) / 4, w, h * 0.45 / 4 + 1));
   treeline(g, x, y + h * 0.5, w, P.TWILIGHT, 3);
@@ -139,7 +139,7 @@ const ridgeDawnArt: Art = (g, x, y, w, h, t) => {
   fogBands(g, x, y + h * 0.62, w, t, 4);
 };
 
-/** Agnes at the shut door; the bolt; the door opening on lamplight. */
+/** Nora at the shut door; the bolt; the door opening on lamplight. */
 const ridgeDoorArt: Art = (g, x, y, w, h, t) => {
   fill(g, P.AMBER, x, y, w, h * 0.5);
   fill(g, P.FOREST, x, y + h * 0.5, w, h);
@@ -148,7 +148,7 @@ const ridgeDoorArt: Art = (g, x, y, w, h, t) => {
   g.drawImage(personFrame(NPCS_BY_ID.agnes.body, NPCS_BY_ID.agnes.look, 'up', 0, 'walk'), Math.round(x + w / 2 - 18 * s), Math.round(y + h * 0.78 - 12 * s), 12 * s, 12 * s);
 };
 
-/** On the cabin step: Elias, Agnes, and the ranger with a brass key. */
+/** On the cabin step: Harlan, Nora, and the ranger with a brass key. */
 const ridgeReunionArt: Art = (g, x, y, w, h, t) => {
   [P.CRAN, P.AMBER, P.LANTERN, P.LANTERN].forEach((c, i) => fill(g, c, x, y + (i * h * 0.5) / 4, w, h * 0.5 / 4 + 1));
   treeline(g, x, y + h * 0.55, w, P.PINE, 5);
@@ -252,13 +252,13 @@ export class ActCard implements Overlay {
   }
 }
 
-/** The drive up (src/ui/driveIntro.ts): one animated cinematic, with Barney's question in the truck. */
+/** The drive up (src/ui/driveIntro.ts): one animated cinematic, with Artie's question in the truck. */
 export function playIntro(game: Game, onDone: () => void): void {
   game.openOverlay(new DriveIntro(game, onDone));
 }
 
 let carvingCache: Canv | null = null;
-/** Elias's hand-carved Sheepsquatch: the cryptid's own sprite, in ridge white oak. */
+/** Harlan's hand-carved Sheepsquatch: the cryptid's own sprite, in ridge white oak. */
 export function carvingSprite(): Canv {
   if (!carvingCache) {
     carvingCache = recolor(cryptidFrame('sheepsquatch', 'normal', 0), [

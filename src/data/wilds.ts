@@ -121,7 +121,7 @@ export function buildPineTrail(): MapDef {
   b.sign(37, 74, 'PINE TRAIL. Rustling clover hides Jackalopes by day. Keep Wild Clover handy.');
   b.sign(72, 62, 'EAST: Pine Hollow Town. Diner, Outfitter & the Historical Society.');
   b.sign(46, 31, "APPLE GROVE. Shake a tree for heirloom apples. Something small steals them at dusk...");
-  b.sign(14, 39, 'SHORTCUT. A deadfall has come down across the old path. Gideon says a Wrought-Iron Axe from his forge would clear it.');
+  b.sign(14, 39, 'SHORTCUT. A deadfall has come down across the old path. Caleb says a Wrought-Iron Axe from his forge would clear it.');
 
   const forage = b.collect((x, y) => (b.g(x, y) === T.GRASS || b.g(x, y) === T.CLOVER) && b.free(x, y) && !inOrchard(x, y) && nearTree(b, x, y));
   const appleSpots = b.collect((x, y) => inOrchard(x, y) && b.free(x, y) && b.neighbors4(x, y, (_g, o) => o === O.APPLE_TREE));
@@ -377,7 +377,7 @@ export function buildOldGrowth(): MapDef {
   b.sign(43, 49, 'ABANDONED SAWMILL. Floors are rotten. The roof loft collapsed in the storm of \'79. Moths everywhere.');
   b.sign(46, 79, 'OLD GROWTH. These hemlocks are older than the town. Ferns rustle where nothing walks.');
 
-  // Elias's old leg-hold traps, chained to the hemlocks along the west trail (the Sasquatch arc).
+  // Harlan's old leg-hold traps, chained to the hemlocks along the west trail (the Sasquatch arc).
   for (const [ax, ay] of [[31, 59], [26, 53], [21, 46]] as Array<[number, number]>) {
     search: for (let r = 1; r < 5; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       const x = ax + dx, y = ay + dy;

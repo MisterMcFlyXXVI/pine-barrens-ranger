@@ -225,7 +225,7 @@ export function arcStatus(game: Game, id: WardenId): string {
   if (arcDone(game, id)) return 'Peace made';
   const s = arcStarted(game, id);
   switch (id) {
-    case 'sasquatch': return s ? `Dismantle Elias's traps on the west trail (${3 - trapsLeft(game)}/3)` : 'Something chained to the hemlocks on the Old Growth west trail...';
+    case 'sasquatch': return s ? `Dismantle Harlan's traps on the west trail (${3 - trapsLeft(game)}/3)` : 'Something chained to the hemlocks on the Old Growth west trail...';
     case 'wendigo': return s ? 'Offer Smoked Venison at the Bone Chime (hold it, press A)' : 'Hang a Bone & Antler Chime in the Old Growth and listen';
     case 'thunderbird': return s ? 'Ground the static: hold Scrap Copper at your Lightning Rod' : 'Plant a Copper Lightning Rod on Radio Ridge';
     case 'awful': return s ? 'Stand your ground on the cliffs at dawn or in a storm (hold a Brass Bell or Parabolic Dish, press A)' : 'Walk out onto the Radio Ridge High Cliffs';
@@ -264,10 +264,10 @@ export function dismantleTrap(game: Game, i: number): void {
     return;
   }
   game.openOverlay(new Dialog(first ? [
-    'A leg-hold trap, rusted shut on nothing, chained to a hemlock root. Stamped on the plate: G.T. FORGE.',
-    'Wired to the chain is a scrap of tarpaper in Elias\'s hand: "For the big one. God forgive me." The bark around it is torn in long strips, higher than your head.',
+    'A leg-hold trap, rusted shut on nothing, chained to a hemlock root. Stamped on the plate: C.T. FORGE.',
+    'Wired to the chain is a scrap of tarpaper in Harlan\'s hand: "For the big one. God forgive me." The bark around it is torn in long strips, higher than your head.',
     `You work the jaws loose and pull it free. (${left} more along the west trail. +1 Iron Nail)`,
-  ] : [`You pry another of Elias's traps apart. The metal comes away in rust flakes. (${left} left. +1 Iron Nail)`]));
+  ] : [`You pry another of Harlan's traps apart. The metal comes away in rust flakes. (${left} left. +1 Iron Nail)`]));
 }
 
 /** A placed Chime or Rod, with the right thing in hand. Returns true if it handled the press. */
@@ -279,7 +279,7 @@ export function wardenMount(game: Game, o: number): boolean {
       sfx.chimes();
       game.openOverlay(new Dialog([
         'The bones knock together, though there\'s no wind. Frost feathers out across the antler tines while you watch.',
-        'From Elias\'s journal: "It isn\'t evil. It\'s hungry. It has been hungry since the winter they closed the mine and the town stopped putting out food for anything." Maybe something warm would help.',
+        'From Harlan\'s journal: "It isn\'t evil. It\'s hungry. It has been hungry since the winter they closed the mine and the town stopped putting out food for anything." Maybe something warm would help.',
         '(Hold Smoked Venison and press A at the chime.)',
       ]));
       return true;
@@ -300,7 +300,7 @@ export function wardenMount(game: Game, o: number): boolean {
       sfx.radioStatic();
       game.openOverlay(new Dialog([
         'The rod sings. Your hair lifts. The whole ridgetop is so full of static that the grass crackles when you step.',
-        'Elias rigged the old tower to draw lightning down on purpose, to call the big bird for photographs. It\'s been storming wrong up here ever since. A copper ground strap would bleed it off.',
+        'Harlan rigged the old tower to draw lightning down on purpose, to call the big bird for photographs. It\'s been storming wrong up here ever since. A copper ground strap would bleed it off.',
         '(Hold Scrap Copper and press A at the rod.)',
       ]));
       return true;
@@ -324,8 +324,8 @@ export function awfulTick(game: Game): void {
   if (!game.cur.zonesAt(game.player.tx, game.player.ty).includes('cliffs')) return;
   game.progress.flags.add('arc_awful_1');
   game.openOverlay(new Dialog([
-    'Up on the High Cliffs the wind never stops. In a cleft of rock you find a heap of lantern glass and bent brass hooks: Elias\'s old camera blind, smashed flat.',
-    'From Elias\'s journal: "Every time I hid, it took it as an insult. A proud animal. It wants to be looked in the eye." At dawn, or in a storm, it comes to these cliffs.',
+    'Up on the High Cliffs the wind never stops. In a cleft of rock you find a heap of lantern glass and bent brass hooks: Harlan\'s old camera blind, smashed flat.',
+    'From Harlan\'s journal: "Every time I hid, it took it as an insult. A proud animal. It wants to be looked in the eye." At dawn, or in a storm, it comes to these cliffs.',
     '(Come back at dawn or in a storm, hold a Brass Bell or a Parabolic Dish, and press A.)',
   ]));
 }

@@ -378,7 +378,7 @@ function wallFrame(kind: string): Canv {
   });
 }
 
-/** Barney's HO-scale Pine Hollow branch on a table, the little engine making its rounds. */
+/** Artie's HO-scale Pine Hollow branch on a table, the little engine making its rounds. */
 function modelTrain(f: number): Canv {
   return art((p) => {
     p.rect(1, 6, 30, 8, AMBER); p.hline(1, 30, 6, LANTERN); p.vline(2, 14, 15, RUST); p.vline(29, 14, 15, RUST);
@@ -390,7 +390,7 @@ function modelTrain(f: number): Canv {
   }, 32, 16, true);
 }
 
-/** Clara's ham rig: dials, a reel-to-reel and blinking lights. */
+/** Amara's ham rig: dials, a reel-to-reel and blinking lights. */
 function radioRig(f: number): Canv {
   return art((p) => {
     p.rect(0, 6, 32, 10, RUST); p.hline(0, 31, 6, AMBER);
@@ -404,7 +404,7 @@ function radioRig(f: number): Canv {
 
 /* ------------------------------ story ------------------------------ */
 
-/** Elias's field radio on the porch, rigged to a car battery; the dial glows when someone's calling. */
+/** Harlan's field radio on the porch, rigged to a car battery; the dial glows when someone's calling. */
 function porchRadio(glow: boolean): Canv {
   return art((p) => {
     p.rect(2, 9, 12, 6, RUST); p.hline(2, 13, 9, AMBER); // crate
@@ -500,7 +500,7 @@ function eventProp(kind: string, f: number): Canv {
       return;
     }
     if (kind === 'osterhase') {
-      // A moss-lined basket of painted eggs and Matthias's wooden hare (with antlers, at Pippa's insistence).
+      // A moss-lined basket of painted eggs and Matthias's wooden hare (with antlers, at Tessa's insistence).
       p.ellipse(13, 25, 10, 5, AMBER); p.hline(3, 23, 22, RUST); for (let x = 5; x < 23; x += 3) p.vline(x, 22, 29, RUST);
       p.line(4, 22, 13, 12, RUST); p.line(22, 22, 13, 12, RUST);
       p.hline(5, 21, 21, MOSS);
@@ -573,7 +573,7 @@ function gazebo(night: boolean): Canv {
   }, 48, 48, true);
 }
 
-/** Agnes's Restoration Ledger, open on a lectern. */
+/** Nora's Restoration Ledger, open on a lectern. */
 function ledgerStand(): Canv {
   return art((p) => {
     p.rect(6, 7, 4, 8, RUST); p.hline(4, 11, 14, RUST); p.vline(7, 8, 13, AMBER);

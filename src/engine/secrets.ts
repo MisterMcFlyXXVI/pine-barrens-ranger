@@ -94,7 +94,7 @@ export function secretPage(game: Game, s: SecretDef): string[] {
   const d = game.progress.days;
   switch (s.id) {
     case 'brakeman': return ['A hickory-stripe C&O brakeman\'s cap and a red kerchief from the trackman\'s chest at the end of the line. In your wardrobe: +10% walking speed along railroad ties.'];
-    case 'tinfoil': return ['The 1987 WKPB night engineer\'s tin-foil hat. In your wardrobe: cleaner Static Radio tuning. Clara insists it does not work.'];
+    case 'tinfoil': return ['The 1987 WKPB night engineer\'s tin-foil hat. In your wardrobe: cleaner Static Radio tuning. Amara insists it does not work.'];
     case 'oilskins': return ['A cranberry picker\'s oilskins and waders, from the hummock in the southeast Glades. In your wardrobe: no extra energy drain working in the rain.'];
     case 'flannel': return ['J. Kessler\'s timber-cruiser flannel, 1924, from the great hollow stump. In your wardrobe: axe swings land 10% faster.'];
     case 'mask': return ['The Junior Cryptid Club\'s papier-mache Mothman, from the orchard wall. In your wardrobe. Expect double takes.'];
@@ -157,12 +157,12 @@ export function secretInteract(game: Game, tx: number, ty: number): boolean {
       discover(game, s.id);
       say([
         'The tracks run out here at a rusted buffer stop, two red lamps long dead. Beside it, a trackman\'s chest, its padlock rusted through. The lid comes up with a groan.',
-        'Inside, folded in oilcloth: a hickory-stripe brakeman\'s cap and a red bandana kerchief, the kind trainmen tied at the throat against cinders. A tag on the cap: "C&O. RETURN TO STATIONMASTER." Barney never asked for it back.',
+        'Inside, folded in oilcloth: a hickory-stripe brakeman\'s cap and a red bandana kerchief, the kind trainmen tied at the throat against cinders. A tag on the cap: "C&O. RETURN TO STATIONMASTER." Artie never asked for it back.',
         '(The C&O Brakeman\'s Cap & Kerchief is in your wardrobe: change at the cabin dresser. +10% walking speed along railroad ties.)',
       ]);
       return true;
     case 'tinfoil':
-      if (done) return say(['The generator shed hums, faintly, though nothing in it has run since 1987. A hand-lettered sign: "QUIET ZONE. NO TRANSMITTERS. THIS MEANS YOU, CLARA."']), true;
+      if (done) return say(['The generator shed hums, faintly, though nothing in it has run since 1987. A hand-lettered sign: "QUIET ZONE. NO TRANSMITTERS. THIS MEANS YOU, AMARA."']), true;
       game.wardrobe.add('tinfoil_hat');
       discover(game, s.id);
       say([
@@ -192,7 +192,7 @@ export function secretInteract(game: Game, tx: number, ty: number): boolean {
         game.wardrobe.add('mothman_mask');
         discover(game, s.id);
         say([
-          'One stone in the old orchard wall rocks under your hand. Behind it, a hollow, and in the hollow a shoebox marked in crayon: "JUNIOR CRYPTID CLUB. TOP SECRET. KEEP OUT (this means you Sam)."',
+          'One stone in the old orchard wall rocks under your hand. Behind it, a hollow, and in the hollow a shoebox marked in crayon: "JUNIOR CRYPTID CLUB. TOP SECRET. KEEP OUT (this means you Leo)."',
           'Inside, a papier-mache Mothman mask, painted black, with two enormous red eyes and pipe-cleaner antennae. It\'s surprisingly well made. There\'s glitter on everything.',
           '(The Mothman Festival Mask is in your wardrobe. Wear it into town.)',
         ]);
@@ -206,7 +206,7 @@ export function secretInteract(game: Game, tx: number, ty: number): boolean {
       if (done) return say(['A rusted tin box, empty, wedged back under the root where it was found. Somebody has set a sprig of mountain mint on it.']), true;
       giveKeepsake(game, 'armistice_postcard');
       discover(game, s.id);
-      say(['Under the roots of the oak by the old headstones, something square. A rusted tin tobacco box, and in it, a single postcard.', ...LETTER_TEXT.postcard, '(Agnes or Ruth might know who Lettie was.)']);
+      say(['Under the roots of the oak by the old headstones, something square. A rusted tin tobacco box, and in it, a single postcard.', ...LETTER_TEXT.postcard, '(Nora or Esther might know who Lettie was.)']);
       return true;
     case 'survey':
       if (done) return say(['The canvas satchel, empty, still buckled to the rock. The brass survey disc nearby has a very faint hoofprint scratched into it.']), true;
@@ -363,7 +363,7 @@ export function crossroadsRitual(game: Game, how: 'coin' | 'radio'): boolean {
 export function wishFountain(game: Game): void {
   const d = game.progress.days, day = game.clock.day;
   sfx.water();
-  if (d.wish === day) { game.openOverlay(new Dialog(['The Founders Fountain. Your penny is down there somewhere among the others, and a single antler. One wish a day, Mabel says, or they get confused.'])); return; }
+  if (d.wish === day) { game.openOverlay(new Dialog(['The Founders Fountain. Your penny is down there somewhere among the others, and a single antler. One wish a day, Ida says, or they get confused.'])); return; }
   if (game.gold < 1) { game.openOverlay(new Dialog(['The Founders Fountain. Coins glint at the bottom. You haven\'t a penny to add.'])); return; }
   game.gold -= 1;
   sfx.coin(); setTimeout(() => sfx.plop(), 350);
@@ -394,15 +394,15 @@ export function secretTalk(game: Game, npcId: string): boolean {
     f.add('postcard_shown');
     sfx.trustChime();
     const lines = npcId === 'agnes' ? [
-      'AGNES: "Oh. Oh, my." She takes the postcard in both hands and sits down very slowly.',
-      'AGNES: "Lettie Calloway. My grandmother\'s cousin. She was nineteen. Amos Kessler went over with the first draft from this county, and she rang that bell the whole morning of the eleventh. Everybody knew. Nobody ever knew she\'d written to him."',
-      'AGNES: "She never married. She taught Sunday school for fifty years and kept his picture on the piano. I used to think she was the saddest woman in Pine Hollow. Now I think she was just... faithful."',
-      'AGNES: "Keep it, dear. Or no: would you leave it with me a while? I\'d like to put it in the case with the honor roll. Next to his name. She\'d have wanted it delivered."',
+      'NORA: "Oh. Oh, my." She takes the postcard in both hands and sits down very slowly.',
+      'NORA: "Lettie Calloway. My grandmother\'s cousin. She was nineteen. Amos Kessler went over with the first draft from this county, and she rang that bell the whole morning of the eleventh. Everybody knew. Nobody ever knew she\'d written to him."',
+      'NORA: "She never married. She taught Sunday school for fifty years and kept his picture on the piano. I used to think she was the saddest woman in Pine Hollow. Now I think she was just... faithful."',
+      'NORA: "Keep it, dear. Or no: would you leave it with me a while? I\'d like to put it in the case with the honor roll. Next to his name. She\'d have wanted it delivered."',
     ] : [
-      'RUTH: "Well, I\'ll be." She reads it twice, lips moving, then sets her coffee down.',
-      'RUTH: "Lettie Calloway. Miss Lettie taught me my letters in that church basement. Ninety if she was a day and sharp as a tack. She\'d tap that piano and say, \'There\'s a boy who should\'ve been home for Christmas, 1918.\' We all thought it was just a song."',
-      'RUTH: "Earl\'s people said a Kessler boy died in the camps of the flu before he ever got overseas. Lord. All those years she had this in the ground by his stone."',
-      'RUTH: "You did a good thing, digging it up. Some letters ought to get where they\'re going, even late."',
+      'ESTHER: "Well, I\'ll be." She reads it twice, lips moving, then sets her coffee down.',
+      'ESTHER: "Lettie Calloway. Miss Lettie taught me my letters in that church basement. Ninety if she was a day and sharp as a tack. She\'d tap that piano and say, \'There\'s a boy who should\'ve been home for Christmas, 1918.\' We all thought it was just a song."',
+      'ESTHER: "Earl\'s people said a Kessler boy died in the camps of the flu before he ever got overseas. Lord. All those years she had this in the ground by his stone."',
+      'ESTHER: "You did a good thing, digging it up. Some letters ought to get where they\'re going, even late."',
     ];
     game.openOverlay(new Dialog(lines));
     befriend(game, npcId as FriendId, 60);
@@ -437,9 +437,9 @@ export const HAT_REMARKS: Readonly<Record<string, Readonly<Record<string, string
   },
   mothman_mask: {
     _: 'AH! Oh. Oh, it\'s you. Lord, don\'t do that.',
-    mabel: 'AAH! ...Ranger, I nearly threw a skillet at you. Is that Pippa\'s mask? It is. Lord have mercy.',
+    mabel: 'AAH! ...Ranger, I nearly threw a skillet at you. Is that Tessa\'s mask? It is. Lord have mercy.',
     pippa: 'THAT\'S OURS! You found the stash! ...Okay, you can keep it, but you have to say "THE MOTHMAN LIVES" every time you wear it into town.',
-    sam: 'I made the antennae. Pippa did the eyes. The glitter was an accident that became a lifestyle.',
+    sam: 'I made the antennae. Tessa did the eyes. The glitter was an accident that became a lifestyle.',
     barnaby: 'Saw a fella in a mask like that at the Point Pleasant festival in \'09. Walked right into the statue. Watch your step.',
     gideon: '...I\'m not going to ask.',
     agnes: 'Papier-mache! The Junior Cryptid Club\'s finest work. I\'ll want that for the museum when you\'re done with it, dear. In a hundred years.',

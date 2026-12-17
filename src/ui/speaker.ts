@@ -1,8 +1,8 @@
 /**
  * Who's talking in a line of dialogue: their portrait and their voice.
  *
- * A page that starts "AGNES:", "Barney:", "Barnaby "Barney" Finch:", "You:" or a
- * heart-scene header ("<3 <3   MABEL: ...") gets that speaker's face beside the
+ * A page that starts "NORA:", "Artie:", "Arthur "Artie" Finch:", "You:" or a
+ * heart-scene header ("<3 <3   IDA: ...") gets that speaker's face beside the
  * text and their own typing blip. Narration keeps the plain blip and no portrait.
  */
 import { eventLook } from '../engine/calendar';
@@ -19,18 +19,18 @@ import type { Wave } from '../audio/sfx';
 
 export type SpeakerId = NpcId | 'player' | 'indrid';
 
-/** Words in a speaker label -> who it is (first match wins, so "Agnes Vance" is Agnes). */
+/** Words in a speaker label -> who it is (first match wins, so "Nora Vance" is Nora). */
 const ALIASES: Record<string, SpeakerId> = {
-  agnes: 'agnes', barney: 'barnaby', barnaby: 'barnaby', mabel: 'mabel', gideon: 'gideon', clara: 'clara', okafor: 'clara',
-  pippa: 'pippa', sam: 'sam', toby: 'toby', ruth: 'ruth', elias: 'vance', pruitt: 'inspector', harlan: 'inspector',
+  nora: 'agnes', artie: 'barnaby', arthur: 'barnaby', ida: 'mabel', caleb: 'gideon', amara: 'clara', okafor: 'clara',
+  tessa: 'pippa', leo: 'sam', milo: 'toby', esther: 'ruth', harlan: 'vance', pruitt: 'inspector', lloyd: 'inspector',
   ezri: 'ezri', pike: 'pike', indrid: 'indrid', you: 'player',
   omi: 'liesl', liesl: 'liesl', matthias: 'matthias', opa: 'walter', walter: 'walter',
   reverend: 'garrett', garrett: 'garrett', amos: 'garrett',
   buster: 'buster',
-  carver: 'carver', del: 'carver', voss: 'voss', rowan: 'rowan', marsh: 'marsh', dana: 'marsh', maeve: 'maeve', callahan: 'maeve',
+  carver: 'carver', del: 'carver', voss: 'voss', reid: 'rowan', marsh: 'marsh', maeve: 'maeve', callahan: 'maeve',
 };
 
-/** A face for the line: "[happy] AGNES: ...", "AGNES: [stern] ..." or "AGNES: \"[sad] ...\"". Untagged pages are unchanged. */
+/** A face for the line: "[happy] NORA: ...", "NORA: [stern] ..." or "NORA: \"[sad] ...\"". Untagged pages are unchanged. */
 export type Expression = 'happy' | 'stern' | 'surprised' | 'sad' | 'smirk';
 const EXPR = /\[(happy|stern|surprised|sad|smirk)\]\s*/;
 
@@ -51,7 +51,10 @@ const LABEL = /^(?:(?:<3\s*)+(?:1\/2)?\s*)?([A-Za-z][A-Za-z ."'-]{0,30}?):\s/;
 export function speakerOf(page: string): SpeakerId | null {
   const m = LABEL.exec(stripExpression(page));
   if (!m) return null;
-  for (const word of m[1].toLowerCase().replace(/"/g, ' ').split(/[\s.]+/)) {
+  const words = m[1].toLowerCase().replace(/"/g, ' ').split(/[\s.]+/);
+  // Two Tessas: "TESSA MARSH" is the tower's representative, a bare "TESSA" is the kids' club.
+  if (words.includes('marsh')) return 'marsh';
+  for (const word of words) {
     const id = ALIASES[word];
     if (id) return id;
   }
@@ -70,13 +73,14 @@ export function stripLabel(page: string): string {
 export function speakerName(id: SpeakerId): string {
   if (id === 'player') return nameOrRanger().toUpperCase();
   if (id === 'indrid') return 'INDRID COLD';
-  if (id === 'vance') return 'ELIAS';
-  if (id === 'barnaby') return 'BARNEY';
+  if (id === 'vance') return 'HARLAN';
+  if (id === 'barnaby') return 'ARTIE';
   if (id === 'clara') return 'DR. OKAFOR';
   if (id === 'inspector') return 'PRUITT';
   if (id === 'liesl') return 'OMI LIESL';
   if (id === 'walter') return 'OPA WALTER';
   if (id === 'buster') return 'BUSTER';
+  if (id === 'marsh') return 'TESSA MARSH';
   return NPCS_BY_ID[id].name.split(' ')[0].replace(/"/g, '').toUpperCase();
 }
 

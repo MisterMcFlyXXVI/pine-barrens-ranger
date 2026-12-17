@@ -60,8 +60,8 @@ const R_LETTERS: readonly string[] = [
   'A note in a jelly jar, rolled tight: "Whoever has the fire-watch cabin now: the clover patch by the orchard wall grows back fastest. The Jackalopes know it too. -R."',
   '"Second note. The bog boardwalk is safe at night if you keep a lantern up. The things out there do not like the light. The things UNDER the boardwalk are another matter. -R."',
   '"If the woods go quiet, turn around. I learned that the long way. The quiet is the only warning you get. -R."',
-  '"Ramps grow thick on the north slope of the Old Growth in spring. Ruth Haddix will trade you good money for them, or better, a pie. -R."',
-  '"Clara Okafor develops film for free. She is the best friend a ranger can have, and she will deny it. -R."',
+  '"Ramps grow thick on the north slope of the Old Growth in spring. Esther Haddix will trade you good money for them, or better, a pie. -R."',
+  '"Amara Okafor develops film for free. She is the best friend a ranger can have, and she will deny it. -R."',
   '"Last note. I could not stay. You can. Plant something that takes a long time to grow. -R."',
 ];
 
@@ -143,12 +143,12 @@ export class GhostLight {
 /* ------------------------------------------------------------------ */
 
 const BAD_DAY: Record<string, [string, string]> = {
-  gideon: ['GIDEON: "Anvil won\'t ring true this morning. Something in the steel, or something in me. Don\'t mind me."', 'GIDEON: He turns it over in his big hands. "...Huh. Well. That helps, actually." He almost smiles.'],
-  agnes: ['AGNES: "Somebody\'s child put a fingerprint on every single case in the east wing. Every. Single. One."', 'AGNES: "Oh. Oh, that\'s thoughtful. Sit with me a minute while I polish. You can hand me the cloth."'],
-  mabel: ['MABEL: "Burned the first two batches of biscuits. First time in eleven years. I\'m blaming the weather."', 'MABEL: "Now that\'s a kindness. Sit, sit. The third batch is coming out right, I can feel it."'],
-  barnaby: ['BARNEY: "Woke up thinking about the last train out of here. 1971. Funny what comes back."', 'BARNEY: "Well, now. Buster, look what we got." He blinks a few times. "Thank you, Ranger."'],
-  clara: ['CLARA: "My grant renewal came back. \'Insufficient evidence of public interest.\' In a town that calls my show every night."', 'CLARA: "Okay. Okay, that actually helped. I\'m going to quote you in my appeal. Anonymously. Probably."'],
-  ruth: ['RUTH: "It would have been Earl\'s birthday today. I\'m fine. I\'m making his pie anyway."', 'RUTH: She holds it a long moment. "He\'d have liked you. Come by for a slice later. There\'s too much for one."'],
+  gideon: ['CALEB: "Anvil won\'t ring true this morning. Something in the steel, or something in me. Don\'t mind me."', 'CALEB: He turns it over in his big hands. "...Huh. Well. That helps, actually." He almost smiles.'],
+  agnes: ['NORA: "Somebody\'s child put a fingerprint on every single case in the east wing. Every. Single. One."', 'NORA: "Oh. Oh, that\'s thoughtful. Sit with me a minute while I polish. You can hand me the cloth."'],
+  mabel: ['IDA: "Burned the first two batches of biscuits. First time in eleven years. I\'m blaming the weather."', 'IDA: "Now that\'s a kindness. Sit, sit. The third batch is coming out right, I can feel it."'],
+  barnaby: ['ARTIE: "Woke up thinking about the last train out of here. 1971. Funny what comes back."', 'ARTIE: "Well, now. Buster, look what we got." He blinks a few times. "Thank you, Ranger."'],
+  clara: ['AMARA: "My grant renewal came back. \'Insufficient evidence of public interest.\' In a town that calls my show every night."', 'AMARA: "Okay. Okay, that actually helped. I\'m going to quote you in my appeal. Anonymously. Probably."'],
+  ruth: ['ESTHER: "It would have been Earl\'s birthday today. I\'m fine. I\'m making his pie anyway."', 'ESTHER: She holds it a long moment. "He\'d have liked you. Come by for a slice later. There\'s too much for one."'],
 };
 
 /** One townsperson a week has a bad day (deterministic). */

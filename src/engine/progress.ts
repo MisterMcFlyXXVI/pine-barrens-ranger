@@ -99,7 +99,7 @@ export class Progress {
   claimed = new Set<number>();
   blueprints = new Set<string>();
   tools: Record<ToolLine, number> = { machete: 0, waders: 0, lantern: 0, camera: 0, pack: 0, pockets: 0, boots: 0, rod: 0, hoe: 0, can: 0, axe: 0, pick: 0 };
-  /** A tool at Gideon's forge: which line, and the morning it's ready. */
+  /** A tool at Caleb's forge: which line, and the morning it's ready. */
   forge: { line: ForgeLine; ready: number } | null = null;
   buffs = { stealth: 0, calm: 0, haul: 0, lucky: 0 };
   boardDay = 0;
@@ -121,7 +121,7 @@ export class Progress {
   reason: Reason | null = null;
   /** Story choices and their dates: key -> value (engine/story.ts). 'past' = what you lost or left. */
   story: Record<string, string> = {};
-  /** Mail-order seeds: ordered today, waiting on the porch, or for Gideon to hand over (engine/mailOrder.ts). */
+  /** Mail-order seeds: ordered today, waiting on the porch, or for Caleb to hand over (engine/mailOrder.ts). */
   orders: Orders = { pending: [], porch: [], hand: [] };
   /** How you have treated the wild, counted quietly (engine/story.ts regard()). */
   conduct: Record<string, number> = {};
@@ -152,7 +152,7 @@ export class Progress {
   skills: Record<string, number> = {};
   /** Machines running, taps in trees, jars on the cellar racks (engine/artisan.ts). */
   artisan: ArtisanSave = freshArtisan();
-  /** Dig spots, the museum's new wings, completion tallies and Gideon's year-end stars (engine/digs.ts). */
+  /** Dig spots, the museum's new wings, completion tallies and Caleb's year-end stars (engine/digs.ts). */
   digs: DigSave = freshDigs();
   /** Fruit trees, berry canes, the barn's loft and animals (engine/farm.ts). */
   farm: FarmSave = freshFarm();
@@ -166,7 +166,7 @@ export class Progress {
   mine: MineSave = freshMine();
   /** Cryptid id -> last day it keeps its distance after you spooked it. */
   wary: Record<string, number> = {};
-  /** Film: exposed frames, Clara's darkroom, and the negatives waiting at the diner. */
+  /** Film: exposed frames, Amara's darkroom, and the negatives waiting at the diner. */
   film: FilmState = freshFilm();
   /** Valley Resonance: the three paths, the Choir, the altars (engine/resonance.ts). */
   resonance: ResonanceSave = freshResonance();

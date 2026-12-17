@@ -52,7 +52,7 @@ export function objectives(game: Game, act: number): Objective[] {
         { text: `Clear the overgrown garden (${yard.plotsCleared()}/16 plots)`, done: yard.plotsCleared() >= 16 },
         { text: 'Grow and harvest your first lure crop', done: game.stats.harvested >= 1 },
         { text: 'Explore Pine Trail & Orchard', done: visited('PINE_TRAIL_AND_ORCHARD') },
-        { text: 'Meet Agnes at the Historical Society in town', done: p.flags.has('agnes') },
+        { text: 'Meet Nora at the Historical Society in town', done: p.flags.has('agnes') },
         { text: `Log your first cryptid (${tot.logged}/1)`, done: tot.logged >= 1 },
       ];
     case 2: {
@@ -60,18 +60,18 @@ export function objectives(game: Game, act: number): Objective[] {
         { text: 'Explore the Cranberry Glades & Sulphur Springs', done: visited('CRANBERRY_BOG_AND_SPRINGS') },
         { text: 'Explore the Old Growth & Sawmill', done: visited('OLD_GROWTH_AND_SAWMILL') },
         { text: `Find torn journal pages in the wilds (${Math.min(4, pagesFound(game))}/4)`, done: pagesFound(game) >= 4 },
-        { text: `6 donations: read Agnes's letter about the Archive (${Math.min(6, p.donations)}/6)`, done: p.flags.has('read_agnes6') },
+        { text: `6 donations: read Nora's letter about the Archive (${Math.min(6, p.donations)}/6)`, done: p.flags.has('read_agnes6') },
         { text: '  Optional: read the County Notice, then hear the Whistle-Stop out (afternoons)', done: st(game, 'doubt') !== undefined, optional: true },
         { text: `12 donations: meet the County Inspector at the station (${Math.min(12, p.donations)}/12)`, done: p.flags.has('inspector_done') },
-        { text: '  Optional: the station\'s freight book (Barney, daytime)', done: st(game, 'a2_freight') !== undefined, optional: true },
-        { text: `  Optional: Elias's trail, what the town remembers (${Math.min(WEB_ENOUGH, webCount(game))}/${WEB_ENOUGH} neighbours, from 15 donations)`, done: st(game, 'a2_web_done') !== undefined, optional: true },
-        { text: `18 donations: read Mabel's letter, see the park get ready (${Math.min(18, p.donations)}/18)`, done: p.flags.has('read_mabel18') },
+        { text: '  Optional: the station\'s freight book (Artie, daytime)', done: st(game, 'a2_freight') !== undefined, optional: true },
+        { text: `  Optional: Harlan's trail, what the town remembers (${Math.min(WEB_ENOUGH, webCount(game))}/${WEB_ENOUGH} neighbours, from 15 donations)`, done: st(game, 'a2_web_done') !== undefined, optional: true },
+        { text: `18 donations: read Ida's letter, see the park get ready (${Math.min(18, p.donations)}/18)`, done: p.flags.has('read_mabel18') },
         { text: '  Optional: Pruitt\'s walk-through of the Town Square (his letter names the day)', done: st(game, 'rally') !== undefined, optional: true },
         { text: `24 donations: the Folklore Festival in the Town Park (${Math.min(24, p.donations)}/24)`, done: p.flags.has('festival') },
       ];
       const left = boardLeft(game);
       if (left !== null && left >= 0) list.push({ text: `  The county board meets Fall 28: ${left} day${left === 1 ? '' : 's'} to hold the festival`, done: p.flags.has('funded'), optional: true });
-      if (list.every((o) => o.done || o.optional)) list.push({ text: 'Find Agnes by the festival bonfire (festival nights, 6 PM)', done: false });
+      if (list.every((o) => o.done || o.optional)) list.push({ text: 'Find Nora by the festival bonfire (festival nights, 6 PM)', done: false });
       return list;
     }
     case 3:
@@ -113,7 +113,7 @@ export function campaignTick(game: Game): void {
     const t = game.player;
     if (t.tx >= 30 && t.tx <= 46 && t.ty >= 24 && t.ty <= 35) {
       p.flags.add('festival');
-      game.toast('You join the Folklore Festival! Agnes is waiting by the bonfire.');
+      game.toast('You join the Folklore Festival! Nora is waiting by the bonfire.');
     }
   }
   if (p.act === 1 && objectives(game, 1).every((o) => o.done)) setAct(game, 2);
@@ -125,22 +125,22 @@ export function campaignTick(game: Game): void {
   }
 }
 
-/** Agnes conversation hook: the Act II -> III decode scene. Returns true if it played. */
+/** Nora conversation hook: the Act II -> III decode scene. Returns true if it played. */
 export function agnesStory(game: Game): boolean {
   const p = game.progress;
   p.flags.add('agnes');
   if (p.act !== 2) return false;
   // The Act II climax happens by the festival bonfire.
   if (!game.isFestival()) return false;
-  const act2 = objectives(game, 2).filter((o) => !o.text.startsWith('Find Agnes'));
+  const act2 = objectives(game, 2).filter((o) => !o.text.startsWith('Find Nora'));
   if (!act2.every((o) => o.done || o.optional)) return false;
   p.act = 3;
   p.flags.add('ridge_map');
   sfx.open();
-  // First the town asks you for a toast; then Agnes takes you aside with the map.
+  // First the town asks you for a toast; then Nora takes you aside with the map.
   bonfireToast(game, () => {
     game.openOverlay(new ActCard(...ACT_TITLES[3]));
-    game.openOverlay(new Dialog([...act2Echo(game), ...DECODE_SCENE, ...decodeEcho(game), 'Agnes presses Elias\'s Ridge Survey Map into your hands. (It\'s copied into your journal.) ACT III: earn the four Wardens\' trust.']));
+    game.openOverlay(new Dialog([...act2Echo(game), ...DECODE_SCENE, ...decodeEcho(game), 'Nora presses Harlan\'s Ridge Survey Map into your hands. (It\'s copied into your journal.) ACT III: earn the four Wardens\' trust.']));
   });
   return true;
 }

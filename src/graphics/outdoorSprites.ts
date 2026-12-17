@@ -71,7 +71,7 @@ function deer(frame: number, buck: boolean, grazing: boolean): Canv {
   return outline(c);
 }
 
-/** Barney's rail handcar (top-down on a vertical spur). Broken = tipped, rusted. */
+/** Artie's rail handcar (top-down on a vertical spur). Broken = tipped, rusted. */
 function handcarObj(broken: boolean): Canv {
   const { c, g } = makeCanvas(16, 16);
   const p = new Pen(g);

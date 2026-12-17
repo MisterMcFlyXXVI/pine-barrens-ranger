@@ -45,11 +45,11 @@ export const MANUAL: readonly ManualEntry[] = [
     announce: true,
     body: [
       'Five tools now: the Hoe tills, the Watering Can waters, the Scythe cuts tall grass (for hay), brush and briars, the Felling Axe takes stumps, logs and trees in your own yard, and the Pickaxe breaks rocks.',
-      'GIDEON\'S FORGE (talk to him: Upgrade tools) reworks one tool at a time, ready the next morning. Wrought Iron: Bog Iron, 2 Charred Wood, 250g. Coke-Fired Steel: Smoky Quartz, 2 Scrap Copper, 2 Calcined Coal, 650g. Masterwork Blue-Steel: Banded Agate, 4 Calcined Coal, 1,500g. CALCINED COAL: build a Beehive Coke Oven (Workbench HOME tab) and feed it 3 Coal Lumps for 2 Calcined Coal by morning. Coal Lumps from Gideon\'s counter (12g), the slag heaps by the old mine, and plenty in the Deep Seam once it\'s open. WHERE TO FIND THEM: Bog Iron at Gideon\'s counter (80g), in the rusty rocks of the Cranberry Glades, and in Coal-Seam geodes; Charred Wood from logs, stumps and old lumber; Scrap Copper from the slag heaps by the old mine; Smoky Quartz and Banded Agate from geodes, from boulders (once your pickaxe is Wrought Iron) and from Radio Ridge\'s iron outcrops (Coke-Fired Steel).',
+      'CALEB\'S FORGE (talk to him: Upgrade tools) reworks one tool at a time, ready the next morning. Wrought Iron: Bog Iron, 2 Charred Wood, 250g. Coke-Fired Steel: Smoky Quartz, 2 Scrap Copper, 2 Calcined Coal, 650g. Masterwork Blue-Steel: Banded Agate, 4 Calcined Coal, 1,500g. CALCINED COAL: build a Beehive Coke Oven (Workbench HOME tab) and feed it 3 Coal Lumps for 2 Calcined Coal by morning. Coal Lumps from Caleb\'s counter (12g), the slag heaps by the old mine, and plenty in the Deep Seam once it\'s open. WHERE TO FIND THEM: Bog Iron at Caleb\'s counter (80g), in the rusty rocks of the Cranberry Glades, and in Coal-Seam geodes; Charred Wood from logs, stumps and old lumber; Scrap Copper from the slag heaps by the old mine; Smoky Quartz and Banded Agate from geodes, from boulders (once your pickaxe is Wrought Iron) and from Radio Ridge\'s iron outcrops (Coke-Fired Steel).',
       'HOLD A with an upgraded Hoe or Watering Can to charge it: the highlighted tiles (a 1x3 row, then a 3x3 square, then a 3x6 plot) are all worked when you let go. The can holds 20, 40, 70, then 120.',
       'The Axe fells yard trees in 6, 4, 2, then 1 swings; the Pickaxe works through bigger stone tier by tier. Old shortcuts in the Pine Trail and the Old Growth are blocked by Heavy Deadfall (a Wrought-Iron Axe or better) or a Boulder (a Wrought-Iron Pickaxe or better). Iron outcrops on Radio Ridge need Coke-Fired Steel. Once cleared, they stay cleared.',
       'The Scythe\'s upgrades cut a wider arc, then sweep ripe crops (and, at Blue-Steel, ripe berry canes) into your bag.',
-      'GEAR: Dr. Okafor upgrades your camcorder (Telephoto Lens, Low-Light Night Lens, Master Naturalist Rig). Boots and fishing rods start at the Outfitter, and Barney sells the top pair and the top rod.',
+      'GEAR: Dr. Okafor upgrades your camcorder (Telephoto Lens, Low-Light Night Lens, Master Naturalist Rig). Boots and fishing rods start at the Outfitter, and Artie sells the top pair and the top rod.',
     ],
   },
   {
@@ -79,8 +79,8 @@ export const MANUAL: readonly ManualEntry[] = [
     id: 'animals', title: 'HENS, BARN & ANIMALS',
     announce: true,
     body: [
-      'Eggs are real food now: eat them, gift them, or cook them at the stove (Fried Eggs, Deviled Eggs, Spring Ramp Scramble, Biscuits & Gravy). Build a Chicken Coop and Ruth brings you hens with names; a second coop brings three more.',
-      'The SMALL BARN is built from the Workbench HOME tab, on the open ground west of the garden, with a fenced paddock. Then ask Ruth Haddix about a goat; a week later, a cow.',
+      'Eggs are real food now: eat them, gift them, or cook them at the stove (Fried Eggs, Deviled Eggs, Spring Ramp Scramble, Biscuits & Gravy). Build a Chicken Coop and Esther brings you hens with names; a second coop brings three more.',
+      'The SMALL BARN is built from the Workbench HOME tab, on the open ground west of the garden, with a fenced paddock. Then ask Esther Haddix about a goat; a week later, a cow.',
       'Animals eat a forkful of hay from the loft every night (press A on the barn to fork hay in), or graze the paddock all summer. Cutting tall grass with the Scythe gives hay; the Outfitter sells it too.',
       'Press A on an animal once a day to give it a scratch: a fed animal gives milk each morning, and a well-loved one gives better milk. When they are in the barn (night, rain, snow), tend them from the barn door.',
       'The barn\'s manure pile is fertilizer. A Butter Churn turns two milk into butter; a Cheese Press turns three into a cheese, which ages on the root cellar racks.',
@@ -91,10 +91,10 @@ export const MANUAL: readonly ManualEntry[] = [
     announce: true,
     body: [
       'Little tufts of turned earth with worm-curls on top are DIG SPOTS. With your hoe in your bag, face one and press A: clay, old coins, torn almanac pages, geodes, and now and then a piece of the valley\'s past. New spots turn up every morning across the valley, more after rain and in the spring thaw.',
-      'GEODES (river geodes, coal-seam geodes, quartz nodules): Gideon cracks them at the forge for 25g apiece (ask him). At Field Craft 7 you can crack them yourself from the hotbar. Inside: Fool\'s Gold, Smoky Quartz, Banded Agate, Petrified Wood, Bog Iron and seven more.',
-      'The Historical Society has two new wings in the middle of the hall: VALLEY ARTIFACTS and HOLLOW MINERALS, twelve cases each. Press A on a case to donate. Agnes rewards you at 4, 8 and 12 in each wing.',
+      'GEODES (river geodes, coal-seam geodes, quartz nodules): Caleb cracks them at the forge for 25g apiece (ask him). At Field Craft 7 you can crack them yourself from the hotbar. Inside: Fool\'s Gold, Smoky Quartz, Banded Agate, Petrified Wood, Bog Iron and seven more.',
+      'The Historical Society has two new wings in the middle of the hall: VALLEY ARTIFACTS and HOLLOW MINERALS, twelve cases each. Press A on a case to donate. Nora rewards you at 4, 8 and 12 in each wing.',
       'Your RANGER\'S RECORD now shows HOLLOW COMPLETION: the Dex and variants, the museum, every kind of good you have shipped, every recipe you have made, and your friends and restorations, plus the next closest things to finish.',
-      'On the last day of Winter, Gideon walks up to the cabin with a notebook and scores your year in five parts. He fits one to four iron-oak stars to the plaque over your mantel, and comes back every year. Four stars earns his Masterwork Forge Lantern.',
+      'On the last day of Winter, Caleb walks up to the cabin with a notebook and scores your year in five parts. He fits one to four iron-oak stars to the plaque over your mantel, and comes back every year. Four stars earns his Masterwork Forge Lantern.',
     ],
   },
   {
@@ -103,8 +103,8 @@ export const MANUAL: readonly ManualEntry[] = [
     body: [
       'The Workbench HOME tab now builds five machines: the copper APPLE BUTTER KETTLE, the TIMBER CIDER PRESS, the CAST-IRON SORGHUM MILL, the CANNING RACK and the COPPER MOUNTAIN STILL (strictly for lantern fuel). Set them in the yard or the Artisan Shed, press A with the ingredients on you (or in the crate or pantry), and come back in 1 to 3 days. Steam means working; a glint means ready.',
       'TREE TAPS (Workbench CRAFT tab, or the Outfitter): face a sugar maple, a sweet birch or a pitch pine with a tap selected and press A. Maple gives sap (every day in late winter and spring), birch gives birch water, pine gives resin. Maples and birches grow around the cabin, on the Pine Trail and in the Old Growth.',
-      'The HOME tab also builds rooms. Gideon works overnight. ARTISAN SHED: the old padlocked shed, opened for machines. FULL KITCHEN: a six-lid range for the long four-ingredient recipes, and a pantry. SIDE STUDY: wall space for prints, a keepsake shelf, and a darkroom bench. ROOT CELLAR (after the kitchen): aging racks that take apple butter, cider, syrup and lantern fuel from plain to Silver to Gold, a week at a time.',
-      'THE HOME DARKROOM: once Clara has shown you how (3 hearts with her), the study bench develops your exposed rolls overnight, one packet of Developer & Fixer a roll (Gideon stocks them). Reading the negatives is still Clara\'s gift; at Folklore 6 you can read them yourself.',
+      'The HOME tab also builds rooms. Caleb works overnight. ARTISAN SHED: the old padlocked shed, opened for machines. FULL KITCHEN: a six-lid range for the long four-ingredient recipes, and a pantry. SIDE STUDY: wall space for prints, a keepsake shelf, and a darkroom bench. ROOT CELLAR (after the kitchen): aging racks that take apple butter, cider, syrup and lantern fuel from plain to Silver to Gold, a week at a time.',
+      'THE HOME DARKROOM: once Amara has shown you how (3 hearts with her), the study bench develops your exposed rolls overnight, one packet of Developer & Fixer a roll (Caleb stocks them). Reading the negatives is still Amara\'s gift; at Folklore 6 you can read them yourself.',
       'High-Proof Lantern Fuel is worth a lot at the Shipping Bin. Down in the Deep Seam, one splash refills your headlamp and makes it burn half as fast for the day.',
       'TOBACCO & THE WHISKEY BARREL: grow Heirloom Tobacco (summer and fall) and hang the Fresh Burley Leaf on a TOBACCO HANG DRYING RACK (HOME tab, Homesteading 3): Cured Golden Burley in 2 days. A CHARRED OAK WHISKEY BARREL ages one High-Proof Lantern Fuel into two Aged Holler Whiskey in 4 days, and comes out SEASONED (darker, chalk-marked). Pack three Cured Golden Burley into a seasoned barrel and in 5 days you have two Perique Tobacco, and the barrel is fresh again for whiskey. The first Perique is worth a look.',
     ],
@@ -144,7 +144,7 @@ export const MANUAL: readonly ManualEntry[] = [
     body: [
       'Once the station is restored, the Grant has fixed the rail car and the story is well along (Act III), Opa Walter has somewhere to take you: the High Barrens, eleven miles up the old Spruce Knob branch. Tickets at the depot\'s ticket booth (or the rail car): 150g the first time, 100g after, your bed at the Hutte included. Trains run 7 AM to 5 PM.',
       'Stay as long as you like. The clock keeps running, you sleep and save at the Hutte, and you catch a train home from the departure board on the village platform whenever you\'re ready.',
-      'The days pass at home while you\'re gone. Rain and sprinklers still water the garden; a bed with neither goes dry, and a crop that has three dry nights in a row withers. Nothing in the story happens on Radio Ridge while you\'re away, and Barney won\'t sell you a ticket when something timed is a day off.',
+      'The days pass at home while you\'re gone. Rain and sprinklers still water the garden; a bed with neither goes dry, and a crop that has three dry nights in a row withers. Nothing in the story happens on Radio Ridge while you\'re away, and Artie won\'t sell you a ticket when something timed is a day off.',
       'Up there you keep a REGIONAL DEX (the Dex\'s second tab, T to switch) of six creatures from German and Alpine folklore. They have nothing to do with the museum or the Holler Dex, and what you earn for them comes home with you: things to wear, things for the cabin and the yard, a record, and recipes. The Journal\'s RAIL PASS page is your stamp card.',
     ],
   },
@@ -165,7 +165,7 @@ export const MANUAL: readonly ManualEntry[] = [
     id: 'tides', title: 'TIDEWATER: TIDES, SKIFF & FOG', announce: true,
     show: (g) => g.rail.pass.stops.includes('tidewater'),
     body: [
-      'Stop 2 of the Rail Pass: Tidewater, the C&O\'s terminus on the Chesapeake. Barney opens it once you\'ve finished Walter\'s story on the Barrens (or in Act IV). 250g the first trip, 150g after; Mrs. Pearce\'s boarding house is in the fare.',
+      'Stop 2 of the Rail Pass: Tidewater, the C&O\'s terminus on the Chesapeake. Artie opens it once you\'ve finished Walter\'s story on the Barrens (or in Act IV). 250g the first trip, 150g after; Mrs. Pearce\'s boarding house is in the fare.',
       'THE TIDE runs about 12 hours 25 minutes, low to low, so it comes about fifty minutes later each day. LOW uncovers the tidal flats, mud channels and tide pools and the sandbars out in the bay; HIGH floods the flats and puts the bars under. The Mariner\'s Tide Table under the kit tray shows the tide now and the next low and high.',
       'THE SKIFF: walk off a dock or a beach into open water and you\'re rowing, a little slower than walking. You can row the bay, the deep channels and flooded flats at any tide; the bars and flats are for walking only when they\'re dry.',
       'OYSTER TONGS work an oyster bed at low or mid tide, once a day a bed. SEA FOG closes in on foggy days and most early mornings: blow the BRASS FOGHORN from the kit tray to push it back for two hours, and something coastal may come to see who called. The foghorn is also an encounter signal the coastal creatures answer.',
@@ -182,10 +182,10 @@ export const MANUAL: readonly ManualEntry[] = [
     ],
   },
   {
-    id: 'caretaker', title: "GIDEON'S CARETAKER SERVICE", announce: true,
+    id: 'caretaker', title: "CALEB'S CARETAKER SERVICE", announce: true,
     show: (g) => g.rail.pass.stops.length > 0,
     body: [
-      'While you\'re away on a rail trip, Gideon looks in on everything with a heartbeat: the hens, the barn goat and cow, and your companion. He feeds them, fills the hay loft if it runs low, and keeps them safe.',
+      'While you\'re away on a rail trip, Caleb looks in on everything with a heartbeat: the hens, the barn goat and cow, and your companion. He feeds them, fills the hay loft if it runs low, and keeps them safe.',
       'He charges 1g per animal per night, and the bill comes out of your purse when you get off the train at home (if you come up short, he waves off the rest). Eggs and milk keep coming; your animals just won\'t grow any fonder of you while you\'re gone. That takes you.',
     ],
   },
@@ -218,7 +218,7 @@ export const MANUAL: readonly ManualEntry[] = [
     body: [
       'Tracks pressed into soft ground, a rubbed tree, a flattened nest, prints on a creek stone: a small glint at the edge of cover means something passed. Face it, press A, and one roll buys the frame.',
       'Dr. Okafor cannot name an animal from a print, so the negative comes back as a hunch: when it keeps its hours and where it walks. It never names the animal, and it never marks your Dex.',
-      'The hunch is settled the moment you shoot it. Log that animal later, in any encounter, and the frame is answered: Clara confirms what it was and sends a free roll for the guess.',
+      'The hunch is settled the moment you shoot it. Log that animal later, in any encounter, and the frame is answered: Amara confirms what it was and sends a free roll for the guess.',
       'A spot has no fresh sign for three days after you shoot it, and an unanswered hunch fades after a month. NEXT STEPS keeps the newest open hunch in view.',
     ],
   },
@@ -230,14 +230,14 @@ export const MANUAL: readonly ManualEntry[] = [
       'Deer keep to the Pine Trail, the Old Growth and Radio Ridge. Hold the bow or the rifle, face a deer within range and press A; stop the moving marker inside the green and the shot is clean.',
       'The Hunting Bow is quiet: cryptids never hear it, arrows can often be recovered, but it only reaches 3 tiles and the sweet spot is tight. Walk, do not run, to get close.',
       'The Deer Rifle reaches 6 tiles with a wider, slower sweet spot, and its report scares every cryptid off that map for the rest of the day. Cartridges are not recoverable.',
-      'A deer gives venison and a hide, so leave two bag slots free. Gideon sells both weapons and their ammunition at the General Store; arrows can also be crafted at the Porch Workbench.',
+      'A deer gives venison and a hide, so leave two bag slots free. Caleb sells both weapons and their ammunition at the General Store; arrows can also be crafted at the Porch Workbench.',
     ],
   },
   {
     id: 'trust', title: 'TRUST & PHOTOS',
     body: [
       'An encounter is a conversation, not a fight. Offer bait it likes, answer its mood with a signal that counters it, keep the Startle bar low, and document it.',
-      'Trust fills the meter. Photos, behavior notes and variants deepen the Dex entry, and a 3-star Gold mastery prints in your Photo Album. Donate the specimen to Agnes for coin and Society rewards.',
+      'Trust fills the meter. Photos, behavior notes and variants deepen the Dex entry, and a 3-star Gold mastery prints in your Photo Album. Donate the specimen to Nora for coin and Society rewards.',
       'Through the camcorder you read the creature before you move. The badge shows its stance (its mood) and the beat: an OPENING when it pauses to sniff or settle, STEADY, or GUARDED and tense. The line under the picture says what it is about to do. A colored dot by each move tells you how it is likely to go: green is safe or fits, grey is untried, amber is off-mood, red is risky.',
       'ZOOM (TAB, the DEX pill, or tap ZOOM) flips between 1.0x wide and 2.0x tight. Wide merges look-alike tells (a feint and a charge both read as stiffening). Tight resolves them, shows which moves answer the tell and reads its stance at once, but a sudden lunge or stance shift startles you a little more. After every turn, TURN RESULT lists each change to Trust and Startle and why. Repeating the same move three turns running dulls it.',
       'The KIT row in the encounter menu changes bait, signal, document and stealth. Better gear (bells, parabolic dish, static radio, Chronos shutter) opens new answers as you find or craft it.',
@@ -246,8 +246,8 @@ export const MANUAL: readonly ManualEntry[] = [
   {
     id: 'day', title: 'SLEEP & SAVING',
     body: [
-      'When you are done for the day, sleep in your cabin bed. That saves the game, ends the day, and lets the night do its work: the Shipping Bin pays out (press A on the bin to put things in, or take them back out until bedtime; Gideon will also buy at his counter and pay on the spot, with buyback the same day), crops grow on, and any film you left with Dr. Okafor comes back developed.',
-      'Only want to part with some of a stack? Press V or tap SPLIT in the bin, at Gideon\'s counter, in the crate, cellar or pantry, or in your bag. A slider starts at half the stack; slide it, then A to ship, sell or move that many. In the bag, the split comes up in your hand so you can set it down where you like.',
+      'When you are done for the day, sleep in your cabin bed. That saves the game, ends the day, and lets the night do its work: the Shipping Bin pays out (press A on the bin to put things in, or take them back out until bedtime; Caleb will also buy at his counter and pay on the spot, with buyback the same day), crops grow on, and any film you left with Dr. Okafor comes back developed.',
+      'Only want to part with some of a stack? Press V or tap SPLIT in the bin, at Caleb\'s counter, in the crate, cellar or pantry, or in your bag. A slider starts at half the stack; slide it, then A to ship, sell or move that many. In the bag, the split comes up in your hand so you can set it down where you like.',
       'The morning sheet lists what sold, what grew and anything now waiting for you. Energy comes back with a night\'s sleep.',
       'TAB or J opens the Cryptid-Dex; tap DEX twice (or open it again) for the Journal, which turns with the arrow keys. H goes straight to this manual.',
     ],
@@ -274,7 +274,7 @@ export const MANUAL: readonly ManualEntry[] = [
     id: 'bench', title: 'THE WORKBENCH',
     body: [
       'Your porch workbench crafts from your bag and the cabin Storage Crate both. Hold A to make more than one.',
-      'Order Seeds at the bench opens the mail-order seed catalog: pay now, and the parcel is on your porch next morning (if you never made it to bed, Gideon brings it by). The LIST tab tracks the parts for anything you are saving up to build, and the Journal Materials page reads the same list.',
+      'Order Seeds at the bench opens the mail-order seed catalog: pay now, and the parcel is on your porch next morning (if you never made it to bed, Caleb brings it by). The LIST tab tracks the parts for anything you are saving up to build, and the Journal Materials page reads the same list.',
     ],
   },
   {

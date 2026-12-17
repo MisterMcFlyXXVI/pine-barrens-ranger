@@ -1,6 +1,6 @@
 /**
  * The Deep Seam's choices:
- *  - Who hears first: carry the news of a banked check to the family yourself, or let Clara
+ *  - Who hears first: carry the news of a banked check to the family yourself, or let Amara
  *    read the names on the radio.
  *  - Josef's refusal: the clerk's English note under page 8 says the Superintendent approved robbing
  *    the pillars and Josef refused to countersign. Read it to Walter, or let him find it himself.
@@ -18,7 +18,7 @@ const h = (hh: number, mm = 0) => hh * 60 + mm;
 
 /** Kin of the 1914 shift who live in town (miner id -> townsfolk). */
 const KIN_OF: Record<string, Array<'ruth' | 'agnes' | 'walter' | 'pippa'>> = { calloway: ['pippa'], haddix: ['ruth'], vance: ['agnes'], kessler: ['walter'] };
-const KIN_NAME: Record<string, string> = { calloway: 'the Calloways (Pippa)', haddix: 'Ruth Haddix', vance: 'Agnes and Elias Vance', kessler: 'Opa Walter' };
+const KIN_NAME: Record<string, string> = { calloway: 'the Calloways (Tessa)', haddix: 'Esther Haddix', vance: 'Nora and Harlan Vance', kessler: 'Opa Walter' };
 
 /** After a banking: the first time a check with living kin goes OUT, decide how they hear. */
 export function kinNews(g: Game, banked: string[]): void {
@@ -33,16 +33,16 @@ export function kinNews(g: Game, banked: string[]): void {
   if (how) return;
   ask(g, [
     `One of the checks you just hung belongs to family still living in Pine Hollow: ${kin.map((k) => KIN_NAME[k]).join(', ')}.`,
-    'Clara reads the names of the men you bring out on WKPB every night. The whole valley listens. But it\'s a hard thing to hear on the radio.',
+    'Amara reads the names of the men you bring out on WKPB every night. The whole valley listens. But it\'s a hard thing to hear on the radio.',
   ], [
     { label: 'Carry the news to the families yourself.', fn: () => {
       setSt(g, 'kin_way', 'self');
       for (const id of kin) for (const f of KIN_OF[id]) befriend(g, f, 40);
-      say(g, ['You walk down the hill with the lamp-house dust still on your boots and knock on doors. You tell them in their kitchens, on their porches, with your hat in your hands.', 'Nobody says much. Ruth holds your hands. Agnes sits down. Walter takes off his alpine hat. It is the hardest walk you have taken in Pine Hollow, and every one of them thanks you for it, later.', '(From now on, you carry the news yourself.)']);
+      say(g, ['You walk down the hill with the lamp-house dust still on your boots and knock on doors. You tell them in their kitchens, on their porches, with your hat in your hands.', 'Nobody says much. Esther holds your hands. Nora sits down. Walter takes off his alpine hat. It is the hardest walk you have taken in Pine Hollow, and every one of them thanks you for it, later.', '(From now on, you carry the news yourself.)']);
     } },
-    { label: 'Let Clara read the names on the radio.', fn: () => {
+    { label: 'Let Amara read the names on the radio.', fn: () => {
       setSt(g, 'kin_way', 'radio');
-      say(g, ['Clara reads them that night, slow, with four seconds of silence after each, on purpose.', 'In kitchens all over the valley the radio goes quiet, and people stand very still. It is a gentle way to hear it. It is not a personal one.']);
+      say(g, ['Amara reads them that night, slow, with four seconds of silence after each, on purpose.', 'In kitchens all over the valley the radio goes quiet, and people stand very still. It is a gentle way to hear it. It is not a personal one.']);
     } },
   ]);
 }
@@ -90,10 +90,10 @@ export const REST_LINES: readonly string[] = [
 ];
 
 export const REST_AFTER: readonly string[] = [
-  'Opa Walter is waiting at the top with Gideon and, in the doorway, Elias Vance with his hat in his hands. They look at your face, and at the brass check in your hand, and none of them asks.',
+  'Opa Walter is waiting at the top with Caleb and, in the doorway, Harlan Vance with his hat in his hands. They look at your face, and at the brass check in your hand, and none of them asks.',
   'OPA WALTER: "Josef wrote: when the debt is paid, close the hand. You did not close it." He takes the check from you and turns it over. "You opened it. Gently. I did not know that was allowed."',
-  'GIDEON: "Hum\'s gone. Nothing blown, nothing fallen. Just a hill." He hangs Garrity\'s check on the last OUT peg, at the end of the row, a little apart. "Thirteen."',
-  'ELIAS: "Clement Vance was my great-uncle. My mother used to say he went back in for his men. You brought him out without breaking a single stone of his mountain. Thank you."',
+  'CALEB: "Hum\'s gone. Nothing blown, nothing fallen. Just a hill." He hangs Garrity\'s check on the last OUT peg, at the end of the row, a little apart. "Thirteen."',
+  'HARLAN: "Clement Vance was my great-uncle. My mother used to say he went back in for his men. You brought him out without breaking a single stone of his mountain. Thank you."',
 ];
 
 remember(
@@ -110,28 +110,28 @@ const DANNY_TAG: Beat = {
   when: (t) => t.minutes >= h(9) && t.minutes < h(18),
   req: (g) => g.progress.flags.has('seam_sealed') && since(g, 'm_seam_sealed') >= 2,
   run: (g) => ask(g, [
-    'GIDEON finds you, wiping his hands on a rag that only makes them dirtier. "Shoring the old \'78 drift on Level 1. Under the fall, where we stopped digging that March." He opens his fist.',
+    'CALEB finds you, wiping his hands on a rag that only makes them dirtier. "Shoring the old \'78 drift on Level 1. Under the fall, where we stopped digging that March." He opens his fist.',
     'A brass check, scorched, the stamp still sharp. 118. D. VANCE. Danny\'s carried check, the one he took down with him. The one that never came back up.',
-    'GIDEON: "His family should have it. You\'ve been down there more than any of us. You decide who."',
+    'CALEB: "His family should have it. You\'ve been down there more than any of us. You decide who."',
   ], [
-    { label: 'Agnes. She kept his place for forty years.', fn: () => {
+    { label: 'Nora. She kept his place for forty years.', fn: () => {
       setSt(g, 'danny_tag', 'agnes'); befriend(g, 'agnes', 60);
-      say(g, ['You take it to the Historical Society. Agnes holds it in both hands and doesn\'t cry, not at first.', 'AGNES: "He took the stairs two at a time. Every stair in this town. Two at a time." Then she cries. She puts it in the drawer with Elias\'s badge, side by side. "There. The two of them."']);
+      say(g, ['You take it to the Historical Society. Nora holds it in both hands and doesn\'t cry, not at first.', 'NORA: "He took the stairs two at a time. Every stair in this town. Two at a time." Then she cries. She puts it in the drawer with Harlan\'s badge, side by side. "There. The two of them."']);
     } },
-    { label: 'Elias. He\'s been walking away from it since \'78.', fn: () => {
+    { label: 'Harlan. He\'s been walking away from it since \'78.', fn: () => {
       setSt(g, 'danny_tag', 'elias'); befriend(g, 'agnes', 30);
-      say(g, ['You find Elias on the station platform. You hold it out. He looks at it like it might burn him.', 'ELIAS: "I was up the track." He takes it. "I was up the track, and he was down there, and I have been walking away from that morning for forty-odd years." He closes his hand. "I think I can stop walking now."', 'He wears it on his watch chain after that. Every day.']);
+      say(g, ['You find Harlan on the station platform. You hold it out. He looks at it like it might burn him.', 'HARLAN: "I was up the track." He takes it. "I was up the track, and he was down there, and I have been walking away from that morning for forty-odd years." He closes his hand. "I think I can stop walking now."', 'He wears it on his watch chain after that. Every day.']);
     } },
     { label: 'The Miners\' Memorial, with the other names.', fn: () => {
       setSt(g, 'danny_tag', 'memorial');
-      say(g, ['You and Gideon and Elias and Agnes walk it down to the Miners\' Memorial together, and Gideon sets it into the stone under D. VANCE, 1978, with a little lead and a lot of care.', 'Ruth\'s ramps are there, like always. Agnes adds a sprig of mountain mint. Elias says nothing at all, and doesn\'t need to.']);
+      say(g, ['You and Caleb and Harlan and Nora walk it down to the Miners\' Memorial together, and Caleb sets it into the stone under D. VANCE, 1978, with a little lead and a lot of care.', 'Esther\'s ramps are there, like always. Nora adds a sprig of mountain mint. Harlan says nothing at all, and doesn\'t need to.']);
     } },
   ]),
 };
 
 remember(
   { key: 'danny_tag', value: 'elias', npc: 'vance', line: 'I check my watch more than I need to now. Danny\'s on the chain. Feels like he\'s keeping time.' },
-  { key: 'danny_tag', value: 'agnes', npc: 'agnes', line: 'Two brass things in one drawer. Elias\'s badge and Danny\'s check. I open it every morning. Just to say good morning.' },
+  { key: 'danny_tag', value: 'agnes', npc: 'agnes', line: 'Two brass things in one drawer. Harlan\'s badge and Danny\'s check. I open it every morning. Just to say good morning.' },
   { key: 'danny_tag', value: 'memorial', npc: 'ruth', line: 'I put the ramps by Danny\'s check now. Right beside it. He\'d like the smell. Everybody likes the smell of ramps except people from away.' },
 );
 

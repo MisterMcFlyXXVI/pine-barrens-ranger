@@ -433,7 +433,7 @@ function petBed(): Canv {
 
 /* ------------------------------ pet houses ------------------------------ */
 
-/** Barney's dog house: red boards, a shingled roof and a bone over the door. */
+/** Artie's dog house: red boards, a shingled roof and a bone over the door. */
 function dogHouse(): Canv {
   return art((p) => {
     p.rect(2, 9, 16, 9, CRAN); for (let x = 3; x < 18; x += 3) p.vline(x, 9, 17, RED);
@@ -446,7 +446,7 @@ function dogHouse(): Canv {
   }, 20, 19);
 }
 
-/** Mabel's cat tower: two carpeted posts, three platforms and a dangling mouse toy. */
+/** Ida's cat tower: two carpeted posts, three platforms and a dangling mouse toy. */
 function catTower(): Canv {
   return art((p) => {
     p.rect(3, 4, 3, 19, AMBER); p.rect(12, 9, 3, 14, AMBER); // sisal posts
@@ -459,7 +459,7 @@ function catTower(): Canv {
   }, 17, 24);
 }
 
-/** Clara's raven perch: a T-post with a little roof, a seed cup and a dangling bottle cap. */
+/** Amara's raven perch: a T-post with a little roof, a seed cup and a dangling bottle cap. */
 function ravenPerch(): Canv {
   return art((p) => {
     p.rect(7, 6, 2, 19, RUST); p.vline(7, 6, 24, AMBER);

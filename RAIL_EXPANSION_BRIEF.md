@@ -17,7 +17,7 @@ The repository's `CLAUDE.md` is the authoritative description of every system. R
 
 | Existing system | Where | Why it matters for trips |
 |---|---|---|
-| The train station, Barney Finch (retired stationmaster), the restored rail car | `src/data/town.ts`, Restoration Ledger P2 (`proj_station`), the County Grant | The rail car's portal (`EXPANSION_RAIL`) is a stub left on purpose for this feature |
+| The train station, Artie Finch (retired stationmaster), the restored rail car | `src/data/town.ts`, Restoration Ledger P2 (`proj_station`), the County Grant | The rail car's portal (`EXPANSION_RAIL`) is a stub left on purpose for this feature |
 | Handcar fast travel between valley regions | `src/data/handcar.ts` | The trip train is a different, longer-distance service; don't confuse the two |
 | Story acts and campaign | `src/data/campaign.ts`, `src/engine/campaign.ts`, `src/engine/story*.ts` | Trips open **before** the finale, so they must fit the act structure and the story flags |
 | Days passing while you're away | `awayDays()` in `src/engine/storyBeats.ts` | Already simulates overnights while the player is gone |
@@ -32,7 +32,7 @@ The repository's `CLAUDE.md` is the authoritative description of every system. R
 
 ## 2. The feature in one paragraph
 
-Once the station and rail car are restored, **Barney runs a passenger service out of Pine Hollow**. Each destination ("stop") is a **small village plus one or two large area maps**, with:
+Once the station and rail car are restored, **Artie runs a passenger service out of Pine Hollow**. Each destination ("stop") is a **small village plus one or two large area maps**, with:
 - a host character;
 - its own regional creatures (real folklore only);
 - regional forage and fish;
@@ -63,7 +63,7 @@ You bring your own tools. What you bring home are **rewards that don't break the
 
 ## 4. The Trip Loop (how a trip should feel)
 
-1. **Booking:** at the station, Barney (or a ticket board) lists open destinations, the fare, and how many days the trip takes. Some stops are unlocked by story or friendship (for example, Walter invites you).
+1. **Booking:** at the station, Artie (or a ticket board) lists open destinations, the fare, and how many days the trip takes. Some stops are unlocked by story or friendship (for example, Walter invites you).
 2. **Departure:** a short travel cinematic: the rail car, the window, the landscape changing. The existing intro "drive up" in `src/ui/driveIntro.ts` is the model.
 3. **On arrival:**
    - The host meets you.
@@ -75,7 +75,7 @@ You bring your own tools. What you bring home are **rewards that don't break the
 6. **Coming home:**
    - Regional gear is collected, and any regional-only items are handled (see §5).
    - Rewards are confirmed on a summary card.
-   - Barney drives you back up from the depot.
+   - Artie drives you back up from the depot.
 7. **Repeat trips:** a stop can be revisited. Story and Dex completion carry over; regional gear is re-issued each time.
 
 ---

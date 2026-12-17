@@ -168,7 +168,7 @@ export const O = {
   SKUNK_CABBAGE: 74,
   // ---- Trapping ----
   SNARE: 75,
-  // ---- Barney's handcar stops ----
+  // ---- Artie's handcar stops ----
   HANDCAR: 76,
   STOP_SIGN: 77,
   // ---- Wildflowers & plants (seasonal looks) ----
@@ -213,7 +213,7 @@ export const O = {
   RADIO_RIG: 113,
   // ---- Story ----
   PORCH_RADIO: 114,
-  /** Elias's rusted leg-hold traps in the Old Growth (the Sasquatch arc). */
+  /** Harlan's rusted leg-hold traps in the Old Growth (the Sasquatch arc). */
   OLD_TRAP: 115,
   // ---- Town Restoration Ledger ----
   GAZEBO: 116,
@@ -462,7 +462,7 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.DEADFALL]: { name: 'Heavy Deadfall', solid: true, tool: 'axe', hp: 12, minTier: 1, drops: [{ item: 'timber', chance: 1, min: 2, max: 3 }, { item: 'charred_wood', chance: 0.5, min: 1, max: 2 }, { item: 'pine_resin', chance: 0.4, min: 1, max: 1 }] },
   [O.STATION_CLOCK]: { name: 'Station Clock', solid: true, interact: 'story' },
   [O.BROOM_RACK]: { name: 'Broom Rack', solid: true, interact: 'story' },
-  [O.RANGER_CAMP]: { name: 'Rowan\'s Camp', solid: true, interact: 'story' },
+  [O.RANGER_CAMP]: { name: 'Reid\'s Camp', solid: true, interact: 'story' },
   [O.TOAST_BOARD]: { name: 'Painted Board', solid: true, interact: 'story' },
   [O.KEEPSAKE_DRAWER]: { name: 'Archive Drawer', solid: true, interact: 'story' },
   [O.OUTCROP]: { name: 'Iron Outcrop', solid: true, tool: 'pick', hp: 12, minTier: 2, drops: [{ item: 'field_stone', chance: 1, min: 2, max: 3 }, { item: 'bog_iron', chance: 0.5, min: 1, max: 1 }, { item: 'crushed_quartz', chance: 0.5, min: 1, max: 2 }, { item: 'banded_agate', chance: 0.25, min: 1, max: 1 }, { item: 'smoky_quartz', chance: 0.2, min: 1, max: 1 }] },

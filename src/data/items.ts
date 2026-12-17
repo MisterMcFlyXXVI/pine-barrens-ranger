@@ -65,9 +65,9 @@ export const CROPS: readonly CropDef[] = [
 export const CROP_BY_ID: Record<string, CropDef> = Object.fromEntries(CROPS.map((c) => [c.id, c]));
 
 const base: ItemDef[] = [
-  { id: 'hoe', name: 'Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'Tills garden beds. Gideon\'s forge can widen its swing to whole rows and squares (hold A to charge).' },
+  { id: 'hoe', name: 'Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'Tills garden beds. Caleb\'s forge can widen its swing to whole rows and squares (hold A to charge).' },
   { id: 'watering_can', name: 'Watering Can', kind: 'tool', tool: 'can', price: 0, stack: 1, desc: 'Waters crops. Refill at the creek or Rain Barrel.' },
-  { id: 'machete', name: 'Scythe', kind: 'tool', tool: 'machete', price: 0, stack: 1, desc: 'Cuts tall grass (hay), brush, briars and rhododendron. Stumps and logs are axe work now. Gideon\'s forge makes it a Brush Hook.' },
+  { id: 'machete', name: 'Scythe', kind: 'tool', tool: 'machete', price: 0, stack: 1, desc: 'Cuts tall grass (hay), brush, briars and rhododendron. Stumps and logs are axe work now. Caleb\'s forge makes it a Brush Hook.' },
   // ---- Fishing, trapping & hunting ----
   { id: 'fishing_rod', name: 'Fishing Rod', kind: 'tool', tool: 'rod', price: 0, stack: 1, desc: 'Face a creek, the bog lake or the old canal and press A to cast. Different water, different fish.' },
   { id: 'hunting_bow', name: 'Hunting Bow', kind: 'tool', tool: 'bow', price: 0, stack: 1, desc: 'Quiet: cryptids never hear it. Short range (3 tiles) and a tighter shot, so sneak in close. Uses Arrows, which you can often recover.' },
@@ -82,7 +82,7 @@ const base: ItemDef[] = [
   { id: 'squirrel', name: 'Raw Squirrel', kind: 'material', price: 20, stack: 99, desc: 'Mountain staple. Squirrel and dumplings, anyone?' },
   { id: 'grouse', name: 'Ruffed Grouse', kind: 'material', price: 55, stack: 99, desc: 'The drummer of the hardwoods. A rare catch.' },
   { id: 'brook_trout', name: 'Brook Trout', kind: 'forage', price: 40, stack: 99, desc: "West Virginia's state fish. Cold, clear creeks." },
-  { id: 'winterberry', name: 'Winterberry Sprig', kind: 'forage', price: 30, stack: 99, desc: 'Bright red holly berries on bare winter twigs. Not for eating; the birds love them, and so does Ruth\'s mantel.' },
+  { id: 'winterberry', name: 'Winterberry Sprig', kind: 'forage', price: 30, stack: 99, desc: 'Bright red holly berries on bare winter twigs. Not for eating; the birds love them, and so does Esther\'s mantel.' },
   { id: 'chaga', name: 'Chaga Conk', kind: 'forage', price: 55, stack: 99, desc: 'A charcoal-black fungus off an old birch. Mountain folks brew it into a bitter winter tea.' },
   { id: 'jay_feather', name: 'Blue Jay Feather', kind: 'forage', price: 15, stack: 99, desc: 'A barred blue feather. Somebody small and proud left it on your doormat.' },
   { id: 'creek_chub', name: 'Creek Chub', kind: 'forage', price: 12, stack: 99, desc: 'Bony little fish. Better smoked into bait.' },
@@ -108,13 +108,13 @@ const base: ItemDef[] = [
   { id: 'timber', name: 'Timber', kind: 'material', price: 12, stack: 99, desc: 'Sawn planks for building. Salvaged from fallen logs, stumps and old lumber, or bought at the General Store.' },
   { id: 'lucky_clover', name: 'Lucky Clover', kind: 'food', price: 40, stack: 20, edible: 25, buff: 'lucky', desc: 'Four leaves, left by something small and antlered. +25 energy. Lucky: double Rare Variant odds today.' },
   // ---- Keepsakes from the townsfolk (can't be shipped or gifted) ----
-  { id: 'radio_key', name: "Elias's Brass Radio Key", kind: 'keepsake', price: 0, stack: 1, desc: 'The Morse key from the warden cabin set. Agnes kept it in the Archive. Your porch radio reaches the ridge with it.' },
-  { id: 'conductor_whistle', name: "Barney's Conductor Whistle", kind: 'keepsake', price: 0, stack: 1, desc: 'Brass, worn smooth. Blow it at any repaired handcar stop and Barney comes running, any hour.' },
-  { id: 'lamphouse_key', name: 'Lamp-House Key', kind: 'keepsake', price: 0, stack: 1, desc: 'The key to the old Pine Hollow No. 3 lamp house. Gideon kept it 19 years. (Town Restoration: the Mine.)' },
-  { id: 'binocular_strap', name: "Elias's Binocular Strap", kind: 'keepsake', price: 0, stack: 1, desc: 'Leather, initialed E.V. With it slung round your neck you spot one more cryptid clue at a time.' },
+  { id: 'radio_key', name: "Harlan's Brass Radio Key", kind: 'keepsake', price: 0, stack: 1, desc: 'The Morse key from the warden cabin set. Nora kept it in the Archive. Your porch radio reaches the ridge with it.' },
+  { id: 'conductor_whistle', name: "Artie's Conductor Whistle", kind: 'keepsake', price: 0, stack: 1, desc: 'Brass, worn smooth. Blow it at any repaired handcar stop and Artie comes running, any hour.' },
+  { id: 'lamphouse_key', name: 'Lamp-House Key', kind: 'keepsake', price: 0, stack: 1, desc: 'The key to the old Pine Hollow No. 3 lamp house. Caleb kept it 19 years. (Town Restoration: the Mine.)' },
+  { id: 'binocular_strap', name: "Harlan's Binocular Strap", kind: 'keepsake', price: 0, stack: 1, desc: 'Leather, initialed H.V. With it slung round your neck you spot one more cryptid clue at a time.' },
   { id: 'climbing_rope', name: 'Climbing Rope', kind: 'keepsake', price: 0, stack: 1, desc: 'Sixty feet of braided hemp and a steel carabiner. Keep it in your bag and face an old piton on a cliff (Radio Ridge) and press A to climb up or rappel down. Twice the energy when the rock is wet.' },
   { id: 'herb_satchel', name: "Opa's Herb Satchel", kind: 'keepsake', price: 0, stack: 1, desc: 'Waxed canvas, smelling of mint and woodsmoke, with a bone-handled digging knife. Carry it and the High Bald on Radio Ridge gives up two more herbs a day.' },
-  { id: 'handcar_crank', name: 'Spare Handcar Crank', kind: 'keepsake', price: 0, stack: 1, desc: 'Elias\'s spare, with a relay note in his hand. Pump the handcar yourself, any hour of the day or night.' },
+  { id: 'handcar_crank', name: 'Spare Handcar Crank', kind: 'keepsake', price: 0, stack: 1, desc: 'Harlan\'s spare, with a relay note in his hand. Pump the handcar yourself, any hour of the day or night.' },
   { id: 'order_of_service', name: "Reverend Garrett's Order of Service", kind: 'keepsake', price: 0, stack: 1, desc: 'A folded bulletin from the churchyard service: a hymn pencilled in the margin, a Psalm, and the line "Go home and eat something. That is also a sacrament."' },
   { id: 'charred_wood', name: 'Charred Wood', kind: 'material', price: 10, stack: 99, desc: 'Lightning-scorched timber. A lure for something spiny that guards the old timber.' },
   { id: 'crushed_quartz', name: 'Crushed Quartz', kind: 'material', price: 30, stack: 99, desc: 'Glittering crystal grit from broken rocks.' },
@@ -167,13 +167,13 @@ const base: ItemDef[] = [
   { id: 'seep_water', name: 'Drip-Seep Water', kind: 'material', price: 0, stack: 20, desc: 'Cold, clean water from a seep in the coal. For your carbide lamp, or a Coal-Chewer\'s dry throat.' },
   { id: 'hemlock_prop', name: 'Fresh Hemlock Prop', kind: 'placeable', price: 0, stack: 9, desc: 'A green hemlock post, cut to roof height. Wedge it beside a Calcified Prop (select it, press A on the floor) before you pry the tag loose.' },
   { id: 'pitch_torch', name: 'Pitch Torch', kind: 'placeable', price: 0, stack: 20, desc: 'A hemlock stake wrapped in pitch-soaked fiber. Set it down in the mine (select it, press A on the floor) and it lights a wide circle for good. Mind: anything down there can see you in torchlight, shutter or no. Never near firedamp.' },
-  { id: 'coal_lump', name: 'Coal Lump', kind: 'material', price: 6, stack: 99, desc: 'A fist of good bituminous coal. Gideon sells it, the slag heaps by the old mine give it up, and once the Deep Seam is open the seams are full of it. Bake it in a Beehive Coke Oven for Calcined Coal. Underground, select it and press A to throw it: the clatter pulls the Foreman and the Coal-Chewers away to look.' },
-  { id: 'calcined_coal', name: 'Calcined Coal', kind: 'material', price: 30, stack: 99, desc: 'Coal baked hard and clean in a beehive oven: light, gray-silver, and it burns hotter than charcoal ever will. Gideon needs it for Coke-Fired Steel (2) and Blue-Steel (4).' },
-  { id: 'brass_button', name: '1914 Brass Button', kind: 'material', price: 30, stack: 99, desc: 'A company-store button stamped "PINE HOLLOW COAL & COKE", knocked loose with a kettle-bottom. Agnes would like one. Shippable.' },
+  { id: 'coal_lump', name: 'Coal Lump', kind: 'material', price: 6, stack: 99, desc: 'A fist of good bituminous coal. Caleb sells it, the slag heaps by the old mine give it up, and once the Deep Seam is open the seams are full of it. Bake it in a Beehive Coke Oven for Calcined Coal. Underground, select it and press A to throw it: the clatter pulls the Foreman and the Coal-Chewers away to look.' },
+  { id: 'calcined_coal', name: 'Calcined Coal', kind: 'material', price: 30, stack: 99, desc: 'Coal baked hard and clean in a beehive oven: light, gray-silver, and it burns hotter than charcoal ever will. Caleb needs it for Coke-Fired Steel (2) and Blue-Steel (4).' },
+  { id: 'brass_button', name: '1914 Brass Button', kind: 'material', price: 30, stack: 99, desc: 'A company-store button stamped "PINE HOLLOW COAL & COKE", knocked loose with a kettle-bottom. Nora would like one. Shippable.' },
   { id: 'bird_seed', name: 'Canary Seed', kind: 'material', price: 0, stack: 99, desc: 'Millet and rape seed in a twist of paper. Feed your mine canary once a day (it pecks at it when you go down). A neglected canary sulks, and a sulking canary is not to be trusted.' },
-  { id: 'club_badge', name: 'Deep Seam Club Badge', kind: 'keepsake', price: 0, stack: 1, desc: 'A Junior Cryptid Club badge with "DEEP SEAM DIVISION" lettered on in Pippa\'s best hand. Carried below, it steadies your breathing a little.' },
-  { id: 'blind_cavefish', name: 'Blind Cavefish', kind: 'forage', price: 120, stack: 99, desc: 'Pale as a candle, no eyes at all. Lives in the black lake of the Old Works and nowhere else. Agnes wants one for the Society very badly.' },
-  { id: 'cave_crayfish', name: 'Ghost Crayfish', kind: 'forage', price: 45, stack: 99, desc: 'A white crayfish from the Old Works lake. Delicious, Ruth says, if you can get past the looks of it.' },
+  { id: 'club_badge', name: 'Deep Seam Club Badge', kind: 'keepsake', price: 0, stack: 1, desc: 'A Junior Cryptid Club badge with "DEEP SEAM DIVISION" lettered on in Tessa\'s best hand. Carried below, it steadies your breathing a little.' },
+  { id: 'blind_cavefish', name: 'Blind Cavefish', kind: 'forage', price: 120, stack: 99, desc: 'Pale as a candle, no eyes at all. Lives in the black lake of the Old Works and nowhere else. Nora wants one for the Society very badly.' },
+  { id: 'cave_crayfish', name: 'Ghost Crayfish', kind: 'forage', price: 45, stack: 99, desc: 'A white crayfish from the Old Works lake. Delicious, Esther says, if you can get past the looks of it.' },
   { id: 'miner_biscuit', name: "Miner's Biscuit", kind: 'food', price: 0, stack: 20, edible: 25, desc: '+25 energy. A hard, sweet lard biscuit from the lamp-house cupboard. Warm, it can break a Coal-Chewer\'s trance.' },
   { id: 'black_powder', name: 'Black Powder Charge', kind: 'keepsake', price: 0, stack: 9, desc: 'A paper cartridge of black powder with a copper lead. One for each Master Timber Crib.' },
   { id: 'blasting_box', name: 'Hand-Crank Blasting Box', kind: 'keepsake', price: 0, stack: 1, desc: 'Wire the four Master Timber Cribs, then crank it at the ore-cart lift. The Deep Seam closes for good.' },
@@ -181,7 +181,7 @@ const base: ItemDef[] = [
   { id: 'display_pedestal', name: 'Cabin Display Pedestal', kind: 'placeable', price: 0, stack: 9, desc: 'Place inside your cabin to show off a specimen.' },
 
   // ---- Whistle-Stop Diner food buffs ----
-  { id: 'black_coffee', name: 'Black Coffee', kind: 'food', price: 10, stack: 20, edible: 30, desc: '+30 energy. Mabel brews it strong.' },
+  { id: 'black_coffee', name: 'Black Coffee', kind: 'food', price: 10, stack: 20, edible: 30, desc: '+30 energy. Ida brews it strong.' },
   { id: 'pancakes', name: 'Buckwheat Pancakes', kind: 'food', price: 25, stack: 20, edible: 60, desc: '+60 energy. Buckwheat & maple syrup.' },
   { id: 'cranberry_pie', name: 'Cranberry Pie', kind: 'food', price: 30, stack: 20, edible: 40, buff: 'stealth', desc: '+40 energy. Stealth: -25% Startle gains today.' },
   // ---- Cabin stove cooking ----

@@ -55,8 +55,8 @@ No environment variables or API keys are needed.
 
 ## Music, map & friendships
 - **Handcar stops**: every region has a small platform on a rail spur beside a trail. Each (except Town, the
-  station) starts broken; repair it with materials at its HANDCAR STOP sign. Once Barney's service runs (Telegraph
-  Repair quest or 2 hearts with Barney), he waits at every repaired stop: ride stop-to-stop (about an hour) and get
+  station) starts broken; repair it with materials at its HANDCAR STOP sign. Once Artie's service runs (Telegraph
+  Repair quest or 2 hearts with Artie), he waits at every repaired stop: ride stop-to-stop (about an hour) and get
   dropped on the destination platform. There's no fast travel from anywhere else.
 - **The old C&O spur**: a continuous, worn line runs from each stop through the region toward its rail neighbours
   (pathfound: it crosses trails, goes around buildings/gardens/cliffs, and crosses water on timber trestles that stay
@@ -69,26 +69,26 @@ No environment variables or API keys are needed.
 - **Pocket Map** (MAP pill / P), styled like a national-park trail brochure: REGION map with red dashed trails,
   labeled landmarks and trailheads, compass, scale bar and fog over ground you haven't explored yet (fog clears as
   you walk and is saved); VALLEY overview with fog over unexplored regions (info only: travel is by handcar, from a stop).
-- **Townsfolk friendships**: chat daily and give one gift a day (talk while holding an item). Mabel, Gideon, Agnes,
-  Barney, Dr. Okafor, Pippa, Sam, Toby and Ruth each have 5 hearts, loves/likes/dislikes, and rewards at 2 and 4 hearts
-  (e.g. Mabel's skillet doubles stove meals, Barney's handcar, Agnes's lucky brooch, discounts). The Journal's
+- **Townsfolk friendships**: chat daily and give one gift a day (talk while holding an item). Ida, Caleb, Nora,
+  Artie, Dr. Okafor, Tessa, Leo, Milo and Esther each have 5 hearts, loves/likes/dislikes, and rewards at 2 and 4 hearts
+  (e.g. Ida's skillet doubles stove meals, Artie's handcar, Nora's lucky brooch, discounts). The Journal's
   Townsfolk page shows hearts and the tastes you've discovered.
 
 ## Town life & homes
-- **Everyone has a home**: Agnes's cottage (Elias moves in after the campaign), Barney and Buster's house, the
-  Miller-Thorne house (Mabel & Gideon), the Calloway house (Pippa), Ruth Haddix's house (Sam and his grandma Ruth,
-  who keeps chickens), Toby's loft over the store and Dr. Okafor's room over the diner.
+- **Everyone has a home**: Nora's cottage (Harlan moves in after the campaign), Artie and Buster's house, the
+  Miller-Thorne house (Ida & Caleb), the Calloway house (Tessa), Esther Haddix's house (Leo and his grandma Esther,
+  who keeps chickens), Milo's loft over the store and Dr. Okafor's room over the diner.
 - **Visit at 4 hearts**: knock on a front door (or climb the stairs) while someone's home and awake. Until you're
   close friends you hear them through the door; once you are, you're welcomed in. Every object in a home has its
   own little story.
 - **Real routines**: townsfolk walk to doors and through them (taking time to cross maps even out of sight), come
   home of an evening and climb into bed (drawn tucked in, with Zs). Windows only glow where someone is home and
   awake; closed shops go dark.
-- **Weekdays & weather**: Sunday breakfast at the diner (Buster's allowed in), Barney and Gideon fish your pond on
+- **Weekdays & weather**: Sunday breakfast at the diner (Buster's allowed in), Artie and Caleb fish your pond on
   Sunday afternoons, the Junior Cryptid Club visits your cabin on Saturday mornings, Dr. Okafor researches at the
-  museum on Mondays. Rain sends the kids to the museum, Barney to the diner and Dr. Okafor's show to her room.
-- **Out and about**: Agnes lunches on a square bench, Mabel takes a 2 PM break out front, Gideon works an open-air
-  anvil in the late afternoon (you can shop there), Toby hauls hinges to the museum, Ruth rocks on her porch and
+  museum on Mondays. Rain sends the kids to the museum, Artie to the diner and Dr. Okafor's show to her room.
+- **Out and about**: Nora lunches on a square bench, Ida takes a 2 PM break out front, Caleb works an open-air
+  anvil in the late afternoon (you can shop there), Milo hauls hinges to the museum, Esther rocks on her porch and
   feeds the hens. Shops only open while their keeper is on duty; greetings change with what people are doing.
 
 ## Wildflowers, little life & seasons
@@ -173,45 +173,45 @@ Handy URL flags for trying things out:
   - the Whistle-Stop Diner (`DINER_INT`), the General Store & Outfitter (`STORE_INT`) and the Historical Society (`MUSEUM_INT`) with its Archive Basement
   - the Broken-Down Train Station, whose rusted rail car is the `EXPANSION_RAIL_PORTAL` stub
   - a boarded-up Coal Mine adit in the north-east foothills (the `MINE_ENTRANCE_PORTAL` stub)
-- **Historical Society**: donate specimens to Agnes Vance. Each donation fills one of the 37 museum display cases (36 in the wings, plus a Sheepsquatch centerpiece).
+- **Historical Society**: donate specimens to Nora Vance. Each donation fills one of the 37 museum display cases (36 in the wings, plus a Sheepsquatch centerpiece).
   - The 10 donation milestones unlock the 6 wearable reward outfits (each with a gameplay perk), the Archive Basement, the Gift Shop, the Folklore Festival (Sunday nights) and the Town Restoration Grant.
-- **Townsfolk**: Agnes, Barnaby, Mabel, Gideon, Dr. Clara Okafor, and Pippa & Sam each follow a daily schedule and share a different cryptid rumor each day.
-  - Toby and Buster join the town once you rescue them.
+- **Townsfolk**: Nora, Arthur, Ida, Caleb, Dr. Amara Okafor, and Tessa & Leo each follow a daily schedule and share a different cryptid rumor each day.
+  - Milo and Buster join the town once you rescue them.
   - Old Ezri and Professor Pike, the Traveling Merchants, visit the Square on foggy nights and festival nights.
-- **10 side quests**, including following pawprints to find Buster, boot tracks to rescue Toby, and Pippa's scattered sketch pages, all tracked in the Journal's Quest Log.
+- **10 side quests**, including following pawprints to find Buster, boot tracks to rescue Milo, and Tessa's scattered sketch pages, all tracked in the Journal's Quest Log.
 - **Economy**:
   - Porch Workbench crafting: 13 recipes, plus 6 merchant blueprints.
   - Outfitter upgrades for the Machete, Bog Waders, Lantern, Camera and Field Pack.
   - Diner food that gives a buff for the rest of the day, including Pepperoni Rolls (Long Haul: tools cost 1 energy) and Soup Beans & Cornbread.
-  - A daily Bulletin Board request, and telegraph sighting reports once you fix Barnaby's telegraph.
+  - A daily Bulletin Board request, and telegraph sighting reports once you fix Arthur's telegraph.
 
 ## Phase 4: Campaign "The Signal on Radio Ridge"
-- **The story**: Elias Vance, Agnes's brother, was a C&O trackman for 34 years. His brother Danny died in the Pine Hollow No. 3
-  cave-in. When the county threatened to close the town, Elias set out to prove its folklore was real. He chained an
+- **The story**: Harlan Vance, Nora's brother, was a C&O trackman for 34 years. His brother Danny died in the Pine Hollow No. 3
+  cave-in. When the county threatened to close the town, Harlan set out to prove its folklore was real. He chained an
   injured Sheepsquatch with iron traps and drove it up the ridge in a storm, the four Wardens turned him back, and he
   holed up, ashamed, in the old fire-warden cabin above the Quiet Zone.
-- **Opening drive**: Barney drives you up to Pine Holler and asks why you took the job: you lost someone, your old life
+- **Opening drive**: Artie drives you up to Pine Holler and asks why you took the job: you lost someone, your old life
   burned out, or you stopped belonging anywhere. Your answer is saved and colours your own log, the inspector scene and
   the finale.
-- **Your log & Elias's journal** (cabin table): your own fire-watch log grows as the story moves; then Elias's
+- **Your log & Harlan's journal** (cabin table): your own fire-watch log grows as the story moves; then Harlan's
   half-burned journal and its 9 torn pages, hidden around the valley.
-- **Porch radio**: Elias's old field radio on the cabin porch. At dusk and night it crackles: Agnes and Barney check
-  on your stove at first; later a faint voice from an unknown Quiet Zone frequency (him); after the ending, Elias.
+- **Porch radio**: Harlan's old field radio on the cabin porch. At dusk and night it crackles: Nora and Artie check
+  on your stove at first; later a faint voice from an unknown Quiet Zone frequency (him); after the ending, Harlan.
 - **Campaign tracker** (Tab: CAMPAIGN page), checked automatically; free-roam play is never blocked.
-  - **Act I – The Fire-Watch**: read the journal, clear the garden, harvest a crop, explore Pine Trail, meet Agnes, log a cryptid.
+  - **Act I – The Fire-Watch**: read the journal, clear the garden, harvest a crop, explore Pine Trail, meet Nora, log a cryptid.
   - **Act II – Restoring Pine Hollow**: explore the Glades and Old Growth, find 4 pages, and grow the museum. Letters
-    arrive in your mailbox the morning after each milestone: **6** (Agnes opens the Archive Basement), **12** (Barney:
-    County Inspector Harlan Pruitt is at the station, 9 to 5, deciding whether Pine Hollow stays funded), **18** (Mabel,
+    arrive in your mailbox the morning after each milestone: **6** (Nora opens the Archive Basement), **12** (Artie:
+    County Inspector Lloyd Pruitt is at the station, 9 to 5, deciding whether Pine Hollow stays funded), **18** (Ida,
     with a pepperoni roll; garlands go up and stalls are built in the Town Park over three days), **24** (the Folklore
-    Festival is TONIGHT). Festival: bonfire, fiddles, campfire pepperoni rolls, merchants, Pruitt's verdict, and Agnes
-    hands you Elias's Ridge Survey Map by the fire.
+    Festival is TONIGHT). Festival: bonfire, fiddles, campfire pepperoni rolls, merchants, Pruitt's verdict, and Nora
+    hands you Harlan's Ridge Survey Map by the fire.
   - **Act III – The Four Wardens**: log the Sasquatch, the Wendigo, the Thunderbird and The Awful.
   - **Act IV – The Midnight Broadcast**: the Static Radio at the Crossroads in the Witching Hour. Tune the three
-    frequencies from his pages; Indrid Cold carries your voice to Elias's transmitter, and you talk him home.
-  - **Dawn epilogue**: you wake on the C&O platform as Elias walks out of the mist with a hand-carved Sheepsquatch for
+    frequencies from his pages; Indrid Cold carries your voice to Harlan's transmitter, and you talk him home.
+  - **Dawn epilogue**: you wake on the C&O platform as Harlan walks out of the mist with a hand-carved Sheepsquatch for
     the museum's centerpiece and gives you the cabin for good.
-- **Post-game**: Elias lives with Agnes, works at the Society, eats Sunday breakfast and sits out Sunday evenings on
-  Agnes's porch with her and Barney, and takes the white one its supper on Thursdays. At 32 donations the County
+- **Post-game**: Harlan lives with Nora, works at the Society, eats Sunday breakfast and sits out Sunday evenings on
+  Nora's porch with her and Artie, and takes the white one its supper on Thursdays. At 32 donations the County
   Restoration Grant matches the town: Restoration Ledger projects cost half the coins, and the old rail car is restored.
 
 ## Your ranger
@@ -220,36 +220,36 @@ Handy URL flags for trying things out:
   and what you arrive in (Ranger Uniform or the new Chore Coat & Jeans; both stay in your wardrobe). The name box is a
   real text field over the canvas, so phones bring up their own keyboard. Hair that would match your skin is drawn a
   shade darker so it always reads.
-- **Your name**: Barney asks it on the drive up; friends at 3+ hearts sometimes greet you by it; it comes up in heart
-  scenes, Agnes's 24-specimen letter, the porch radio after the ending, the finale (Indrid Cold and Elias) and the
+- **Your name**: Artie asks it on the drive up; friends at 3+ hearts sometimes greet you by it; it comes up in heart
+  scenes, Nora's 24-specimen letter, the porch radio after the ending, the finale (Indrid Cold and Harlan) and the
   epilogue. Everyone else still calls you "Ranger". Dialogue text can use `{name}`.
 - **Portraits & voices**: when a townsperson talks, their face appears beside the text with a name plate, and their
-  words come in their own voice (Gideon low and slow, Pippa high and quick, Indrid Cold an eerie hum).
+  words come in their own voice (Caleb low and slow, Tessa high and quick, Indrid Cold an eerie hum).
 - **The cabin mirror**: the wardrobe now offers "Look in the mirror" to change your look any time. Saves from before the
   creator open it once on load.
 
 ## Cryptid lore
 - Every Dex entry has a **LORE** page (A on the detail page, or tap LORE): a field sketch, **the legend** behind it
   (unlocked at 2 stars: where and when the real-world story comes from) and **In Pine Holler** (3 stars: how it lives in
-  the valley and what the townsfolk say). Donated specimens' museum cases show Agnes's placard.
+  the valley and what the townsfolk say). Donated specimens' museum cases show Nora's placard.
 - **Why they're all here**: the Quiet Zone. Everywhere else the sky is full of signal; Pine Holler is one of the last
   quiet places, so the stories come here to sleep (Dr. Okafor's theory).
 
 ## Getting started: Ranger Orientation
-- Ten first-week errands teach the game and walk you around town. Barney's note starts you in the garden; then
-  Gideon (buy at his counter, craft a pair of snares, set one), Mabel (eat to restore energy, ship something for coin),
-  Agnes (read the Bulletin Board, raise your camcorder at a cryptid clue, donate your first specimen) and Barney (his
+- Ten first-week errands teach the game and walk you around town. Artie's note starts you in the garden; then
+  Caleb (buy at his counter, craft a pair of snares, set one), Ida (eat to restore energy, ship something for coin),
+  Nora (read the Bulletin Board, raise your camcorder at a cryptid clue, donate your first specimen) and Artie (his
   old fishing rod: catch a fish). Talk to each person to take their errand on; each pays a small reward. Current
   step: Journal, QUEST LOG.
-- More letters arrive between the big milestones (Clara at 3 donations, the Junior Cryptid Club at 9, Gideon at 15,
-  Ruth at 21) with gifts and field tips, and there are new side quests: Ruth's Ramp Run, Gideon's Slag Heap Salvage,
-  Clara's Night Show, and in Act III Agnes's Frost on the Antler and Barney's Grounding the Ridge.
+- More letters arrive between the big milestones (Amara at 3 donations, the Junior Cryptid Club at 9, Caleb at 15,
+  Esther at 21) with gifts and field tips, and there are new side quests: Esther's Ramp Run, Caleb's Slag Heap Salvage,
+  Amara's Night Show, and in Act III Nora's Frost on the Antler and Artie's Grounding the Ridge.
 - Weather never locks you out: winter brings cold rain and thundersnow, and a storm always comes within about ten
   days in any season (the Thunderbird, The Awful and rain cryptids stay reachable). Winter wilds have their own finds.
 
 ## The Deep Seam (after the ending)
 A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the full design.
-- **Opens** after the dawn epilogue, once Ledger project P4 (Mine & Lamp House, with Gideon's Lamp-House Key) is
+- **Opens** after the dawn epilogue, once Ledger project P4 (Mine & Lamp House, with Caleb's Lamp-House Key) is
   funded. Face the Lamp House on the hill above town and press A.
 - **The Mine Kit** from the Lamp House locker: carbide headlamp with a **shutter hood** (F / SHUT pill), a canary
   that goes quiet near gas, a fire-boss **Sounding Bar** (T / TAP pill: RING or HOLLOW THUD), and a Davy safety lamp
@@ -268,7 +268,7 @@ A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the fu
 - **Second pass**: directional sound and your own breathing, a forward headlamp beam, coal decoys from the seams,
   crawlways the Foreman can't follow, flooded drifts, a rideable ore car, a Foreman who learns your hiding places,
   a named canary that needs feeding, a Miner's Almanac, the banking ceremony, a mine map, a difficulty setting
-  (Settings: THE MINE), Memorial Night, Barney's Sunday tours and the Old Works with blind cavefish. Details in
+  (Settings: THE MINE), Memorial Night, Artie's Sunday tours and the Old Works with blind cavefish. Details in
   `MINE_EXPANSION.md` section 12.
 - **Pitch torches**: craft them at the Workbench and set them down underground to light big areas for good. But
   in torchlight, things down there can see you even with your shutter closed.
@@ -279,7 +279,7 @@ A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the fu
 - A German family at the end of the east lane, in a half-timbered house with a painted barn star on the gable:
   - **Omi Liesl** (baker): bakery stall in the Town Square on Saturdays 9-1, bread at the diner weekday mornings.
     Sells Fastnacht donuts, springerle, lebkuchen and stollen.
-  - **Matthias** (her grandson, a woodcarver taught by Elias): carves on his porch, helps Gideon at the forge Tue/Thu.
+  - **Matthias** (her grandson, a woodcarver taught by Harlan): carves on his porch, helps Caleb at the forge Tue/Thu.
     He'll teach you to carve Fasnacht masks (goat, owl, bear), which go straight into your wardrobe.
   - **Opa Walter** (herbalist and hiker from the Allgaeu Alps): he worked No. 3 until the March '78 cave-in, when Danny
     Vance traded him his place at the face. He never went underground again; he climbs the mountains instead. Tuesdays
@@ -287,9 +287,9 @@ A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the fu
     ginseng in the woods), and sells dried herbs from his porch. His check, No. 312, still hangs in the lamp house.
 - Each has 5 hearts, gift tastes, rewards and three heart scenes (the barn-star recipe, the Ranger's Mask, Opa's herb
   satchel and the old Spruce Knob branch that climbs on into the high country).
-- Ruth's late husband is **Earl** Haddix, who dug Walter out of the cave-in.
+- Esther's late husband is **Earl** Haddix, who dug Walter out of the cave-in.
 - New gatherings: **New Year's Pork & Sauerkraut** (Winter 1, Lucky), **St. Martin's Lantern Walk** (Fall 11, dusk,
-  friendship with everyone walking), **Belsnickel Night** (Fall 26: Walter in furs; Gideon goes as Krampus, which is
+  friendship with everyone walking), **Belsnickel Night** (Fall 26: Walter in furs; Caleb goes as Krampus, which is
   only a costume), **Fasnacht** (Winter 26: masks, donuts, burn Old Man Winter and the rest of winter turns mild) and
   the **Osterhase Egg Hunt** (Spring 20: painted eggs hidden around the orchard; bring them to the basket in the square).
 - Candlelit Christmas trees stand in every home, the diner, the museum, your cabin and the square from Fall 22
@@ -298,17 +298,17 @@ A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the fu
 
 ## A living world
 - **Townsfolk notice things**: before their usual hello they'll bring up your first Mothman, a rare variant, a Warden
-  at peace, a restoration they woke up to, last night's storm or fog, you wearing Elias's coat (Mabel and Agnes),
-  your new gear (Gideon), or you wandering about past midnight. Each remark is said once (weather ones once a day).
+  at peace, a restoration they woke up to, last night's storm or fog, you wearing Harlan's coat (Ida and Nora),
+  your new gear (Caleb), or you wandering about past midnight. Each remark is said once (weather ones once a day).
 - **West Virginia calendar** (Journal: CALENDAR): the **Pine Holler Ramp Feed** (Spring 14), the **Apple Butter
   Stir-Off** (Fall 6), **Buckwheat Festival Weekend** (Fall 24-25) and **Old Christmas** (Winter 6, at the gazebo once
   it's built). The whole town gathers; visit the stall to pitch in once a day (skillets, kettle, supper table, cider
   and an old story) for seasonal food with buffs, or browse its stock.
-- **Birthdays** for everyone (Elias's counts once he's home), on the calendar and in the morning news. A gift on
+- **Birthdays** for everyone (Harlan's counts once he's home), on the calendar and in the morning news. A gift on
   someone's birthday counts 2.5x and gets a special thank-you.
 - **Field Photo Album** (Journal: PHOTO ALBUM): a framed viewfinder print for every 3-star Gold and every rare variant,
   stamped with season, day, time, biome and weather, with a field-note caption. X/37 Gold Prints.
-- **A cabin companion**: early on, Barney and Mabel bring a basket to your porch: Buster's hound pup (sniffs out clues
+- **A cabin companion**: early on, Artie and Ida bring a basket to your porch: Buster's hound pup (sniffs out clues
   and barks toward them), a tuxedo barn cat (leaves gifts on the doormat) or a ridge raven (perches on posts and caws
   when rare odds are up). Name them; they follow you around the yard and town (the pup and raven come into the
   wilds too), wait outside doors, sleep by the stove, and enjoy a daily pet (+15 stamina).
@@ -316,19 +316,19 @@ A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the fu
 
 ## Heart scenes, cryptid bonds & the Restoration Ledger
 - **Heart scenes** (`src/data/heartScenes.ts`, `src/engine/heartScenes.ts`): 26 short scenes, 3 or 4 per townsperson,
-  each showing a piece of Elias's story from their side. One plays when you walk into its place at its time with enough
+  each showing a piece of Harlan's story from their side. One plays when you walk into its place at its time with enough
   friendship (half hearts count: 3.5 = 350 points); the townsperson steps in beside you, then goes back to their day. At
   most one a day. Their homes open for a scene even before 4 hearts, if they're home. Some give keepsakes:
-  - Agnes (5): **Elias's brass radio key** (tap GOOD NIGHT to the ridge on the porch radio).
-  - Barney (5): **conductor's whistle** (the handcar at any hour).
-  - Gideon (4): **Lamp-House Key** (needed for Ledger P4).
-  - Mabel (4): **Elias's wool coat** (wardrobe).
-  - Clara (4, Radio Ridge in fog or storm): calibrates your Static Radio, which then calms every cryptid a little more.
-  - Pippa (4): **binocular strap** (one more cryptid clue out at a time).
-  - Toby (4): **spare handcar crank** (the handcar at any hour).
+  - Nora (5): **Harlan's brass radio key** (tap GOOD NIGHT to the ridge on the porch radio).
+  - Artie (5): **conductor's whistle** (the handcar at any hour).
+  - Caleb (4): **Lamp-House Key** (needed for Ledger P4).
+  - Ida (4): **Harlan's wool coat** (wardrobe).
+  - Amara (4, Radio Ridge in fog or storm): calibrates your Static Radio, which then calms every cryptid a little more.
+  - Tessa (4): **binocular strap** (one more cryptid clue out at a time).
+  - Milo (4): **spare handcar crank** (the handcar at any hour).
   - The kids' 2.5-heart scene is a small rescue: they sneak out to the sawmill at dusk; follow their boot prints past a
     Sheepsquatch (walk, don't run) and walk them home. The Journal's Townsfolk page (tap a name) lists each person's
-    memories and, once you're close enough, where and when the next one happens. Ruth is now a friend too.
+    memories and, once you're close enough, where and when the next one happens. Esther is now a friend too.
 - **Homestead visits** (`src/engine/bonds.ts`): once a cryptid is mastered (3 stars), now and then it visits the cabin
   yard, at most one visitor a day:
   - **Jackalope**: clover by the garden at dawn; leaves a Lucky Clover.
@@ -339,10 +339,10 @@ A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the fu
   - **Loveland Frog**: on the rain barrel in the rain; waters every tilled plot.
 - **Warden errands**: each Warden has an optional two-step errand (listed under Act III). Finishing one starts your
   next encounter with it at +25 Trust:
-  - **Sasquatch**: dismantle Elias's three rusted traps on the Old Growth west trail.
+  - **Sasquatch**: dismantle Harlan's three rusted traps on the Old Growth west trail.
   - **Wendigo**: listen at your Bone Chime, then offer it Smoked Venison.
   - **Thunderbird**: plant a Lightning Rod on the ridge, then ground the static with Scrap Copper.
-  - **The Awful**: find Elias's smashed blind on the High Cliffs, then stand your ground there at dawn or in a storm,
+  - **The Awful**: find Harlan's smashed blind on the High Cliffs, then stand your ground there at dawn or in a storm,
     holding a Brass Bell or Parabolic Dish.
 - **Town Restoration Ledger** (lectern in the Historical Society, or the Porch Workbench's LEDGER choice), funded with
   materials (bag + crate) and coins. **Timber** comes from stumps, logs and lumber piles, or the Outfitter.
@@ -353,6 +353,6 @@ A non-combat folk-horror chapter under No. 3. See `MINE_EXPANSION.md` for the fu
     weekend afternoons.
   - **P3 Park Gazebo** (12 Timber, 4 Crushed Quartz, 450g): a lantern-lit gazebo on the park's west lawn. Sunday
     afternoon porch music (1-5 PM); sitting in it once a Sunday restores all your stamina.
-  - **P4 Mine & Lamp House** (after the ending, with Gideon's Lamp-House Key; 5 Iron Nails, 500g): lights the lamp
+  - **P4 Mine & Lamp House** (after the ending, with Caleb's Lamp-House Key; 5 Iron Nails, 500g): lights the lamp
     house and opens the No. 3 mine gate, and the Lamp House: the way down into the Deep Seam.
 - **Title screen**: New Game (asks before replacing a save), Continue, Export Save (downloads a JSON file), Import Save (choose a JSON file).

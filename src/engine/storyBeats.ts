@@ -143,7 +143,7 @@ export function give(game: Game, id: string, n = 1): void {
 
 /**
  * You're away from Pine Hollow for a few days: the nights pass (crops grow,
- * mail comes, the town carries on), and Barney drives you home from the Elkins depot.
+ * mail comes, the town carries on), and Artie drives you home from the Elkins depot.
  */
 export function awayDays(game: Game, n: number, back: string[]): void {
   game.afterOverlays(() => {
@@ -156,7 +156,7 @@ export function awayDays(game: Game, n: number, back: string[]): void {
       game.banner.t = 0;
       game.saveGame();
       sfx.morning();
-      game.openOverlay(new Dialog([`${n} days away. Barney\'s pickup rattles up the cabin road in the late afternoon light.`, ...back]));
+      game.openOverlay(new Dialog([`${n} days away. Artie\'s pickup rattles up the cabin road in the late afternoon light.`, ...back]));
       if (lines.length) game.toast(`While you were away: ${lines.slice(0, 2).join(' ')}`);
     });
   });

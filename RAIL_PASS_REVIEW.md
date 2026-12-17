@@ -16,7 +16,7 @@ Commits, in order:
 - **Unlock:** Act III + Ledger project P2 (train station restored) + the County Restoration Grant (restores the rail car). Then Opa Walter meets you at the depot and opens Stop 1.
 - **Tickets:** at the ticket booth, the rail car or the expansion rail portal. Trains run 7 AM–5 PM. Departure is blocked on the epilogue day or when a timed story beat is due within a day (so trips can't make you miss story).
 - **Fares:** High Barrens 150g first trip / 100g after. Tidewater 250g / 150g. Tidewater's `honorary_pass` keepsake halves repeat fares at both stops.
-- **Being away has costs:** days pass at home. Unsprinklered beds dry out and crops wither after 3 dry nights. Gideon tends hens, barn animals and the pet for 1g each a night, billed on return (he waves off what you can't pay). The pet stays home. The main finale can't happen while you're away.
+- **Being away has costs:** days pass at home. Unsprinklered beds dry out and crops wither after 3 dry nights. Caleb tends hens, barn animals and the pet for 1g each a night, billed on return (he waves off what you can't pay). The pet stays home. The main finale can't happen while you're away.
 - **Train cinematic:** a Shay engine and cranberry car on a parallax grade, mountain version for the Barrens and a flattening coastal version for Tidewater. Hold A to speed up, B to skip. A trip summary card plays on the town platform when you come home.
 - **Regional Dex:** a separate REGIONAL tab (R1–R6 Barrens, C1–C5 Tidewater). These creatures never count toward the 37-species Holler Dex, museum, album or milestones, so the core completion numbers are unchanged.
 - **Kit tray:** a HUD strip under the energy bar showing the stop's issued gear. Each stop has a "satchel" for regional goods that never enter the main bag. Leftovers are bought back at 80% when you go home.
@@ -121,7 +121,7 @@ The story is consistent with the Deep Seam lore: Josef built No. 3's timber crib
 
 ## 3. Stop 2 — Tidewater (Chesapeake terminus of the C&O, Newport News coal-pier inspired)
 
-**Unlock:** Barney brings a manifest to the depot once Stop 1 is open and Walter's story is finished (or from Act IV).
+**Unlock:** Artie brings a manifest to the depot once Stop 1 is open and Walter's story is finished (or from Act IV).
 
 **Signature mechanic: a real tide**
 - The tide cycle is 745 minutes, so high and low water come about 50 minutes later each day, as on a real coast.

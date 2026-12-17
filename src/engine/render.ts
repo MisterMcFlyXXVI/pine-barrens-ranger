@@ -1052,7 +1052,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       },
     });
   }
-  // Festival stalls in the park (going up over three days after Mabel's letter), lit with lanterns on festival nights.
+  // Festival stalls in the park (going up over three days after Ida's letter), lit with lanterns on festival nights.
   const prep = m.id === 'PINE_HOLLOW_TOWN' ? game.prepStage() : -1;
   if (prep >= 0) {
     for (const [sx, sy, kind] of FESTIVAL_STALLS) {
@@ -1083,7 +1083,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       lights.push({ x: wx * 16 + 8 - cx, y: (wy - 1) * 16 - cy, r: 30, flicker: true });
     }
   }
-  // Barney waits on his handcar at any working stop (in town he's at the station himself).
+  // Artie waits on his handcar at any working stop (in town he's at the station himself).
   const stop = STOPS.get(m.id);
   if (stop && m.id !== 'PINE_HOLLOW_TOWN' && game.stopActive(m.id)) {
     const bdef = NPCS_BY_ID.barnaby;

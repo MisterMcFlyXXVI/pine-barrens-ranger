@@ -453,7 +453,7 @@ function museum(night: boolean): Canv {
   p.vline(W / 2, 30, 34, P.SHADOW); p.hline(W / 2, W / 2 + 3, 34, P.SHADOW);
   if (night && litNow) litNow.push(['lamp', W / 2, 34]);
   // Two storeys of tall windows set in the bays between the columns (the columns stand in front of the wall).
-  // Agnes's office upstairs stays lit late; a couple of rooms are always dark.
+  // Nora's office upstairs stays lit late; a couple of rooms are always dark.
   for (const [x, y, grp] of [[19, 64, 'never'], [43, 64, 'upper'], [135, 64, 'upper'], [159, 64, 'never'], [19, 90, 'main'], [43, 90, 'main'], [135, 90, 'main'], [159, 90, 'main']] as Array<[number, number, string]>) {
     window4(p, x, y, night, 14, y < 80 ? 16 : 20, y < 80 ? P.CRAN : -1, grp);
   }
@@ -495,7 +495,7 @@ const HOUSE_PAINT: HousePaint[] = [
   { wall: P.MIST, wallSh: P.TWILIGHT, trim: P.FOG, shutter: P.SHADOW, curtain: P.FOG, door: P.FOREST, bloom: P.MOON },
 ];
 
-/** style + paint for the six homes on Hollow Lane (Agnes, Miller-Thorne, Finch, Calloway, Ruth, Meissgeier). */
+/** style + paint for the six homes on Hollow Lane (Nora, Miller-Thorne, Finch, Calloway, Esther, Meissgeier). */
 const HOUSE_LOOKS: Array<[number, number]> = [[0, 0], [1, 1], [2, 5], [3, 3], [4, 4], [5, 2]];
 
 /** A sagging full-width porch: shed roof on posts, a rail, boards underfoot. */
@@ -587,7 +587,7 @@ function station(night: boolean, restored: boolean): Canv {
     p.line(40, 70, 72, 100, P.AMBER); p.line(72, 70, 40, 100, P.AMBER);
   }
   door(p, 50, 72, 40, restored ? P.FOREST : P.SHADOW);
-  // Barney keeps a lantern hung by the door, boarded up or not.
+  // Artie keeps a lantern hung by the door, boarded up or not.
   porchLamp(p, 42, 74, night);
   p.ellipse(56, 18, 6, 6, P.FOG); p.px(56, 15, P.SHADOW); p.px(56, 16, P.SHADOW); p.px(57, 18, P.SHADOW);
   ivy(p, 6, H - 1, restored ? 30 : 70, 12, 1331, 2, W - 3);

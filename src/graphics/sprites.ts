@@ -1347,7 +1347,7 @@ export function bakeAll(): void {
   ICON.felling_axe = ICON.axe_0;
   ICON.pickaxe = ICON.pick_0;
   ICON.machete = ICON.machete_0;
-  // Gideon's loaners look like the tin originals.
+  // Caleb's loaners look like the tin originals.
   ICON.loaner_hoe = ICON.hoe; ICON.loaner_can = ICON.watering_can;
   ICON.fishing_rod = ICON.rod_0;
 }

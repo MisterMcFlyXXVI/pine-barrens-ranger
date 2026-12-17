@@ -2,14 +2,14 @@
  * The drive up: the New Game intro as one continuous, letterboxed cinematic.
  *
  *   1. ad      : the classified on a kitchen table at night, circled in red pen.
- *   2. legend  : a storm on the ridge; Elias's lantern climbing away, a white shape in the lightning.
- *   3. highway : Barney's old pickup on the mountain road, parallax ridges, signs, the tower blinking.
- *   4. cab     : through the windshield, the road winding into the dark. Barney asks why you came
+ *   2. legend  : a storm on the ridge; Harlan's lantern climbing away, a white shape in the lightning.
+ *   3. highway : Artie's old pickup on the mountain road, parallax ridges, signs, the tower blinking.
+ *   4. cab     : through the windshield, the road winding into the dark. Artie asks why you came
  *                (his dialog sits over the moving scene), then two red eyes in the headlights.
- *   5. arrive  : the truck pulls up at the cabin; you climb out with your bag and Barney heads home.
+ *   5. arrive  : the truck pulls up at the cabin; you climb out with your bag and Artie heads home.
  *
  * Everything is drawn here, from the palette; the world behind stays hidden until the fade.
- * A: next   B: skip (to Barney's question, then to the end).
+ * A: next   B: skip (to Artie's question, then to the end).
  */
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
@@ -87,12 +87,12 @@ export class DriveIntro implements Overlay {
   private fadeOut = -1;
   private nextThunder = 1.2;
   private flash = 0;
-  /** The windshield road's own clock: it runs in draw, so it keeps rolling while Barney's dialog is on top (only the top overlay is updated). */
+  /** The windshield road's own clock: it runs in draw, so it keeps rolling while Artie's dialog is on top (only the top overlay is updated). */
   private road = 0;
   private lastDraw = -1;
   /** Seconds this beat has been on screen, counted in draw (the fade-in must finish under a dialog too). */
   private seen = 0;
-  /** Barney's answer is done: move on to the eyes once his reply dialog has closed. */
+  /** Artie's answer is done: move on to the eyes once his reply dialog has closed. */
   private toEyes = false;
 
   constructor(private readonly game: Game, private readonly onDone: () => void) {}
@@ -105,7 +105,7 @@ export class DriveIntro implements Overlay {
       case 'legend': return INTRO_TEXT[1];
       case 'highway': return INTRO_TEXT[2];
       case 'cab': return BARNEY_ASKS[0];
-      case 'eyes': return 'Far up the road, something tall stands in the lane. Two red eyes catch the headlights... and then the road is empty. Barney: "...Deer." He drives a little faster.';
+      case 'eyes': return 'Far up the road, something tall stands in the lane. Two red eyes catch the headlights... and then the road is empty. Artie: "...Deer." He drives a little faster.';
       case 'arrive': return INTRO_CABIN[0];
     }
   }
@@ -136,9 +136,9 @@ export class DriveIntro implements Overlay {
     }
     this.bt += dt;
     const inp = game.input;
-    // Runs only once Barney's reply has closed (only the top overlay is updated).
+    // Runs only once Artie's reply has closed (only the top overlay is updated).
     if (this.toEyes) { this.toEyes = false; this.go(ORDER.indexOf('eyes')); return; }
-    // Skip: up to Barney's question (it matters), then to the end.
+    // Skip: up to Artie's question (it matters), then to the end.
     if (inp.pressed('b')) {
       sfx.cancel();
       if (!this.asked) { this.go(ORDER.indexOf('cab')); this.shown = this.text().length; this.ask(); }
@@ -190,7 +190,7 @@ export class DriveIntro implements Overlay {
     g.restore();
     // Beat fade-in.
     if (this.seen < 0.5) alpha(g, 1 - this.seen / 0.5, () => fill(g, P.VOID, 0, sy, W, sh));
-    // Letterbox and caption (hidden while Barney's dialog is up).
+    // Letterbox and caption (hidden while Artie's dialog is up).
     fill(g, P.VOID, 0, 0, W, barT);
     fill(g, P.VOID, 0, H - capH, W, capH);
     const dialogUp = game.overlays[game.overlays.length - 1] !== this;
@@ -300,7 +300,7 @@ export class DriveIntro implements Overlay {
     fill(g, P.LANTERN, cx - 2, cy - 11, 5, 11); // the open door
     fill(g, P.LANTERN, cx + 6, cy - 12, 4, 4); // window
     alpha(g, 0.22, () => { g.fillStyle = hex(P.LANTERN); g.beginPath(); g.ellipse(cx, cy, 22, 5, 0, 0, Math.PI * 2); g.fill(); });
-    // A lantern climbing the ridge: Elias, walking away, slowly fading into the rain.
+    // A lantern climbing the ridge: Harlan, walking away, slowly fading into the rain.
     const k = Math.min(1, this.bt / 10);
     const fx = w * (0.26 + k * 0.48), lx = x + fx, ly = base(fx);
     const step = Math.floor(t * 4) % 2;
@@ -326,7 +326,7 @@ export class DriveIntro implements Overlay {
     if (this.flash > 0.28) alpha(g, 0.45, () => fill(g, P.MOON, x, y, w, h));
   }
 
-  /* 3. The mountain road at night, side on: Barney's old pickup and the parallax ridges. */
+  /* 3. The mountain road at night, side on: Artie's old pickup and the parallax ridges. */
   private drawHighway(g: G, x: number, y: number, w: number, h: number, t: number): void {
     const travel = this.bt * 70 + 400;
     // Sky.
@@ -401,8 +401,8 @@ export class DriveIntro implements Overlay {
   }
 
   /**
-   * Barney's pickup, side on, wheels on (bx, by) (bx = middle). dir 1 = facing right.
-   * `lights`: headlights on. Two heads in the cab: Barney in his cap, and you.
+   * Artie's pickup, side on, wheels on (bx, by) (bx = middle). dir 1 = facing right.
+   * `lights`: headlights on. Two heads in the cab: Artie in his cap, and you.
    */
   private truck(g: G, bx: number, by: number, t: number, dir: 1 | -1, lights: boolean, doorOpen = false, you = true, reversing = false): void {
     const X = (dx: number, ww = 1) => (dir === 1 ? bx + dx : bx - dx - ww);
@@ -413,7 +413,7 @@ export class DriveIntro implements Overlay {
     r(-22, -12, 44, 8, P.CRAN); r(-22, -12, 44, 1, P.RED);
     r(-6, -21, 16, 10, P.CRAN); r(-6, -21, 16, 1, P.RED);
     r(-4, -19, 12, 6, P.TWILIGHT); r(2, -19, 1, 6, P.CRAN); // windows, the post between
-    // Heads: Barney (driver's side, nearest the front) and you.
+    // Heads: Artie (driver's side, nearest the front) and you.
     const hair = bodyFor(this.game.appearance).hair;
     r(4, -17, 3, 4, P.AMBER); r(4, -18, 3, 2, P.TWILIGHT);
     if (you) { r(-2, -17, 3, 4, P.AMBER); r(-2, -18, 3, 2, hair); }
@@ -511,13 +511,13 @@ export class DriveIntro implements Overlay {
     for (let i = 0; i < 10; i++) fill(g, P.RUST, rx + 3 + i * 4, ry + 2, 1, 2);
     fill(g, P.RED, rx + 6 + (Math.sin(t * 0.7) * 0.5 + 0.5) * 30, ry + 1, 1, 7);
     for (let i = 0; i < 6; i++) if (hash2(i, Math.floor(t * 12), 9) > 0.5) fill(g, P.LANTERN, rx + 4 + hash2(i, 2, Math.floor(t * 12)) * 36, ry + 6 + (i % 2), 1, 1);
-    // Barney's hands on the wheel (left: you ride shotgun).
+    // Artie's hands on the wheel (left: you ride shotgun).
     g.strokeStyle = hex(P.VOID); g.lineWidth = 3;
     g.beginPath(); g.arc(x + w * 0.16, bottom + 4, w * 0.13, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
     fill(g, P.AMBER, x + w * 0.16 - w * 0.1 + Math.sin(T * 0.35) * 2, bottom - w * 0.07, 5, 4);
   }
 
-  /* 5. Arrival: the truck pulls up at the cabin, you climb out, Barney heads back down the mountain. */
+  /* 5. Arrival: the truck pulls up at the cabin, you climb out, Artie heads back down the mountain. */
   private drawArrive(g: G, x: number, y: number, w: number, h: number, t: number): void {
     const a = this.bt;
     fill(g, P.VOID, x, y, w, h);
@@ -547,7 +547,7 @@ export class DriveIntro implements Overlay {
     const moving = a < 2.4 || a > 5.2;
     const out = a > 2.9;
     this.truck(g, tx, ground, moving ? t : 0, dir, true, a > 2.6 && a < 3.4, !out, rev);
-    // Barney's wave.
+    // Artie's wave.
     if (a > 4.4 && a < 5.4 && Math.floor(t * 6) % 2 === 0) fill(g, P.AMBER, tx + 10, ground - 24, 2, 3);
     // You: out of the truck, up to the porch with your bag.
     if (out) {

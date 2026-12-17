@@ -228,14 +228,14 @@ export function darkroomInteract(game: Game): void {
       if (left) game.storage.add('darkroom_chems', left);
       sfx.trustChime();
       game.openOverlay(new Dialog([
-        'Clara came up on Sunday to see the study and stayed three hours. She rewired the safelight, labelled every bottle, and made you develop a roll of nothing until you stopped flinching at the timer.',
-        'CLARA: "Developer, stop, fixer, wash. Same as mine, smaller sink. Bring me the strips if you can\'t read them. I mean it. I like reading them."',
-        '(The darkroom is yours. You got six packets of Developer & Fixer; Gideon stocks more. Each roll takes one.)',
+        'Amara came up on Sunday to see the study and stayed three hours. She rewired the safelight, labelled every bottle, and made you develop a roll of nothing until you stopped flinching at the timer.',
+        'AMARA: "Developer, stop, fixer, wash. Same as mine, smaller sink. Bring me the strips if you can\'t read them. I mean it. I like reading them."',
+        '(The darkroom is yours. You got six packets of Developer & Fixer; Caleb stocks more. Each roll takes one.)',
       ]));
       return;
     }
     sfx.blip();
-    game.openOverlay(new Dialog(['A sink, a timer, three trays and a dark red bulb. You know what it is for. You do not know how to use it without ruining a roll. Clara would have to show you. (Get to know Dr. Okafor: 3 hearts.)']));
+    game.openOverlay(new Dialog(['A sink, a timer, three trays and a dark red bulb. You know what it is for. You do not know how to use it without ruining a roll. Amara would have to show you. (Get to know Dr. Okafor: 3 hearts.)']));
     return;
   }
   const opts: Choice[] = [];
@@ -251,11 +251,11 @@ export function darkroomInteract(game: Game): void {
   }
   if (f.strips > 0) {
     if (skillLevel(game, 'folklore') >= 6) opts.push({ label: `Read ${f.strips} strip${f.strips > 1 ? 's' : ''} yourself`, fn: () => {
-      const pages = collectFilm(game).filter((pg) => !/^(DR\. OKAFOR|CLARA)|Clara /.test(pg));
+      const pages = collectFilm(game).filter((pg) => !/^(DR\. OKAFOR|AMARA)|Amara /.test(pg));
       sfx.open();
-      game.openOverlay(new Dialog(['You hold the strips up to the safelight and read them the way Clara taught you, slowly, background first.', ...pages]));
+      game.openOverlay(new Dialog(['You hold the strips up to the safelight and read them the way Amara taught you, slowly, background first.', ...pages]));
     } });
-    else opts.push({ label: 'Take the strips to Clara', fn: () => game.toast('The strips are dry. Clara reads them better than you can yet (or reach Folklore 6 to read them here).') });
+    else opts.push({ label: 'Take the strips to Amara', fn: () => game.toast('The strips are dry. Amara reads them better than you can yet (or reach Folklore 6 to read them here).') });
   }
   opts.push({ label: 'Leave it', fn: () => undefined });
   sfx.blip();
@@ -283,13 +283,13 @@ export const upgradePending = (game: Game, id: UpgradeId) => game.progress.days[
 export function upgradeBlocked(game: Game, id: UpgradeId): string | null {
   const u = UPGRADE_BY_ID[id];
   if (upgradeBuilt(game, id)) return 'Built.';
-  if (upgradePending(game, id)) return 'Gideon is working on it: done tomorrow morning.';
+  if (upgradePending(game, id)) return 'Caleb is working on it: done tomorrow morning.';
   if (u.needs && !upgradeBuilt(game, u.needs)) return `Needs the ${UPGRADE_BY_ID[u.needs].name} first.`;
   if (id === 'barn') return barnSiteBlocked(game);
   return null;
 }
 
-/** Order an upgrade: pay now, Gideon builds it overnight. */
+/** Order an upgrade: pay now, Caleb builds it overnight. */
 export function orderUpgrade(game: Game, id: UpgradeId): void {
   const u = UPGRADE_BY_ID[id];
   const why = upgradeBlocked(game, id);
@@ -301,7 +301,7 @@ export function orderUpgrade(game: Game, id: UpgradeId): void {
   take(game, u.mats);
   game.progress.days[`build_${id}`] = game.clock.day + 1;
   sfx.fanfare();
-  game.toast(`Gideon will build your ${u.name} overnight. It will be ready in the morning.`);
+  game.toast(`Caleb will build your ${u.name} overnight. It will be ready in the morning.`);
 }
 
 /** Overnight: finished rooms. */
@@ -331,7 +331,7 @@ export function applyUpgrades(game: Game): void {
   door(0, 5, upgradeBuilt(game, 'kitchen'), T.DOOR, T.WALL_SIDE, 'CABIN_KITCHEN', 7, 5, 'left');
   door(12, 4, upgradeBuilt(game, 'study'), T.DOOR, T.WALL_SIDE, 'CABIN_STUDY', 1, 4, 'right');
   door(2, 9, upgradeBuilt(game, 'cellar'), T.STAIRS, T.FLOOR, 'CABIN_CELLAR', 7, 4, 'left');
-  // Gideon's mantel plaque, from his first year-end visit on.
+  // Caleb's mantel plaque, from his first year-end visit on.
   {
     const i = cab.idx(8, 1), on = Object.keys(game.progress.digs.stars).length > 0;
     if (on && cab.objects[i] === O.NONE) cab.objects[i] = O.STAR_PLAQUE;

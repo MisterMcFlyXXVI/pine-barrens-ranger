@@ -1,8 +1,8 @@
 /**
  * Procedural tool icons: bold silhouettes on a 16x16 slot, one per forge tier.
  *
- * Gideon reworks five tools through four tiers (Tin > Wrought Iron >
- * Coke-Fired Steel > Masterwork Blue-Steel), and Barney sells four rods, so
+ * Caleb reworks five tools through four tiers (Tin > Wrought Iron >
+ * Coke-Fired Steel > Masterwork Blue-Steel), and Artie sells four rods, so
  * each tier gets its own look — the metal changes, then the fittings do.
  * Every tool keeps a silhouette that cannot be mistaken for a neighbour:
  * the scythe has a long snath and a swept blade, the pickaxe two opposed

@@ -1,5 +1,5 @@
 /**
- * Barney's handcar stops: one per outdoor region, on a short vertical spur of
+ * Artie's handcar stops: one per outdoor region, on a short vertical spur of
  * rail beside a trail. Each stop (except Town, which is the train station)
  * starts broken and must be repaired before the handcar can run there.
  *
@@ -244,7 +244,7 @@ function railProps(def: MapDef, stop: StopDef, legs: number[][], blocked: (x: nu
     for (let k = 1; k < tiles.length; k++) {
       const t = tiles[k], prev = tiles[k - 1];
       if (TRAILISH.has(def.ground[t]) && !TRAILISH.has(def.ground[prev]) && def.ground[t] !== T.BRIDGE) {
-        place(prev, O.CROSSBUCK, 'RAILROAD CROSSING. The paint is mostly gone. The C&O hasn\'t run a train up this spur since 1958, but Barney says to look both ways anyway.', true);
+        place(prev, O.CROSSBUCK, 'RAILROAD CROSSING. The paint is mostly gone. The C&O hasn\'t run a train up this spur since 1958, but Artie says to look both ways anyway.', true);
         if (k >= 8 && !TRAILISH.has(def.ground[tiles[k - 8]])) place(tiles[k - 8], O.WHISTLE_POST, 'A whistle post marked "W". Engineers blew two long, one short and one long here for the crossing ahead.');
       }
       if (++since >= 24 && !TRAILISH.has(def.ground[t]) && !stop.trestle.has(t)) {

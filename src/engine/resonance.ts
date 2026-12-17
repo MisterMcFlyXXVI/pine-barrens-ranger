@@ -5,7 +5,7 @@
  * new endings. Data lives in src/data/resonance.ts; art in graphics/choirSprites.ts.
  *
  * Nothing in the core game depends on this: donations, restorations, shops, the
- * campaign, Elias, the Rail Pass, the Deep Seam and every festival work on every path.
+ * campaign, Harlan, the Rail Pass, the Deep Seam and every festival work on every path.
  *
  * Score model: one needle, 0-100, pointing from Keep the Quiet toward `resonancePath`.
  * Small acts move it (capped at LOCK_AT - 1). Only a pivotal act (a Tier 2 conversion,
@@ -58,7 +58,7 @@ export function trackerVisible(game: Game): boolean {
 }
 
 export function converted(game: Game, id: string): boolean { return res(game).convertedNpcs.includes(id); }
-/** Townsfolk converted (Elias isn't counted toward his own gate). */
+/** Townsfolk converted (Harlan isn't counted toward his own gate). */
 export function townConverts(game: Game): number { return res(game).convertedNpcs.filter((id) => id !== 'vance').length; }
 export function conversionPct(game: Game): number { return Math.round((res(game).convertedNpcs.length / CHOIR_SIZE) * 100); }
 
@@ -272,7 +272,7 @@ export function altarInteract(game: Game, tx: number, ty: number): boolean {
   if (!awake && !seeded) {
     game.openOverlay(new Dialog([a.dormant, game.progress.act >= TRACKER_ACT
       ? 'It feels like it is waiting for something. Folks say the Crossroads plays an old tune at midnight, if you bring the radio.'
-      : 'Old stone, older stories. Agnes would know.']));
+      : 'Old stone, older stories. Nora would know.']));
     return true;
   }
   if (a.takes === 'print') {
@@ -333,7 +333,7 @@ export function resonanceIndrid(game: Game): void {
 
 /* ---------------- Conversions ---------------- */
 
-/** Hearts for anyone in the Choir roster (the Reverend and Rowan aren't friends: services and story stand in). */
+/** Hearts for anyone in the Choir roster (the Reverend and Reid aren't friends: services and story stand in). */
 function heartsOf(game: Game, id: string): number {
   if (isFriend(id)) return Math.floor(friendState(game, id).pts / POINTS_PER_HEART);
   if (id === 'garrett') return Math.min(5, Math.floor(game.progress.sermons.length / 2));
@@ -394,22 +394,22 @@ export function choirChoices(game: Game, npcId: string): Array<{ label: string; 
   } }];
 }
 
-/** Elias on the ridge, waiting for a light: the Unburdened Lantern (talk.ts, before story talk). */
+/** Harlan on the ridge, waiting for a light: the Unburdened Lantern (talk.ts, before story talk). */
 export function eliasLantern(game: Game, npcId: string): boolean {
   if (npcId !== 'vance' || !lockedTo(game, 'worship') || converted(game, 'vance')) return false;
   if (game.inv.count('unburdened_lantern') < 1) return false;
   game.openOverlay(new Dialog([
-    'You hold out the Unburdened Lantern. Elias looks at his own radio key, wound into the brass, for a long time.',
-    'ELIAS: "[sad] Danny used to say the ridge sounded like a church with the doors open." He takes it. The Sigil inside catches, and the cabin fills with a soft violet-green.',
-    'ELIAS: "[happy] I can hear them. All of them. Agnes is singing flat." He laughs, wet-eyed. "She always did."',
-    'ELIAS: "Go on down. Tell her I\'m coming. With a light to carry, this time."',
+    'You hold out the Unburdened Lantern. Harlan looks at his own radio key, wound into the brass, for a long time.',
+    'HARLAN: "[sad] Danny used to say the ridge sounded like a church with the doors open." He takes it. The Sigil inside catches, and the cabin fills with a soft violet-green.',
+    'HARLAN: "[happy] I can hear them. All of them. Nora is singing flat." He laughs, wet-eyed. "She always did."',
+    'HARLAN: "Go on down. Tell her I\'m coming. With a light to carry, this time."',
   ], [{ label: 'Walk down together', fn: () => {
     game.inv.remove('unburdened_lantern', 1);
     const r = res(game);
     r.convertedNpcs.push('vance'); r.resonanceScore = 100;
     game.progress.flags.add('elias_choir'); game.progress.flags.delete('elias_hum');
     flash(game, 'worship'); sfx.fanfare();
-    game.openOverlay(new Dialog(['(Elias joined the Hollow Choir: 15/15. Pine Holler is fully awake.)']));
+    game.openOverlay(new Dialog(['(Harlan joined the Hollow Choir: 15/15. Pine Holler is fully awake.)']));
   } }]));
   return true;
 }
@@ -435,10 +435,10 @@ export function resonanceUse(game: Game, id: string): boolean {
   if (id !== 'exclusivity_ledger') return false;
   const r = res(game);
   if (lockedTo(game, 'exploitation')) { game.notice('Signed and countersigned. Allegheny keeps the original.'); return true; }
-  game.openOverlay(new Dialog(['THE EXCLUSIVITY LEDGER. Allegheny Wireless & A. Voss Fine Prints: exclusive rights to the ridge, its signal and its pictures, in perpetuity. There is a line for your name.'], [
+  game.openOverlay(new Dialog(['THE EXCLUSIVITY LEDGER. Allegheny Wireless & V. Voss Fine Prints: exclusive rights to the ridge, its signal and its pictures, in perpetuity. There is a line for your name.'], [
     { label: 'Sign it', fn: () => guardrail(game, 'exploitation', () => {
       game.inv.remove('exclusivity_ledger', 1);
-      game.openOverlay(new Dialog(['You sign. By the next morning there is a surveyor\'s stake on the Crossroads and a man from Allegheny Wireless asking Mabel for the Wi-Fi password.', '(Strip the Ridge is locked in.)']));
+      game.openOverlay(new Dialog(['You sign. By the next morning there is a surveyor\'s stake on the Crossroads and a man from Allegheny Wireless asking Ida for the Wi-Fi password.', '(Strip the Ridge is locked in.)']));
     }) },
     { label: 'Tear it up', fn: () => {
       game.inv.remove('exclusivity_ledger', 1);
@@ -459,18 +459,18 @@ export function resonanceOvernight(game: Game): string[] {
   const out: string[] = [];
   const r = res(game), f = game.progress.flags, pth = pathOf(game);
   if (pth === 'preservation' && game.progress.act >= 3 && (game.progress.conduct.gentle ?? 0) >= 5 && giveOnce(game, 'steward_mantle', 'outfit'))
-    out.push('Agnes left a parcel on your porch: a Ranger Steward\'s Mantle, and a note: "For keeping the quiet."');
+    out.push('Nora left a parcel on your porch: a Ranger Steward\'s Mantle, and a note: "For keeping the quiet."');
   if (pth === 'preservation' && (game.progress.conduct.gentle ?? 0) >= 15 && giveOnce(game, 'archivist_lens', 'hat'))
-    out.push('Agnes sent up her Archivist Lens: "You see them better than I ever did, dear."');
+    out.push('Nora sent up her Archivist Lens overnight: "You see them better than I ever did, dear."');
   if (r.choirFounded && pathOf(game) === 'worship' && giveOnce(game, 'moth_cloak', 'outfit'))
     out.push('A Moth-Wing Cloak was folded on your porch swing this morning. Nobody saw who left it.');
   if (lockedTo(game, 'worship')) giveOnce(game, 'lantern_hood', 'hat');
   if (r.resonancePath === 'exploitation' && r.resonanceScore >= 25 && giveOnce(game, 'collector_case', 'item'))
-    out.push('A courier from A. Voss Fine Prints left a plum leather case on the porch. "For your better pictures."');
+    out.push('A courier from V. Voss Fine Prints left a plum leather case on the porch. "For your better pictures."');
   if (r.resonancePath === 'exploitation' && !r.resonanceLocked && r.resonanceScore >= 30 && !f.has('ledger_sent') && !f.has('ledger_torn')) {
     f.add('ledger_sent');
     const left = game.inv.add('exclusivity_ledger', 1); if (left) game.storage.add('exclusivity_ledger', left);
-    out.push('An envelope from Allegheny Wireless & A. Voss: an Exclusivity Ledger, awaiting your signature. (Use it from the hotbar.)');
+    out.push('An envelope from Allegheny Wireless & V. Voss: an Exclusivity Ledger, awaiting your signature. (Use it from the hotbar.)');
   }
   // Locked worship: the town pays in kind every third morning.
   if (lockedTo(game, 'worship') && game.clock.day % 3 === 0) {
@@ -478,10 +478,10 @@ export function resonanceOvernight(game: Game): string[] {
     const id = gifts[game.clock.day % gifts.length];
     if (ITEMS[id]) { const left = game.inv.add(id, 1); if (left) game.storage.add(id, left); out.push(`The Choir left a ${ITEMS[id].name} on your doorstep, wrapped in a moth-patterned cloth.`); }
   }
-  // The lantern rite: Agnes's radio key, three quarters of the town humming, after the finale.
+  // The lantern rite: Nora's radio key, three quarters of the town humming, after the finale.
   if (lockedTo(game, 'worship') && f.has('finale') && townConverts(game) >= ELIAS_NEEDS && !f.has('elias_lantern_rite')) {
     f.add('elias_lantern_rite');
-    out.push('Agnes slipped a note under your door: "He needs a light to carry. His key, a little silk, and one of your Sigils. You know how." (Workbench: Unburdened Lantern.)');
+    out.push('Nora slipped a note under your door: "He needs a light to carry. His key, a little silk, and one of your Sigils. You know how." (Workbench: Unburdened Lantern.)');
   }
   return out;
 }
@@ -720,7 +720,7 @@ export function resonanceEnding(game: Game): PathEnding {
   return null;
 }
 
-/** Elias waits on the ridge after a Choir dawn until the lantern comes (npcs.ts reads the flag). */
+/** Harlan waits on the ridge after a Choir dawn until the lantern comes (npcs.ts reads the flag). */
 export function eliasHumming(game: Game): boolean {
   return game.progress.flags.has('elias_hum') && !game.progress.flags.has('elias_choir');
 }
@@ -730,10 +730,10 @@ export function eliasHumming(game: Game): boolean {
 /** One live lead for the Valley Resonance (hints.ts). */
 export function resonanceLead(game: Game): { text: string; hot?: boolean } | null {
   const r = res(game), f = game.progress.flags;
-  if (game.inv.count('unburdened_lantern') && lockedTo(game, 'worship') && !converted(game, 'vance')) return { text: 'THE CHOIR: carry the Unburdened Lantern up Radio Ridge to Elias at the warden cabin.' };
+  if (game.inv.count('unburdened_lantern') && lockedTo(game, 'worship') && !converted(game, 'vance')) return { text: 'THE CHOIR: carry the Unburdened Lantern up Radio Ridge to Harlan at the warden cabin.' };
   if (f.has('elias_lantern_rite') && !r.eliasLanternCrafted) return { text: 'THE CHOIR: make the Unburdened Lantern at the Workbench (radio key, moth scale or silver silk, a Sigil).' };
   if (game.inv.count('exclusivity_ledger')) return { text: 'THE LEDGER: sign it or tear it up (use it from the hotbar). Signing locks Strip the Ridge.' };
-  if (f.has('choir_seed') && !r.choirFounded) return { text: 'THE CHOIR: give a Lantern Sigil to a friend with 3 hearts (Pippa, Sam, Clara, Toby or Barney).' };
+  if (f.has('choir_seed') && !r.choirFounded) return { text: 'THE CHOIR: give a Lantern Sigil to a friend with 3 hearts (Tessa, Leo, Amara, Milo or Artie).' };
   if (!f.has('choir_seed') && game.progress.act >= 3 && goldCount(game) && choirOpen(game) && !r.resonanceScore) return { text: 'Folks say the Crossroads plays an old tune at midnight, if you bring the Static Radio and a Gold print.' };
   return null;
 }

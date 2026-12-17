@@ -72,7 +72,7 @@ export class FinaleScene implements Overlay {
     const text = this.text;
     if (this.shown < text.length) {
       this.shown = Math.min(text.length, this.shown + dt * textRate(55));
-      // Voices over the radio: Indrid's hum, Elias's low crackle.
+      // Voices over the radio: Indrid's hum, Harlan's low crackle.
       this.voiceT += dt;
       const sp = speakerOf(text) ?? (this.reply === null ? (this.beats[this.beat].speaker as SpeakerId | undefined) ?? null : null);
       const v = voiceOf(sp);
@@ -110,7 +110,7 @@ export class FinaleScene implements Overlay {
         this.signal = clamp(this.signal - 15, 0, 100);
         this.reply = this.wrong >= (game.look.hat === 'tinfoil_hat' ? 4 : 3)
           ? 'The static roars up like a wave. The fog closes over the Crossroads, and the ribbons are gone. (Not tonight. Listen at the springs and the tower summit with the Static Radio, then come back in another Witching Hour.)'
-          : 'Only static hisses back. The Weaver waits, patient. (Elias\'s pages: the numbers are where you stand. Have you listened at each place?)';
+          : 'Only static hisses back. The Weaver waits, patient. (Harlan\'s pages: the numbers are where you stand. Have you listened at each place?)';
       }
       this.shown = 0;
       return;

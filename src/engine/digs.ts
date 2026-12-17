@@ -1,6 +1,6 @@
 /**
  * Dig spots, geodes, the museum's Valley Artifacts and Hollow Minerals wings,
- * the Hollow Completion tracker, and Gideon's year-end review (data in
+ * the Hollow Completion tracker, and Caleb's year-end review (data in
  * src/data/digs.ts).
  */
 import { agnesReaction, totalDonations } from '../data/donations';
@@ -83,7 +83,7 @@ function roll(game: Game, map: MapId): [string, number] | ['coins', number] {
   if (r < 0.40) return ['coins', 10 + Math.floor(Math.random() * 35)];
   if (r < 0.52) return ['almanac_leaf', 1];
   if (r < 0.82) return [geodeFor(map), 1];
-  // An artifact: one you have not given Agnes yet, when there is one.
+  // An artifact: one you have not given Nora yet, when there is one.
   const need = ARTIFACT_IDS.filter((a) => !game.progress.digs.artifacts.includes(a));
   const pool = need.length && Math.random() < 0.7 ? need : ARTIFACT_IDS;
   return [pool[Math.floor(Math.random() * pool.length)], 1];
@@ -131,26 +131,26 @@ function crackOne(game: Game, id: string): string[] {
   return out;
 }
 
-/** Gideon cracks every geode you carry, for a fee each (free with his loupe). */
+/** Caleb cracks every geode you carry, for a fee each (free with his loupe). */
 export function gideonCracks(game: Game): void {
   const held = GEODE_IDS.map((id) => [id, game.inv.count(id)] as const).filter(([, n]) => n > 0);
   const total = held.reduce((a, [, n]) => a + n, 0);
   const fee = game.keepsake('gideon_loupe') ? 0 : GEODE_FEE * total;
-  if (!total) { game.openOverlay(new Dialog(['GIDEON: "Bring me a geode and I\'ll open it on the anvil. River stones, coal-seam knobs, quartz lumps. Twenty-five a crack, unless you\'re family."'])); return; }
-  if (game.gold < fee) { sfx.error(); game.toast(`Gideon charges ${GEODE_FEE}g a crack. You need ${fee}g for all ${total}.`); return; }
+  if (!total) { game.openOverlay(new Dialog(['CALEB: "Bring me a geode and I\'ll open it on the anvil. River stones, coal-seam knobs, quartz lumps. Twenty-five a crack, unless you\'re family."'])); return; }
+  if (game.gold < fee) { sfx.error(); game.toast(`Caleb charges ${GEODE_FEE}g a crack. You need ${fee}g for all ${total}.`); return; }
   game.gold -= fee;
   const found: string[] = [];
   for (const [id, n] of held) { game.inv.remove(id, n); for (let k = 0; k < n; k++) found.push(...crackOne(game, id)); }
   sfx.rockHit();
   game.openOverlay(new Dialog([
-    `GIDEON: "Let's see what you've got." He sets each one on the anvil horn and gives it a single short tap. ${total === 1 ? 'It falls open' : 'They fall open'} like ${total === 1 ? 'a walnut' : 'walnuts'}.`,
+    `CALEB: "Let's see what you've got." He sets each one on the anvil horn and gives it a single short tap. ${total === 1 ? 'It falls open' : 'They fall open'} like ${total === 1 ? 'a walnut' : 'walnuts'}.`,
     `Inside: ${summarize(found)}.${fee ? ` (${fee}g)` : ' (No charge, with the loupe.)'}`,
   ]));
 }
 
 /** Field Craft 7: crack a geode yourself (use it from the hotbar). */
 export function selfCrack(game: Game, id: string): void {
-  if (skillLevel(game, 'fieldcraft') < 7) { game.notice(`${ITEMS[id].name}: Gideon cracks these at the forge for ${GEODE_FEE}g. (At Field Craft 7 you'll know how to do it yourself.)`); return; }
+  if (skillLevel(game, 'fieldcraft') < 7) { game.notice(`${ITEMS[id].name}: Caleb cracks these at the forge for ${GEODE_FEE}g. (At Field Craft 7 you'll know how to do it yourself.)`); return; }
   game.inv.remove(id, 1);
   const found = crackOne(game, id);
   sfx.rockHit();
@@ -205,7 +205,7 @@ function donate(game: Game, id: string, kind: 'artifact' | 'mineral'): void {
   game.gold += gold;
   if (keep) { const left = game.inv.add(keep, 1); if (left) game.storage.add(keep, 1); }
   sfx.fanfare();
-  game.openOverlay(new Dialog([...pages, `AGNES: "${line}"`, `(+${gold}g${keep ? `, and ${ITEMS[keep].name}: ${ITEMS[keep].desc}` : ''})`]));
+  game.openOverlay(new Dialog([...pages, `NORA: "${line}"`, `(+${gold}g${keep ? `, and ${ITEMS[keep].name}: ${ITEMS[keep].desc}` : ''})`]));
 }
 
 /* ------------------------------------------------------------------ */
@@ -238,7 +238,7 @@ export function completion(game: Game): { total: number; cats: Array<[string, nu
   // The closest few things you could finish next.
   const cand: Array<[number, string]> = [];
   const nextA = ARTIFACT_MILESTONES.find(([n]) => n > d.artifacts.length);
-  if (nextA) cand.push([d.artifacts.length / nextA[0], `${nextA[0] - d.artifacts.length} more artifact${nextA[0] - d.artifacts.length > 1 ? 's' : ''} for Agnes's next reward`]);
+  if (nextA) cand.push([d.artifacts.length / nextA[0], `${nextA[0] - d.artifacts.length} more artifact${nextA[0] - d.artifacts.length > 1 ? 's' : ''} for Nora's next reward`]);
   const nextM = MINERAL_MILESTONES.find(([n]) => n > d.minerals.length);
   if (nextM) cand.push([d.minerals.length / nextM[0], `${nextM[0] - d.minerals.length} more mineral${nextM[0] - d.minerals.length > 1 ? 's' : ''} for the next Minerals reward`]);
   for (const f of FRIEND_IDS) {
@@ -256,7 +256,7 @@ export function completion(game: Game): { total: number; cats: Array<[string, nu
 }
 
 /* ------------------------------------------------------------------ */
-/* Gideon's year-end review                                            */
+/* Caleb's year-end review                                            */
 /* ------------------------------------------------------------------ */
 
 function snapNow(game: Game): YearSnap {
@@ -289,15 +289,15 @@ export function reviewScores(game: Game): number[] {
 
 const SAY: readonly (readonly string[])[] = [
   ['"You barely went out there. The woods noticed."', '"A few good sightings. A start."', '"You\'re learning their habits. They\'re learning yours."', '"Folks talk about what you\'ve seen out there. Good things."', '"I don\'t know anybody who\'s been closer to those creatures and come back kind about it."', '"Danny would have walked behind you to watch you work. That\'s the highest thing I know how to say."'],
-  ['"The bin\'s been mostly empty."', '"You shipped a little. Paid the light bill, I expect."', '"Honest work, honest money."', '"That garden of yours fed half the valley."', '"Barney says the freight car smells like apples and smoke every week now."', '"You\'ve made this place pay. Elias never could."'],
-  ['"Agnes says the cases are mostly dust."', '"A few new things behind the glass."', '"The museum\'s got a pulse again."', '"Between the Ledger and the cases, the town looks different. People stop and look at it."', '"You put the town back together, piece by piece."', '"There\'s a brass plate somewhere with your name on it. If there isn\'t, there will be."'],
+  ['"The bin\'s been mostly empty."', '"You shipped a little. Paid the light bill, I expect."', '"Honest work, honest money."', '"That garden of yours fed half the valley."', '"Artie says the freight car smells like apples and smoke every week now."', '"You\'ve made this place pay. Harlan never could."'],
+  ['"Nora says the cases are mostly dust."', '"A few new things behind the glass."', '"The museum\'s got a pulse again."', '"Between the Ledger and the cases, the town looks different. People stop and look at it."', '"You put the town back together, piece by piece."', '"There\'s a brass plate somewhere with your name on it. If there isn\'t, there will be."'],
   ['"You keep to yourself. That\'s allowed. It\'s lonely, though."', '"A few folks know your name."', '"You\'ve got friends here. Real ones."', '"Half of Pine Hollow would bring you soup if you were sick."', '"You\'re one of us. I don\'t say that."', '"You\'re family. Don\'t argue."'],
   ['"Still green. Everybody is, at first."', '"You\'re handy enough."', '"You know your way around a tool and a trail."', '"You do things right the first time now. I notice."', '"There\'s not much I could teach you anymore."', '"You\'d have made a fine miner. That\'s a compliment, from me."'],
 ];
 
 let summoning = false;
 
-/** On the last day of Winter (or the first week after, if you were out), Gideon walks up to the cabin with his notebook. */
+/** On the last day of Winter (or the first week after, if you were out), Caleb walks up to the cabin with his notebook. */
 export function reviewTick(game: Game): void {
   const p = game.progress, d = p.digs;
   if (!d.snap) { d.snap = snapNow(game); return; }
@@ -320,16 +320,16 @@ function runReview(game: Game, year: number): void {
   d.stars[String(year)] = stars;
   d.snap = snapNow(game);
   const pages = [
-    `GIDEON: "Year's end. I told Elias I'd do this for whoever had the cabin. Sit down a minute." He takes a pencil stub and a pocket notebook out of his coat.`,
+    `CALEB: "Year's end. I told Harlan I'd do this for whoever had the cabin. Sit down a minute." He takes a pencil stub and a pocket notebook out of his coat.`,
     ...REVIEW_CATEGORIES.map((cat, i) => `${cat.toUpperCase()}: ${'*'.repeat(s[i])}${'.'.repeat(5 - s[i])}  ${SAY[i][s[i]]}`),
-    stars ? `GIDEON: "That's ${stars} star${stars > 1 ? 's' : ''}." He takes ${stars > 1 ? `${stars} little iron-and-oak stars` : 'a little iron-and-oak star'} out of his pocket, and goes inside to fit ${stars > 1 ? 'them' : 'it'} to the plaque over your mantel.${stars > best && best ? ' More than last year.' : ''}`
-      : 'GIDEON: "No stars this year. That\'s not a judgment. It\'s a starting place. I\'ll be back next winter."',
+    stars ? `CALEB: "That's ${stars} star${stars > 1 ? 's' : ''}." He takes ${stars > 1 ? `${stars} little iron-and-oak stars` : 'a little iron-and-oak star'} out of his pocket, and goes inside to fit ${stars > 1 ? 'them' : 'it'} to the plaque over your mantel.${stars > best && best ? ' More than last year.' : ''}`
+      : 'CALEB: "No stars this year. That\'s not a judgment. It\'s a starting place. I\'ll be back next winter."',
   ];
   if (stars >= 4 && !game.keepsake('forge_lantern')) {
     const left = game.inv.add('forge_lantern', 1); if (left) game.storage.add('forge_lantern', 1);
-    pages.push('He comes back out carrying something wrapped in a feed sack. GIDEON: "I started this the winter you came. Wasn\'t sure I\'d ever give it to anybody." It is a lantern: brass and blued steel, every rivet set by hand. "Four stars. It\'s yours."', `(${'Gideon\'s Masterwork Forge Lantern'}: +1 energy every few seconds outdoors, and a wider circle of light at night.)`);
+    pages.push('He comes back out carrying something wrapped in a feed sack. CALEB: "I started this the winter you came. Wasn\'t sure I\'d ever give it to anybody." It is a lantern: brass and blued steel, every rivet set by hand. "Four stars. It\'s yours."', `(${'Caleb\'s Masterwork Forge Lantern'}: +1 energy every few seconds outdoors, and a wider circle of light at night.)`);
   }
-  pages.push('GIDEON: "Same time next year. Do better, or don\'t. Just don\'t do worse on purpose."');
+  pages.push('CALEB: "Same time next year. Do better, or don\'t. Just don\'t do worse on purpose."');
   sfx.fanfare();
   applyUpgrades(game);
   game.openOverlay(new Dialog(pages));
@@ -343,7 +343,7 @@ export function plaqueRead(game: Game): void {
   sfx.blip();
   game.openOverlay(new Dialog([years.length
     ? `An oak plaque over the mantel, hand-planed, with room for four iron stars. ${years.map((y) => `YEAR ${y}: ${st[y]} star${st[y] === 1 ? '' : 's'}`).join('. ')}.`
-    : 'An oak plaque over the mantel, hand-planed, with four empty star-shaped recesses. Gideon put it up. He said he\'d explain at the end of winter.']));
+    : 'An oak plaque over the mantel, hand-planed, with four empty star-shaped recesses. Caleb put it up. He said he\'d explain at the end of winter.']));
 }
 
 /** Forge lantern: warmth on the trail. */
@@ -354,7 +354,7 @@ export function lanternTick(game: Game, dt: number): void {
   if (regenT >= 4) { regenT = 0; game.stamina = Math.min(game.maxStamina, game.stamina + 1); }
 }
 
-/** Choices for Gideon's talk menu. */
+/** Choices for Caleb's talk menu. */
 export function gideonChoices(game: Game): Choice[] {
   const has = GEODE_IDS.some((id) => game.inv.count(id) > 0);
   return has ? [{ label: game.keepsake('gideon_loupe') ? 'Crack geodes (free)' : `Crack geodes (${GEODE_FEE}g each)`, fn: () => gideonCracks(game) }] : [];

@@ -209,7 +209,7 @@ export class ShopMenu extends ListMenu {
   override footer(): string { return 'A: BUY  B: CLOSE'; }
 }
 
-/** General Store counter + Outfitter upgrades (Gideon). */
+/** General Store counter + Outfitter upgrades (Caleb). */
 export class StoreMenu extends ListMenu {
   constructor(private readonly general: readonly ShopEntry[]) { super(); }
   override tabs(): string[] { return ['GENERAL', 'OUTFITTER']; }
@@ -223,7 +223,7 @@ export class StoreMenu extends ListMenu {
       const cur = tiers[lv];
       const next = tiers[lv + 1];
       if (!next) return { label: cur.name, sub: 'FULLY UPGRADED', right: 'MAX', dim: true, desc: cur.desc };
-      if (next.by) return { label: `${cur.name} > ${next.name}`, sub: next.by === 'barney' ? 'SOLD BY BARNEY AT THE STATION' : 'SOLD BY DR. OKAFOR', right: '--', dim: true, desc: next.desc };
+      if (next.by) return { label: `${cur.name} > ${next.name}`, sub: next.by === 'barney' ? 'SOLD BY ARTIE AT THE STATION' : 'SOLD BY DR. OKAFOR', right: '--', dim: true, desc: next.desc };
       const mats = next.mats.map(([id, n]) => `${n} ${ITEMS[id].name} (${game.inv.count(id)})`).join(', ');
       return {
         label: `${cur.name} > ${next.name}`, sub: mats || 'NO MATERIALS', right: `${game.upgradePrice(next.cost)}G`,
@@ -233,9 +233,9 @@ export class StoreMenu extends ListMenu {
   }
 }
 
-/** Gideon's forge: hand in a tool for its next tier (ready the next morning). */
+/** Caleb's forge: hand in a tool for its next tier (ready the next morning). */
 export class ForgeMenu extends ListMenu {
-  title(): string { return "GIDEON'S FORGE"; }
+  title(): string { return "CALEB'S FORGE"; }
   override footer(): string { return 'A: HAND IT IN  B: CLOSE'; }
   rows(game: Game): Row[] {
     return FORGE_LINES.map((line) => {
@@ -252,17 +252,17 @@ export class ForgeMenu extends ListMenu {
   }
 }
 
-/** Gear sold by Clara (camera) or Barney (boots, rod): the next tier of each line they handle. */
+/** Gear sold by Amara (camera) or Artie (boots, rod): the next tier of each line they handle. */
 export class GearMenu extends ListMenu {
   constructor(private readonly by: 'clara' | 'barney') { super(); }
-  title(): string { return this.by === 'clara' ? "DR. OKAFOR'S CAMERA BENCH" : "BARNEY'S TRACK SHED"; }
+  title(): string { return this.by === 'clara' ? "DR. OKAFOR'S CAMERA BENCH" : "ARTIE'S TRACK SHED"; }
   override footer(): string { return 'A: BUY  B: CLOSE'; }
   rows(game: Game): Row[] {
     const lines: ShopLine[] = this.by === 'clara' ? ['camera'] : ['boots', 'rod'];
     return lines.map((line) => {
       const lv = game.progress.tools[line], tiers = UPGRADES[line], cur = tiers[lv], next = tiers[lv + 1];
       if (!next) return { label: cur.name, sub: 'FULLY UPGRADED', right: 'MAX', dim: true, desc: cur.desc };
-      if (next.by !== this.by) return { label: `${cur.name} > ${next.name}`, sub: next.by === 'clara' ? 'SEE DR. OKAFOR' : next.by === 'barney' ? 'SEE BARNEY' : 'AT THE OUTFITTER FIRST', right: '--', dim: true, desc: next.desc };
+      if (next.by !== this.by) return { label: `${cur.name} > ${next.name}`, sub: next.by === 'clara' ? 'SEE DR. OKAFOR' : next.by === 'barney' ? 'SEE ARTIE' : 'AT THE OUTFITTER FIRST', right: '--', dim: true, desc: next.desc };
       const mats = next.mats.map(([id, n]) => `${n} ${ITEMS[id].name} (${game.inv.count(id)})`).join(', ');
       return { label: `${cur.name} > ${next.name}`, sub: mats || 'NO MATERIALS', right: `${game.upgradePrice(next.cost)}G`, desc: next.desc, act: () => game.upgradeTool(line) };
     });
@@ -381,7 +381,7 @@ export class MerchantMenu extends ListMenu {
   }
 }
 
-/** Agnes Vance's donation desk + milestone list. */
+/** Nora Vance's donation desk + milestone list. */
 export class DonateMenu extends ListMenu {
   override tabs(): string[] { return ['DONATE', 'MILESTONES']; }
   title(game: Game): string { return `HISTORICAL SOCIETY  ${game.progress.donations}/${CRYPTIDS.length}`; }

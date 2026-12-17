@@ -1,13 +1,13 @@
 /**
- * The film loop: shoot → drop the roll off with Clara → collect the negatives.
+ * The film loop: shoot → drop the roll off with Amara → collect the negatives.
  *
  * A Flash Photo is an exposure, and an undeveloped exposure is only a picture of
- * what you already saw. The darkroom is where film earns its keep: Clara reads
+ * what you already saw. The darkroom is where film earns its keep: Amara reads
  * the background of your frames and tells you what else was standing there --
  * a cryptid you haven't logged, its hours, its ground, and the bait it wants.
  *
  * The loop is meant to be found, not guessed at: the General Store and Diner
- * signs both mention the darkroom, Clara always has a FILM line, and the first
+ * signs both mention the darkroom, Amara always has a FILM line, and the first
  * frame you ever expose says so in the viewfinder.
  */
 import { skillLevel, prof, gainXp } from './skills';
@@ -96,7 +96,7 @@ export function wildShot(game: Game, x: number, y: number): void {
     sfx.error();
     game.openOverlay(new Dialog([
       'Your camera is loaded and empty. Something has been through here, but you have no film to keep it.',
-      'Gideon sells film at the General Store counter, six rolls for 40g.',
+      'Caleb sells film at the General Store counter, six rolls for 40g.',
       DARKROOM_HINT,
     ]));
     return;
@@ -122,7 +122,7 @@ export function wildShot(game: Game, x: number, y: number): void {
   ]));
 }
 
-/** Hand the exposed rolls to Clara. Returns how many. */
+/** Hand the exposed rolls to Amara. Returns how many. */
 export function dropFilm(game: Game): number {
   const f = game.progress.film;
   const n = f.exposed;
@@ -186,8 +186,8 @@ function vagueHour(c: CryptidDef): string {
 /** Three ways a wild negative can read, so a roll of them is not one sentence repeated. */
 const WILD_OPENERS: readonly string[] = [
   'NEGATIVE: tracks, and the back half of something that did not stay. Dr. Okafor holds it up to the window a long time. "That is not a picture of it. That is a picture of where it was."',
-  'NEGATIVE: a print in soft ground and four inches of shape at the edge of the frame. "Not enough animal to name," Clara says. "Plenty enough to follow."',
-  'NEGATIVE: a rubbed tree, a bent stem, one clear print. Clara turns it sideways and frowns. "I would not put a name in a ledger on this. I would put boots on."',
+  'NEGATIVE: a print in soft ground and four inches of shape at the edge of the frame. "Not enough animal to name," Amara says. "Plenty enough to follow."',
+  'NEGATIVE: a rubbed tree, a bent stem, one clear print. Amara turns it sideways and frowns. "I would not put a name in a ledger on this. I would put boots on."',
 ];
 
 /**
@@ -234,7 +234,7 @@ export function collectFilm(game: Game): string[] {
   const maps = frames.length ? frames : [{ cryptid: '', map: 'PINE_TRAIL_AND_ORCHARD' }];
   const taken = new Set<string>();
   const pages: string[] = [
-    `Clara clips ${strips === 1 ? 'a strip' : `${strips} strips`} of negatives to a wire over the counter. They are still faintly cool.`,
+    `Amara clips ${strips === 1 ? 'a strip' : `${strips} strips`} of negatives to a wire over the counter. They are still faintly cool.`,
   ];
   const reads = Math.min(strips, READS_PER_BATCH + (skillLevel(game, 'folklore') >= 7 ? 1 : 0));
   let named = 0;
@@ -281,7 +281,7 @@ export function resolveHunches(game: Game, def: CryptidDef): string | null {
   const h = open[0];
   const left = game.inv.add('film_roll', 1);
   if (left > 0) game.storage.add('film_roll', 1);
-  return `The ${WILD_NAMES[h.variant]} you framed on ${PLACE[h.map] ?? 'the trail'} was a ${def.name} after all. Clara sends a roll of film for the good guess.`;
+  return `The ${WILD_NAMES[h.variant]} you framed on ${PLACE[h.map] ?? 'the trail'} was a ${def.name} after all. Amara sends a roll of film for the good guess.`;
 }
 
 /** NEXT STEPS: the newest open hunch, as far as it can be said without naming the animal. */

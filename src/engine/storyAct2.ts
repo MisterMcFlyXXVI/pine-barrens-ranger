@@ -5,8 +5,8 @@
  * objectives and the festival gating stay exactly as campaign.ts has them):
  *   1. ~6   The county notice in the mailbox, and the dark sign at the diner (`a2_diner`).
  *   2. ~12  The station's freight book: survey stakes, a "culvert" chain, a collector (`a2_freight`).
- *   3. ~15+ What the town remembers (talk to six neighbours, each deepened by Elias's torn pages 4-6
- *           and by their heart scenes), and Anton Voss's quick coin (`voss_a2`).
+ *   3. ~15+ What the town remembers (talk to six neighbours, each deepened by Harlan's torn pages 4-6
+ *           and by their heart scenes), and Victor Voss's quick coin (`voss_a2`).
  *   4. ~18  Pruitt's walk-through and the Town Square rally (`a2_walk`, `a2_rally`).
  *   5. ~21+ Festival week: stalls, chatter, Ezri and Pike arriving (`prep`, npcs.ts), then the night.
  *
@@ -71,7 +71,7 @@ const A2_FREIGHT: Beat = {
   run: (g) => {
     const p = g.progress;
     setSt(g, 'a2_freight', '1');
-    // A repaired handcar stop anywhere on the line means Elias's walk can be ridden again.
+    // A repaired handcar stop anywhere on the line means Harlan's walk can be ridden again.
     const line = [...p.flags].some((f) => f.startsWith('stop_'));
     say(g, freightPages({ station: p.flags.has('proj_station'), line, pruitt: p.flags.has('inspector_done') }));
     give(g, 'freight_ledger');
@@ -84,7 +84,7 @@ const A2_FREIGHT: Beat = {
 
 export function webCount(g: Game): number { return WEB_ORDER.filter((id) => st(g, `web_${id}`) !== undefined).length; }
 
-/** The six neighbours, once each: a held freight book goes to Agnes or Pruitt first. */
+/** The six neighbours, once each: a held freight book goes to Nora or Pruitt first. */
 export function act2Talk(g: Game, id: string): boolean {
   const p = g.progress;
   if (p.act !== 2) return false;
@@ -112,7 +112,7 @@ export function act2Talk(g: Game, id: string): boolean {
   if (webCount(g) >= WEB_ENOUGH && st(g, 'a2_web_done') === undefined) {
     setSt(g, 'a2_web_done', '1');
     pages.push(...WEB_DONE);
-    g.toast('You have heard enough of the town out on Elias to see the shape of it.');
+    g.toast('You have heard enough of the town out on Harlan to see the shape of it.');
   }
   warm(g, id, deep ? w.friend : Math.round(w.friend / 2));
   say(g, pages);
@@ -200,7 +200,7 @@ function runRally(g: Game): void {
   ask(g, [...RALLY_OPEN, ...rallyTallyLines(t), ...RALLY_VERDICT[tier]], RALLY_SPEECH.map((sp) => ({
     label: sp.label,
     fn: () => {
-      // Offering "proof" of the folklore is Elias's shortcut: the walk-through reads worse for it.
+      // Offering "proof" of the folklore is Harlan's shortcut: the walk-through reads worse for it.
       const final = sp.tone === 'proof' ? LOWER[tier] : tier;
       setSt(g, 'rally', final); setSt(g, 'rally_tone', sp.tone);
       g.gold += FUND[final];
@@ -221,7 +221,7 @@ const A2_RALLY: Beat = {
 /* Beat 5: festival week                                               */
 /* ================================================================== */
 
-/** The festival's opening pages, before Agnes takes you aside by the bonfire. */
+/** The festival's opening pages, before Nora takes you aside by the bonfire. */
 export function act2Echo(g: Game): string[] {
   const p = g.progress;
   return festivalOpen({
@@ -238,7 +238,7 @@ export function act2Tick(g: Game): void {
   if (p.act !== 2) return;
   if (f.has('read_county6') && st(g, 'a2_notice') === undefined) setSt(g, 'a2_notice', '1');
   for (const id of ['neon', 'station', 'gazebo']) if (f.has(`proj_${id}`) && st(g, `a2_p_${id}`) === undefined) setSt(g, `a2_p_${id}`, '1');
-  // Stalls go up in three days after Mabel's letter; the town talks about each stage.
+  // Stalls go up in three days after Ida's letter; the town talks about each stage.
   const stage = g.prepStage();
   if (stage >= 0 && !f.has('festival') && st(g, 'prep') !== String(stage)) setSt(g, 'prep', String(stage));
 }
@@ -269,10 +269,10 @@ export function act2Threads(g: Game): ThreadLine[] {
   const v = p.days.voss_a2;
   if (v !== undefined && st(g, 'voss2') === undefined && d >= v && d <= v + 3) out.push({ text: `A collector is waiting on the station platform again, 10 to 4 (until ${dateOf(v + 3)}).`, hot: v + 3 - d <= 1 });
   const w = p.days.walk;
-  if (w !== undefined && st(g, 'rally') === undefined && d <= w) out.push({ text: `Harlan Pruitt walks the Town Square at ten on ${dateOf(w)}. He'll see what the town has made working.`, hot: w - d <= 1 });
-  if (p.flags.has('read_county6') && st(g, 'doubt') === undefined && p.donations < 18) out.push({ text: 'Mabel, Gideon and Barney are worried about the county notice. Visit the Whistle-Stop one afternoon.', hot: false });
-  if (p.donations >= 12 && p.donations < 22 && st(g, 'a2_freight') === undefined) out.push({ text: 'Barney has something from the station\'s freight book to show you.', hot: false });
-  if (p.donations >= 15 && st(g, 'a2_web_done') === undefined) out.push({ text: `Elias's trail: ${webCount(g)}/${WEB_ENOUGH} neighbours have said what they remember (Agnes, Barney, Gideon, Ruth, Mabel, Clara).`, hot: false });
+  if (w !== undefined && st(g, 'rally') === undefined && d <= w) out.push({ text: `Lloyd Pruitt walks the Town Square at ten on ${dateOf(w)}. He'll see what the town has made working.`, hot: w - d <= 1 });
+  if (p.flags.has('read_county6') && st(g, 'doubt') === undefined && p.donations < 18) out.push({ text: 'Ida, Caleb and Artie are worried about the county notice. Visit the Whistle-Stop one afternoon.', hot: false });
+  if (p.donations >= 12 && p.donations < 22 && st(g, 'a2_freight') === undefined) out.push({ text: 'Artie has something from the station\'s freight book to show you.', hot: false });
+  if (p.donations >= 15 && st(g, 'a2_web_done') === undefined) out.push({ text: `Harlan's trail: ${webCount(g)}/${WEB_ENOUGH} neighbours have said what they remember (Nora, Artie, Caleb, Esther, Ida, Amara).`, hot: false });
   return out;
 }
 

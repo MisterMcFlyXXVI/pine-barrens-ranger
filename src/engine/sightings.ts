@@ -109,7 +109,7 @@ export class Sightings {
     this.spawnT -= dt;
     if (this.spawnT > 0) return;
     this.spawnT = SPAWN_MIN + Math.random() * SPAWN_JITTER;
-    // A wisp night and Elias's binocular strap each let you keep track of one more.
+    // A wisp night and Harlan's binocular strap each let you keep track of one more.
     const cap = CAP + (game.wispNight === game.clock.day ? 1 : 0) + (game.keepsake('binocular_strap') ? 1 : 0);
     if (this.signs.filter((s) => s.live && !s.pinned).length < cap) this.trySpawn(game);
   }

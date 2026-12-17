@@ -3,7 +3,7 @@ import { rumorLine } from '../engine/presence';
 import { speakerName } from './speaker';
 import type { SpeakerId } from './speaker';
 
-/** Who told you a jotted rumor ("MABEL", "OPA WALTER"). */
+/** Who told you a jotted rumor ("IDA", "OPA WALTER"). */
 const heardBy = (id: string): string => speakerName(id as SpeakerId);
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';

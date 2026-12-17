@@ -15,14 +15,14 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-06-county-audit',
-  kicker: 'ACT II: THE COUNTY AUDIT',
+  id: '2027-06-new-names',
+  kicker: 'NEW FIRST NAMES, AND ACT II: THE COUNTY AUDIT',
   notes: [
-    'Restoring the town is now a small-town mystery. A county notice reaches the mailbox early, and Mabel, Gideon and Barney talk it over at the diner.',
-    'Barney hands you the Station Freight Book. Four townsfolk each hold a piece of Elias\'s story: talk to Agnes, Barney, Gideon and Ruth, and read your journal pages.',
-    'A quiet-coin offer may come by letter. What you do with it is remembered by the woods and the town.',
+    'Much of the town has new first names. Agnes is Nora, Barney is Artie, Mabel is Ida, Gideon is Caleb, Clara is Amara, Pippa is Tessa, Sam is Leo, Ruth is Esther, Toby is Milo and Rowan is Reid.',
+    'Elias is now Harlan Vance, Harlan Pruitt is Lloyd, Anton Voss is Victor, Dana Marsh is Tessa and Sterling Pike is Everett. Last names, roles and your save are unchanged.',
+    'Act II is a small-town mystery. A county notice reaches the mailbox early, and the diner talks it over. Artie brings out the Station Freight Book.',
+    'Four neighbours each hold a piece of Harlan\'s story. A quiet-coin offer may come by letter, and the woods remember what you do with it.',
     'Inspector Pruitt walks the town and asks what you have rebuilt. Your restorations decide how the rally goes, and the festival opens with your answer.',
-    'Nothing is missed for good: moments you were away for close on their own and show on your Quest Log.',
   ],
 };
 

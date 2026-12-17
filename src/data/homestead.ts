@@ -101,7 +101,7 @@ export const DECOS: readonly DecoDef[] = [
     desc: 'A copper pot, a worm and a thump keg, all for lantern fuel. Corn, apples or cranberries make High-Proof Lantern Fuel (3 days).', look: '' },
   { item: 'deco_coke_oven', obj: O.COKE_OVEN, name: 'Beehive Coke Oven', where: 'yard', machine: true,
     inputs: [['field_stone', 12], ['iron_nail', 2], ['crushed_quartz', 1]],
-    desc: 'A little brick-and-fieldstone dome like the ones that lined the coal hollows. Three lumps of coal in, two of Calcined Coal out by morning: the hot, clean fuel Gideon\'s forge needs for Coke-Fired Steel and Blue-Steel.', look: '' },
+    desc: 'A little brick-and-fieldstone dome like the ones that lined the coal hollows. Three lumps of coal in, two of Calcined Coal out by morning: the hot, clean fuel Caleb\'s forge needs for Coke-Fired Steel and Blue-Steel.', look: '' },
   { item: 'deco_drying_rack', obj: O.DRYING_RACK, name: 'Tobacco Hang Drying Rack', where: 'yard', machine: true, skill: ['homestead', 3],
     inputs: [['timber', 4], ['plant_fiber', 6], ['iron_nail', 3]],
     desc: 'A roofed rack of tobacco sticks, like a slice of an old burley barn. Hang Fresh Burley Leaf and it cures to Cured Golden Burley (2 days).', look: '' },
@@ -119,7 +119,7 @@ export const DECOS: readonly DecoDef[] = [
   { item: 'deco_sprinkler_plus', obj: O.SPRINKLER_PLUS, name: 'Rotary Sprinkler', where: 'yard', stack: 20,
     inputs: [['scrap_copper', 4], ['iron_nail', 3], ['crushed_quartz', 1]],
     desc: 'A rotary brass head that ticks round in a circle. Every morning it waters all eight beds around it.',
-    look: 'A brass rotary sprinkler: tick, tick, tick, hiss. Gideon calls it "the clock that waters."' },
+    look: 'A brass rotary sprinkler: tick, tick, tick, hiss. Caleb calls it "the clock that waters."' },
   { item: 'deco_churn', obj: O.BUTTER_CHURN, name: 'Butter Churn', where: 'yard', machine: true,
     inputs: [['timber', 4], ['iron_nail', 2], ['scrap_copper', 1]],
     desc: 'A stoneware crock with an oak dasher. Two milk makes butter (1 day).', look: '' },
@@ -203,7 +203,7 @@ export const DECOS: readonly DecoDef[] = [
   { item: 'deco_carving_sheepsquatch', obj: O.CARVING_SHEEPSQUATCH, name: 'Sheepsquatch Carving', where: 'yard', dex: 'sheepsquatch',
     inputs: [['timber', 4], ['pine_resin', 1], ['plant_fiber', 4]],
     desc: 'A chainsaw carving of the Sheepsquatch, fleece and curled horns. (Needs a 3-star Sheepsquatch Dex entry.)',
-    look: 'The Sheepsquatch in pine, fleece roughed in with the chainsaw, horns curled just right. Agnes would want it for the Society.' },
+    look: 'The Sheepsquatch in pine, fleece roughed in with the chainsaw, horns curled just right. Nora would want it for the Society.' },
   { item: 'deco_flagpole', obj: O.FLAGPOLE_HOME, name: 'Flag Pole', where: 'yard', max: 2,
     inputs: [['timber', 3], ['scrap_copper', 1], ['plant_fiber', 4]],
     desc: 'A cedar pole and halyard. Run up whichever flag you like: West Virginia, the Mothman, the Junior Cryptid Club pennant, or Old Glory.',
@@ -276,5 +276,5 @@ export const SMOKES: Readonly<Record<string, string>> = {
   raw_venison: 'smoked_venison', brook_trout: 'smoked_fish', creek_chub: 'smoked_fish', smallmouth_bass: 'smoked_fish', channel_catfish: 'smoked_fish', brown_trout: 'smoked_fish', walleye: 'smoked_fish', black_crappie: 'smoked_fish', rock_bass: 'smoked_fish', bluegill: 'smoked_fish',
 };
 
-/** The hens' names (Ruth sends three). */
+/** The hens' names (Esther sends three). */
 export const HENS = ['Dolly', 'Loretta', 'Patsy'];

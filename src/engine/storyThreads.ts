@@ -32,11 +32,11 @@ export function missedOvernight(g: Game): string[] {
   }
   if (gone('pruitt', p.days.pruitt2)) {
     setSt(g, 'pruitt', 'missed');
-    out.push('Harlan Pruitt waited on the platform all Saturday and rode back down with the mail truck.');
+    out.push('Lloyd Pruitt waited on the platform all Saturday and rode back down with the mail truck.');
   }
   if (gone('rowan', p.days.rowan !== undefined ? p.days.rowan + 6 : undefined)) {
     setSt(g, 'rowan', 'alone'); p.flags.add('rowan_mentor'); p.days.rowan_met = d;
-    out.push('The new ranger, Rowan, set up camp past the orchard without ever meeting you. Barney showed them around.');
+    out.push('The new ranger, Reid, set up camp past the orchard without ever meeting you. Artie showed them around.');
   }
   if (p.days.tower_vote !== undefined && d > p.days.tower_vote && !p.flags.has('tower_decided')) {
     p.flags.add('tower_decided'); setSt(g, 'tower', 'built'); setSt(g, 'tower_missed', '1');
@@ -50,8 +50,8 @@ remember(
   { key: 'iron', value: 'missed', npc: 'barnaby', line: 'That TV fella sat on my platform three days waiting on you. Drank all my coffee. Left. Can\'t say I\'m sorry.' },
   { key: 'iron', value: 'missed', log: { title: '*The TV Man', text: 'A TV producer came up the mountain to film the white one and waited three days for me on the platform. I never went. Maybe that was its own kind of answer.' } },
   { key: 'voss', value: 'missed', npc: 'agnes', line: 'A man in a very expensive coat asked me where to find you. I said I couldn\'t possibly say. I could. I didn\'t.' },
-  { key: 'pruitt', value: 'missed', npc: 'mabel', line: 'That county man waited all Saturday on the platform. I sent Toby with a pie. He ate it alone. Poor thing.' },
-  { key: 'rowan', value: 'alone', npc: 'rowan', line: 'You never came by the platform. That\'s okay. Barney showed me the trails. He says you\'re worth knowing anyway.' },
+  { key: 'pruitt', value: 'missed', npc: 'mabel', line: 'That county man waited all Saturday on the platform. I sent Milo with a pie. He ate it alone. Poor thing.' },
+  { key: 'rowan', value: 'alone', npc: 'rowan', line: 'You never came by the platform. That\'s okay. Artie showed me the trails. He says you\'re worth knowing anyway.' },
   { key: 'tower_missed', value: '1', npc: 'agnes', line: 'You weren\'t at the vote, dear. The tower passed. I\'m not angry. I just thought you\'d want a say.' },
 );
 
@@ -63,7 +63,7 @@ export function storyThreads(g: Game): Thread[] {
   const until = (last: number, what: string) => ({ text: `${what} (until ${dateOf(last)}).`, hot: last - d <= 1 });
   if (p.days.carver !== undefined && !st(g, 'iron') && d >= p.days.carver) out.push(until(p.days.carver + 3, 'A TV producer is waiting on the station platform, 9 to 5'));
   if (p.days.voss !== undefined && !st(g, 'voss') && d >= p.days.voss) out.push(until(p.days.voss + 3, 'A collector is waiting on the station platform, 10 to 4'));
-  if (p.days.pruitt2 !== undefined && !st(g, 'pruitt')) out.push({ text: `Harlan Pruitt will be on the station platform on ${dateOf(p.days.pruitt2)}, from 9.`, hot: p.days.pruitt2 === d });
+  if (p.days.pruitt2 !== undefined && !st(g, 'pruitt')) out.push({ text: `Lloyd Pruitt will be on the station platform on ${dateOf(p.days.pruitt2)}, from 9.`, hot: p.days.pruitt2 === d });
   if (p.days.rowan !== undefined && !st(g, 'rowan') && d >= p.days.rowan) out.push(until(p.days.rowan + 6, 'The new ranger is on the station platform'));
   const left = boardLeft(g);
   if (left !== null && left >= 0) out.push({ text: `The county board meets ${dateOf(d + left)}. Hold the Folklore Festival before then.`, hot: left <= 3 });
@@ -78,7 +78,7 @@ export function storyThreads(g: Game): Thread[] {
     const ok = (p.days.sheep_salve ?? 0) + 3;
     out.push({ text: d >= ok ? 'The white one\'s leg needs one more treatment. Hold Bone-Knit Salve when you log it.' : `The white one's leg needs one more treatment, after ${dateOf(ok)}.`, hot: false });
   }
-  if (g.keepsake('rusted_irons') && !st(g, 'irons_shown')) out.push({ text: p.flags.has('finale') ? 'Elias\'s last irons are in your pack. Hold them and talk to Elias.' : 'Elias\'s last irons are in your pack. Hold them and talk to Agnes.', hot: false });
+  if (g.keepsake('rusted_irons') && !st(g, 'irons_shown')) out.push({ text: p.flags.has('finale') ? 'Harlan\'s last irons are in your pack. Hold them and talk to Harlan.' : 'Harlan\'s last irons are in your pack. Hold them and talk to Nora.', hot: false });
   if (st(g, 'check312') === 'carried' && g.keepsake('check_312')) out.push({ text: 'Opa Walter\'s check 312 is in your pack. Hold it and talk to him.', hot: false });
   if (st(g, 'check312') === 'wait') out.push({ text: 'Opa Walter may be ready to climb the mine road with you, some dusk.', hot: false });
   return out.sort((a, b) => Number(b.hot) - Number(a.hot));
@@ -91,7 +91,7 @@ export function timedSoon(g: Game, within: number): string | null {
   const open = (day: number | undefined, last: number | undefined) => day !== undefined && d >= day - within && last !== undefined && d <= last;
   if (p.days.carver !== undefined && !st(g, 'iron') && open(p.days.carver, p.days.carver + 3)) return 'the TV producer on the station platform';
   if (p.days.voss !== undefined && !st(g, 'voss') && open(p.days.voss, p.days.voss + 3)) return 'the collector on the station platform';
-  if (p.days.pruitt2 !== undefined && !st(g, 'pruitt') && near(p.days.pruitt2)) return 'Harlan Pruitt\'s visit';
+  if (p.days.pruitt2 !== undefined && !st(g, 'pruitt') && near(p.days.pruitt2)) return 'Lloyd Pruitt\'s visit';
   if (p.days.rowan !== undefined && !st(g, 'rowan') && open(p.days.rowan, p.days.rowan + 6)) return 'the new ranger waiting on the platform';
   const left = boardLeft(g);
   if (left !== null && left >= 0 && left <= within) return 'the county board meeting';

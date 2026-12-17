@@ -38,7 +38,7 @@ export const FESTIVAL_SPOTS = {
   bonfire: [38, 32] as [number, number],
 };
 
-/** Festival stalls in the Town Park lawns (built over three days after Mabel's letter): x, y, kind. */
+/** Festival stalls in the Town Park lawns (built over three days after Ida's letter): x, y, kind. */
 export const FESTIVAL_STALLS: ReadonlyArray<[number, number, 'pie' | 'lantern' | 'cider' | 'crafts']> = [
   [31, 32, 'pie'], [30, 29, 'lantern'], [46, 30, 'cider'], [45, 33, 'crafts'],
 ];
@@ -120,7 +120,7 @@ export function buildTown(): MapDef {
     lockedMsg: 'The chapel door is padlocked and the bell rope is taken in. "PINE HOLLOW METHODIST EPISCOPAL -- SERVICES SUNDAY 11, WHEN THERE IS A PREACHER." In dry weather the circuit holds the service out in the yard, among the stones. Somebody still leaves a candle burning in the window.' });
   const grave = (gx: number, gy: number, text: string) => { b.setO(gx, gy, O.GRAVESTONE); b.signs.set(b.i(gx, gy), text); };
   grave(17, 16, "A slate headstone worn nearly smooth: '...VANCE ... 1888'. Somebody has propped a jar of ramps against it.");
-  grave(19, 16, "A limestone marker: 'HADDIX, EARL -- 1931-1978. HE WENT DOWN AFTER WALTER AND CAME UP WITH HIM.' Ruth has been here this week.");
+  grave(19, 16, "A limestone marker: 'HADDIX, EARL -- 1931-1978. HE WENT DOWN AFTER WALTER AND CAME UP WITH HIM.' Esther has been here this week.");
   grave(21, 16, "A small stone, the carving filled in with moss: 'INFANT SON OF J. & M. CALLOWAY, 1918'. A whittled toy deer stands on the base.");
   grave(18, 18, "A plain fieldstone with a chiselled line: 'NO. 3 -- 1914 -- THE ONES WHO WERE NEVER BROUGHT UP.' There are pennies on the top.");
   grave(20, 18, "A newer granite stone, the letters still sharp: 'MILLER, HOMER. 1901-1974. HE KEPT THE WHISTLE-STOP.' A coffee cup sits on the base.");
@@ -131,14 +131,14 @@ export function buildTown(): MapDef {
   // Homes: each front door opens onto its interior (you're invited in at 4 hearts with someone who lives there).
   const house = (x: number, y: number, variant: number, msg: string) =>
     b.structure({ kind: 'house', x, y, w: 6, h: 5, door: { x: x + 2, y: y + 4 }, open: true, windows: [[20, 54]], lockedMsg: msg, variant, chimney: [variant === 1 || variant === 4 ? 21 : 73, -16] });
-  house(12, 42, 0, "Agnes Vance's cottage.");
-  house(24, 44, 2, "Barnaby Finch's house. A dog bowl sits by the door, labeled BUSTER.");
+  house(12, 42, 0, "Nora Vance's cottage.");
+  house(24, 44, 2, "Arthur Finch's house. A dog bowl sits by the door, labeled BUSTER.");
   house(38, 44, 1, 'The Miller-Thorne house. You smell pie... and hot iron.');
-  // Pippa's family, up the east lane; Grandma Ruth and Sam, down the south lane.
+  // Tessa's family, up the east lane; Grandma Esther and Leo, down the south lane.
   for (let y = 42; y <= 46; y++) for (let x = 49; x <= 54; x++) b.setO(x, y, O.NONE);
   house(49, 42, 3, 'The Calloway house. A sticker on the door: "JUNIOR CRYPTID CLUB -- MEMBERS ONLY."');
   for (let y = 51; y <= 55; y++) for (let x = 31; x <= 36; x++) b.setO(x, y, O.NONE);
-  house(31, 51, 4, "Ruth Haddix's house. Chickens complain from somewhere behind it.");
+  house(31, 51, 4, "Esther Haddix's house. Chickens complain from somewhere behind it.");
   // The Meissgeiers, at the end of the east lane: half-timbered, with a barn star on the gable.
   for (let y = 49; y <= 53; y++) for (let x = 57; x <= 62; x++) b.setO(x, y, O.NONE);
   house(57, 49, 5, 'The Meissgeier house. Half-timbered, a painted barn star on the gable, and the smell of fresh bread. A carved sign: "BAKERY SATURDAYS -- TOWN SQUARE."');
@@ -158,10 +158,10 @@ export function buildTown(): MapDef {
   };
   walk([[27, 20], [27, 26]]);                               // the chapel's gravel walk down to the park
   walk([[14, 49], [55, 49]]);                               // Hollow Lane, along the house fronts
-  walk([[14, 47], [14, 49]]); walk([[51, 47], [51, 49]]);   // Agnes's and the Calloways' front walks (Barney's and the Miller-Thornes' doors open right onto the lane)
+  walk([[14, 47], [14, 49]]); walk([[51, 47], [51, 49]]);   // Nora's and the Calloways' front walks (Artie's and the Miller-Thornes' doors open right onto the lane)
   walk([[20, 37], [20, 49]]); walk([[34, 37], [34, 49]]); walk([[46, 37], [46, 49]]); // up to Main Street between the houses
   walk([[55, 37], [55, 54], [59, 54]]);                     // the east lane, past the Calloways to the Meissgeiers
-  walk([[30, 49], [30, 56], [33, 56]]);                     // round the side of Ruth's to her front door
+  walk([[30, 49], [30, 56], [33, 56]]);                     // round the side of Esther's to her front door
   for (const [x, y] of [[21, 38], [27, 38], [35, 38], [41, 38], [57, 38], [10, 38], [47, 38], [22, 50], [44, 50]]) if (b.g(x, y) !== T.PATH) b.setO(x, y, O.LAMP);
   b.setO(23, 34, O.LAMP); b.setO(49, 34, O.LAMP);
 
@@ -179,7 +179,7 @@ export function buildTown(): MapDef {
   }
 
   b.sign(11, 34, 'PINE HOLLOW, W.VA. Pop. 212 (and counting cryptids). Welcome to Pine Holler, Ranger!');
-  b.sign(36, 22, 'PINE HOLLOW HISTORICAL SOCIETY. Curator: Agnes Vance. Specimen donations welcome.');
+  b.sign(36, 22, 'PINE HOLLOW HISTORICAL SOCIETY. Curator: Nora Vance. Specimen donations welcome.');
   b.sign(65, 37, 'PINE HOLLOW STATION. C&O branch line. Service suspended since the storm of \'79.');
   b.sign(51, 8, 'DANGER: MINE ENTRANCE SEALED BY ORDER OF THE TOWN COUNCIL.');
   b.sign(6, 18, 'WEST: Pine Trail & Orchard.');
@@ -222,9 +222,9 @@ export function buildTown(): MapDef {
   for (const [lx, ly] of [[44, 46], [56, 46], [37, 54], [17, 50]] as Array<[number, number]>) {
     if ([0, 1, 2].every((k) => b.o(lx + k, ly) === O.NONE && b.g(lx + k, ly) === T.GRASS)) { b.place(lx, ly, O.CLOTHESLINE, 3, 1); break; }
   }
-  // Gideon's open-air anvil beside the store, where he works late afternoons.
+  // Caleb's open-air anvil beside the store, where he works late afternoons.
   b.setO(48, 31, O.NONE); b.setO(48, 30, O.ANVIL);
-  // Station: Barney's cat keeps him company.
+  // Station: Artie's cat keeps him company.
   prop([[58, 33], [58, 32], [66, 34]], O.CAT);
   prop([[42, 48], [42, 49], [37, 49]], O.DOG);
   prop([[20, 35], [21, 34], [21, 35]], O.GUMBALL);
@@ -251,8 +251,8 @@ export function buildTown(): MapDef {
   // Coal works: tipple over a short loading track, ore carts, and the lamp house.
   for (const [ax, ay] of [[60, 7], [61, 7], [59, 6]] as Array<[number, number]>) if (put(ax, ay, O.TIPPLE, 3, 2, 'THE TIPPLE. Coal came out of No. 3 in cars, got tipped and screened here, and dropped into hoppers on the C&O. Rust has eaten most of the screens.')) break;
   for (let x = 55; x <= 63; x++) if (b.o(x, 8) === O.NONE && b.g(x, 8) !== T.PATH) b.setG(x, 8, T.RAIL);
-  for (const x of [57, 61]) if (b.o(x, 8) === O.NONE && b.g(x, 8) === T.RAIL) { b.setO(x, 8, O.MINE_CART); b.signs.set(b.i(x, 8), 'An ore car, rusted to the rails and still half full of coal. Someone has chalked "PIPPA + SAM CRYPTID CLUB HQ" on the side.'); }
-  for (const [ax, ay] of [[47, 8], [45, 8], [46, 11], [50, 11]] as Array<[number, number]>) if (put(ax, ay, O.LAMP_HOUSE, 2, 2, 'LAMP HOUSE. Each miner hung a brass check on the board going in, and took it back coming out. A few checks are still hanging. Gideon won\'t say whose.')) break;
+  for (const x of [57, 61]) if (b.o(x, 8) === O.NONE && b.g(x, 8) === T.RAIL) { b.setO(x, 8, O.MINE_CART); b.signs.set(b.i(x, 8), 'An ore car, rusted to the rails and still half full of coal. Someone has chalked "TESSA + LEO CRYPTID CLUB HQ" on the side.'); }
+  for (const [ax, ay] of [[47, 8], [45, 8], [46, 11], [50, 11]] as Array<[number, number]>) if (put(ax, ay, O.LAMP_HOUSE, 2, 2, 'LAMP HOUSE. Each miner hung a brass check on the board going in, and took it back coming out. A few checks are still hanging. Caleb won\'t say whose.')) break;
 
   // Main Street's creosote poles. The renderer hangs the wires between them (and down to the eaves).
   const poles: Array<[number, number]> = [];
@@ -281,11 +281,11 @@ export function buildTown(): MapDef {
       { x: 59, y: 53, w: 1, h: 1, to: 'HOUSE_MEISSGEIER', tx: 9, ty: 9, dir: 'up', closedMsg: '', requires: 'home' },
       // MINE_ENTRANCE_PORTAL — stub for the future underground dungeon.
       { x: 54, y: 6, w: 1, h: 1, to: 'COAL_MINE', tx: 0, ty: 0, dir: 'up',
-        closedMsg: 'Planks are nailed across the mine adit. Gideon says the town could pay to reopen it someday (the Restoration Ledger, at the Historical Society).',
+        closedMsg: 'Planks are nailed across the mine adit. Caleb says the town could pay to reopen it someday (the Restoration Ledger, at the Historical Society).',
         grantMsg: 'The boards are down and fresh timbers shore up the adit, but the tunnels are still being surveyed. (The underground expansion opens in a future update!)' },
       // EXPANSION_RAIL_PORTAL — gated rail-car stub for future regional expansions.
       { x: 72, y: 46, w: 2, h: 1, to: 'EXPANSION_RAIL', tx: 0, ty: 0, dir: 'up',
-        closedMsg: 'The rail car is rusted to the tracks. Barnaby sighs: "No trains since the storm of \'79."',
+        closedMsg: 'The rail car is rusted to the tracks. Arthur sighs: "No trains since the storm of \'79."',
         grantMsg: 'The restored rail car gleams. "All aboard... soon!" New lines open in a future expansion.' },
     ],
     battleColors: [P.FOG, P.MOSS],
@@ -338,7 +338,7 @@ export function buildStore(): MapDef {
   b.setO(9, 6, O.REGISTER);
   b.setO(16, 4, O.ANVIL); b.setO(17, 3, O.FORGE); b.setO(18, 6, O.CRATE); b.setO(18, 7, O.CRATE); b.setO(15, 9, O.LUMBER);
   b.setO(13, 3, O.POSTER);
-  b.setG(18, 11, T.STAIRS); // up to Toby's loft
+  b.setG(18, 11, T.STAIRS); // up to Milo's loft
   return wrap(b, 'STORE_INT', 'General Store & Outfitter', {
     indoor: true, battleColors: [P.AMBER, P.RUST],
     portals: [

@@ -1,9 +1,9 @@
 /**
- * Selling: the cabin's Shipping Bin and Gideon's counter share one menu. Your bag is on top;
+ * Selling: the cabin's Shipping Bin and Caleb's counter share one menu. Your bag is on top;
  * below it is what you've sold today. Tap a bag stack (or press A) to sell the whole stack;
  * tap a sold stack to take it back. SPLIT (V) opens a slider for part of a stack, starting at half.
  *  - The bin: paid at dawn, so anything in it can be taken back free until you sleep.
- *  - Gideon: pays on the spot, at the same price; today's sales can be bought back for what he paid.
+ *  - Caleb: pays on the spot, at the same price; today's sales can be bought back for what he paid.
  */
 import { qualityBadge, itemDesc, itemName } from './hud';
 import type { Game } from '../engine/game';
@@ -22,7 +22,7 @@ import { SplitPicker, drawSplitButton, splitButton } from './split';
 
 const COLS = 9, S = 18, GAP = 1;
 
-/** A stack sold to Gideon today, with what he paid apiece. */
+/** A stack sold to Caleb today, with what he paid apiece. */
 export interface Sale { id: string; n: number; q: number; unit: number }
 
 /** What a stack fetches apiece (0 = nobody buys it). */
@@ -32,7 +32,7 @@ export function unitPrice(game: Game, id: string, q: number): number {
   return sellPrice(game, id, def.price, q as 0 | 1 | 2, def.kind);
 }
 
-/** Gideon's buyback list for today (it clears when the day turns). */
+/** Caleb's buyback list for today (it clears when the day turns). */
 export function gideonSales(game: Game): Sale[] {
   if (game.sales.day !== game.clock.day) game.sales = { day: game.clock.day, items: [] };
   return game.sales.items;
@@ -73,7 +73,7 @@ export class SellMenu implements Overlay {
     if (!slot) { sfx.error(); return; }
     // Copy it first: removing from the bag changes the slot's stack in place.
     const id = slot.id, n = Math.min(slot.n, count ?? slot.n), q = slot.q ?? 0, unit = unitPrice(game, id, q);
-    if (!unit) { sfx.error(); game.toast(this.mode === 'bin' ? `${ITEMS[id].name} can't be shipped.` : `Gideon shakes his head: "Keep that one."`); return; }
+    if (!unit) { sfx.error(); game.toast(this.mode === 'bin' ? `${ITEMS[id].name} can't be shipped.` : `Caleb shakes his head: "Keep that one."`); return; }
     game.inv.removeAt(i, n);
     noteShipped(game, id);
     const name = `${q ? `${QNAME[q]} ` : ''}${ITEMS[id].name}`;
@@ -90,7 +90,7 @@ export class SellMenu implements Overlay {
       game.gold += unit * n;
       game.stats.shippedGold += unit * n;
       sfx.coin();
-      game.toast(`Sold ${n} ${name} to Gideon for ${unit * n}g.`);
+      game.toast(`Sold ${n} ${name} to Caleb for ${unit * n}g.`);
     }
   }
 
@@ -185,7 +185,7 @@ export class SellMenu implements Overlay {
     const L = this.layout(game);
     const bin = this.mode === 'bin';
     panel(g, L.x, L.y, L.w, L.h);
-    drawText(g, bin ? 'SHIPPING BIN' : "GIDEON'S COUNTER: SELL", L.x + 5, L.y + 4, P.LANTERN);
+    drawText(g, bin ? 'SHIPPING BIN' : "CALEB'S COUNTER: SELL", L.x + 5, L.y + 4, P.LANTERN);
     drawTextRight(g, `${game.gold}G`, L.x + L.w - 5, L.y + 4, P.AMBER);
     drawText(g, 'YOUR BAG', L.x + 5, L.bagTop - 8, this.side === 0 ? P.FERN : P.MIST);
     const sold = this.sold(game);
@@ -222,7 +222,7 @@ export class SellMenu implements Overlay {
       this.mores = [drawClipped(g, itemDesc(game, st.id), L.x + 5, iy + 9, L.w - 10, 2, 7, P.MIST, itemName(game, st.id), [P.FOREST, P.LANTERN])];
     } else {
       this.mores = [];
-      drawText(g, bin ? 'PAYMENT ARRIVES AT DAWN.' : 'GIDEON PAYS ON THE SPOT.', L.x + 5, iy + 1, P.MIST);
+      drawText(g, bin ? 'PAYMENT ARRIVES AT DAWN.' : 'CALEB PAYS ON THE SPOT.', L.x + 5, iy + 1, P.MIST);
       drawText(g, bin ? 'TAKE THINGS BACK OUT ANY TIME TODAY.' : 'BUY IT BACK TODAY FOR WHAT HE PAID.', L.x + 5, iy + 9, P.MIST);
     }
     drawText(g, this.side === 0 ? (bin ? 'A / TAP TWICE: SHIP  B: CLOSE' : 'A / TAP TWICE: SELL  B: CLOSE') : (bin ? 'A / TAP TWICE: TAKE BACK' : 'A / TAP TWICE: BUY BACK'), L.x + 5, L.y + L.h - 9, P.MIST);

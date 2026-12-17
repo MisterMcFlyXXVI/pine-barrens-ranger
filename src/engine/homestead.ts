@@ -172,7 +172,7 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
         days.eggs = day; for (let k = 0; k < n; k++) game.inv.add('foraged_egg', 1, rollQuality(game, 'animal')); gainXp(game, 'homestead', 3 * n); sfx.cluck(); sfx.harvest();
         game.particles.pop(x * 16 + 8, y * 16 + 4, HS.egg[0]);
         const hens = henNames(game.getMap(YARD).countPlaced(O.CHICKEN_COOP));
-        game.toast(`${n} warm egg${n === 1 ? '' : 's'} from ${hens.slice(day % hens.length).concat(hens).slice(0, Math.min(hens.length, n)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Ruth would be proud.`);
+        game.toast(`${n} warm egg${n === 1 ? '' : 's'} from ${hens.slice(day % hens.length).concat(hens).slice(0, Math.min(hens.length, n)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Esther would be proud.`);
         return true;
       }
       sfx.cluck();
@@ -354,11 +354,11 @@ function henMorning(game: Game): string | null {
   if (!game.progress.flags.has('hens')) {
     game.progress.flags.add('hens');
     game.progress.days.hens = game.clock.day;
-    return `Ruth Haddix came by at first light with three of her laying hens in a crate -- ${HENS.join(', ').replace(/, ([^,]*)$/, ' and $1')} -- and a sack of scratch. "They'll lay tomorrow, if you're nice to them."`;
+    return `Esther Haddix came by at first light with three of her laying hens in a crate -- ${HENS.join(', ').replace(/, ([^,]*)$/, ' and $1')} -- and a sack of scratch. "They'll lay tomorrow, if you're nice to them."`;
   }
   if (coops > 1 && !game.progress.flags.has('hens2')) {
     game.progress.flags.add('hens2');
-    return 'Ruth Haddix came back with three more hens for the second coop -- Tammy, Reba and June -- "Every one of them named for a singer, same as the first three. Reba bosses. Let her."';
+    return 'Esther Haddix came back with three more hens for the second coop -- Tammy, Reba and June -- "Every one of them named for a singer, same as the first three. Reba bosses. Let her."';
   }
   const n = eggsToday(game);
   return n ? `The hens are clucking: ${n} egg${n === 1 ? '' : 's'} in the coop.` : null;

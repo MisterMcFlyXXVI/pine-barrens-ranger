@@ -28,12 +28,12 @@ export const SERMONS: readonly Sermon[] = [
     title: "The Widow's Oil",
     lines: [
       'REVEREND GARRETT: "The widow came to Elisha with one jar of oil and a debt she could not pay. And he did not hand her money. He asked her what she had in the house."',
-      'REVEREND GARRETT: "One jar. That was the whole answer. So they poured it out into every vessel the neighbours would lend, and it did not run dry until every vessel was full. Now I look at this town and I count jars. Mabel\'s oven. Gideon\'s anvil. Agnes\'s ledgers. Barney\'s rusted track. One jar apiece, and no two the same."',
+      'REVEREND GARRETT: "One jar. That was the whole answer. So they poured it out into every vessel the neighbours would lend, and it did not run dry until every vessel was full. Now I look at this town and I count jars. Ida\'s oven. Caleb\'s anvil. Nora\'s ledgers. Artie\'s rusted track. One jar apiece, and no two the same."',
       'REVEREND GARRETT: "The chapel door behind me is padlocked, and has been since \'79. I want to say plainly: that is not where the church is. The church is out here, in the grass, with the names on these stones behind you. Pour out what you have. It will not run dry before the vessels are full."',
     ],
     afterRoof: [
       'REVEREND GARRETT: "The widow came to Elisha with one jar of oil and a debt she could not pay. And he did not hand her money. He asked her what she had in the house."',
-      'REVEREND GARRETT: "One jar. That was the whole answer. So they poured it out into every vessel the neighbours would lend, and it did not run dry until every vessel was full. Now I look at this town and I count jars. Mabel\'s oven. Gideon\'s anvil. Agnes\'s ledgers. Barney\'s rusted track. One jar apiece, and no two the same."',
+      'REVEREND GARRETT: "One jar. That was the whole answer. So they poured it out into every vessel the neighbours would lend, and it did not run dry until every vessel was full. Now I look at this town and I count jars. Ida\'s oven. Caleb\'s anvil. Nora\'s ledgers. Artie\'s rusted track. One jar apiece, and no two the same."',
       'REVEREND GARRETT: "The roof is on, and the door is open, and I rang that bell this morning with nobody here to hear it but me and the swallows. I will say the same thing I said when it was padlocked: this building is not the church. The church is the jars. But I will tell you, it is a good deal easier to hear one another out of the rain."',
     ],
   },
@@ -70,7 +70,7 @@ export const HYMNS: readonly Hymn[] = [
     id: 'amazing_grace',
     title: 'Amazing Grace',
     lines: [
-      'You sing the old one, and the yard picks it up in four different keys. Ruth sings harmony a third above everybody, and does not care what anybody thinks.',
+      'You sing the old one, and the yard picks it up in four different keys. Esther sings harmony a third above everybody, and does not care what anybody thinks.',
       '"Amazing grace, how sweet the sound / that saved a wretch like me. / I once was lost, but now am found, / was blind, but now I see."',
     ],
   },
@@ -78,7 +78,7 @@ export const HYMNS: readonly Hymn[] = [
     id: 'wayfaring_stranger',
     title: 'Wayfaring Stranger',
     lines: [
-      'Barnaby starts it too low and the reverend patiently brings it up. By the second line the whole churchyard is in, and somebody behind you is crying quietly and singing anyway.',
+      'Arthur starts it too low and the reverend patiently brings it up. By the second line the whole churchyard is in, and somebody behind you is crying quietly and singing anyway.',
       '"I am a poor wayfaring stranger / while traveling through this world of woe; / yet there\'s no sickness, toil nor danger / in that bright land to which I go."',
     ],
   },
@@ -98,7 +98,7 @@ export const SERVICE_OPEN: readonly string[] = [
 ];
 
 export const SERVICE_BLESSING: readonly string[] = [
-  'REVEREND GARRETT: "Now go home and eat something. That is also a sacrament, whatever Mabel tells you."',
+  'REVEREND GARRETT: "Now go home and eat something. That is also a sacrament, whatever Ida tells you."',
   'He shakes every hand at the gate, including yours, and holds it a moment longer than the others. "Come back when the roof is on," he says. "I want to see this town ring that bell."',
 ];
 
@@ -113,7 +113,7 @@ export const SERVICE_OPEN_ROOF: readonly string[] = [
 ];
 
 export const SERVICE_BLESSING_ROOF: readonly string[] = [
-  'REVEREND GARRETT: "Now go home and eat something. That is also a sacrament, whatever Mabel tells you."',
+  'REVEREND GARRETT: "Now go home and eat something. That is also a sacrament, whatever Ida tells you."',
   'He shakes every hand at the gate, then goes back up the walk and climbs to the bell. The rope is stiff with age; he puts his whole back into it, and the bell goes out over the town -- one, two, three, and a fourth for the ones who are not here to hear it.',
   '(The chapel is open now: rain no longer calls off the service, and the bell rings at the end of it.)',
 ];
@@ -159,7 +159,7 @@ export function serviceVenue(c: VenueCtx): Venue {
 export const OUTDOOR_OPEN: Record<OutdoorReason, readonly string[]> = {
   graveside: [
     'The chapel stands open behind you, and nobody has gone in. The whole town is out among the stones in their good clothes, because today the yard is where the church needs to be.',
-    'Twelve brass checks hang from a wire along the front of the fieldstone marker. Somebody has set a candle at the foot of it. Ruth has her arm through Walter\'s.',
+    'Twelve brass checks hang from a wire along the front of the fieldstone marker. Somebody has set a candle at the foot of it. Esther has her arm through Walter\'s.',
   ],
   decoration: [
     'Decoration Day. The roof is on and the chapel is dry, but the service is out in the yard today, the way it has always been: every grave swept, every jar filled with peonies and mountain laurel, dinner on the grounds afterward.',
@@ -167,7 +167,7 @@ export const OUTDOOR_OPEN: Record<OutdoorReason, readonly string[]> = {
   ],
   homecoming: [
     'Homecoming. Folks who moved off the hill have driven back for the day, and the chapel would not hold them, so the service is outdoors under the oaks, with every window of the nave propped open to let the hymns out.',
-    'There are card tables, folding chairs, a washtub of lemonade, and a great many people who are all, somehow, Ruth\'s cousins.',
+    'There are card tables, folding chairs, a washtub of lemonade, and a great many people who are all, somehow, Esther\'s cousins.',
   ],
 };
 

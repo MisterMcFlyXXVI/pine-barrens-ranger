@@ -1,5 +1,5 @@
 /**
- * Tool tiers (data: src/data/gear.ts): Gideon's forge (hand a tool in, it's
+ * Tool tiers (data: src/data/gear.ts): Caleb's forge (hand a tool in, it's
  * ready the next morning), what each tier does when you swing it, the
  * hold-to-charge areas for the hoe and watering can, and the scythe's sweep.
  */
@@ -25,33 +25,33 @@ export const toolLine = (tool: string): ForgeLine | null => LINE_OF_TOOL[tool] ?
 /* The forge                                                           */
 /* ================================================================== */
 
-/** Hand a tool to Gideon (from the ForgeMenu). */
+/** Hand a tool to Caleb (from the ForgeMenu). */
 export function handIn(game: Game, line: ForgeLine): void {
   const lv = tier(game, line), next = lv + 1, cost = FORGE_COST[next], item = FORGE_ITEM[line];
-  if (!cost || next > 3) { sfx.error(); game.toast(`Your ${FORGE_NAMES[line][lv]} is as good as Gideon can make it.`); return; }
-  if (game.progress.forge) { sfx.error(); game.toast(`GIDEON: "One at a time. I've still got your ${ITEMS[FORGE_ITEM[game.progress.forge.line]].name.toLowerCase()} on the anvil."`); return; }
+  if (!cost || next > 3) { sfx.error(); game.toast(`Your ${FORGE_NAMES[line][lv]} is as good as Caleb can make it.`); return; }
+  if (game.progress.forge) { sfx.error(); game.toast(`CALEB: "One at a time. I've still got your ${ITEMS[FORGE_ITEM[game.progress.forge.line]].name.toLowerCase()} on the anvil."`); return; }
   if (game.inv.count(item) < 1) { sfx.error(); game.toast(`Bring the ${ITEMS[item].name.toLowerCase()} in your bag.`); return; }
   const price = game.upgradePrice(cost.gold);
   if (game.gold < price) { sfx.error(); game.toast(`Not enough gold: ${price}g.`); return; }
   const short = cost.mats.filter(([id, n]) => game.inv.count(id) < n);
-  if (short.length) { sfx.error(); game.toast(`GIDEON: "Bring me ${short.map(([id, n]) => `${n} ${ITEMS[id].name}`).join(' and ')} first."`); return; }
+  if (short.length) { sfx.error(); game.toast(`CALEB: "Bring me ${short.map(([id, n]) => `${n} ${ITEMS[id].name}`).join(' and ')} first."`); return; }
   game.gold -= price;
   for (const [id, n] of cost.mats) game.inv.remove(id, n);
   game.inv.remove(item, 1);
   game.progress.forge = { line, ready: game.clock.day + 1 };
   sfx.rockHit(); sfx.coin();
-  // The garden can't wait a day: Gideon lends a plain one off the wall.
+  // The garden can't wait a day: Caleb lends a plain one off the wall.
   const loaner = line === 'hoe' ? 'loaner_hoe' : line === 'can' ? 'loaner_can' : null;
   if (loaner) { const left = game.inv.add(loaner, 1); if (left) game.storage.add(loaner, left); }
   game.openOverlay(new Dialog([
-    ...(loaner ? [`GIDEON takes a ${line === 'hoe' ? 'hoe' : 'watering can'} down off the wall and hands it over. "Loaner. Your garden doesn't stop for my anvil. Bring it back when you pick yours up."`] : []),
-    `Gideon weighs your ${ITEMS[item].name.toLowerCase()} in one hand, squints down the edge, and sets it by the forge.`,
-    `GIDEON: "${FORGE_NAMES[line][next]}. Come by in the morning. Tools don't hurry, and neither does iron."`,
-    `(Your ${ITEMS[item].name.toLowerCase()} will be ready tomorrow morning. Talk to Gideon to pick it up.)`,
+    ...(loaner ? [`CALEB takes a ${line === 'hoe' ? 'hoe' : 'watering can'} down off the wall and hands it over. "Loaner. Your garden doesn't stop for my anvil. Bring it back when you pick yours up."`] : []),
+    `Caleb weighs your ${ITEMS[item].name.toLowerCase()} in one hand, squints down the edge, and sets it by the forge.`,
+    `CALEB: "${FORGE_NAMES[line][next]}. Come by in the morning. Tools don't hurry, and neither does iron."`,
+    `(Your ${ITEMS[item].name.toLowerCase()} will be ready tomorrow morning. Talk to Caleb to pick it up.)`,
   ]));
 }
 
-/** Gideon's forge lines in talk.ts. */
+/** Caleb's forge lines in talk.ts. */
 export function forgeChoices(game: Game, openMenu: () => void): Array<{ label: string; fn: () => void }> {
   const f = game.progress.forge;
   if (f && game.clock.day >= f.ready) {
@@ -74,8 +74,8 @@ function pickUp(game: Game): void {
   sfx.fanfare();
   const lv = tier(game, f.line);
   game.openOverlay(new Dialog([
-    `Gideon hands it over still warm from the quench: your ${FORGE_NAMES[f.line][lv].toUpperCase()}.`,
-    `GIDEON: "${['', 'Good honest iron. It\'ll outlast the handle.', 'Coke-fired. Charcoal never got iron this hot. Listen to it ring.', 'Blue-steel. I made two of these in my life, and the other one is mine.'][lv]}"`,
+    `Caleb hands it over still warm from the quench: your ${FORGE_NAMES[f.line][lv].toUpperCase()}.`,
+    `CALEB: "${['', 'Good honest iron. It\'ll outlast the handle.', 'Coke-fired. Charcoal never got iron this hot. Listen to it ring.', 'Blue-steel. I made two of these in my life, and the other one is mine.'][lv]}"`,
     ...(left ? ['(Your bag was full, so it went to the Storage Crate.)'] : []),
     ...(f.line === 'hoe' || f.line === 'can' ? ['(Hold A to charge it, then let go: the highlighted tiles all get worked at once.)'] : []),
   ]));
@@ -83,17 +83,17 @@ function pickUp(game: Game): void {
 
 export function forgeOvernight(game: Game): string[] {
   const f = game.progress.forge;
-  return f && game.clock.day === f.ready ? [`Gideon's forge: your ${FORGE_NAMES[f.line][tier(game, f.line) + 1]} is ready for pickup at the Outfitter.`] : [];
+  return f && game.clock.day === f.ready ? [`Caleb's forge: your ${FORGE_NAMES[f.line][tier(game, f.line) + 1]} is ready for pickup at the Outfitter.`] : [];
 }
 
 export function forgeLead(game: Game): { hot?: boolean; text: string } | null {
   const f = game.progress.forge;
   if (!f) return null;
-  return game.clock.day >= f.ready ? { hot: true, text: `FORGE: your ${FORGE_NAMES[f.line][tier(game, f.line) + 1]} is ready. Pick it up from Gideon.` }
-    : { text: `FORGE: Gideon has your ${ITEMS[FORGE_ITEM[f.line]].name.toLowerCase()}. Ready tomorrow morning.` };
+  return game.clock.day >= f.ready ? { hot: true, text: `FORGE: your ${FORGE_NAMES[f.line][tier(game, f.line) + 1]} is ready. Pick it up from Caleb.` }
+    : { text: `FORGE: Caleb has your ${ITEMS[FORGE_ITEM[f.line]].name.toLowerCase()}. Ready tomorrow morning.` };
 }
 
-/** Saves from before the axe and pickaxe: Gideon leaves them on the porch. */
+/** Saves from before the axe and pickaxe: Caleb leaves them on the porch. */
 export function ensureTools(game: Game): void {
   const owned = (id: string) => game.inv.count(id) + game.storage.count(id) > 0 || game.progress.forge?.line === (id === 'felling_axe' ? 'axe' : 'pick');
   const missing = ['felling_axe', 'pickaxe'].filter((id) => !owned(id));
@@ -101,7 +101,7 @@ export function ensureTools(game: Game): void {
   for (const id of missing) { const left = game.inv.add(id, 1); if (left) game.storage.add(id, left); }
   if (!game.progress.flags.has('got_axe_pick')) {
     game.progress.flags.add('got_axe_pick');
-    game.afterOverlays(() => game.toast('Gideon left a felling axe and a pickaxe by your door: rocks are pickaxe work now, stumps and logs axe work, and your machete is a scythe.'));
+    game.afterOverlays(() => game.toast('Caleb left a felling axe and a pickaxe by your door: rocks are pickaxe work now, stumps and logs axe work, and your machete is a scythe.'));
   }
 }
 

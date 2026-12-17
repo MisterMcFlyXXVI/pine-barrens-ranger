@@ -9,7 +9,7 @@ import type { MapId } from './mapgen';
 import { O } from './tiles';
 
 export const SECRET_ITEMS: readonly ItemDef[] = [
-  { id: 'armistice_postcard', name: '1918 Armistice Postcard', kind: 'keepsake', price: 0, stack: 1, desc: 'An unmailed postcard of the C&O depot, dated November 11, 1918, to a soldier who never read it. Show it to Agnes or Ruth.' },
+  { id: 'armistice_postcard', name: '1918 Armistice Postcard', kind: 'keepsake', price: 0, stack: 1, desc: 'An unmailed postcard of the C&O depot, dated November 11, 1918, to a soldier who never read it. Show it to Nora or Esther.' },
   { id: 'moonshine_ledger', name: "Moonshiner's Ledger", kind: 'keepsake', price: 0, stack: 1, desc: 'A little oilcloth tally book from the dry years, full of birds and bean rows. Opa Walter might make sense of it over tea.' },
   { id: 'survey_notes', name: "Surveyor's Field Notes", kind: 'keepsake', price: 0, stack: 1, desc: 'A 1931 field book from a survey party that tried, and failed, to measure a Wampahoofus.' },
   { id: 'rail_letters', name: 'Rail-Tie Love Letters', kind: 'keepsake', price: 0, stack: 1, desc: 'A bundle of letters tied with red ribbon: a C&O telegraph operator and a Pine Hollow schoolteacher, 1952-53.' },

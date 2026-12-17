@@ -723,7 +723,7 @@ export class Encounter implements Overlay {
     if (this.def.id === 'mothman' && id === 'dim_lantern' && this.game.progress.tools.lantern >= 2) return win(30, 'The High-Beam Lantern blazes -- the Mothman glides toward the light, transfixed!');
     if (this.has('loudSpook') && LOUD.has(id)) { this.because('TOO LOUD'); this.addStartle(30); this.verdict = 'bad'; this.say(`The noise shrieks through the rafters! The ${n} recoils.`); return; }
     if (this.has('lanternMesmer') && id === 'dim_lantern') return win(35, `Mesmerized, the ${n} sways toward the lantern light.`);
-    // Clara calibrated it on the ridge: it finds a calm voice between stations for anyone.
+    // Amara calibrated it on the ridge: it finds a calm voice between stations for anyone.
     if (id === 'static_radio' && this.game.progress.flags.has('radio_calibrated') && !this.has('loudSpook')) {
       this.addTrust(this.has('radioCalm') || this.has('radioTune') ? 10 : 8); this.addStartle(-6);
     }
@@ -1298,7 +1298,7 @@ export class Encounter implements Overlay {
           if (cat === 'document' && !options(this.game, 'document').includes(this.game.kit.document)) this.game.kit.document = 'quick_sketch';
           if (cat === 'stealth' && !options(this.game, 'stealth').includes(this.game.kit.stealth)) this.game.kit.stealth = 'hold_breath';
           if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.hasFilm()) {
-            this.say('Your camera is out of film. Gideon sells rolls at the General Store (and Dr. Okafor develops them over the diner).');
+            this.say('Your camera is out of film. Caleb sells rolls at the General Store (and Dr. Okafor develops them over the diner).');
             this.nextMsg();
             return;
           }

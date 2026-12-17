@@ -69,13 +69,13 @@ export function scenesSeen(game: Game): HeartScene[] {
 }
 
 function header(s: HeartScene): string {
-  const name = s.who === 'kids' ? 'Pippa & Sam' : FRIEND_NAMES[s.who];
+  const name = s.who === 'kids' ? 'Tessa & Leo' : FRIEND_NAMES[s.who];
   const full = Math.floor(s.hearts), half = s.hearts % 1 ? ' 1/2' : '';
   return `${'<3 '.repeat(full).trim()}${half}   ${name.toUpperCase()}: "${s.title.toUpperCase()}"`;
 }
 
 const FRIEND_NAMES: Record<string, string> = {
-  agnes: 'Agnes', barnaby: 'Barney', mabel: 'Mabel', gideon: 'Gideon', clara: 'Clara', pippa: 'Pippa', sam: 'Sam', toby: 'Toby', ruth: 'Ruth',
+  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Amara', pippa: 'Tessa', sam: 'Leo', toby: 'Milo', ruth: 'Esther',
   liesl: 'Omi Liesl', matthias: 'Matthias', walter: 'Opa Walter',
 };
 
@@ -112,7 +112,7 @@ function begin(game: Game, s: HeartScene): void {
   }
   if (s.flag) p.flags.add(s.flag);
   if (s.wear) game.wardrobe.add(s.wear);
-  // Once Elias is home, scenes that would talk as if he's missing use their after-version.
+  // Once Harlan is home, scenes that would talk as if he's missing use their after-version.
   const lines = s.post && p.flags.has('finale') ? s.post : s.lines;
   const pp = past(game);
   const echo = pp ? HEART_ECHO[s.id]?.[pp] : undefined;
@@ -178,5 +178,5 @@ export function rescueOvernight(game: Game): string | null {
   p.flags.delete('kids_lost');
   p.days.scene = 0;
   rescueTrail = null;
-  return 'Ruth phoned: Pippa and Sam crept home by themselves after dark. They\'re grounded. They\'ll try again some dusk.';
+  return 'Esther phoned: Tessa and Leo crept home by themselves after dark. They\'re grounded. They\'ll try again some dusk.';
 }

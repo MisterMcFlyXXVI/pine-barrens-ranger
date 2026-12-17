@@ -91,7 +91,7 @@ export const ANIMALS: Record<AnimalKind, AnimalDef> = {
   goat: { kind: 'goat', name: 'Clementine', price: 400, milk: 'goat_milk', desc: 'a Nubian doe with ears like a spaniel' },
   cow: { kind: 'cow', name: 'Buttercup', price: 1200, milk: 'cow_milk', desc: 'a Jersey heifer the colour of a fawn' },
 };
-/** Days with the goat before Ruth will part with a cow. */
+/** Days with the goat before Esther will part with a cow. */
 export const COW_AFTER = 7;
 
 export const HEN_NAMES = ['Dolly', 'Loretta', 'Patsy', 'Tammy', 'Reba', 'June'] as const;
@@ -140,7 +140,7 @@ export const FARM_ITEMS: readonly ItemDef[] = [
   { id: 'berry_cobbler', name: 'Berry Cobbler', kind: 'food', price: 150, stack: 20, edible: 80, buff: 'lucky', desc: '+80 energy. Lucky. Blackberries under a biscuit crust, purple juice bubbling up the sides.' },
 ];
 
-/** Shop stock: the Outfitter (saplings, canes, fertilizer, hay) and Ruth's barn goods. */
+/** Shop stock: the Outfitter (saplings, canes, fertilizer, hay) and Esther's barn goods. */
 export const FARM_STORE_STOCK: ReadonlyArray<{ id: string; cost: number; qty?: number }> = [
   { id: 'sapling_apple', cost: 380 }, { id: 'sapling_pear', cost: 420 }, { id: 'sapling_peach', cost: 450 },
   { id: 'cane_blackberry', cost: 90 }, { id: 'compost', cost: 25, qty: 2 }, { id: 'wood_ash', cost: 20, qty: 2 }, { id: 'hay', cost: 30, qty: 5 },

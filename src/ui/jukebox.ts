@@ -27,7 +27,7 @@ const TRACK_NOTES: Record<TrackId, string> = {
   title: 'D minor, slow. A dulcimer far off over a held drone.',
   cabin: 'G major. A mountain dulcimer on the porch, plucked strings with a doubled melody course, over a walking bass and lo-fi brushes.',
   town: 'C major. Banjo on the tune, guitar under it; a fiddle takes the tune at dusk and at night.',
-  station: 'D mixolydian. A harmonica over a guitar boom-chick, near Barney\'s depot.',
+  station: 'D mixolydian. A harmonica over a guitar boom-chick, near Artie\'s depot.',
   trail: 'D major. Fingerpicked guitar and a banjo roll; a fiddle at dusk.',
   woods: 'A dorian. A lonesome fiddle and a few guitar notes under the hemlocks.',
   bog: 'E minor. A dulcimer over the drips.',

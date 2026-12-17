@@ -12,7 +12,7 @@ Code: `src/data/mine.ts` (roster, ledger, maps), `src/engine/mine.ts` (rules, en
 ## 1. The gate
 
 1. Finish Act IV and the dawn epilogue at the station (flag `finale`).
-2. Reach 4 hearts with Gideon for the **Lamp-House Key** (heart scene "The first carving").
+2. Reach 4 hearts with Caleb for the **Lamp-House Key** (heart scene "The first carving").
 3. Fund **Restoration Project P4, Mine & Lamp House** on the Ledger (flag `mine_open`).
 
 Only then does the **Lamp House** on the hill above town open (face it and press A). The boarded adit
@@ -35,7 +35,7 @@ back entrance stays caved in.
 - **Walter's own tag.** Walter worked No. 3 from 1962 until the March 1978 cave-in (Danny Vance's death).
   He hung check **312** on the board that morning and walked away: he *turned in* his tag and never went
   underground again. He took it down himself when the town reopened the Lamp House (P4). The 1978 collapse
-  broke into the old sealed works. That is the hum Gideon has heard through the boards ever since.
+  broke into the old sealed works. That is the hum Caleb has heard through the boards ever since.
 - **The Foreman** is what is left of Garrity: a towering, slag-crusted shape dragging his tally chain,
   still counting tons, still blowing his whistle at any light or noise in his mine.
 
@@ -106,10 +106,10 @@ along the haulage lines: the Foreman walks past anyone standing in one.
 | 8 | 78 | Tomasz Woźniak | 24 | mule driver (from Poland) | Coal-Chewer | 2 |
 | 9 | 84 | Silas Haddix | 35 | pumpman | Coal-Chewer | 2 |
 | 10 | 90 | Anselm Kessler | 19 | Josef Meissgeier's timber apprentice | Sealed Crosscut | 2 |
-| 11 | 97 | Clement Vance | 44 | fire boss (Agnes and Elias's great-uncle) | Sealed Crosscut | 3 |
+| 11 | 97 | Clement Vance | 44 | fire boss (Nora and Harlan's great-uncle) | Sealed Crosscut | 3 |
 | 12 | 103 | Benjy Lusk | 11 | trapper boy | Sealed Crosscut | 3 |
 
-Dewey is Pippa's great-great-uncle; Silas was Earl Haddix's grandfather (Ruth's family).
+Dewey is Tessa's great-great-uncle; Silas was Earl Haddix's grandfather (Esther's family).
 
 ### The three rescue puzzles (none of them is combat)
 
@@ -163,7 +163,7 @@ Dewey is Pippa's great-great-uncle; Silas was Earl Haddix's grandfather (Ruth's 
 | **Canvas Miner's Coveralls** + **Hard-Boiled Leather Cap** | Lamp House locker, first visit | The look. |
 | **Wet-Wool Brattice Respirator & Goggles** (hat) | Level 2 first-aid station | Breath lasts much longer in gas and haze; needed for the crosscut buckets. |
 | **Fire-Boss Heavy Oilskin Slicker** | Bank 6 tags | Seep drips don't chill you; slower stamina loss underground. |
-| **Walter's Restored Brass Lapel Tag** | From Walter after the seam is sealed | Calm breathing: slow stamina regen while worn anywhere. Walter, Gideon, Ruth and Elias notice it. |
+| **Walter's Restored Brass Lapel Tag** | From Walter after the seam is sealed | Calm breathing: slow stamina regen while worn anywhere. Walter, Caleb, Esther and Harlan notice it. |
 
 ## 10. Controls
 
@@ -213,14 +213,14 @@ Dewey is Pippa's great-great-uncle; Silas was Earl Haddix's grandfather (Ruth's 
 
 **Story**
 - Walter is physically in the Lamp House on your first visit, waits there once all twelve are banked ("he won't
-  step past the door"), and stands with Gideon and Elias at the finale. Afterwards he comes down to Level 1 with
+  step past the door"), and stands with Caleb and Harlan at the finale. Afterwards he comes down to Level 1 with
   you, once: his first time underground since 1978.
 - **Memorial Night**, the evening after the sealing (Town Park, or the gazebo; 7-11 PM). Twelve lanterns, each
   hung by family where there is family, and the hymn. Everyone there likes you more.
-- Gideon **tempers the Sounding Bar** once three tags are out: it hums near hidden kettle-bottoms, and taps carry
+- Caleb **tempers the Sounding Bar** once three tags are out: it hums near hidden kettle-bottoms, and taps carry
   less far.
-- Clara reads the **names on the porch radio**, a few each night, as you bring them out.
-- Pippa asks to come down the mine. You say no. The next day she gives you the **Deep Seam Club badge**
+- Amara reads the **names on the porch radio**, a few each night, as you bring them out.
+- Tessa asks to come down the mine. You say no. The next day she gives you the **Deep Seam Club badge**
   (steadies your breathing a little underground).
 
 **Polish**
@@ -238,7 +238,7 @@ Dewey is Pippa's great-great-uncle; Silas was Earl Haddix's grandfather (Ruth's 
 - **Double-tap A** with nothing to use it on sounds the bar (touch-friendly).
 
 **Afterwards**
-- **Barney's mine tours**, Sunday afternoons at the Lamp House once the seam is sealed (with free souvenir coal).
+- **Artie's mine tours**, Sunday afternoons at the Lamp House once the seam is sealed (with free souvenir coal).
   Coal sells at the shipping bin.
 - **The Old Works (1888):** the blast shook open an older drift. It's reachable from the lift once the seam is
   sealed. Expect a cavern, a black lake, glowing cave fungus, and no hunters. Fish it for **Ghost Crayfish** and

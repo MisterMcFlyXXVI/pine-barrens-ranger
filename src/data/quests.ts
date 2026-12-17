@@ -20,26 +20,26 @@ export interface QuestDef {
 export const QUESTS: readonly QuestDef[] = [
   {
     id: 'buster', title: 'Lost Pet: Buster', giver: 'barnaby',
-    steps: ["Follow Buster's pawprints along Pine Trail.", 'Buster bolted home! Tell Barnaby at the station.'],
+    steps: ["Follow Buster's pawprints along Pine Trail.", 'Buster bolted home! Tell Arthur at the station.'],
     reward: { gold: 400, items: [['smoked_venison', 2]] },
-    notice: 'LOST DOG: BUSTER. Bloodhound, answers to "Buster" or "biscuit". Last seen on Pine Trail. See Barnaby at the station.',
+    notice: 'LOST DOG: BUSTER. Bloodhound, answers to "Buster" or "biscuit". Last seen on Pine Trail. See Arthur at the station.',
   },
   {
     id: 'telegraph', title: 'Telegraph Repair', giver: 'barnaby', after: 'buster',
-    steps: ['Bring Barnaby 5 Scrap Copper and 1 Ionized Battery Pack.'],
+    steps: ['Bring Arthur 5 Scrap Copper and 1 Ionized Battery Pack.'],
     reward: { gold: 600, note: 'Daily sighting reports now post to the Bulletin Board.' },
   },
   {
-    id: 'toby', title: 'Missing Person: Toby', giver: 'gideon',
-    steps: ["Follow Toby's boot tracks into the Cranberry Glades (Bog Waders help).", 'Toby limped home! Report to Gideon at the Outfitter.'],
-    reward: { gold: 300, note: 'Gideon puts a better edge on your Scythe for free.' },
-    notice: 'MISSING: TOBY, apprentice smith. Went into the Cranberry Glades chasing a light. Contact Gideon Thorne at the Outfitter.',
+    id: 'toby', title: 'Missing Person: Milo', giver: 'gideon',
+    steps: ["Follow Milo's boot tracks into the Cranberry Glades (Bog Waders help).", 'Milo limped home! Report to Caleb at the Outfitter.'],
+    reward: { gold: 300, note: 'Caleb puts a better edge on your Scythe for free.' },
+    notice: 'MISSING: MILO, apprentice smith. Went into the Cranberry Glades chasing a light. Contact Caleb Thorne at the Outfitter.',
   },
   {
     id: 'sketchbook', title: 'The Lost Sketchbook', giver: 'pippa',
-    steps: ["Find Pippa's 3 sketch pages and her sketchbook in the Pine Trail meadows.", 'Return the sketchbook to Pippa & Sam.'],
+    steps: ["Find Tessa's 3 sketch pages and her sketchbook in the Pine Trail meadows.", 'Return the sketchbook to Tessa & Leo.'],
     reward: { gold: 250, items: [['seed_moonberry', 3]] },
-    notice: 'LOST: Junior Cryptid Club sketchbook (red cover). Probably near the Hoop Snake meadow. -Pippa & Sam',
+    notice: 'LOST: Junior Cryptid Club sketchbook (red cover). Probably near the Hoop Snake meadow. -Tessa & Leo',
   },
   {
     id: 'nightcrawler_photo', title: 'Club Photo Request', giver: 'pippa', after: 'sketchbook',
@@ -48,7 +48,7 @@ export const QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'mabel_harvest', title: 'Festival Pie Fixings', giver: 'mabel',
-    steps: ['Bring Mabel 5 Sweet Corn and 10 Cranberries.'],
+    steps: ['Bring Ida 5 Sweet Corn and 10 Cranberries.'],
     reward: { gold: 500, items: [['cranberry_pie', 2]] },
   },
   {
@@ -72,14 +72,14 @@ export const QUESTS: readonly QuestDef[] = [
     reward: { gold: 800 },
   },
   {
-    id: 'ramp_run', title: 'Ruth\'s Ramp Run', giver: 'ruth',
-    steps: ['Bring Ruth 5 Ramps (they grow wild in the cabin nook, Pine Trail and the Glades).'],
+    id: 'ramp_run', title: 'Esther\'s Ramp Run', giver: 'ruth',
+    steps: ['Bring Esther 5 Ramps (they grow wild in the cabin nook, Pine Trail and the Glades).'],
     reward: { gold: 150, items: [['pawpaw_bread', 2]] },
     notice: 'WANTED: RAMPS, 5 bunches, for practice frying. Will pay in bread. -R. Haddix, south lane.',
   },
   {
     id: 'gideon_slag', title: 'Slag Heap Salvage', giver: 'gideon', after: 'toby',
-    steps: ['Bring Gideon 6 Scrap Copper and 3 Crushed Quartz (mine slag heaps, sawmill rafters, the ridge summit).'],
+    steps: ['Bring Caleb 6 Scrap Copper and 3 Crushed Quartz (mine slag heaps, sawmill rafters, the ridge summit).'],
     reward: { gold: 350, items: [['brass_bell', 1]] },
   },
   {
@@ -89,7 +89,7 @@ export const QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'antler_hunt', title: 'Frost on the Antler', giver: 'agnes', minAct: 3,
-    steps: ['Find a Frost-Rim Antler in the Old Growth and show it to Agnes.'],
+    steps: ['Find a Frost-Rim Antler in the Old Growth and show it to Nora.'],
     reward: { gold: 200, items: [['silver_silk', 2]] },
   },
   {

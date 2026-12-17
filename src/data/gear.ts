@@ -1,11 +1,11 @@
 /**
- * Tool tiers at Gideon's forge, and the numbers each tier changes.
+ * Tool tiers at Caleb's forge, and the numbers each tier changes.
  * (Field gear sold over the counter -- camera, boots, rod -- lives in economy.ts UPGRADES.)
  * Engine: src/engine/forge.ts (forge, charging, tool effects). Must not import items.ts.
  */
 import type { ItemDef } from './items';
 
-/** The five tools Gideon reworks (tier stored in progress.tools[line], 0-3). */
+/** The five tools Caleb reworks (tier stored in progress.tools[line], 0-3). */
 export type ForgeLine = 'hoe' | 'can' | 'axe' | 'pick' | 'machete';
 export const FORGE_LINES: readonly ForgeLine[] = ['hoe', 'can', 'axe', 'pick', 'machete'];
 
@@ -50,9 +50,9 @@ export const HAY_CHANCE = [0.5, 0.8, 1, 1];
 export const CHARGE_STEP = 0.45;
 
 export const GEAR_ITEMS: readonly ItemDef[] = [
-  { id: 'felling_axe', name: 'Felling Axe', kind: 'tool', tool: 'axe', price: 0, stack: 1, desc: 'Chops trees in your yard and clears stumps, logs and old lumber. Gideon can rework it at the forge.' },
-  { id: 'pickaxe', name: 'Pickaxe', kind: 'tool', tool: 'pick', price: 0, stack: 1, desc: 'Breaks rocks, slag and, once reworked at Gideon\'s forge, boulders and outcrops.' },
-  { id: 'loaner_hoe', name: 'Gideon\'s Loaner Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'A plain old hoe off Gideon\'s wall, for while yours is at the forge. Works like your own did. He\'ll want it back.' },
-  { id: 'loaner_can', name: 'Gideon\'s Loaner Can', kind: 'tool', tool: 'can', price: 0, stack: 1, desc: 'A dented watering can off Gideon\'s wall, for while yours is at the forge. Works like your own did. He\'ll want it back.' },
+  { id: 'felling_axe', name: 'Felling Axe', kind: 'tool', tool: 'axe', price: 0, stack: 1, desc: 'Chops trees in your yard and clears stumps, logs and old lumber. Caleb can rework it at the forge.' },
+  { id: 'pickaxe', name: 'Pickaxe', kind: 'tool', tool: 'pick', price: 0, stack: 1, desc: 'Breaks rocks, slag and, once reworked at Caleb\'s forge, boulders and outcrops.' },
+  { id: 'loaner_hoe', name: 'Caleb\'s Loaner Hoe', kind: 'tool', tool: 'hoe', price: 0, stack: 1, desc: 'A plain old hoe off Caleb\'s wall, for while yours is at the forge. Works like your own did. He\'ll want it back.' },
+  { id: 'loaner_can', name: 'Caleb\'s Loaner Can', kind: 'tool', tool: 'can', price: 0, stack: 1, desc: 'A dented watering can off Caleb\'s wall, for while yours is at the forge. Works like your own did. He\'ll want it back.' },
   { id: 'cranberry_spinner', name: 'Cranberry Spinner', kind: 'bait', price: 12, stack: 50, desc: 'A copper spinner with a cranberry-red skirt. Clips onto a Master Angler rod: faster bites and better fish.' },
 ];

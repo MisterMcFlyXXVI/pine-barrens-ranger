@@ -49,12 +49,12 @@ export const MAP_NAMES: Record<MapId, string> = {
   MUSEUM_INT: 'Pine Hollow Historical Society',
   CHAPEL_INT: 'Pine Hollow Methodist Chapel',
   MUSEUM_BASEMENT: 'Archive Basement',
-  HOUSE_VANCE: "Agnes Vance's Cottage",
-  HOUSE_FINCH: "Barney Finch's House",
+  HOUSE_VANCE: "Nora Vance's Cottage",
+  HOUSE_FINCH: "Artie Finch's House",
   HOUSE_MILLER: 'The Miller-Thorne House',
   HOUSE_CALLOWAY: 'The Calloway House',
-  HOUSE_RUTH: "Ruth Haddix's House",
-  STORE_LOFT: "Toby's Loft",
+  HOUSE_RUTH: "Esther Haddix's House",
+  STORE_LOFT: "Milo's Loft",
   DINER_ROOM: "Dr. Okafor's Room",
   HOUSE_MEISSGEIER: 'The Meissgeier House',
   LAMP_HOUSE: 'The No. 3 Lamp House',
@@ -126,7 +126,7 @@ function buildCabinYard(): MapDef {
   });
   b.structure({
     kind: 'shed', x: 37, y: 14, w: 4, h: 4, door: { x: 38, y: 17 }, open: false,
-    lockedMsg: 'The tool shed is padlocked. Gideon Thorne in town might have a key someday.',
+    lockedMsg: 'The tool shed is padlocked. Caleb Thorne in town might have a key someday.',
     windows: [],
   });
   b.rectG(25, 19, 8, 1, T.PORCH);
@@ -167,7 +167,7 @@ function buildCabinYard(): MapDef {
   b.setO(36, 18, O.WOODPILE);
   b.setO(41, 17, O.CRATE);
   b.setO(26, 19, O.ROCKER);  // porch rocker
-  b.setO(27, 19, O.PORCH_RADIO);  // Elias's old field radio: evening check-ins
+  b.setO(27, 19, O.PORCH_RADIO);  // Harlan's old field radio: evening check-ins
   b.setO(30, 19, O.CHIMES);  // hung from the porch eave
   b.place(42, 20, O.CLOTHESLINE, 3, 1);
   b.sign(21, 22, 'HOMESTEAD GARDEN. Till beds with the Hoe -- here, or on any open ground in the yard -- plant lure seeds, and water them every day. Beds right by the creek are damp bog soil. Rocky plots clear with the Pickaxe, overgrown ones with the Scythe.');
