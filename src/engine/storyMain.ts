@@ -254,7 +254,7 @@ const CLARA_BROADCAST: Beat = {
       { label: 'Air the gentle ones: wisps, Jackalopes, the bog.', fn: () => {
         setSt(g, 'broadcast', 'safe'); g.progress.days.tourists = g.clock.day;
         befriend(g, 'clara', 30);
-        say(g, ['CLARA: "Wisps, Jackalopes and the Bog Polliwog\'s bubble song. Nothing anybody can shoot. Nothing anybody can find without a map I won\'t draw them."', 'A week later, cars with out-of-state plates start pulling in at the diner. Families. Birdwatchers. A busload of retirees who want pepperoni rolls and a look at the museum.', '(Visitors are buying local: what you ship sells for more for a few weeks.)']);
+        say(g, ['CLARA: "Wisps, Jackalopes and the Van Meter Visitor\'s glowing horn. Nothing anybody can shoot. Nothing anybody can find without a map I won\'t draw them."', 'A week later, cars with out-of-state plates start pulling in at the diner. Families. Birdwatchers. A busload of retirees who want pepperoni rolls and a look at the museum.', '(Visitors are buying local: what you ship sells for more for a few weeks.)']);
       } },
       { label: big ? `Air everything. Even ${big}.` : 'Air everything.', fn: () => {
         setSt(g, 'broadcast', 'all'); g.progress.days.poachers = g.clock.day;

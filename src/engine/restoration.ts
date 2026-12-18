@@ -33,7 +33,7 @@ export function openLedger(game: Game, where: 'museum' | 'bench'): void {
   const n = PROJECTS.filter((p) => funded(game, p.id)).length;
   sfx.open();
   const intro = where === 'museum'
-    ? `TOWN RESTORATION LEDGER. Agnes keeps it open on the lectern, every donation entered in her copperplate hand. (${n}/${PROJECTS.length} projects funded.)`
+    ? `TOWN RESTORATION LEDGER. Agnes keeps it open on the lectern, every donation entered in her copperplate hand. (${n}/${PROJECTS.length} projects funded.)${game.progress.flags.has('hollow_complete') ? ' A brass plaque beside the lectern reads: HOLLOW COMPLETION.' : ''}`
     : `Your copy of the Town Restoration Ledger, tacked up over the workbench. (${n}/${PROJECTS.length} projects funded.)`;
   const grant = game.progress.has('grant') ? ' The County Grant is matching the town: coin costs are halved.' : '';
   game.openOverlay(new Dialog([intro + grant], [
@@ -46,7 +46,7 @@ function showProject(game: Game, p: Project, where: 'museum' | 'bench'): void {
   const back = { label: 'Back', fn: () => openLedger(game, where) };
   if (funded(game, p.id)) { game.openOverlay(new Dialog([`${p.num} ${p.title.toUpperCase()}: FUNDED.`, p.done[p.done.length - 1]], [back])); return; }
   const gold = projectGold(game, p);
-  const mats = p.mats.map(([it, n]) => `${n} ${ITEMS[it].name} (bag ${game.inv.count(it)}, crate ${game.storage.count(it)})`).join(', ');
+      const mats = p.mats.map(([it, n]) => `${n} ${ITEMS[it].name} (bag ${game.inv.count(it)}, crate ${game.storage.count(it)}, pantry ${game.pantry.count(it)})`).join(', ');
   const locked = lockedWhy(game, p);
   const short = p.mats.filter(([it, n]) => haveCount(game, it) < n).map(([it, n]) => `${n - haveCount(game, it)} ${ITEMS[it].name}`);
   const can = !locked && short.length === 0 && game.gold >= gold;
@@ -69,10 +69,13 @@ function showProject(game: Game, p: Project, where: 'museum' | 'bench'): void {
 }
 
 function fund(game: Game, p: Project): void {
+  // Same order as the Workbench: bag, then Storage Crate, then the kitchen pantry.
   for (const [it, n] of p.mats) {
-    const fromBag = Math.min(n, game.inv.count(it));
-    if (fromBag) game.inv.remove(it, fromBag);
-    if (n - fromBag) game.storage.remove(it, n - fromBag);
+    let left = n;
+    for (const box of [game.inv, game.storage, game.pantry]) {
+      const k = Math.min(left, box.count(it));
+      if (k) { box.remove(it, k); left -= k; }
+    }
   }
   game.gold -= projectGold(game, p);
   removeNeed(game, PROJ_PREFIX + p.id);

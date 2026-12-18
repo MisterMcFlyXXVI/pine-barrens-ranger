@@ -124,6 +124,16 @@ export function bakeTide(): void {
     p.ellipse(4, 10, 3, 3, AMBER); p.rect(1, 10, 7, 3, AMBER); p.hline(1, 7, 12, RUST); p.px(3, 9, LANTERN); p.px(4, 13, SHADOW);
   }, 16, 22)];
 
+  // The lamp room's Fresnel lens: a beehive of glass prisms on a brass pedestal, ticking as it turns.
+  TS.fresnel = [0, 1].map((f) => art((p) => {
+    p.ellipse(8, 23, 6, 1.4, SHADOW);
+    p.rect(6, 17, 4, 6, RUST); p.hline(5, 11, 23, SHADOW);
+    p.rect(4, 14, 8, 3, AMBER);
+    p.ellipse(8, 9, 5.5, 5, FOG); p.ellipse(8, 9, 4.5, 4, MIST);
+    for (let y = 6; y < 13; y += 2) for (let x = 4; x < 13; x += 2) p.px(x + ((f + y) % 2), y, LANTERN);
+    p.px(7 + f, 7, MOON); p.px(8, 9, MOON); p.px(8, 2, AMBER); p.px(7, 3, LANTERN);
+  }, 16, 24));
+
   const icons: Record<string, Canv> = {
     eastern_oyster: art((p) => { p.ellipse(8, 9, 6, 4, MIST); p.ellipse(8, 9, 4.5, 2.8, FOG); p.ellipse(9, 9, 2, 1.4, MOON); p.px(6, 7, SHADOW); p.px(11, 11, SHADOW); }),
     glasswort: art((p) => { for (const x of [5, 8, 11]) { p.vline(x, 5, 14, MOSS); for (let y = 6; y < 14; y += 2) { p.px(x - 1, y, FERN); p.px(x + 1, y + 1, FERN); } p.px(x, 4, x === 8 ? RED : FERN); } }),

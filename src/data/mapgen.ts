@@ -47,7 +47,12 @@ export type MapId =
   | 'TIDEWATER_SHOP'
   | 'TIDEWATER_LIGHT'
   | 'TIDEWATER_MARSH'
-  | 'TIDEWATER_BAY';
+  | 'TIDEWATER_BAY'
+  | 'TIDEWATER_GAUGE'
+  | 'GHOST_VILLAGE'
+  | 'GHOST_GORGE'
+  | 'GHOST_STORE'
+  | 'GHOST_DEPOT';
 
 export interface Portal {
   x: number; y: number; w: number; h: number;

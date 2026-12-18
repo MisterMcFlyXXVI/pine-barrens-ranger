@@ -35,6 +35,8 @@ export type { Water } from '../data/fish';
 /** Which water the player is casting into, or null if it isn't fishable. Flooded tidal ground counts. */
 export function waterAt(m: MapRuntime, x: number, y: number): Water | null {
   if (!m.inBounds(x, y)) return null;
+  // Cinderbank's gorge river is scenery and a boundary, not a fishery: no valley fish leak into the satchel.
+  if (m.id.startsWith('GHOST_')) return null;
   const g = m.ground(x, y);
   const tidal = m.id === 'TIDEWATER_VILLAGE' || m.id === 'TIDEWATER_MARSH' || m.id === 'TIDEWATER_BAY';
   const flooded = tidal && ((g === T.FLAT && TIDE.level >= FLAT_DRY) || (g === T.BAR && TIDE.level >= BAR_DRY));

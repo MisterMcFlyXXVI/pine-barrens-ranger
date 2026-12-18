@@ -14,6 +14,8 @@ import { sfx } from '../audio/sfx';
 import { ITEMS } from '../data/items';
 import { SHOP_RATE } from '../data/regional';
 import { foghornBlow, tideTableLine } from '../engine/tidewater';
+import { signalLantern } from '../engine/ghost';
+import type { StopId } from '../engine/rail';
 import { Dialog } from './menus';
 import { hash2 } from '../util';
 import { stopOpen, fareFor, beginDeparture, alphornBlow, hasKit, satchelCount, railOpen, kitDefsNow } from '../engine/rail';
@@ -39,6 +41,9 @@ export class TicketBoard implements Overlay {
       stopOpen(game, 'tidewater')
         ? { label: 'STOP 2: TIDEWATER', sub: `Chesapeake terminus. ${fareFor(game, 'tidewater')}G (boarding house incl.)`, open: true, go: () => beginDeparture(game, 'tidewater') }
         : { label: 'STOP 2: TIDEWATER', sub: 'Line east closed. Barney is looking into it.', open: false },
+      stopOpen(game, 'ghost')
+        ? { label: 'STOP 3: CINDERBANK IN THE GORGE', sub: `Old coal gorge, one transfer. ${fareFor(game, 'ghost')}G (depot cot incl.)`, open: true, go: () => beginDeparture(game, 'ghost') }
+        : { label: 'STOP 3: CINDERBANK IN THE GORGE', sub: 'Gorge branch closed. Ada Redfern is waiting to hear from Barney.', open: false },
     ];
   }
 
@@ -64,7 +69,7 @@ export class TicketBoard implements Overlay {
   }
 
   draw(game: Game, g: G): void {
-    const w = Math.min(game.w - 8, 230), h = 92;
+    const w = Math.min(game.w - 8, 230), h = 118;
     const x = Math.floor((game.w - w) / 2), y = Math.floor((game.h - h) / 2) - 10;
     // A slate departure board under a shingled header.
     fill(g, P.CRAN, x - 2, y - 8, w + 4, 9); fill(g, P.RUST, x - 2, y - 8, w + 4, 2);
@@ -96,7 +101,7 @@ export class TrainRide implements Overlay {
   closed = false;
   private t = 0;
   private clackT = 0;
-  constructor(private dir: 'up' | 'down', private stop: 'barrens' | 'tidewater', private walter: boolean, private done: () => void) {}
+  constructor(private dir: 'up' | 'down', private stop: StopId, private walter: boolean, private done: () => void) {}
 
   update(game: Game, dt: number): void {
     const inp = game.input;
@@ -119,6 +124,7 @@ export class TrainRide implements Overlay {
     // Eastbound to Tidewater: the hollows flatten into salt marsh, and the bay opens at the end.
     const sm = Math.max(0, Math.min(1, (k - 0.25) / 0.5));
     const coast = this.stop === 'tidewater' ? (up ? sm : 1 - sm) : 0;
+    const gorge = this.stop === 'ghost' ? (up ? sm : 1 - sm) : 0;
     // Far ridges, then near ridges, then the spruce belt, parallax.
     const ridge = (amp: number, base: number, col: number, speed: number, seed: number) => {
       g.fillStyle = hex(col);
@@ -142,6 +148,12 @@ export class TrainRide implements Overlay {
       g.globalAlpha = 1;
     }
     ridge(18 * (1 - coast) + 1, H * 0.58 + coast * H * 0.04, coast > 0.5 ? P.MOSS : P.FOREST, 0.35, 4);
+    if (gorge > 0.2) {
+      // The gorge river, a pale band of mist moving against the track.
+      g.globalAlpha = Math.min(1, (gorge - 0.2) * 1.6);
+      fill(g, P.MIST, 0, H * 0.61, W, 3); fill(g, P.TWILIGHT, 0, H * 0.655, W, 2);
+      g.globalAlpha = 1;
+    }
     // The grade: a slope the train climbs (rises to the right going up); flat by the sea.
     const slope = 0.12 * (1 - coast);
     const railY = (x: number) => H * 0.78 - (x - W / 2) * slope;
@@ -194,6 +206,9 @@ export class TrainRide implements Overlay {
     const caps = this.stop === 'tidewater'
       ? (up ? ['PINE HOLLOW, C&O RY. EASTBOUND.', 'DOWN THE HOLLOWS, ALONG THE NEW RIVER', 'TIDEWATER: SALT MARSH AND COAL PIERS', 'THE CHESAPEAKE. END OF THE LINE.']
         : ['TIDEWATER', 'WEST ACROSS THE MARSHES', 'UP INTO THE HOLLOWS', 'PINE HOLLOW. HOME.'])
+      : this.stop === 'ghost'
+      ? (up ? ['PINE HOLLOW, C&O RY. GORGE BRANCH.', 'DOWN THROUGH THE HEMLOCKS AND THE RIVER BEND', 'PAST THE OLD COAL CAMP', 'CINDERBANK. END OF THE BRANCH.']
+        : ['CINDERBANK', 'UP OUT OF THE GORGE', 'ALONG THE RIVER AND THE OLD GRADE', 'PINE HOLLOW. HOME.'])
       : up
       ? ['PINE HOLLOW, C&O RY.', 'THE SPRUCE KNOB BRANCH', 'PAST THE HIGH BALD, INTO THE RED SPRUCE', 'THE HIGH BARRENS. END OF THE LINE.']
       : ['THE HIGH BARRENS', 'DOWN THE SPRUCE KNOB BRANCH', 'PAST THE HIGH BALD', 'PINE HOLLOW. HOME.'];
@@ -373,10 +388,18 @@ export class KitMenu implements Overlay {
       const d = items[this.idx];
       if (d.id === 'kit_alphorn') { this.closed = true; alphornBlow(game); return; }
       if (d.id === 'kit_foghorn') { this.closed = true; foghornBlow(game); return; }
-      if (d.id === 'kit_satchel' || d.id === 'kit_basket') {
+      if (d.id === 'kit_ghost_lantern') { this.closed = true; signalLantern(game); return; }
+      if (d.id === 'kit_satchel' || d.id === 'kit_basket' || d.id === 'kit_ghost_satchel') {
         const sat = Object.entries(k.satchel).filter(([, n]) => n > 0);
+        const name = d.id === 'kit_basket' ? 'BUSHEL BASKET' : d.id === 'kit_ghost_satchel' ? 'DEPOT CANVAS SATCHEL' : 'SPECIMEN SATCHEL';
+        const empty = d.id === 'kit_basket'
+          ? 'BUSHEL BASKET: empty. Oysters, crabs, fish, glasswort and sea glass go in here.'
+          : d.id === 'kit_ghost_satchel'
+          ? 'DEPOT CANVAS SATCHEL: empty. Ramps, serviceberries, pawpaws, black walnuts, river glass and old railroad spikes go in here.'
+          : 'SPECIMEN SATCHEL: empty. Blueberries on the heath, peat in the bogs, gentian and edelweiss up high, trout and char in the brook and the pools.';
+        const shop = d.id === 'kit_basket' ? 'The chandlery on the waterfront pays full price.' : d.id === 'kit_ghost_satchel' ? 'The company store across the lane at Cinderbank pays full price.' : 'The Kaeserei on the green pays full price.';
         sfx.open();
-        game.openOverlay(new Dialog([sat.length ? `SPECIMEN SATCHEL: ${sat.map(([id, n]) => `${ITEMS[id]?.name ?? id} x${n}`).join(', ')}.` : 'SPECIMEN SATCHEL: empty. Blueberries on the heath, peat in the bogs, gentian and edelweiss up high, trout and char in the brook and the pools.', 'The Kaeserei on the green pays full price. On the train home, the conductor buys what\'s left for a little less. None of it goes home in your bag.']));
+        game.openOverlay(new Dialog([sat.length ? `${name}: ${sat.map(([id, n]) => `${ITEMS[id]?.name ?? id} x${n}`).join(', ')}.` : empty, `${shop} On the train home, the conductor buys what\'s left for a little less. None of it goes home in your bag.`]));
         return;
       }
       sfx.blip();
@@ -394,7 +417,8 @@ export class KitMenu implements Overlay {
     const h = 18 + items.length * 14 + desc.length * 7 + 18;
     const x = Math.floor((game.w - w) / 2), y = Math.max(4, Math.floor((game.h - h) / 2) - 10);
     panel(g, x, y, w, h, 'paper');
-    drawText(g, `REGIONAL KIT: ${game.rail.trip?.stop === 'tidewater' ? 'TIDEWATER' : 'THE HIGH BARRENS'}`, x + 6, y + 6, P.CRAN);
+    const stop = game.rail.trip?.stop;
+    drawText(g, `REGIONAL KIT: ${stop === 'tidewater' ? 'TIDEWATER' : stop === 'ghost' ? 'CINDERBANK IN THE GORGE' : 'THE HIGH BARRENS'}`, x + 6, y + 6, P.CRAN);
     this.rects = [];
     items.forEach((d, i) => {
       const ry = y + 17 + i * 14, rr = { x: x + 3, y: ry - 1, w: w - 6, h: 14 };
@@ -402,12 +426,39 @@ export class KitMenu implements Overlay {
       if (i === this.idx) fill(g, P.AMBER, rr.x, rr.y, rr.w, rr.h);
       const ic = ICON[d.id];
       if (ic) g.drawImage(ic, x + 5, ry, 12, 12);
-      const extra = d.id === 'kit_satchel' || d.id === 'kit_basket' ? ` (${satchelCount(game)})` : d.id === 'kit_alphorn' || d.id === 'kit_foghorn' ? ' -- A: BLOW' : '';
+      const extra = d.id === 'kit_satchel' || d.id === 'kit_basket' || d.id === 'kit_ghost_satchel' ? ` (${satchelCount(game)})`
+        : d.id === 'kit_alphorn' || d.id === 'kit_foghorn' || d.id === 'kit_ghost_lantern' ? ' -- A: USE'
+        : d.id === 'kit_fasnacht_mask' ? ' -- COSTUME (STAYS HERE)' : '';
       drawText(g, d.name + extra, x + 20, ry + 3, P.SHADOW);
     });
     desc.forEach((l, i) => drawText(g, l, x + 6, y + 19 + items.length * 14 + i * 7, P.RUST));
-    const foot = game.rail.trip?.stop === 'tidewater' ? 'THE KIT STAYS AT THE BAY.  B: CLOSE' : hasKit(game, 'kit_cape') ? 'THE KIT STAYS ON THE MOUNTAIN.  B: CLOSE' : 'WALTER HAS A CAPE AT HIS HUT.  B: CLOSE';
+    const foot = stop === 'tidewater' ? 'THE KIT STAYS AT THE BAY.  B: CLOSE'
+      : stop === 'ghost' ? 'THE KIT STAYS IN THE GORGE.  B: CLOSE'
+      : stop === 'barrens' && hasKit(game, 'kit_fasnacht_mask') ? 'FASNACHT COSTUME STAYS WITH THE KIT.  B: CLOSE'
+      : hasKit(game, 'kit_cape') ? 'THE KIT STAYS ON THE MOUNTAIN.  B: CLOSE' : 'WALTER HAS A CAPE AT HIS HUT.  B: CLOSE';
     drawText(g, foot, x + 6, y + h - 9, P.RUST);
+  }
+}
+
+/** The Cinderbank Company Store: buys the depot satchel at full price, sells a hot bowl of soup beans. */
+export class CompanyStoreMenu extends KaesereiMenu {
+  protected override title = 'CINDERBANK COMPANY STORE';
+  protected override buys(): ShopRow[] {
+    return [
+      { id: 'soup_beans', label: 'BUY Soup Beans & Cornbread (a bowl)', price: 35, kind: 'buy' },
+    ];
+  }
+  protected override greet(game: Game): boolean {
+    const f = game.progress.flags;
+    if (f.has('taught_ghostbeans')) return false;
+    f.add('taught_ghostbeans');
+    game.rail.trip?.earned.push('A bowl of Ada\'s soup beans');
+    game.openOverlay(new Dialog([
+      'The company store counter is scrubbed pale, the brass bell polished. A card in Ada\'s neat hand: "RING IF YOU NEED ME. WE BUY WHAT THE GORGE GIVES YOU: RAMPS, SERVICE BERRIES, PAWPAWS, WALNUTS, RIVER GLASS, OLD SPIKES. FULL PRICE, NO HAGGLE."',
+      'A pot of soup beans is still warm on the back of the stove, with a skillet of cornbread under a cloth. A bowl and a spoon sit beside it with a scrap of paper: "FOR RAIL TRAVELERS. LEAVE 35G IN THE TIN."',
+      '(The counter buys whatever is in your Depot Canvas Satchel at full price. There is a darkroom in the back room.)',
+    ]));
+    return true;
   }
 }
 
@@ -421,6 +472,8 @@ export class ChandleryMenu extends KaesereiMenu {
     return [
       { id: 'deco_lighthouse_print', label: 'BUY Framed Tidewater Lighthouse Print', price: 45, kind: 'buy' },
       { id: 'corn_cakes', label: 'BUY Corn Cakes (a plate)', price: 40, kind: 'buy' },
+      { id: 'tide_cheese', label: 'BUY Tidewater Cheese', price: 220, kind: 'buy' },
+      { id: 'tide_butter', label: 'BUY Tidewater Butter', price: 140, kind: 'buy' },
     ];
   }
   protected override greet(game: Game): boolean {

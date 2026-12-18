@@ -5,7 +5,7 @@
  */
 import type { Game } from './game';
 import type { HeartScene, SceneTime } from '../data/heartScenes';
-import { HEART_SCENES, SCENE_CAST, RESCUE } from '../data/heartScenes';
+import { HEART_SCENES, SCENE_CAST, RESCUE, HEART_BARKS } from '../data/heartScenes';
 import type { MapId } from '../data/mapgen';
 import type { Track } from './progress';
 import { layTrail } from './progress';
@@ -18,8 +18,13 @@ import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
 import { past } from './story';
 import { HEART_ECHO } from '../data/backstory';
+import { remember } from './storyBarks';
+
+// One-time post-scene remarks, unlocked by each scene's heart_<id> flag.
+for (const [id, b] of Object.entries(HEART_BARKS)) remember({ when: `heart_${id}`, npc: b.npc, line: b.line });
 
 const SCENE_HOLD = 5;
+
 
 export function sceneTime(game: Game): SceneTime {
   const w = game.weatherNow();

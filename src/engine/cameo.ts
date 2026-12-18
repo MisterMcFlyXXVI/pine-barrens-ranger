@@ -55,6 +55,7 @@ function pool(game: Game): CryptidDef[] {
   const tags = timeTags(game.clock.minutes), w = game.weatherNow();
   return CRYPTIDS.filter((c) =>
     c.maps.includes(game.cur.id)
+    && !c.deep
     && !c.summon
     && c.tier >= 2
     && (c.times === 'ANY' || c.times.some((t) => tags.includes(t)))

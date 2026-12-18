@@ -21,7 +21,7 @@ import { sfx } from './sfx';
 import { playInst, prewarm, isPlucked, type Inst } from './instruments';
 
 export type TrackId = 'title' | 'cabin' | 'town' | 'woods' | 'trail' | 'station' | 'bog' | 'ridge' | 'night' | 'interior'
-  | 'encounter' | 'encounter_warm' | 'festival' | 'mine' | 'mine_warm' | 'mine_hymn' | 'barrens' | 'tidewater';
+  | 'encounter' | 'encounter_warm' | 'festival' | 'mine' | 'mine_warm' | 'mine_hymn' | 'barrens' | 'tidewater' | 'gorge';
 export type Season = 'Spring' | 'Summer' | 'Fall' | 'Winter';
 export type Wx = 'CLEAR' | 'RAIN' | 'STORM' | 'FOG' | 'SNOW';
 export type TimeOfDay = 'day' | 'dusk' | 'night';
@@ -241,6 +241,7 @@ const SPECS: Record<TrackId, Spec> = {
   barrens: { seed: 1869, bpm: 84, root: 50, mode: MAJOR, prog: [0, 4, 4, 0, 0, 3, 4, 0], bass: 'boomchick', arp: 'roll', melody: 'lyric', drums: 'none', lead: 'accordion', arpInst: 'zither', melodyGain: 0.15, cutoff: 1400, rest: true },
   // Tidewater: a slow capstan shanty in Dorian on a concertina, a guitar rolling like the swell.
   tidewater: { seed: 1927, bpm: 70, root: 50, mode: DORIAN, prog: [0, 0, 6, 6, 3, 3, 4, 0], bass: 'drone', arp: 'roll', melody: 'lyric', drums: 'march', lead: 'concertina', arpInst: 'guitar', melodyGain: 0.15, rest: true },
+  gorge: { seed: 1958, bpm: 64, root: 45, mode: MINOR, prog: [0, 0, 3, 3, 5, 5, 4, 0], bass: 'drone', arp: 'sparse', melody: 'sparse', drums: 'ambient', lead: 'guitar', arpInst: 'zither', melodyGain: 0.12, cutoff: 1200, rest: true },
   // Folklore Festival: a fireside reel, fiddle on the tune, a banjo roll and a guitar's boom-chick.
   festival: { seed: 91, bpm: 92, root: 50, mode: MIXO, prog: [0, 0, 6, 6, 0, 0, 3, 4], bass: 'boomchick', arp: 'roll', melody: 'lyric', drums: 'lofi', swing: 0.25, lead: 'fiddle', arpInst: 'banjo', bassInst: 'guitar', melodyGain: 0.15, cutoff: 1500 },
 };

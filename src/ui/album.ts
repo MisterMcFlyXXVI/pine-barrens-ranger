@@ -7,7 +7,7 @@ import { drawText, drawTextCentered, drawTextRight, wrapText } from '../graphics
 import { P, hex } from '../graphics/palette';
 import { makeCanvas } from '../graphics/canvas';
 import { sfx } from '../audio/sfx';
-import { CRYPTIDS } from '../data/cryptids';
+import { CRYPTIDS, HOLLER_CRYPTIDS } from '../data/cryptids';
 import type { CryptidDef } from '../data/cryptids';
 import { cryptidFrame } from '../graphics/cryptidSprites';
 import { goldCount, stampOf, captionOf } from '../engine/album';
@@ -106,7 +106,7 @@ export class PhotoAlbum implements Overlay {
     panel(g, B.x, B.y, B.w, B.h, 'paper');
     drawText(g, 'FIELD PHOTO ALBUM', B.x + 5, B.y + 5, P.CRAN);
     const rare = game.progress.album.filter((p) => p.variant !== 'normal').length;
-    drawTextRight(g, `${goldCount(game)}/${CRYPTIDS.length} GOLD PRINTS  RARE ${rare}`, B.x + B.w - 5, B.y + 5, P.RUST);
+    drawTextRight(g, `${goldCount(game)}/${HOLLER_CRYPTIDS.length} GOLD PRINTS  RARE ${rare}`, B.x + B.w - 5, B.y + 5, P.RUST);
     if (this.mode === 'grid') this.drawGrid(game, g, B); else this.drawCard(game, g, B);
   }
 

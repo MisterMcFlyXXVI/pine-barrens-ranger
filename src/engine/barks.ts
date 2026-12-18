@@ -549,6 +549,18 @@ const RAIL_BACK: Record<string, Lines> = {
     ruth: 'Earl\'s brother worked the coal piers. Came home smelling of salt every Christmas.',
     gideon: 'That collier your lighthouse keeper talks about carried No. 3 coal. Our hill\'s been to sea.',
   },
+  ghost: {
+    _: 'Back from Cinderbank! Is the old coal town still standing?',
+    barnaby: '[happy] Back from the gorge! Ada Redfern wired that you minded the stove and paid for your soup beans. That\'s a good report in Cinderbank.',
+    agnes: 'Cinderbank! There\'s a survey map in the Archive of the New River Gorge branch. It doesn\'t show the town, only the coal under it. Typical.',
+    clara: 'A ghost town with its own darkroom and a keeper who writes everything down? I\'d give a year of grant money to record that.',
+    gideon: 'That old tipple coal had a reputation in the camps. Sounds like the gorge kept it.',
+    matthias: 'I carved a Cinderbank miner once, from an old photograph Ada sent down. His cap was too big for him too.',
+    ruth: 'My granddaddy hauled ties down that branch. Said the gorge was so steep the river looked like a ribbon dropped from a pocket.',
+    walter: 'Cinderbank? Coal town, gorge, old stories. You go see Ada, ja? She writes it all down, so it does not get lost.',
+    mabel: 'You came back from the gorge thin. Sit down, honey. I\'ll heat you soup beans.',
+    liesl: 'The old company store still has its shelves? Good. A town with shelves is not gone yet.',
+  },
 };
 const HONORARY: Lines = {
   _: 'Is that a real honorary rail pass? Good for you.',
@@ -775,7 +787,7 @@ export function barkFor(game: Game, id: string): string | null {
     if (id === 'gideon') return say(`caretaker_${ct}`, caretakerLine(game));
     if (CARETAKER[id] || hash01(day, id) < 0.3) return say(`caretaker_${ct}`, pick(CARETAKER, id));
   }
-  for (const stop of ['barrens', 'tidewater']) {
+  for (const stop of ['barrens', 'tidewater', 'ghost']) {
     const back = p.days[`m_rail_${stop}`];
     if (back !== undefined && recent(back, 7) && !said(`railback_${stop}`)) return say(`railback_${stop}`, pick(RAIL_BACK[stop], id));
   }

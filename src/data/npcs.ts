@@ -8,13 +8,13 @@ import type { Dir } from '../util';
 import { hash2 } from '../util';
 import type { Body, Look } from '../graphics/playerSprite';
 import { P } from '../graphics/palette';
-import { CRYPTIDS, CryptidDef } from './cryptids';
+import { HOLLER_CRYPTIDS, CryptidDef } from './cryptids';
 import { ITEMS } from './items';
 import { HOME_SPOTS } from './homes';
 import { serviceHour, serviceVenue } from './church';
 import { RUMOR_POOLS } from './rumors';
 
-export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett' | 'carver' | 'voss' | 'rowan' | 'marsh' | 'maeve';
+export type NpcId = 'agnes' | 'barnaby' | 'mabel' | 'gideon' | 'clara' | 'pippa' | 'sam' | 'toby' | 'buster' | 'ruth' | 'inspector' | 'ezri' | 'pike' | 'vance' | 'liesl' | 'matthias' | 'walter' | 'garrett' | 'carver' | 'voss' | 'rowan' | 'marsh' | 'maeve' | 'ada';
 
 export interface Stop {
   map: MapId;
@@ -540,7 +540,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       const m = c.minutes;
       // Rail Pass: whenever you're up the mountain, so is he: at his forager's hut on the plateau by day (he sleeps on its cot).
-      if (c.flag('rail_at_barrens') || (c.flag('rail_away') && !c.flag('rail_at_tidewater'))) return m >= H(6, 30) && m < H(20) ? at('BARRENS_PLATEAU', 17, 55, 'left', 1, 'hut') : null;
+      if (c.flag('rail_at_barrens')) return m >= H(6, 30) && m < H(20) ? at('BARRENS_PLATEAU', 17, 55, 'left', 1, 'hut') : null;
       if (c.festival && m >= H(18)) return FEST.walter;
       if (atService(c)) return churchStop('walter', c);
       if (m < H(5, 30)) return asleep('walter');
@@ -736,7 +736,7 @@ export const NPCS: readonly NpcDef[] = [
     where: (c) => {
       if (!c.flag('rail_at_tidewater')) return null;
       const m = c.minutes;
-      if (between(m, H(8), H(20))) return at('TIDEWATER_LIGHT', 5, 5, 'down', 1, 'light');
+      if (between(m, H(8), H(20))) return at('TIDEWATER_LIGHT', 5, 10, 'down', 1, 'light');
       if (between(m, H(6, 30), H(8)) || between(m, H(20), H(21, 30))) return at('TIDEWATER_VILLAGE', 27, 31, 'down', 1, 'dock');
       return null;
     },
@@ -752,6 +752,28 @@ export const NPCS: readonly NpcDef[] = [
     lines: {
       light: ['Mind the log books; they\'re older than both of us put together.', 'The lens upstairs is a fourth-order Fresnel, 1872. She\'s turned every night since but six.'],
       dock: ['Tide\'s making. Hear it in the pilings?', 'Morning\'s the best of it, before the boats go out.'],
+    },
+  },
+  {
+    id: 'ada', name: 'Ada Redfern', title: 'Cinderbank Depot Agent & Archivist', kind: 'person',
+    body: body('ada', P.LANTERN, P.AMBER, P.RUST, P.CRAN, P.SHADOW, 'bun'),
+    look: { outfit: 'npc_county', hat: 'npc_conductor_cap' },
+    // Rail Pass Stop 3: only ever at Cinderbank, and only while you're there.
+    where: (c) => (c.flag('rail_at_ghost') ? at('GHOST_DEPOT', 5, 5, 'down', 0, 'agent') : null),
+    greet: ['Ada Redfern. Depot agent, and keeper of the ledger. Mind the stove, it\'s hot.', 'You\'re the ranger from Pine Holler. Barney\'s wires are always shorter than his stories.', 'The kettle\'s on. Sit a minute; the day isn\'t going anywhere and neither am I.'],
+    chat: [
+      'I keep every train, every storm and every creature in that ledger. If I didn\'t write it down, it might as well have been a dream.',
+      'The company left in \'58. Took the paymaster\'s safe and the office ledgers. Left the people, the houses and the coal dust. I was twenty-two and had just got the depot keys.',
+      'Cinderbank was never a big town. The railroad had a grander depot than we had people. That was the C&O for you.',
+      'Some of the stories in the gorge came from these hills. Some came over the water with miners from Cornwall and settlers from the old country. I write down which is which, when I can tell.',
+      'The Hidebehind is a lumber-camp joke that wandered into a coal gorge. I know it. I wrote it in the margin. The gorge doesn\'t seem to care where a story came from.',
+      'The lamp at the sealed drift is lit every dusk. I don\'t do it. I leave the oil out, and somebody takes it.',
+      'The company store still opens its counter. I buy what the gorge grows because it\'s honest trade, and because it gives me a reason to keep the shelves dusted.',
+      'If you find the tipple and climb to the overlook, come back and tell me. I\'ll stamp your pass. I like a visitor who walks the whole of a place.',
+    ],
+    rumor: 'Ada checks her ledger: "The old stories say {c} comes {time}, near {place}. Likes {lure}. I\'ve written down stranger things that turned out true."',
+    lines: {
+      agent: ['The waiting room is warm. There\'s tea in the pot and a cot by the stove that\'s yours while you\'re here.', 'The company store across the lane buys what the gorge gives you. Ring the counter bell; I\'ll hear it from here.', 'The gorge trail is the lane north. Tipple, sealed drift, overlook. Don\'t try to cross the river anywhere but the old trestle.'],
     },
   },
   {
@@ -970,7 +992,7 @@ const ZONE_PLACE: Record<string, string> = {
 /** Creatures that go by a name, not "the ...". */
 const PROPER: Record<string, string> = {
   chessie: 'Chessie', bessie: 'Bessie', mothman: 'Mothman', indrid_cold: 'Indrid Cold', slippery_skin: 'Ole Slippery Skin',
-  sasquatch: 'the Elder Sasquatch', weaver: 'the Weaver', awful: 'the Awful',
+  sasquatch: 'the Elder Sasquatch', black_shuck: 'the Black Shuck', awful: 'the Awful',
 };
 
 const TIME_WORD: Record<string, string> = { DAWN: 'at dawn', DAY: 'by day', DUSK: 'at dusk', NIGHT: 'after dark', WITCHING: 'in the Witching Hour' };
@@ -989,7 +1011,7 @@ export function rumorToday(npc: NpcDef, day: number): boolean {
 
 /** Which creature they talk about today: never the same one two days running. */
 function rumorSpecies(idx: number, day: number, depth = 3): number {
-  const n = CRYPTIDS.length;
+  const n = HOLLER_CRYPTIDS.length;
   const pick = Math.floor(hash2(day, idx, 909) * n);
   if (depth <= 0) return pick;
   const prev = rumorSpecies(idx, day - 1, depth - 1);
@@ -1012,7 +1034,7 @@ export interface Rumor {
  */
 export function rumorFor(npc: NpcDef, day: number, trusted = true): Rumor {
   const idx = NPCS.indexOf(npc);
-  const c = CRYPTIDS[rumorSpecies(idx, day)];
+  const c = HOLLER_CRYPTIDS[rumorSpecies(idx, day)];
   const place = placeText(c), time = timeText(c);
   const lure = ITEMS[c.lures[0]]?.name ?? c.lures[0];
   const pool = RUMOR_POOLS[npc.id];

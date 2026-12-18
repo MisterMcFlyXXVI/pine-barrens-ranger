@@ -8,7 +8,7 @@ import { AnglerMenu, anglerCounts } from './angler';
 import { counts as encCounts } from '../engine/encyclopedia';
 import { ENC_TABS } from '../data/encyclopedia';
 import { completion, plaqueStars } from '../engine/digs';
-import { allSkills, xpProgress, profName, pendingChoice, QNAME, sellPrice } from '../engine/skills';
+import { allSkills, xpProgress, profName, pendingChoice, QNAME, sellPrice, skillLevel } from '../engine/skills';
 import { SKILL_NAME } from '../data/skills';
 import { SkillsMenu } from './skillsMenu';
 import { unexplained } from '../engine/presence';
@@ -23,14 +23,17 @@ import { LEDGER, MINERS, ALMANAC } from '../data/mine';
 import { seasonIndex, dayOfSeason, eventOn, birthdaysOn, friendName } from '../engine/calendar';
 import { PETS } from '../data/pets';
 import { bondWord } from '../engine/pet';
-import { textRate, settings } from '../engine/settings';
+import { textRate, textScale } from '../engine/settings';
 import { speakerOf, speakerSprite, speakerName, voiceOf, stripLabel, expressionOf, stripExpression, type Expression } from './speaker';
 import type { SpeakerId } from './speaker';
 import { fillName } from '../data/appearance';
+import { RecordCard } from './recordCard';
+import { ManualSearch } from './manualSearch';
+import type { ManualEntry } from '../data/manual';
 import { foresightText, bondsMade } from '../engine/bonds';
 import { HEART_SCENES } from '../data/heartScenes';
 import type { Game } from '../engine/game';
-import { CRYPTIDS } from '../data/cryptids';
+import { CRYPTIDS, HOLLER_CRYPTIDS } from '../data/cryptids';
 import type { Overlay } from './overlay';
 import { SECRETS } from '../data/secrets';
 import { found, foundCount, secretPage } from '../engine/secrets';
@@ -182,14 +185,16 @@ export class Dialog implements Overlay {
     // "[happy]" and the like set the portrait's face for that page; the tag itself is never shown.
     this.exprs = filled.map(expressionOf);
     this.pages = filled.map((pg, i) => (this.speakers[i] ? stripLabel(pg) : stripExpression(pg)));
-    // Large text: double-size glyphs, so long pages are cut into several short ones (same speaker each).
-    if (settings().textSize === 'large') {
+    // Enlarged text (1.5x or 2x): bigger glyphs, so long pages are cut into several short ones (same speaker each).
+    const sc = textScale();
+    if (sc > 1) {
+      const per = sc >= 2 ? 4 : 5;
       const pages: string[] = [], speakers: Array<SpeakerId | null> = [], exprs: Array<Expression | null> = [];
       this.pages.forEach((pg, i) => {
-        const lines = wrapText(pg, 95);
+        const lines = wrapText(pg, sc >= 2 ? 95 : 138);
         // Never leave one stray word alone on a page: it rides along with the page before.
-        if (lines.length > 4 && lines.length % 4 === 1 && !lines[lines.length - 1].includes(' ')) { const w = lines.pop()!; lines[lines.length - 1] += ` ${w}`; }
-        for (let k = 0; k < lines.length; k += 4) { pages.push(lines.slice(k, k + 4).join(' ')); speakers.push(this.speakers[i]); exprs.push(this.exprs[i]); }
+        if (lines.length > per && lines.length % per === 1 && !lines[lines.length - 1].includes(' ')) { const w = lines.pop()!; lines[lines.length - 1] += ` ${w}`; }
+        for (let k = 0; k < lines.length; k += per) { pages.push(lines.slice(k, k + per).join(' ')); speakers.push(this.speakers[i]); exprs.push(this.exprs[i]); }
       });
       this.pages = pages;
       this.speakers = speakers;
@@ -247,9 +252,10 @@ export class Dialog implements Overlay {
     const w = Math.min(game.w - 8, 236);
     // Room for the speaker's portrait on the left.
     const pad = this.speakers[this.page] && speakerSprite(game, this.speakers[this.page]!, 0) ? PORTRAIT + 6 : 0;
-    const big = settings().textSize === 'large';
-    const lines = wrapText(this.pages[this.page], big ? Math.floor((w - 12 - pad) / 2) : w - 12 - pad);
-    const h = big ? Math.max(pad ? 4 : 3, lines.length) * 12 + 10 : Math.max(pad ? 4 : 3, lines.length) * 7 + 10;
+    const sc = textScale();
+    const lines = wrapText(this.pages[this.page], (w - 12 - pad) / sc);
+    const lh = sc === 2 ? 12 : sc === 1.5 ? 10 : 7;
+    const h = Math.max(pad ? 4 : 3, lines.length) * lh + 10;
     return { x: Math.floor((game.w - w) / 2), y: game.h - h - 26, w, h, lines, pad };
   }
 
@@ -272,8 +278,11 @@ export class Dialog implements Overlay {
       if (left <= 0) return;
       const vis = line.slice(0, left);
       left -= line.length + 1;
-      if (settings().textSize === 'large') drawText(g, vis, b.x + 6 + b.pad, b.y + 6 + k * 12, P.FOG, P.VOID, 2);
-      else drawText(g, vis, b.x + 6 + b.pad, b.y + 6 + k * 7, P.FOG);
+      const sc = textScale();
+      if (sc > 1) {
+        const lh = sc === 2 ? 12 : 10;
+        drawText(g, vis, b.x + 6 + b.pad, b.y + 6 + k * lh, P.FOG, P.VOID, sc);
+      } else drawText(g, vis, b.x + 6 + b.pad, b.y + 6 + k * 7, P.FOG);
     });
     const done = this.shown >= this.pages[this.page].length;
     const last = this.page === this.pages.length - 1;
@@ -599,6 +608,11 @@ export class JournalMenu implements Overlay {
   private page = 0;
   /** Cursor on the Field Manual page, for keyboard readers. */
   private manualRow = 0;
+  private manualView: 'all' | 'new' | 'toc' = 'toc';
+  private manualScroll = 0;
+  private manualTabs: Array<{ rect: Rect; view: 'all' | 'new' | 'toc' }> = [];
+  private manualFind: Rect | null = null;
+  private extraActions: Array<{ rect: Rect; open: () => void }> = [];
   private letterRow = 0;
 
   /** Open on a given page (CAMPAIGN / JOURNAL / QUESTS / LIST buttons). */
@@ -616,11 +630,51 @@ export class JournalMenu implements Overlay {
   /** The page's action button (Photo Album, Settings), for A and taps. */
   private action: { rect: Rect; open: () => void } | null = null;
 
+  /** Field Manual entries for the current view (recent updates first when unread). */
+  private manualList(game: Game): ManualEntry[] {
+    const flags = game.progress.flags;
+    let list = MANUAL.filter((e) => !e.show || e.show(game));
+    if (this.manualView === 'new') list = list.filter((e) => flags.has(`manual_new_${e.id}`));
+    if (this.manualView === 'new') {
+      return [...list].sort((a, b) => Number(flags.has(`manual_read_${a.id}`)) - Number(flags.has(`manual_read_${b.id}`)) || a.title.localeCompare(b.title));
+    }
+    return [...list].sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  private cycleManualView(): void {
+    const order: Array<'all' | 'new' | 'toc'> = ['toc', 'new', 'all'];
+    this.manualView = order[(order.indexOf(this.manualView) + 1) % order.length];
+    this.manualRow = 0; this.manualScroll = 0;
+    sfx.blip();
+  }
+
+  private openManualSearch(game: Game): void {
+    sfx.open();
+    game.openOverlay(new ManualSearch((e) => {
+      game.progress.flags.add(`manual_read_${e.id}`);
+      this.manualRow = 0;
+      game.openOverlay(new TextPopup(e.title, e.body.map((t) => ({ text: t, color: P.SHADOW }))));
+    }));
+  }
+
   update(game: Game): void {
     const inp = game.input;
     const n = JournalMenu.idsFor(game).length;
     if (this.page >= n) this.page = 0;
-    for (const t of inp.taps) if (tapMore(game, this.mores, t)) return;
+    // Field Manual tabs and search button (drawn on the previous frame).
+    if (JournalMenu.idsFor(game)[this.page] === 'manual') {
+      for (const t of inp.taps) {
+        const tab = this.manualTabs.find((x) => inRect(x.rect, t.x, t.y));
+        if (tab) { this.manualView = tab.view; this.manualRow = 0; this.manualScroll = 0; sfx.blip(); return; }
+        if (this.manualFind && inRect(this.manualFind, t.x, t.y)) { this.openManualSearch(game); return; }
+      }
+      if (inp.pressed('newer')) { this.cycleManualView(); return; }
+      if (inp.pressed('search')) { this.openManualSearch(game); return; }
+    }
+    for (const t of inp.taps) {
+      for (const ex of this.extraActions) if (inRect(ex.rect, t.x, t.y)) { sfx.open(); ex.open(); return; }
+      if (tapMore(game, this.mores, t)) return;
+    }
     const act = this.action;
     if (act && (inp.pressed('a') || inp.taps.some((t) => inRect(act.rect, t.x, t.y)))) { sfx.open(); act.open(); return; }
     // The Lost Letters page: pick a row and read it.
@@ -636,11 +690,11 @@ export class JournalMenu implements Overlay {
     }
     // The Field Manual is a list to read, not just a page to look at.
     if (JournalMenu.idsFor(game)[this.page] === 'manual') {
-      const entries = MANUAL.filter((e) => !e.show || e.show(game));
+      const entries = this.manualList(game);
       if (entries.length) {
+        if (this.manualRow >= entries.length) this.manualRow = 0;
         if (inp.repeat('up')) { this.manualRow = (this.manualRow + entries.length - 1) % entries.length; sfx.blip(); }
         if (inp.repeat('down')) { this.manualRow = (this.manualRow + 1) % entries.length; sfx.blip(); }
-        if (this.manualRow >= entries.length) this.manualRow = 0;
         if (inp.pressed('a')) {
           const e = entries[this.manualRow];
           game.progress.flags.add(`manual_read_${e.id}`);
@@ -670,11 +724,23 @@ export class JournalMenu implements Overlay {
     this.action = { rect: { x: bx, y, w: bw, h: 11 }, open };
   }
 
+  /** A second, tap-only button above the page's main action. */
+  private extraButton(g: CanvasRenderingContext2D, label: string, x: number, y: number, w: number, open: () => void): void {
+    const bw = textWidth(label) + 12, bx = x + Math.floor((w - bw) / 2);
+    g.fillStyle = hex(P.PINE); g.fillRect(bx, y, bw, 10);
+    g.fillStyle = hex(P.FOREST); g.fillRect(bx, y + 9, bw, 1);
+    drawText(g, label, bx + 6, y + 1, P.LANTERN);
+    this.extraActions.push({ rect: { x: bx, y, w: bw, h: 10 }, open });
+  }
+
   draw(game: Game, g: CanvasRenderingContext2D): void {
     const w = Math.min(game.w - 8, 236), h = Math.min(game.h - 30, 140);
     const x = Math.floor((game.w - w) / 2), y = Math.max(2, Math.floor((game.h - h) / 2) - 12);
     panel(g, x, y, w, h, 'paper');
     this.mores = [];
+    this.extraActions = [];
+    this.manualTabs = [];
+    this.manualFind = null;
     const ids = JournalMenu.idsFor(game);
     const titles: Record<string, string> = { campaign: 'CAMPAIGN', firstweek: 'FIRST WEEK', next: 'NEXT STEPS', manual: 'FIELD MANUAL', encyclopedia: 'HOLLOW ENCYCLOPEDIA', angler: "ANGLER'S CATALOGUE", journal: 'FIELD JOURNAL', quests: 'QUEST LOG', materials: 'MATERIALS LIST', folks: 'TOWNSFOLK', calendar: 'CALENDAR', album: 'PHOTO ALBUM', letters: 'LOST LETTERS & SECRETS', railpass: "THE RANGER'S RAIL PASS", skills: 'RANGER SKILLS', record: "RANGER'S RECORD", resonance: 'VALLEY RESONANCE', almanac: 'ALMANAC & KIT', controls: 'CONTROLS & SETTINGS', sound: 'SOUND TEST & JUKEBOX', mineledger: 'BLACK-EDGED MINE LEDGER', minealmanac: "MINER'S ALMANAC" };
     if (this.page >= ids.length) this.page = 0;
@@ -738,7 +804,8 @@ export class JournalMenu implements Overlay {
       ly += 2;
       drawText(g, 'NEXT CLOSEST:', lx, ly, P.CRAN); ly += 8;
       for (const t of c.next.slice(0, 3)) { drawText(g, `- ${t}`.slice(0, Math.floor((w - 12) / 4)), lx, ly, P.SHADOW); ly += 7; }
-      this.button(g, 'FULL TALLY', x, y + h - 14, w, () => game.openOverlay(new Dialog([rows.map(([k, v]) => `${k}: ${v}`).join('.  ') + '.'])));
+      this.button(g, "SHARE RANGER'S RECORD CARD (A)", x, y + h - 14, w, () => game.openOverlay(new RecordCard()));
+      this.extraButton(g, 'FULL TALLY', x, y + h - 26, w, () => game.openOverlay(new Dialog([rows.map(([k, v]) => `${k}: ${v}`).join('.  ') + '.'])));
       return;
     }
     if (id === 'minealmanac') {
@@ -889,22 +956,63 @@ export class JournalMenu implements Overlay {
       return;
     }
     if (id === 'manual') {
-      const entries = MANUAL.filter((e) => !e.show || e.show(game));
-      if (this.manualRow >= entries.length) this.manualRow = 0;
-      entries.forEach((e, i) => {
-        if (ly > y + h - 16) return;
+      const entries = this.manualList(game);
+      if (this.manualRow >= entries.length) this.manualRow = Math.max(0, entries.length - 1);
+      const flags = game.progress.flags;
+      const fresh = MANUAL.filter((e) => (!e.show || e.show(game)) && flags.has(`manual_new_${e.id}`) && !flags.has(`manual_read_${e.id}`)).length;
+      // TOC / recent-updates / all tabs, plus search.
+      const tabs: Array<['all' | 'new' | 'toc', string]> = [
+        ['toc', 'A-Z'],
+        ['new', fresh ? `NEW ${fresh}` : 'NEW'],
+        ['all', 'ALL'],
+      ];
+      let tx = lx;
+      for (const [view, label] of tabs) {
+        const bw = textWidth(label) + 6;
+        const on = this.manualView === view;
+        g.fillStyle = hex(on ? P.RUST : P.PINE); g.fillRect(tx, ly - 2, bw, 10);
+        if (on) { g.fillStyle = hex(P.CRAN); g.fillRect(tx, ly + 7, bw, 1); }
+        drawText(g, label, tx + 3, ly, on ? P.LANTERN : P.FOG);
+        this.manualTabs.push({ rect: { x: tx, y: ly - 3, w: bw, h: 12 }, view });
+        tx += bw + 2;
+      }
+      const findLabel = 'SEARCH';
+      const fw = textWidth(findLabel) + 6;
+      const fx = Math.min(x + w - fw - 4, tx + 2);
+      g.fillStyle = hex(P.FOREST); g.fillRect(fx, ly - 2, fw, 10);
+      drawText(g, findLabel, fx + 3, ly, P.LANTERN);
+      this.manualFind = { x: fx, y: ly - 3, w: fw, h: 12 };
+      ly += 13;
+      const top = ly;
+      const bottom = y + h - 14;
+      const rowH = 8;
+      const visible = Math.max(1, Math.floor((bottom - top) / rowH));
+      if (this.manualRow < this.manualScroll) this.manualScroll = this.manualRow;
+      if (this.manualRow >= this.manualScroll + visible) this.manualScroll = this.manualRow - visible + 1;
+      if (!entries.length) {
+        const msg = this.manualView === 'new'
+          ? 'No recently updated pages right now. New and changed Field Manual pages will appear here when they unlock.'
+          : 'No Field Manual pages yet. Pages unlock as you play.';
+        wrapText(msg, w - 12).forEach((l) => { if (ly <= bottom) { line(l, P.RUST); } });
+      }
+      for (let i = this.manualScroll; i < entries.length; i++) {
+        if (ly > bottom) break;
+        const e = entries[i];
         const sel = i === this.manualRow;
-        const unread = !game.progress.flags.has(`manual_read_${e.id}`);
-        drawText(g, `${sel ? '>' : unread ? '*' : ' '} ${e.title}`, lx, ly, sel ? P.CRAN : unread ? P.AMBER : P.FOREST);
+        const unread = !flags.has(`manual_read_${e.id}`);
+        const isNew = flags.has(`manual_new_${e.id}`);
+        const mark = sel ? '>' : unread ? '*' : isNew ? '+' : ' ';
+        drawText(g, `${mark} ${e.title}`, lx, ly, sel ? P.CRAN : unread ? P.AMBER : isNew ? P.MOSS : P.FOREST);
         this.mores.push({
           rect: { x: lx - 2, y: ly - 2, w: w - 10, h: 9 },
           title: e.title,
           body: e.body.map((t) => ({ text: t, color: P.SHADOW })),
-          on: () => game.progress.flags.add(`manual_read_${e.id}`),
+          on: () => { this.manualRow = i; flags.add(`manual_read_${e.id}`); },
         });
-        ly += 8;
-      });
-      drawText(g, 'U/D: PICK   A: READ   < >: PAGES', lx, y + h - 10, P.RUST);
+        ly += rowH;
+      }
+      const pos = entries.length ? ` ${this.manualRow + 1}/${entries.length}` : '';
+      drawText(g, `U/D PICK  A READ  N VIEW  / FIND${pos}`, lx, y + h - 10, P.RUST);
       return;
     }
     // The original pages, by their old order.
@@ -963,7 +1071,7 @@ export class JournalMenu implements Overlay {
         }
       }
       ly += 2;
-      line(`COMPLETED: ${done.length}/${QUESTS.length}   DONATIONS: ${pr.donations}/${CRYPTIDS.length}`, P.FOREST);
+      line(`COMPLETED: ${done.length}/${QUESTS.length}   DONATIONS: ${pr.donations}/${HOLLER_CRYPTIDS.length}`, P.FOREST);
     } else if (page === 2) {
       // Materials list (read-only here; edit it at the Porch Workbench LIST tab).
       const list = listStatus(game);
@@ -1023,7 +1131,7 @@ export class JournalMenu implements Overlay {
       const tot = dexTotals(game.dex);
       line(`WEATHER: ${WEATHER_LABEL[game.dayWeather.morning].toUpperCase()} / TONIGHT ${WEATHER_LABEL[game.dayWeather.evening].toUpperCase()}`, P.CRAN);
       line(`MOON: ${moon.label.toUpperCase()}${moon.full ? ' (!)' : ''}`);
-      line(`DEX: LOGGED ${tot.logged}/${CRYPTIDS.length}  RARE ${tot.rare}/${CRYPTIDS.length}  GOLD ${tot.gold}`);
+      line(`DEX: LOGGED ${tot.logged}/${HOLLER_CRYPTIDS.length}  RARE ${tot.rare}/${HOLLER_CRYPTIDS.length}  GOLD ${tot.gold}`);
       line(`KIT: ${moveName(game.kit.bait)} / ${moveName(game.kit.signal)}`);
       line(`     ${moveName(game.kit.document)} / ${moveName(game.kit.stealth)}`);
       const gear = ['bog_waders', 'scent_mask', 'thermal_lens', 'brass_bell', 'silver_bell', 'static_radio', 'parabolic_dish', 'chronos_shutter'].filter((id) => game.inv.count(id) > 0);
@@ -1092,7 +1200,7 @@ export class JournalMenu implements Overlay {
     const bd = [] as string[];
     for (let d = 1; d <= 28; d++) for (const b of birthdaysOn(season, d)) if (b !== 'vance' || finale) bd.push(`${d} ${friendName(b).toUpperCase()}`);
     if (bd.length) rows.push([`BIRTHDAYS: ${bd.join(', ')}`, P.RED]);
-    rows.push(['A GIFT ON A BIRTHDAY COUNTS 2.5X.', P.FOREST]);
+    rows.push([`A GIFT ON A BIRTHDAY COUNTS ${skillLevel(game, 'folklore') >= 9 ? '3X' : '2.5X'}.`, P.FOREST]);
     for (const [t, c] of rows) for (const l of wrapText(t, w - 12)) { if (ly > y + h - 10) return; drawText(g, l, x + 6, ly, c); ly += 7; }
   }
 }

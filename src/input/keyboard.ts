@@ -17,6 +17,8 @@ const KEYMAP: Record<string, Action> = {
   KeyF: 'shutter', KeyT: 'tap', KeyR: 'refill',
   // Storage, bag and selling: split a stack with the slider.
   KeyV: 'split',
+  // Field Manual: search pages, or cycle the recent-updates view.
+  Slash: 'search', KeyN: 'newer',
 };
 
 /** Binds WASD/Arrows, Space/E interact, Shift/Esc cancel+sprint, 1-9 hotbar, Tab dex, M mute. */
@@ -25,6 +27,8 @@ export function bindKeyboard(input: Input, onGesture: () => void): void {
   const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
   window.addEventListener('keydown', (e) => {
     if (typing(e)) return;
+    // Leave browser shortcuts (Ctrl/Cmd+R, W, S, A, Q, Alt+...) to the browser.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     onGesture();
     if (e.code.startsWith('Digit') && e.code.length === 6) {
       const n = Number(e.code.slice(5));

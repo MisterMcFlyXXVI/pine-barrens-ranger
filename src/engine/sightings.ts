@@ -56,7 +56,7 @@ export interface Sign {
 
 const WATERY = new Set<number>([T.WATER, T.SHALLOW, T.SPRING]);
 /** Creatures of the water show themselves as ripples, never as rustling on the bank. */
-const SWIMMERS = new Set<string>(['polliwog', 'altamaha', 'chessie', 'bessie', 'gloucester_serpent', 'phantom_schooner']);
+const SWIMMERS = new Set<string>(['altamaha', 'chessie', 'bessie', 'gloucester_serpent', 'phantom_schooner']);
 /** How many clues can be out at once, and seconds between new ones. */
 const CAP = 3;
 const SPAWN_MIN = 5, SPAWN_JITTER = 6;
@@ -166,6 +166,8 @@ export class Sightings {
       // Tidewater: cordgrass, dune grass, sand and the bars all hide things.
       if (isTidewater(m.id) && !water) suit = Math.max(suit, o === O.CORDGRASS || o === O.DUNE_GRASS ? 0.07 : (g === T.SAND || g === T.BAR || g === T.FLAT || g === T.GRASS) && o === O.NONE ? 0.025 : 0);
       if (isBarrens(m.id) && !water) suit = Math.max(suit, o === O.BLUEBERRY || o === O.RHODODENDRON ? 0.06 : (g === T.ROCKY || g === T.GRASS || g === T.BOG) && o === O.NONE ? 0.025 : 0);
+      // Cinderbank's gorge: rhododendron and hemlock hide things, and the open ground does too.
+      if (m.id.startsWith('GHOST_') && !water) suit = Math.max(suit, o === O.RHODODENDRON || o === O.BRUSH ? 0.06 : (g === T.GRASS || g === T.FOREST || g === T.SAND) && o === O.NONE ? 0.025 : 0);
       if (suit <= 0 || Math.random() > suit * 10) continue;
       if (!water && m.blocked(x, y, true)) continue;
       const ctx = game.spawnCtx(x, y);

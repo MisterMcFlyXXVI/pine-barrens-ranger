@@ -20,7 +20,7 @@ export const DONATION_LINES: Readonly<Record<string, string>> = {
   bolter_hook: 'AGNES: "A hook to hold a cliff. The ridge road crew in 1949 blamed a slide on something like this, and the county laughed them out of the meeting. Hm."',
   wampa_tine: 'AGNES: "[smirk] Crooked as the creature. Elias drew one in the margin of his survey book, legs short on one side, and wrote only: hill-born."',
   frog_spark: 'AGNES: "[surprised] It fizzes. Clara will want to put a meter on it, and I will let her, through the glass."',
-  bog_slime: 'AGNES: "Pink, and cold, and very much alive-looking. The Society has never collected anything from the Glades that did not dry out in a week. Let us see how this one does."',
+  visitor_scale: 'AGNES: "[surprised] A wing scale, and warm. The Iowa papers said half the town saw its light. I will label it plainly and let people decide what they saw."',
   skunk_hair: 'AGNES: "[smirk] I am putting this in a sealed case and the case in the back corner. The specimen is important. So is the docent."',
   altamaha_fin: 'AGNES: "A fin ray from the lake. The Georgia rivermen tell of a humped swimmer like this, and I never thought it would find our water. The stories travel, I suppose."',
   wisp_ember: 'AGNES: "A cold flame in a jar. Our grandmothers warned children off the Glades lights at night. I am glad you did not listen to them, and I am glad you came back."',
@@ -44,9 +44,10 @@ export const DONATION_LINES: Readonly<Record<string, string>> = {
   shimmer_thread: 'AGNES: "[stern] It hums at three in the morning, you said. Woody Derenberger told the world about Indrid Cold in 1966 and lost his peace for it. I will keep this thread quietly."',
   bray_claw: 'AGNES: "Silver-scarred. Bray Road was all over the Wisconsin papers in the nineties. Our county paper never printed a word about the one in the Old Growth, and I think that was wise."',
   frost_rim_antler: 'AGNES: "[sad] The ice will not melt. The Wendigo belongs to the Algonquian peoples, and their stories about it are about hunger and greed. I will put that on the card, not the fright."',
-  weaver_ribbon: 'AGNES: "[surprised] It moves without a draft. Elias called the old one in the fog the Weaver in his last notebook, and I thought it was grief talking. It was not, was it."',
+  shuck_fur: 'AGNES: "[surprised] Hot as a stove lid. In Suffolk they still show the scorch marks on the church door. Elias wrote about a black dog at the Crossroads, and I thought it was grief talking. It was not, was it."',
   awful_talon: 'AGNES: "Longer than my hand. Vermont mountain folk told of a griffin on the high crags, and ours came off the High Cliffs. I am going to need a bigger card."',
   sheep_fleece: 'AGNES: "[sad] The white one. It goes in the centerpiece case, and nobody will ever put iron near it."',
+  seam_glimmer_scale: 'AGNES: "[surprised] No eyes at all, and pale as a peeled birch. A cave fish that learned to walk, maybe. The old miners had stories about a light in the Old Works lake; this is the first one I could put under glass."',
 
   /* ---- Valley Artifacts ---- */
   chert_point: 'AGNES: "[sad] Kanawha chert. Someone sat by the creek and knapped this before there was a word for West Virginia. It goes in its own case, with their name for the valley if we ever learn it."',

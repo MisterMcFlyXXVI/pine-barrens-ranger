@@ -17,17 +17,18 @@ import type { Canv } from '../graphics/canvas';
 import { nameOrRanger } from '../data/appearance';
 import type { Wave } from '../audio/sfx';
 
-export type SpeakerId = NpcId | 'player' | 'indrid';
+export type SpeakerId = NpcId | 'player' | 'indrid' | 'black_shuck';
 
 /** Words in a speaker label -> who it is (first match wins, so "Agnes Vance" is Agnes). */
 const ALIASES: Record<string, SpeakerId> = {
   agnes: 'agnes', barney: 'barnaby', barnaby: 'barnaby', mabel: 'mabel', gideon: 'gideon', clara: 'clara', okafor: 'clara',
   pippa: 'pippa', sam: 'sam', toby: 'toby', ruth: 'ruth', elias: 'vance', pruitt: 'inspector', harlan: 'inspector',
-  ezri: 'ezri', pike: 'pike', indrid: 'indrid', you: 'player',
+  ezri: 'ezri', pike: 'pike', indrid: 'indrid', shuck: 'black_shuck', you: 'player',
   omi: 'liesl', liesl: 'liesl', matthias: 'matthias', opa: 'walter', walter: 'walter',
   reverend: 'garrett', garrett: 'garrett', amos: 'garrett',
   buster: 'buster',
   carver: 'carver', del: 'carver', voss: 'voss', rowan: 'rowan', marsh: 'marsh', dana: 'marsh', maeve: 'maeve', callahan: 'maeve',
+  ada: 'ada', redfern: 'ada',
 };
 
 /** A face for the line: "[happy] AGNES: ...", "AGNES: [stern] ..." or "AGNES: \"[sad] ...\"". Untagged pages are unchanged. */
@@ -70,6 +71,7 @@ export function stripLabel(page: string): string {
 export function speakerName(id: SpeakerId): string {
   if (id === 'player') return nameOrRanger().toUpperCase();
   if (id === 'indrid') return 'INDRID COLD';
+  if (id === 'black_shuck') return 'BLACK SHUCK';
   if (id === 'vance') return 'ELIAS';
   if (id === 'barnaby') return 'BARNEY';
   if (id === 'clara') return 'DR. OKAFOR';
@@ -84,6 +86,7 @@ export function speakerName(id: SpeakerId): string {
 export function speakerSprite(game: Game, id: SpeakerId, frame: number): Canv | null {
   if (id === 'player') return playerFrame(game.look, 'down', 0, 'walk');
   if (id === 'indrid') return cryptidFrame('indrid_cold', 'normal', frame);
+  if (id === 'black_shuck') return cryptidFrame('black_shuck', 'normal', frame);
   if (id === 'buster') return frame ? MISC.busterR1 : MISC.busterR;
   const d = NPCS_BY_ID[id];
   if (!d || d.kind !== 'person') return null;
@@ -99,10 +102,11 @@ const VOICES: Partial<Record<SpeakerId, [Wave, number, number]>> = {
   clara: ['square', 990, 0.08], pippa: ['square', 1480, 0.14], sam: ['triangle', 1320, 0.06], toby: ['square', 1100, 0.1],
   ruth: ['triangle', 620, 0.05], liesl: ['triangle', 740, 0.11], matthias: ['triangle', 380, 0.04], walter: ['square', 300, 0.09],
   garrett: ['triangle', 205, 0.03], maeve: ['triangle', 290, 0.08], buster: ['triangle', 175, 0.14],
+  ada: ['triangle', 540, 0.05],
   // Visitors and the story's outsiders, spaced apart from the townsfolk and each other.
   vance: ['square', 250, 0.04], inspector: ['square', 470, 0.02], carver: ['sawtooth', 540, 0.13], voss: ['sine', 345, 0.01],
   marsh: ['square', 800, 0.04], rowan: ['triangle', 1180, 0.1], ezri: ['triangle', 430, 0.16], pike: ['square', 1620, 0.09],
-  indrid: ['sine', 700, 0.0], player: ['triangle', 760, 0.07],
+  indrid: ['sine', 700, 0.0], black_shuck: ['sawtooth', 150, 0.03], player: ['triangle', 760, 0.07],
 };
 
 export function voiceOf(id: SpeakerId | null): [Wave, number, number] | null {

@@ -10,7 +10,7 @@ import type { Game } from './game';
 import type { MapId } from '../data/mapgen';
 import { O, T } from '../data/tiles';
 import { ITEMS, CROPS } from '../data/items';
-import { CRYPTIDS } from '../data/cryptids';
+import { HOLLER_CRYPTIDS } from '../data/cryptids';
 import { RECIPES } from '../data/economy';
 import { PROJECTS } from '../data/restoration';
 import { FRIENDS, MAX_HEARTS, type FriendId } from '../data/friends';
@@ -18,9 +18,10 @@ import { SKILL_IDS } from '../data/skills';
 import { ARTIFACTS, MINERALS, GEODES, ALMANAC_LEAVES, ARTIFACT_MILESTONES, MINERAL_MILESTONES, REVIEW_CATEGORIES } from '../data/digs';
 import { Dialog, type Choice } from '../ui/menus';
 import { sfx } from '../audio/sfx';
-import { gainXp, skillLevel } from './skills';
+import { gainXp, skillLevel, xpProgress } from './skills';
 import { hearts, friendState } from './friends';
 import { funded } from './restoration';
+import { applyStoryProps } from './storyProps';
 
 export interface YearSnap { shipped: number; logged: number; rare: number; museum: number; projects: number; sermons: number }
 export interface DigSave {
@@ -32,8 +33,10 @@ export interface DigSave {
   snap: YearSnap | null;
   /** Year -> stars awarded. */
   stars: Record<string, number>;
+  /** Years whose review is owed (Winter 28 and the Spring 1-7 grace week were both missed). */
+  pending: number[];
 }
-export const freshDigs = (): DigSave => ({ spots: [], artifacts: [], minerals: [], shipped: [], crafted: [], snap: null, stars: {} });
+export const freshDigs = (): DigSave => ({ spots: [], artifacts: [], minerals: [], shipped: [], crafted: [], snap: null, stars: {}, pending: [] });
 
 const DIG_MAPS: readonly MapId[] = ['CABIN_YARD', 'PINE_TRAIL_AND_ORCHARD', 'CRANBERRY_BOG_AND_SPRINGS', 'OLD_GROWTH_AND_SAWMILL', 'RADIO_RIDGE_AND_CROSSROADS'];
 const DIGGABLE = new Set<number>([T.GRASS, T.FOREST, T.CLOVER, T.ROCKY, T.HEMLOCK]);
@@ -221,14 +224,15 @@ export function noteShipped(game: Game, id: string): void { if (!game.progress.d
 export function noteCrafted(game: Game, id: string): void { if (!game.progress.digs.crafted.includes(id)) game.progress.digs.crafted.push(id); }
 
 export function completion(game: Game): { total: number; cats: Array<[string, number]>; next: string[] } {
-  const p = game.progress, dex = Object.values(game.dex), d = p.digs;
+  const p = game.progress, d = p.digs;
+  const dex = HOLLER_CRYPTIDS.map((c) => game.dex[c.id]).filter(Boolean);
   const logged = dex.filter((e) => e.logged).length, rare = dex.reduce((a, e) => a + (e.albino ? 1 : 0) + (e.static ? 1 : 0), 0);
   const heartSum = FRIEND_IDS.reduce((a, f) => a + hearts(game, f), 0);
   const projects = PROJECTS.filter((pr) => funded(game, pr.id)).length;
   const shippable = SHIPPABLE.filter((id) => !CROPS.some((c) => c.seed === id));
   const cats: Array<[string, number]> = [
-    ['CRYPTID DEX & VARIANTS', (logged + rare) / (CRYPTIDS.length * 3)],
-    ['MUSEUM', (p.donations + d.artifacts.length + d.minerals.length) / (CRYPTIDS.length + 24)],
+    ['CRYPTID DEX & VARIANTS', (logged + rare) / (HOLLER_CRYPTIDS.length * 3)],
+    ['MUSEUM', (p.donations + d.artifacts.length + d.minerals.length) / (HOLLER_CRYPTIDS.length + 24)],
     ['SHIPPED GOODS', d.shipped.filter((id) => shippable.includes(id)).length / shippable.length],
     ['RECIPES & CRAFTING', d.crafted.length / CRAFTABLE.length],
     ['FRIENDS & RESTORATION', (heartSum / (FRIEND_IDS.length * MAX_HEARTS)) * 0.6 + (projects / PROJECTS.length) * 0.4],
@@ -247,12 +251,28 @@ export function completion(game: Game): { total: number; cats: Array<[string, nu
   }
   for (const s of SKILL_IDS) {
     const lv = skillLevel(game, s);
-    if (lv < 10) cand.push([((p.skills[s] ?? 0) % 300) / 300 * 0.9, `${s === 'homestead' ? 'Homesteading' : s === 'fieldcraft' ? 'Field Craft' : s[0].toUpperCase() + s.slice(1)} level ${lv + 1}`]);
+    if (lv < 10) {
+      const [have, need] = xpProgress(game, s);
+      cand.push([(need > 0 ? Math.min(1, have / need) : 1) * 0.9, `${s === 'homestead' ? 'Homesteading' : s === 'fieldcraft' ? 'Field Craft' : s[0].toUpperCase() + s.slice(1)} level ${lv + 1}`]);
+    }
   }
-  const unlogged = CRYPTIDS.filter((c) => !game.dex[c.id]?.logged && game.dex[c.id]?.seen);
+  const unlogged = HOLLER_CRYPTIDS.filter((c) => !game.dex[c.id]?.logged && game.dex[c.id]?.seen);
   if (unlogged.length) cand.push([0.7, `Log the ${unlogged[0].name} (you have seen it)`]);
   const next = cand.sort((a, b) => b[0] - a[0]).slice(0, 4).map(([, t]) => t);
   return { total, cats, next };
+}
+
+/** Once Hollow Completion reaches 100%, Agnes hangs a plaque at her lectern and leaves the keepsake. */
+export function completionTick(game: Game): void {
+  const f = game.progress.flags;
+  if (f.has('hollow_complete')) return;
+  if (completion(game).total < 0.9999) return;
+  f.add('hollow_complete');
+  const left = game.inv.add('hollow_plaque', 1);
+  if (left) game.storage.add('hollow_plaque', left);
+  sfx.fanfare();
+  game.toast('HOLLOW COMPLETION: 100%! Agnes has hung a brass plaque at her lectern and left the keepsake for you.');
+  applyStoryProps(game);
 }
 
 /* ------------------------------------------------------------------ */
@@ -297,19 +317,30 @@ const SAY: readonly (readonly string[])[] = [
 
 let summoning = false;
 
-/** On the last day of Winter (or the first week after, if you were out), Gideon walks up to the cabin with his notebook. */
+/** On the last day of Winter (or later, if you were out), Gideon walks up to the cabin with his notebook. */
 export function reviewTick(game: Game): void {
   const p = game.progress, d = p.digs;
   if (!d.snap) { d.snap = snapNow(game); return; }
   const c = game.clock, dos = ((c.day - 1) % 28) + 1;
+  // A year's review comes due at Winter 28; Spring 1-7 is the grace week. Miss that and it queues
+  // here instead of vanishing, so no year permanently loses its stars.
   const endOfWinter = c.season === 'Winter' && dos === 28;
-  const late = c.season === 'Spring' && dos <= 7 && c.year > 1;
-  if (!endOfWinter && !late) return;
-  const year = endOfWinter ? c.year : c.year - 1;
-  if (d.stars[String(year)] !== undefined || summoning) return;
+  const due = endOfWinter ? c.year : c.year > 1 ? c.year - 1 : 0;
+  if (due && d.stars[String(due)] === undefined) {
+    if (!d.pending.includes(due)) d.pending.push(due);
+    d.pending.sort((a, b) => a - b);
+  }
+  if (summoning) return;
+  d.pending = d.pending.filter((y) => d.stars[String(y)] === undefined);
+  if (!d.pending.length) return;
+  const year = d.pending[0];
   if (game.cur.id !== 'CABIN_YARD' || game.overlays.length || c.minutes < 9 * 60 || c.minutes > 19 * 60) return;
   summoning = true;
-  game.townsfolk.summon(game, ['gideon'], () => { summoning = false; runReview(game, year); });
+  game.townsfolk.summon(game, ['gideon'], () => {
+    summoning = false;
+    d.pending = d.pending.filter((y) => y !== year);
+    if (d.stars[String(year)] === undefined) runReview(game, year);
+  });
 }
 
 function runReview(game: Game, year: number): void {

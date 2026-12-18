@@ -168,6 +168,13 @@ export function drawResonanceBanner(game: Game, g: CanvasRenderingContext2D): vo
 
 function altarOn(mapId: string): AltarDef | undefined { return ALTARS.find((a) => a.map === mapId); }
 export function altarAwake(game: Game, id: string): boolean { return res(game).altarsAwake.includes(id); }
+/** Keep the Quiet capstone: the Wayside Altar has been dedicated to the quiet. */
+export function quietDedicated(game: Game): boolean { return game.progress.flags.has('quiet_dedicated'); }
+
+function canDedicateQuiet(game: Game, a: AltarDef): boolean {
+  return a.id === 'town' && !quietDedicated(game) && !altarAwake(game, 'town') && pathOf(game) === 'preservation'
+    && game.progress.act >= 3 && (game.progress.conduct.gentle ?? 0) >= 15;
+}
 
 function altarOpen(game: Game, a: AltarDef, x: number, y: number): boolean {
   const m = game.getMap(a.map);
@@ -207,6 +214,7 @@ export function altarSprite(game: Game, mapId: string, time: number): Canv | nul
   if (!a) return null;
   const s = RS[`altar_${a.id}`];
   if (!s) return null;
+  if (a.id === 'town' && quietDedicated(game)) return RS.altar_town_quiet?.[0] ?? s[0];
   return altarAwake(game, a.id) ? s[1 + (Math.floor(time * 1.5) % 2)] : s[0];
 }
 
@@ -249,6 +257,19 @@ function wake(game: Game, a: AltarDef): void {
   shift(game, 'worship', 6);
 }
 
+/** Keep the Quiet capstone: dedicate the Wayside Altar, receive The Quiet Stone. */
+function dedicateQuiet(game: Game, a: AltarDef): void {
+  game.progress.flags.add('quiet_dedicated');
+  const left = game.inv.add('quiet_stone', 1);
+  if (left) game.storage.add('quiet_stone', left);
+  sfx.fanfare();
+  game.openOverlay(new Dialog([
+    `You kneel on the clover and lay your hand flat on the moth scratched into the ${a.name}. You do not ask for anything. You promise to keep the quiet: to watch, to mend, to leave the ridge its dark.`,
+    'The wax in the moth\'s wings warms under your palm. The clover around the stone settles, every leaf at once, like a held breath let out. Somewhere behind the Historical Society, a wind chime you never noticed goes still.',
+    '(KEEP THE QUIET: the Wayside Altar is dedicated. You got The Quiet Stone: encounters start 5 Startle calmer while you keep the quiet.)',
+  ]));
+}
+
 /** A on an altar: read it, wake it with an offering, take today's boon, or (Crossroads) douse it. */
 export function altarInteract(game: Game, tx: number, ty: number): boolean {
   if (game.cur.obj(tx, ty) !== O.ALTAR) return false;
@@ -257,6 +278,23 @@ export function altarInteract(game: Game, tx: number, ty: number): boolean {
   const r = res(game);
   const awake = altarAwake(game, a.id);
   if (!choirOpen(game)) { game.openOverlay(new Dialog([a.dormant, 'Nothing stirs. Since the ledger was signed, the stone is only stone.'])); return true; }
+  if (canDedicateQuiet(game, a)) {
+    game.openOverlay(new Dialog([
+      a.dormant,
+      'The clover around it is very still. You have kept the quiet long enough to promise something to it: not an offering, not a waking. A dedication.',
+    ], [
+      { label: 'Dedicate the altar to the quiet', fn: () => dedicateQuiet(game, a) },
+      { label: 'Not yet', fn: () => undefined },
+    ]));
+    return true;
+  }
+  if (a.id === 'town' && quietDedicated(game)) {
+    game.openOverlay(new Dialog([
+      'The Wayside Altar, dedicated to the quiet. The moth in the fieldstone is traced in green moss now, and a strip of white cloth lies across the top. The clover around it is very still.',
+      'It asks for nothing. You have already promised.',
+    ]));
+    return true;
+  }
   // Step Back: creek water on the Crossroads stone (before the path locks).
   const held = game.selected;
   if (a.id === 'crossroads' && awake && held?.id === 'watering_can') {
@@ -513,6 +551,7 @@ export function resonanceIntro(game: Game, night: boolean): { trust: number; sta
   const out = { trust: 0, startle: 0, lines: [] as string[] };
   if (boonActive(game, 'calm')) { out.trust += 15; out.lines.push('The Wayside Altar\'s calm hangs about you. It is less afraid. (+15 Trust)'); }
   if (game.look.outfit === 'steward_mantle' && pathOf(game) === 'preservation') { out.startle -= 10; out.lines.push('The Steward\'s Mantle smells of the woods. (-10 Startle)'); }
+  if (quietDedicated(game) && pathOf(game) === 'preservation') { out.startle -= 5; out.lines.push('The Quiet Stone is warm in your pocket. (-5 Startle)'); }
   if (game.look.outfit === 'moth_cloak' && pathOf(game) === 'worship' && night) { out.trust += 10; out.lines.push('It sees the moth on your shoulders, and knows you. (+10 Trust)'); }
   return out;
 }
@@ -612,7 +651,8 @@ export function npcSprite(game: Game, id: string, base: Canv, dir: Dir): Canv {
 
 export function townAwake(game: Game): boolean {
   if (!lockedTo(game, 'worship') || !converted(game, 'vance')) return false;
-  const rowanHere = !!game.progress.story.rowan && !game.progress.flags.has('rowan_gone');
+  const rowanStory = game.progress.story.rowan;
+  const rowanHere = !!rowanStory && rowanStory !== 'alone' && rowanStory !== 'warned' && !game.progress.flags.has('rowan_gone');
   return CHOIR.every((m) => converted(game, m.id) || (m.id === 'rowan' && !rowanHere));
 }
 
@@ -731,7 +771,8 @@ export function eliasHumming(game: Game): boolean {
 export function resonanceLead(game: Game): { text: string; hot?: boolean } | null {
   const r = res(game), f = game.progress.flags;
   if (game.inv.count('unburdened_lantern') && lockedTo(game, 'worship') && !converted(game, 'vance')) return { text: 'THE CHOIR: carry the Unburdened Lantern up Radio Ridge to Elias at the warden cabin.' };
-  if (f.has('elias_lantern_rite') && !r.eliasLanternCrafted) return { text: 'THE CHOIR: make the Unburdened Lantern at the Workbench (radio key, moth scale or silver silk, a Sigil).' };
+  if (f.has('elias_lantern_rite') && !r.eliasLanternCrafted) return { text: 'THE CHOIR: make the Unburdened Lantern at the Workbench (the brass radio key from Agnes\'s 5-heart night scene in the Archive Basement, plus moth scale or silver silk, and a Sigil).' };
+  if (canDedicateQuiet(game, ALTAR_BY_ID.town)) return { text: 'KEEP THE QUIET: the Wayside Altar behind the Historical Society is waiting for a dedication.', hot: true };
   if (game.inv.count('exclusivity_ledger')) return { text: 'THE LEDGER: sign it or tear it up (use it from the hotbar). Signing locks Strip the Ridge.' };
   if (f.has('choir_seed') && !r.choirFounded) return { text: 'THE CHOIR: give a Lantern Sigil to a friend with 3 hearts (Pippa, Sam, Clara, Toby or Barney).' };
   if (!f.has('choir_seed') && game.progress.act >= 3 && goldCount(game) && choirOpen(game) && !r.resonanceScore) return { text: 'Folks say the Crossroads plays an old tune at midnight, if you bring the Static Radio and a Gold print.' };
@@ -757,10 +798,12 @@ export function resonancePageLines(game: Game): string[] {
       const ms = CHOIR.filter((m) => m.tier === t);
       out.push(`  Tier ${t}: ${ms.map((m) => (converted(game, m.id) ? m.name : '?')).join(', ')}`);
     }
+    if (game.progress.flags.has('choir_awake')) out.push('  The town is fully awake. The fountain beat has been sung.');
     out.push('');
   }
   out.push('ALTARS:');
-  for (const a of ALTARS) out.push(`  ${a.name}: ${altarAwake(game, a.id) ? `awake, ${BOON_NAME[a.boon]}${boonActive(game, a.boon) ? ' (today)' : ''}` : 'dormant'}`);
+  for (const a of ALTARS) out.push(`  ${a.name}: ${a.id === 'town' && quietDedicated(game) ? 'dedicated to the quiet' : altarAwake(game, a.id) ? `awake, ${BOON_NAME[a.boon]}${boonActive(game, a.boon) ? ' (today)' : ''}` : 'dormant'}`);
+  if (canDedicateQuiet(game, ALTAR_BY_ID.town)) out.push('  The Wayside Altar is waiting for a promise.');
   out.push('');
   const gear = PATH_GEAR.filter((g) => g.path === p || game.wardrobe.has(g.id) || game.inv.count(g.id) > 0);
   if (gear.length) { out.push('PATH GEAR:'); for (const g of gear) out.push(`  ${g.name}: ${g.perk}`); }

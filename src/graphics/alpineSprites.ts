@@ -434,6 +434,13 @@ function props(): void {
     p.rect(26, 6, 1, 6, SHADOW); p.rect(25, 11, 3, 3, MIST);
     p.px(30, 17, RED); p.px(31, 16, CRAN); p.px(29, 16, MOSS);
   }, 34, 24));
+  // The prospect adit's lamp hook: a miner's lamp on an iron bracket (the Bergmoench's light).
+  AL.prop_adit_lamp = [0, 1].map((f) => art((p) => {
+    p.ellipse(8, 30, 5, 1.4, SHADOW);
+    p.vline(7, 8, 30, RUST); p.vline(8, 8, 30, AMBER); p.hline(4, 11, 9, RUST); p.px(4, 10, AMBER);
+    p.rect(2, 11, 5, 6, TWILIGHT); p.rect(3, 12, 3, 4, f ? LANTERN : AMBER); p.px(4, 13, f ? MOON : LANTERN);
+    p.hline(1, 7, 10, SHADOW); p.rect(3, 17, 3, 1, SHADOW); p.px(2, 8, SHADOW);
+  }, 16, 32));
   // A wayside shrine (Bildstock): a little roofed niche on a stone post, a jar candle, flowers at its foot.
   AL.prop_shrine = [0, 1].map((f) => art((p) => {
     p.ellipse(8, 30, 6, 1.4, SHADOW);

@@ -108,6 +108,15 @@ export function drawAmbient(game: Game, g: CanvasRenderingContext2D, v: View): v
       else { dot(g, fx - 1, fy - 2, c, 1, 2); dot(g, fx + 1, fy - 2, c, 1, 2); }
       dot(g, fx, fy - 1, P.VOID, 1, 2);
     }
+    // Cicadas: summer days in the grass and pines, a tiny amber speck with buzzing wings.
+    if (season === 1 && day && !wet && (gr === T.GRASS || gr === T.FOREST || gr === T.CLOVER) && o === O.NONE && h > 0.992 && h < 0.995) {
+      const t = time * 2 + h * 60;
+      const fx = bx + 4 + Math.sin(t) * 8, fy = by + 6 + Math.cos(t * 1.3) * 5;
+      const wing = Math.floor(time * 30 + h * 20) % 2;
+      dot(g, fx, fy, P.AMBER, 2, 1);
+      if (wing) { dot(g, fx - 2, fy, P.FOG, 2, 1); dot(g, fx + 2, fy, P.FOG, 2, 1); }
+      dot(g, fx, fy - 1, P.SHADOW);
+    }
     // Porch wind chimes ring now and then when you're nearby.
     if (o === O.CHIMES && time - lastChime > (wet ? 2.5 : 6) && Math.hypot(ptx - x, pty - y) < 5 && Math.random() < (wet ? 0.04 : 0.01)) { lastChime = time; sfx.chimes(); }
   }
@@ -135,6 +144,50 @@ export function drawAmbient(game: Game, g: CanvasRenderingContext2D, v: View): v
       dot(g, hx2, hy2, body, 2, 2); dot(g, hx2 + (left ? 0 : 1), hy2 - 1, P.RED); dot(g, hx2 + d * 2 + (left ? 1 : -1), hy2 + 1, P.AMBER);
       dot(g, sx + 2, sy + 4, P.AMBER, 1, 1); dot(g, sx + 4, sy + 4, P.AMBER, 1, 1);
     });
+  }
+
+  // Wild turkeys: spring and fall days, scratching in the Old Growth, Pine Trail and Ridge.
+  if ((season === 0 || season === 2) && (phase === 'day' || phase === 'dusk') && !wet && (m.id === 'OLD_GROWTH_AND_SAWMILL' || m.id === 'PINE_TRAIL_AND_ORCHARD' || m.id === 'RADIO_RIDGE_AND_CROSSROADS')) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (m.obj(x, y) !== O.NONE) continue;
+      const gr = m.ground(x, y);
+      if (gr !== T.GRASS && gr !== T.FOREST && gr !== T.CLOVER) continue;
+      const h = hash2(x, y, 211);
+      if (h > 0.0016) continue;
+      const bx2 = x * 16 - cx, by2 = y * 16 - cy;
+      if (Math.hypot(bx2 + 8 - (p.x + 8 - cx), by2 + 8 - (p.y + 8 - cy)) < 24) continue;
+      const t = time * 0.45 + h * 400;
+      const wx = Math.round(bx2 + 1 + Math.sin(t) * 5), wy = Math.round(by2 + 2 + Math.cos(t * 0.7) * 2);
+      if (wx < -12 || wy < -12 || wx > game.w + 12 || wy > game.h + 12) continue;
+      const peck = Math.floor(time * 2.2 + h * 50) % 5 === 0;
+      const flip = Math.cos(t) < 0;
+      dot(g, wx + 2, wy + 8, P.AMBER); dot(g, wx + 5, wy + 8, P.AMBER);
+      dot(g, wx + (flip ? 7 : -1), wy + 1, P.RUST, 4, 4); dot(g, wx + (flip ? 8 : 0), wy + 2, P.CRAN, 2, 2);
+      dot(g, wx + 1, wy + 2, P.FOREST, 6, 4); dot(g, wx + 2, wy + 3, P.PINE, 4, 2);
+      const hx2 = flip ? wx - 1 : wx + 5;
+      dot(g, hx2, peck ? wy + 5 : wy - 1, P.PINE, 2, 3); dot(g, hx2, peck ? wy + 4 : wy - 2, P.FOG, 2, 2);
+      dot(g, hx2, peck ? wy + 5 : wy - 1, P.RED); dot(g, hx2 + (flip ? -1 : 1), peck ? wy + 5 : wy - 1, P.AMBER);
+    }
+  }
+
+  // Canada geese crossing the sky in spring and fall, in a loose V.
+  if ((season === 0 || season === 2) && (phase === 'day' || phase === 'dusk') && w !== 'RAIN' && w !== 'STORM' && w !== 'SNOW' && w !== 'FOG') {
+    const cycle = 46;
+    const k = (time % cycle) / cycle;
+    if (k < 0.32) {
+      const dir = season === 0 ? 1 : -1;
+      const lead = dir > 0 ? -24 + (k / 0.32) * (game.w + 48) : game.w + 24 - (k / 0.32) * (game.w + 48);
+      const baseY = 26 + Math.sin(time * 0.7) * 8;
+      for (let i = 0; i < 7; i++) {
+        const rank = Math.ceil(i / 2), side = i === 0 ? 0 : (i % 2 ? -1 : 1);
+        const gx = Math.round(lead - dir * rank * 6), gy = Math.round(baseY + side * rank * 3 + Math.sin(time * 2 + i));
+        const flap = Math.floor(time * 6 + i) % 2;
+        dot(g, gx, gy + 1, P.SHADOW, 2, 1);
+        dot(g, gx - 1, gy + (flap ? 0 : 2), P.VOID); dot(g, gx + 2, gy + (flap ? 0 : 2), P.VOID);
+        dot(g, gx - 1, gy, P.MIST, 4, 1);
+        dot(g, gx - 2, gy + (flap ? 1 : -1), P.FOG); dot(g, gx + 3, gy + (flap ? 1 : -1), P.FOG);
+      }
+    }
   }
 
   // Leaves drifting down in the fall (screen-space, gently looping).

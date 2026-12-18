@@ -16,7 +16,9 @@ export type Zone =
   // The High Barrens (Rail Pass)
   | 'heath' | 'spruce' | 'fins' | 'adit'
   // Tidewater (Rail Pass Stop 2)
-  | 'sandbar' | 'marsh' | 'shoal';
+  | 'sandbar' | 'marsh' | 'shoal'
+  // Cinderbank in the Gorge (Rail Pass Stop 3)
+  | 'gorge' | 'tipple';
 export type Summon = 'totems' | 'chime' | 'rod';
 
 /** Special encounter mechanics, resolved in src/engine/encounter.ts. */
@@ -29,7 +31,9 @@ export type Trait =
   /** Answers the Carved Alphorn Call (Rail Pass regional kit). */
   | 'alpine'
   /** Answers the Brass Foghorn (Tidewater kit). */
-  | 'coastal';
+  | 'coastal'
+  /** Answers the Signal Lantern (Cinderbank kit). */
+  | 'gorge';
 
 export interface CryptidDrop {
   id: string;
@@ -54,6 +58,8 @@ export interface CryptidDef {
   summon?: Summon;
   /** Required 3-star Dex entries before it will appear. */
   requires?: string[];
+  /** Audit Content Pass 3: the post-epilogue Deep Seam cryptid. Kept out of the museum, completion and town rumors. */
+  deep?: boolean;
   lures: string[];
   dislikes?: string[];
   stances: Stance[];
@@ -141,11 +147,11 @@ export const CRYPTIDS: readonly CryptidDef[] = [
     notes: 'Calmed instantly by a Static Radio. Comes out in the rain.',
   },
   {
-    id: 'polliwog', num: 11, name: 'Bog Polliwog', tier: 2, maps: ['CRANBERRY_BOG_AND_SPRINGS'], times: 'ANY', weather: 'ANY',
-    lures: ['cranberries', 'fermented_mash'], stances: ['CURIOUS'], temperament: 'neutral', traits: [],
-    drop: d('bog_slime', 'Bog Slime', 'Cranberry-pink goo. Crafting ingredient.', 35),
-    look: 'A cranberry-stained tadpole the size of a canoe.',
-    notes: 'Gentle and common. Cranberries are its favorite. Drops Bog Slime.',
+    id: 'van_meter_visitor', num: 11, name: 'Van Meter Visitor', tier: 2, maps: ['CRANBERRY_BOG_AND_SPRINGS'], times: ['DUSK', 'NIGHT'], weather: 'ANY',
+    lures: ['cranberries', 'mineral_salt'], stances: ['CURIOUS', 'PRIDEFUL'], temperament: 'territorial', traits: ['flashLove', 'vocal'],
+    drop: d('visitor_scale', 'Visitor Wing Scale', 'A leathery blue-grey scale from its bat-like wing. It glows faintly like a banked coal.', 95),
+    look: 'A tall bat-winged figure with a blunt glowing horn on its brow.',
+    notes: 'The light on its horn loves light: a Flash Photo makes it bask and yields a Gold photo at once. A Parabolic Dish flatters its shrill calls; cranberries and mineral salt draw it in after dusk.',
   },
   {
     id: 'skunk_ape', num: 12, name: 'Skunk Ape', tier: 2, maps: ['CRANBERRY_BOG_AND_SPRINGS'], times: ['DUSK', 'NIGHT'], weather: 'ANY',
@@ -213,14 +219,14 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'jersey_devil', num: 21, name: 'Jersey Devil', tier: 3, maps: ['OLD_GROWTH_AND_SAWMILL', 'PINE_TRAIL_AND_ORCHARD'], times: ['NIGHT'], weather: 'ANY',
-    lures: ['charred_wood', 'smoked_venison'], stances: ['AGITATED', 'PRIDEFUL'], temperament: 'predator', traits: ['fastStartle'],
+    lures: ['charred_wood', 'smoked_venison', 'sweet_cider'], stances: ['AGITATED', 'PRIDEFUL'], temperament: 'predator', traits: ['fastStartle'],
     drop: d('devil_membrane', 'Devil Wing Membrane', 'Leathery and warm. Smells of brimstone.', 140),
     look: 'A horse-headed, bat-winged terror, a long way from the Jersey pines.',
     notes: 'Startle climbs 50% faster than usual. Move decisively.',
   },
   {
     id: 'snallygaster', num: 22, name: 'Snallygaster', tier: 3, maps: ['OLD_GROWTH_AND_SAWMILL'], zones: ['roof'], times: ['DUSK'], weather: 'ANY',
-    lures: ['fermented_mash', 'fresh_burley'], stances: ['AGITATED'], temperament: 'predator', traits: ['bellWeak'],
+    lures: ['fermented_mash', 'fresh_burley', 'apple_butter'], stances: ['AGITATED'], temperament: 'predator', traits: ['bellWeak'],
     drop: d('snally_beak', 'Snallygaster Beak Shard', 'Metal-hard. Dwayyos can smell it.', 140),
     look: 'A winged reptile with a steel beak and dangling red tentacles.',
     notes: 'Perches on the collapsed sawmill roof at dusk. Weak to Brass Bells and Static Radios.',
@@ -248,7 +254,7 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'hodag', num: 26, name: 'Hodag', tier: 3, maps: ['OLD_GROWTH_AND_SAWMILL'], zones: ['timber'], times: ['NIGHT'], weather: 'ANY',
-    lures: ['charred_wood', 'rabbit_haunch', 'fresh_burley'], stances: ['AGITATED', 'PRIDEFUL'], temperament: 'territorial', traits: ['crouchHate'],
+    lures: ['charred_wood', 'rabbit_haunch', 'fresh_burley', 'aged_whiskey'], stances: ['AGITATED', 'PRIDEFUL'], temperament: 'territorial', traits: ['crouchHate'],
     drop: d('hodag_spine', 'Hodag Spine', 'A curved dorsal spike, warm to the touch.', 130),
     look: 'A spiny reptilian bulldog snorting steam.',
     notes: 'Territorial: Crouch Step creeping closer raises Startle. Toss bait from afar.',
@@ -262,7 +268,7 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'pigman', num: 28, name: 'Pigman of Northfield', tier: 3, maps: ['OLD_GROWTH_AND_SAWMILL'], zones: ['sawmill'], times: ['NIGHT'], weather: 'ANY',
-    lures: ['sweet_corn', 'fermented_mash'], stances: ['AGITATED', 'SHY'], temperament: 'territorial', traits: ['feedFirst'],
+    lures: ['sweet_corn', 'fermented_mash', 'apple_butter'], stances: ['AGITATED', 'SHY'], temperament: 'territorial', traits: ['feedFirst'],
     drop: d('pigman_button', 'Overall Button', 'A brass button from tattered overalls.', 120),
     look: 'A hulking biped in tattered overalls with a pale porcine snout.',
     notes: 'Feed it bait before using Crouch Step or Flash Photo, or it panics.',
@@ -277,7 +283,7 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'sasquatch', num: 30, name: 'Sasquatch (Elder)', tier: 4, maps: ['OLD_GROWTH_AND_SAWMILL'], times: ['DUSK'], weather: 'ANY', summon: 'totems',
-    lures: ['wild_honeycomb', 'wild_apple'], stances: ['SHY', 'CURIOUS', 'PRIDEFUL'], temperament: 'neutral', traits: [],
+    lures: ['wild_honeycomb', 'wild_apple', 'apple_butter', 'sweet_cider'], stances: ['SHY', 'CURIOUS', 'PRIDEFUL'], temperament: 'neutral', traits: [],
     drop: d('sasquatch_hair', 'Elder Hair Lock', 'Coarse, umber, and nearly a meter long.', 260),
     look: 'A towering dark-umber figure with amber eyes.',
     notes: 'Summoned by placing 3 Wooden Lure Totems in the Old Growth, then visiting one at dusk.',
@@ -298,7 +304,7 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'bray_road', num: 33, name: 'Beast of Bray Road', tier: 4, maps: ['OLD_GROWTH_AND_SAWMILL'], times: ['NIGHT'], weather: 'ANY', fullMoon: true,
-    lures: ['smoked_venison'], stances: ['AGITATED', 'PRIDEFUL'], temperament: 'predator', traits: ['beast'],
+    lures: ['smoked_venison', 'aged_whiskey'], stances: ['AGITATED', 'PRIDEFUL'], temperament: 'predator', traits: ['beast'],
     drop: d('bray_claw', 'Werewolf Claw', 'Hooked and silver-scarred.', 270),
     look: 'A muscular wolf-man with lantern fangs.',
     notes: 'Only under a full moon. Calm it with Brimstone Incense, or Hold Breath then ring a Silver Bell.',
@@ -311,12 +317,12 @@ export const CRYPTIDS: readonly CryptidDef[] = [
     notes: 'Summoned by a Bone & Antler Chime. Hold Breath when its eyes flare red; toss Smoked Venison when they dim.',
   },
   {
-    id: 'weaver', num: 35, name: 'The Weaver (Fresno Elder)', tier: 4, maps: ['RADIO_RIDGE_AND_CROSSROADS'], zones: ['crossroads'], times: ['WITCHING'], weather: ['FOG'],
+    id: 'black_shuck', num: 35, name: 'Black Shuck', tier: 4, maps: ['RADIO_RIDGE_AND_CROSSROADS'], zones: ['crossroads'], times: ['WITCHING'], weather: ['FOG'],
     requires: ['nightcrawler', 'wisp'],
-    lures: ['lunar_dew', 'moonberry'], stances: ['SPECTRAL', 'PRIDEFUL'], temperament: 'spectral', traits: ['phaseOut'],
-    drop: d('weaver_ribbon', "Weaver's Silk Ribbon", 'A moonlit ribbon woven with runes.', 320),
-    look: 'A towering cloaked patriarch trailing silk ribbons.',
-    notes: 'Appears only to those with 3-Star entries for the Fresno Nightcrawler and the Will-o-the-Wisp.',
+    lures: ['lunar_dew', 'smoked_venison'], stances: ['SPECTRAL', 'PRIDEFUL'], temperament: 'spectral', traits: ['phaseOut', 'bellWeak'],
+    drop: d('shuck_fur', 'Black Shuck Fur', 'A tuft of shaggy black fur, hot to the touch, smelling of storm rain and scorched stone.', 320),
+    look: 'A calf-sized black dog with shaggy fur, a heavy head and eyes like red coals.',
+    notes: 'Appears only in fog in the Witching Hour, and only to those with 3-Star entries for the Fresno Nightcrawler and the Will-o-the-Wisp. Silver Bell or stillness answers its omen; it may phase out without Wisp-Light Oil.',
   },
   {
     id: 'awful', num: 36, name: 'The Awful', tier: 4, maps: ['RADIO_RIDGE_AND_CROSSROADS'], zones: ['cliffs'], times: ['DAWN'], weather: 'ANY', stormAnyTime: true,
@@ -333,7 +339,19 @@ export const CRYPTIDS: readonly CryptidDef[] = [
     look: 'A bear-sized, shaggy white beast with curling ram horns, drinking from the creek.',
     notes: 'West Virginia born and raised. Smells of sulfur (wear a Scent Mask), loves a salt lick, and answers a Mimic Call bleat.',
   },
+  // ---------------- No. 38: the Deep Seam (post-epilogue, light-sensitive) ----------------
+  {
+    id: 'seam_glimmer', num: 38, name: 'Old Works Glimmer', tier: 3, maps: ['MINE_L4'], deep: true,
+    times: 'ANY', weather: 'ANY',
+    lures: ['blind_cavefish', 'cave_crayfish'], stances: ['SHY', 'SPECTRAL'], temperament: 'spectral', traits: ['flashSpook', 'lanternMesmer', 'stillness'],
+    drop: d('seam_glimmer_scale', 'Pale Seam Scale', 'A palm-sized scale like frosted glass, cold as the black lake.', 140),
+    look: 'A pale, long-limbed shape in the black water of the Old Works, lit from within like a candle behind frosted glass.',
+    notes: 'Post-epilogue, in the Old Works lake. Shutter your lamp and face the pale glimmer on the shore. Shy: an early Flash Photo spooks it. A Dim Lantern soothes it, and it holds still if you do.',
+  },
 ];
+
+/** The Holler's 37 (the museum, completion and town rumors leave the Deep Seam's deep cryptid out). */
+export const HOLLER_CRYPTIDS: readonly CryptidDef[] = CRYPTIDS.filter((c) => !c.deep);
 
 /** Every creature by id, the Holler's 37 and the Rail Pass regionals (which live in their own Regional Dex). */
 export const CRYPTID_BY_ID: Record<string, CryptidDef> = Object.fromEntries([...CRYPTIDS, ...REGIONAL].map((c) => [c.id, c]));

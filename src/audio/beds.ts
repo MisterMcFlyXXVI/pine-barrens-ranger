@@ -8,20 +8,21 @@
  *   chatter  the diner at mealtimes: murmured talk and cutlery
  *   hearth   the woodstove ticking and crackling indoors
  *   surf     a slow wash of small waves at Tidewater
+ *   storm    low thunder-roll rumble and steady rain outside (soft through the walls)
  *
  * The game sets each bed's level and pan every frame (`beds.set`); levels glide.
  * Beds go through sfx's muffle filter, so the outdoors heard from inside is low and dull.
  */
 import { sfx } from './sfx';
 
-export type BedId = 'creek' | 'wind' | 'crickets' | 'chatter' | 'hearth' | 'surf';
-export const BEDS: readonly BedId[] = ['creek', 'wind', 'crickets', 'chatter', 'hearth', 'surf'];
+export type BedId = 'creek' | 'wind' | 'crickets' | 'chatter' | 'hearth' | 'surf' | 'storm';
+export const BEDS: readonly BedId[] = ['creek', 'wind', 'crickets', 'chatter', 'hearth', 'surf', 'storm'];
 
 interface Live { src: AudioBufferSourceNode; gain: GainNode; pan: StereoPannerNode | null; extra: AudioScheduledSourceNode[]; vol: number; p: number }
 
 /** Render a bed's loop (mono). Loops are long enough not to be heard as loops. */
 function render(id: BedId, sr: number): Float32Array {
-  const secs = id === 'surf' ? 10 : id === 'chatter' ? 9 : id === 'wind' ? 8 : 6;
+  const secs = id === 'surf' ? 10 : id === 'chatter' ? 9 : id === 'wind' || id === 'storm' ? 8 : 6;
   const L = Math.floor(secs * sr);
   const y = new Float32Array(L);
   const rnd = () => Math.random() * 2 - 1;
@@ -86,6 +87,18 @@ function render(id: BedId, sr: number): Float32Array {
       const at = Math.floor(Math.random() * L), len = Math.floor(sr * (0.002 + Math.random() * 0.01)), amp = 0.2 + Math.random() * 0.6;
       add(at, len, (i) => rnd() * amp * (1 - i / len));
     }
+  } else if (id === 'storm') {
+    // A low, rolling rumble with a curtain of steady rain over it and a gust now and then.
+    let b = 0;
+    for (let i = 0; i < L; i++) {
+      const t = i / sr;
+      b = b * 0.994 + rnd() * 0.028;
+      y[i] = b * 0.85 + rnd() * 0.032 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 0.13 * t));
+    }
+    for (let k = 0; k < secs; k++) {
+      const at = Math.floor(Math.random() * L), len = Math.floor(sr * (0.5 + Math.random() * 1.1));
+      add(at, len, (_i, t) => rnd() * 0.1 * Math.sin(Math.PI * t / (len / sr)) ** 1.5);
+    }
   } else if (id === 'surf') {
     // Two waves in ten seconds: a swell of wash, then the hiss of the backrush.
     let b = 0;
@@ -113,6 +126,7 @@ const SHAPE: Record<BedId, { type: BiquadFilterType; f: number; q: number; gain:
   chatter: { type: 'lowpass', f: 1100, q: 0.6, gain: 0.5 },
   hearth: { type: 'lowpass', f: 2600, q: 0.5, gain: 0.35 },
   surf: { type: 'lowpass', f: 1000, q: 0.5, gain: 0.5 },
+  storm: { type: 'lowpass', f: 520, q: 0.8, gain: 0.42 },
 };
 
 class Beds {

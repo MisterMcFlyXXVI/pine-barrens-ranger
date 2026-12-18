@@ -52,9 +52,9 @@ export const LORE: Record<string, Lore> = {
     legend: 'Reported along the Little Miami River near Loveland, Ohio, in 1955 and again in 1972: upright, frog-like figures about four feet tall, one said to hold a wand that threw sparks, standing by misty riverbanks before slipping back into the reeds.',
     local: 'Stands on mossy hummocks in the Glades in warm rain, waving a glowing reed like a tiny signalman. Barney swears one once waved him down before a washout on the spur line.',
   },
-  polliwog: {
-    legend: 'No legend outside Pine Holler. Berry pickers say it hatches only in the tannin-dark peat pools of the high cranberry glades and fattens on fallen bog berries every autumn.',
-    local: 'A plump, cranberry-stained giant tadpole of the acid bog pools. Pippa and Sam once kept one in a washbasin until Agnes made them carry it back.',
+  van_meter_visitor: {
+    legend: 'Reported in Van Meter, Iowa, over several nights in late September and early October 1903: a tall, bat-winged creature with a blunt horn on its brow that threw a light bright enough to blind. The first newspaper accounts named a local doctor and a bank cashier among the witnesses. Later retellings added a stupefying odor, three-toed tracks, and two creatures backing into an old coal mine. The record is a handful of newspaper stories, so the details vary.',
+    local: 'In Pine Holler it is drawn to the Glades after dusk by the cranberry beds and the salt crusts around the springs. It has nothing to do with the Mothman or the Flatwoods Monster: no red eyes in the dark, only a light on its brow, bat wings, and a shrill call that carries over the water.',
   },
   skunk_ape: {
     legend: 'Famous across Florida\'s cypress swamps and sawgrass marshes for its sulfur-and-wet-dog musk. A solitary wanderer seems to have followed the misty river valleys north into the bog thickets.',
@@ -148,9 +148,9 @@ export const LORE: Record<string, Lore> = {
     legend: 'From the oral traditions of Algonquian peoples, including the Cree, Ojibwe and Innu. It is a moral warning against greed, selfishness and isolation in the starving winter, and the answer to its cold is generosity and shared warmth. These are living teachings, told here with care.',
     local: 'Tied to the coldest nights and the memory of hunger in the old mountain camps. Nobody in Pine Holler hunts it. It is quieted by warmth, restraint, and food freely given.',
   },
-  weaver: {
-    legend: 'A Pine Holler original with no legend outside the valley: the eldest of the Nightcrawlers, said to drift through Crossroads fog in the Witching Hour, stitching loose threads of quiet back across the hollow.',
-    local: 'Comes only when the fog is thick and both the Nightcrawlers and the Wisps trust you, weaving pale silk between the trees.',
+  black_shuck: {
+    legend: 'A spectral black dog of English folklore, best known from East Anglia. Abraham Fleming wrote a 1577 pamphlet telling how a black dog burst into the churches at Bungay and Blythburgh, Suffolk, during a storm on 4 August and left scorch marks on the doors. Fleming framed it as the Devil in the shape of a dog. The Bungay parish record names deaths from lightning, not a hound, and the name Black Shuck was attached in later tellings. It is one of many British black-dog omens, and Maryland has its own Snarly Yow.',
+    local: 'Walks the Crossroads in the fog of the Witching Hour, once the Nightcrawler and the Will-o-the-Wisp trust you. It is not the Snarly Yow: it does not growl and block the road, but stands still and fixes you with red eyes, an omen waiting to be read.',
   },
   awful: {
     legend: 'A Vermont mountain legend: a griffin-like creature with an eagle\'s head and wings and a lion\'s body, said to haunt the high crags and terrify anyone caught out alone.',
@@ -159,5 +159,9 @@ export const LORE: Record<string, Lore> = {
   sheepsquatch: {
     legend: 'West Virginia\'s own, from the 1990s in Boone, Kanawha and Mason Counties: a shaggy, white-wooled, ram-horned beast seen near creek beds and hollow edges, smelling of sulfur.',
     local: 'The heart of Pine Holler\'s story. Three autumns ago, desperate to prove the folklore and save the town, Elias chained this one near the Glades and drove it up the ridge in a storm. The Wardens turned him back, and he let it go and hid in shame. It still comes by his cabin for supper. Its case in the museum waits for the carving he never finished.',
+  },
+  seam_glimmer: {
+    legend: 'No legend outside the Old Works. The miners of No. 3 told of a pale light in the black lake under the hill, and a shape that rose where the light was, but they kept it out of the company reports.',
+    local: 'Once the Seam is sealed and the valley\'s story is done, the Old Works lake is quiet enough for something shy to rise. Shutter your lamp: it does not like a bright light, and it will not show itself to an open flame.',
   },
 };

@@ -10,7 +10,7 @@ import { ARTIFACTS, MINERALS } from './digs';
 import { T, O } from './tiles';
 import { Builder, MapDef } from './mapgen';
 import type { MapId } from './mapgen';
-import { CRYPTIDS } from './cryptids';
+import { HOLLER_CRYPTIDS } from './cryptids';
 import { hash2, mulberry32, valueNoise } from '../util';
 import { P } from '../graphics/palette';
 
@@ -279,14 +279,14 @@ export function buildTown(): MapDef {
       { x: 51, y: 46, w: 1, h: 1, to: 'HOUSE_CALLOWAY', tx: 8, ty: 9, dir: 'up', closedMsg: '', requires: 'home' },
       { x: 33, y: 55, w: 1, h: 1, to: 'HOUSE_RUTH', tx: 8, ty: 9, dir: 'up', closedMsg: '', requires: 'home' },
       { x: 59, y: 53, w: 1, h: 1, to: 'HOUSE_MEISSGEIER', tx: 9, ty: 9, dir: 'up', closedMsg: '', requires: 'home' },
-      // MINE_ENTRANCE_PORTAL — stub for the future underground dungeon.
+      // MINE_ENTRANCE_PORTAL — the No. 3 adit (opens with Ledger P4; the drift down to the Deep Seam).
       { x: 54, y: 6, w: 1, h: 1, to: 'COAL_MINE', tx: 0, ty: 0, dir: 'up',
         closedMsg: 'Planks are nailed across the mine adit. Gideon says the town could pay to reopen it someday (the Restoration Ledger, at the Historical Society).',
-        grantMsg: 'The boards are down and fresh timbers shore up the adit, but the tunnels are still being surveyed. (The underground expansion opens in a future update!)' },
-      // EXPANSION_RAIL_PORTAL — gated rail-car stub for future regional expansions.
+        grantMsg: 'Fresh timbers shore up the adit. The No. 3 drift is open: step into it to go down to Level 1 (gear up at the Lamp House locker first).' },
+      // EXPANSION_RAIL_PORTAL — the restored rail car (Ranger\'s Rail Pass).
       { x: 72, y: 46, w: 2, h: 1, to: 'EXPANSION_RAIL', tx: 0, ty: 0, dir: 'up',
         closedMsg: 'The rail car is rusted to the tracks. Barnaby sighs: "No trains since the storm of \'79."',
-        grantMsg: 'The restored rail car gleams. "All aboard... soon!" New lines open in a future expansion.' },
+        grantMsg: 'The restored rail car gleams at the platform. Barnaby sells Rail Pass tickets at the station.' },
     ],
     battleColors: [P.FOG, P.MOSS],
   });
@@ -353,7 +353,7 @@ export function buildMuseum(): MapDef {
   const b = shell(W, H, T.MARBLE, 13);
   for (const x of [5, 12, 20]) b.setO(x, 1, O.WINDOW);
   b.setO(8, 1, O.POSTER); b.setO(17, 1, O.POSTER);
-  CRYPTIDS.forEach((c, i) => {
+  HOLLER_CRYPTIDS.forEach((c, i) => {
     // 36 cases in the 6x6 wings; No. 37 (Sheepsquatch) gets the centerpiece between the plants.
     const [x, y] = i < 36 ? [MUSEUM_CASE_COLS[i % 6], MUSEUM_CASE_ROWS[Math.floor(i / 6)]] : [13, 6];
     b.setO(x, y, O.CASE);
@@ -402,7 +402,7 @@ export function buildBasement(): MapDef {
   const b = shell(W, H, T.FLOOR, 8);
   b.setG(8, H - 2, T.FLOOR); b.setG(8, H - 1, T.WALL_SIDE);
   b.setG(2, 8, T.STAIRS);
-  const tables: Array<[number, number, string]> = [[4, 4, 'totems'], [8, 4, 'chime'], [12, 4, 'rod'], [6, 7, 'weaver'], [10, 7, 'awful']];
+  const tables: Array<[number, number, string]> = [[4, 4, 'totems'], [8, 4, 'chime'], [12, 4, 'rod'], [6, 7, 'black_shuck'], [10, 7, 'awful']];
   for (const [x, y, key] of tables) { b.setO(x, y, O.MAP_TABLE); b.meta.set(b.i(x, y), key); }
   for (let x = 1; x <= 14; x += 2) b.setO(x, 3, O.BOOKSHELF);
   b.setO(14, 8, O.CRATE); b.setO(13, 9, O.CRATE); b.setO(1, 9, O.LAMP);

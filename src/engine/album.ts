@@ -35,7 +35,7 @@ export function printFor(game: Game, id: string, variant: Variant): Print | unde
 }
 
 export function goldCount(game: Game): number {
-  return new Set(game.progress.album.filter((p) => p.variant === 'normal').map((p) => p.id)).size;
+  return new Set(game.progress.album.filter((p) => p.variant === 'normal' && !CRYPTID_BY_ID[p.id]?.deep).map((p) => p.id)).size;
 }
 
 /** Called when an encounter logs: a Gold print on first 3-star mastery, a print for each new rare variant. */

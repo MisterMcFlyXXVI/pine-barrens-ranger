@@ -23,15 +23,15 @@ import { hash2, mulberry32, valueNoise } from '../util';
 import { P } from '../graphics/palette';
 import { shell, wrap } from './town';
 
-export const TIDE_MAPS: ReadonlySet<MapId> = new Set<MapId>(['TIDEWATER_VILLAGE', 'TIDEWATER_INN', 'TIDEWATER_SHOP', 'TIDEWATER_LIGHT', 'TIDEWATER_MARSH', 'TIDEWATER_BAY']);
+export const TIDE_MAPS: ReadonlySet<MapId> = new Set<MapId>(['TIDEWATER_VILLAGE', 'TIDEWATER_INN', 'TIDEWATER_SHOP', 'TIDEWATER_LIGHT', 'TIDEWATER_MARSH', 'TIDEWATER_BAY', 'TIDEWATER_GAUGE']);
 export const isTidewater = (id: MapId): boolean => TIDE_MAPS.has(id);
 /** Outdoor maps where the tide runs (and the skiff rows). */
 export const TIDAL_MAPS: ReadonlySet<MapId> = new Set<MapId>(['TIDEWATER_VILLAGE', 'TIDEWATER_MARSH', 'TIDEWATER_BAY']);
 
 export const TIDE_ARRIVE = { map: 'TIDEWATER_VILLAGE' as MapId, x: 12, y: 6, dir: 'down' as const };
 export const INN_BED = { map: 'TIDEWATER_INN' as MapId, x: 2, y: 5, dir: 'down' as const };
-/** Captain Maeve Callahan, in the keeper's room of the lighthouse. */
-export const MAEVE_SPOT = { map: 'TIDEWATER_LIGHT' as MapId, x: 5, y: 5, dir: 'down' as const };
+/** Captain Maeve Callahan, in the keeper's room at the foot of the lighthouse. */
+export const MAEVE_SPOT = { map: 'TIDEWATER_LIGHT' as MapId, x: 5, y: 10, dir: 'down' as const };
 /** The Hinton's bones on the outer bar, and the thing in the sand beside them. */
 export const WRECK_CHEST_AT: [number, number] = [58, 43];
 
@@ -156,7 +156,7 @@ export function buildTideVillage(): MapDef {
       { x: W - 1, y: 30, w: 1, h: 2, to: 'TIDEWATER_BAY', tx: 1, ty: 10, dir: 'right', closedMsg: '' },
       { x: 8, y: 16, w: 1, h: 1, to: 'TIDEWATER_INN', tx: 6, ty: 8, dir: 'up', closedMsg: '' },
       { x: 36, y: 16, w: 1, h: 1, to: 'TIDEWATER_SHOP', tx: 6, ty: 8, dir: 'up', closedMsg: '' },
-      { x: 48, y: 23, w: 1, h: 1, to: 'TIDEWATER_LIGHT', tx: 5, ty: 8, dir: 'up', closedMsg: '' },
+      { x: 48, y: 23, w: 1, h: 1, to: 'TIDEWATER_LIGHT', tx: 5, ty: 13, dir: 'up', closedMsg: '' },
     ],
     forage: [
       { spots: beach, count: 2, table: ['sea_glass', 'sea_glass', 'glasswort'] },
@@ -193,25 +193,54 @@ export function buildTideShop(): MapDef {
   b.setO(6, 5, O.NET_RACK);
   b.setO(1, 3, O.SHELF); b.setO(2, 3, O.SHELF); b.setO(10, 3, O.SHELF); b.setO(11, 3, O.SHELF);
   b.setO(1, 7, O.CRAB_POTS); b.setO(11, 7, O.CRATE); b.setO(11, 8, O.CRATE);
+  b.setO(3, 6, O.DARKROOM);
   return wrap(b, 'TIDEWATER_SHOP', 'Oyster Shanty & Chandlery', {
     indoor: true, battleColors: [P.AMBER, P.RUST],
     portals: [{ x: 6, y: 9, w: 1, h: 1, to: 'TIDEWATER_VILLAGE', tx: 36, ty: 17, dir: 'down', closedMsg: '' }],
   });
 }
 
-/** The keeper's room at the foot of the tower: log books, a chart table, the kettle. */
+/** The lighthouse: the lamp room at the top of the iron ladder, and the keeper's room at the foot. */
 export function buildTideLight(): MapDef {
-  const W = 11, H = 10;
+  const W = 11, H = 15;
   const b = shell(W, H, T.FLOOR, 5);
-  b.setO(5, 1, O.WINDOW);
-  b.setO(1, 3, O.BOOKSHELF); b.setO(2, 3, O.BOOKSHELF);
-  b.setO(8, 3, O.STOVE); b.setO(9, 3, O.SHELF);
-  b.setO(3, 6, O.MAP_TABLE); b.setO(7, 6, O.TABLE); b.setO(8, 6, O.CHAIR);
-  b.setO(1, 8, O.PLANT); b.setO(9, 8, O.CRATE);
-  b.setG(4, 5, T.RUG); b.setG(5, 5, T.RUG); b.setG(6, 5, T.RUG);
+  // The floor between the two rooms: a wall with the ladder hatch at x=5.
+  for (let x = 1; x < W - 1; x++) { b.setG(x, 7, T.WALL_FACE); b.setO(x, 7, O.NONE); }
+  b.setO(5, 6, O.NONE); b.setO(5, 8, O.NONE);
+  // The lamp room (rows 3-6): the Fresnel lens on its pedestal, the watch table and chair.
+  for (const x of [2, 4, 6, 8]) b.setO(x, 1, O.WINDOW);
+  b.setO(5, 4, O.FRESNEL);
+  b.setO(2, 3, O.TABLE); b.setO(3, 3, O.CHAIR);
+  b.setO(8, 3, O.CRATE);
+  // The keeper's room (rows 8-13): log books, the stove, the chart table, the kettle.
+  b.setO(1, 9, O.BOOKSHELF); b.setO(2, 9, O.BOOKSHELF);
+  b.setO(8, 9, O.STOVE); b.setO(9, 9, O.SHELF);
+  b.setO(3, 11, O.MAP_TABLE); b.setO(7, 11, O.TABLE); b.setO(8, 11, O.CHAIR);
+  b.setO(1, 13, O.PLANT); b.setO(9, 13, O.CRATE);
+  for (let x = 4; x <= 6; x++) b.setG(x, 13, T.RUG);
   return wrap(b, 'TIDEWATER_LIGHT', 'Tidewater Point Light', {
     indoor: true, battleColors: [P.AMBER, P.RUST],
-    portals: [{ x: 5, y: 9, w: 1, h: 1, to: 'TIDEWATER_VILLAGE', tx: 48, ty: 24, dir: 'down', closedMsg: '' }],
+    climbs: [{ x: 5, top: 6, bottom: 8, name: 'the lamp room', free: 'ladder' }],
+    portals: [{ x: 5, y: 14, w: 1, h: 1, to: 'TIDEWATER_VILLAGE', tx: 48, ty: 24, dir: 'down', closedMsg: '' }],
+  });
+}
+
+/** The U.S. Coast & Geodetic Survey tide-gauge house in the marsh: the float well, the drum, sixty years of ink. */
+export function buildTideGauge(): MapDef {
+  const W = 13, H = 10;
+  const b = shell(W, H, T.FLOOR, 6);
+  for (const x of [3, 9]) b.setO(x, 1, O.WINDOW);
+  b.setO(2, 3, O.TABLE); b.setO(3, 3, O.CHAIR);
+  b.setO(8, 3, O.MAP_TABLE);
+  b.setO(9, 2, O.SHELF); b.setO(10, 2, O.SHELF);
+  b.setO(1, 6, O.BOOKSHELF); b.setO(2, 6, O.BOOKSHELF);
+  b.setO(10, 6, O.DESK);
+  b.setO(3, 7, O.CRATE);
+  b.setO(10, 8, O.PLANT);
+  b.rectG(5, 6, 3, 1, T.RUG);
+  return wrap(b, 'TIDEWATER_GAUGE', 'The Tide-Gauge House', {
+    indoor: true, battleColors: [P.AMBER, P.RUST],
+    portals: [{ x: 6, y: 9, w: 1, h: 1, to: 'TIDEWATER_MARSH', tx: 27, ty: 7, dir: 'down', closedMsg: '' }],
   });
 }
 
@@ -254,9 +283,8 @@ export function buildTideMarsh(): MapDef {
   bw([[32, 21], [28, 14], [28, 8]]);
   // The old tide-gauge house on its hummock, and a duck blind at the edge of the flats.
   for (let y = 4; y <= 9; y++) for (let x = 24; x <= 32; x++) { b.setG(x, y, T.FOREST); if (b.g(x, y) !== T.BOARDWALK) b.setO(x, y, O.NONE); }
-  b.structure({ kind: 'shed', x: 26, y: 4, w: 3, h: 3, door: { x: 27, y: 6 }, open: false, windows: [[24, 20]],
-    lockedMsg: 'The U.S. Coast & Geodetic Survey tide-gauge house, 1911. Padlocked. Through the window: a float well, a clockwork drum and a pen that drew the tide in ink every hour for sixty years.' });
-  b.setO(29, 7, O.SIGN); b.signs.set(b.i(29, 7), 'TIDE GAUGE, U.S.C.&G.S. The bay rises and falls twice a day, a little under three feet here, about fifty minutes later every day. Mind the guts at high water.');
+  b.structure({ kind: 'shed', x: 26, y: 4, w: 3, h: 3, door: { x: 27, y: 6 }, open: true, windows: [[24, 20]] });
+  b.setO(29, 7, O.SIGN); b.signs.set(b.i(29, 7), 'TIDE GAUGE, U.S.C.&G.S. The bay rises and falls twice a day, a little under three feet here, about fifty minutes later every day. The door is unlocked: mind the gut at high water.');
   b.setO(45, 51, O.WOODPILE);
   b.sign(46, 50, 'DUCK BLIND. Cedar boughs on a frame at the edge of the flats. Somebody left a thermos and a crossword, 7 across filled in: "WATERMAN."');
   b.sign(68, 20, 'THE SALT MARSH. Cordgrass, guts and mud as far as the bay. Stay on the boardwalk at high water: the guts fill fast.');
@@ -290,7 +318,10 @@ export function buildTideMarsh(): MapDef {
   const boards = b.collect((x, y) => b.g(x, y) === T.GRASS && b.free(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => b.g(x + dx, y + dy) === T.BOARDWALK));
   return wild(b, {
     id: 'TIDEWATER_MARSH', name: 'The Salt Marsh', battleColors: [P.FOG, P.MOSS],
-    portals: [{ x: W - 1, y: 17, w: 1, h: 9, to: 'TIDEWATER_VILLAGE', tx: 1, ty: 21, dir: 'right', closedMsg: '' }],
+    portals: [
+      { x: W - 1, y: 17, w: 1, h: 9, to: 'TIDEWATER_VILLAGE', tx: 1, ty: 21, dir: 'right', closedMsg: '' },
+      { x: 27, y: 6, w: 1, h: 1, to: 'TIDEWATER_GAUGE', tx: 6, ty: 8, dir: 'up', closedMsg: '' },
+    ],
     forage: [
       { spots: marsh, count: 6, table: ['glasswort', 'glasswort', 'glasswort', 'sea_glass'] },
       { spots: boards, count: 3, table: ['glasswort', 'wild_onion', 'foraged_egg'] },
@@ -362,7 +393,8 @@ export function buildTideBay(): MapDef {
   // The jetty off Sandy Hook's tip: riprap marching into the bay.
   for (let x = 29; x < 34; x++) { const y = 58 + Math.round((x - 29) * 0.3); b.setG(x, y, T.SAND); b.setO(x, y, O.SCENERY); b.meta.set(b.i(x, y), 'riprap'); }
   // Deep water to the south, the bell buoy on the channel edge, tide pools along the beach.
-  b.zone('deep', 0, 50, W, 14);
+  // Deep water in the south bay, trimmed clear of the mainland beach and Sandy Hook.
+  b.zone('deep', 32, 50, W - 32, 14);
   b.zone('shoal', 48, 36, 22, 14);
   b.zone('sandbar', 30, 14, 32, 18);
   b.zone('sandbar', 48, 37, 20, 11);

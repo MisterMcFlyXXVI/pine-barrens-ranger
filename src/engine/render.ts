@@ -5,6 +5,7 @@ import { TS } from '../graphics/tideSprites';
 import { TIDE, FLAT_DRY, BAR_DRY } from './tideState';
 import { AL } from '../graphics/alpineSprites';
 import { CS } from '../graphics/coastSprites';
+import { GS } from '../graphics/ghostSprites';
 import { shoreDrawables } from './shore';
 import { altarSprite, choirDrawables, choirLook, drawChoirGlow, npcSprite } from './resonance';
 import { alpineDrawables } from './alpineLife';
@@ -346,7 +347,7 @@ let barrelLevel = 2;
 
 function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number, night: boolean, rustling: boolean): Canv | null {
   const h = hash2(x, y, 3);
-  if (o >= O.FIRE_PIT && o <= O.PET_BED && homeGame) return decoSprite(homeGame, o, x, y, time, night, season);
+  if (o >= O.FIRE_PIT && o <= O.MANNEQUIN && homeGame) return decoSprite(homeGame, o, x, y, time, night, season);
   if (o >= O.SPRINKLER && o <= O.CHEESE_PRESS) {
     if (o === O.BUTTER_CHURN || o === O.CHEESE_PRESS) return farmMachineSprite(o, artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0);
     return farmSprite(artGame, m, o, x, y, time, season);
@@ -503,6 +504,13 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.RANGER_CAMP: return PROP.rangercamp[Math.floor(time * 3) % 2];
     case O.TOAST_BOARD: return PROP.toastboard[0];
     case O.KEEPSAKE_DRAWER: return PROP.drawer[0];
+    case O.CELL_TOWER: return PROP.celltower[0];
+    case O.EMERGENCY_BOX: return PROP.emergencybox[0];
+    case O.COUNTY_TOWER: return PROP.countytower[0];
+    case O.SURVEY_STAKE: return PROP.surveystake[0];
+    case O.WIRELESS_SIGN: return PROP.wirelesssign[0];
+    case O.DEEP_SEAM_MEMORIAL: return PROP.deepseammemorial[0];
+    case O.COMPLETION_PLAQUE: return PROP.completionplaque[0];
     case O.ALTAR: return homeGame ? altarSprite(homeGame, m.id, time) : null;
     case O.TRACK_CHEST: return SS.chest;
     case O.GEN_SHED: return SS.shed;
@@ -537,7 +545,7 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.DEADRISE: return CS.deadrise[0];
     case O.SCENERY: {
       const key = m.def.meta?.get(m.idx(x, y)) ?? 'riprap';
-      const fr = CS[`prop_${key}`] ?? AL[`prop_${key}`] ?? CS.prop_riprap;
+      const fr = GS[`prop_${key}`] ?? CS[`prop_${key}`] ?? AL[`prop_${key}`] ?? CS.prop_riprap;
       return key.startsWith('clothes') ? fr[Math.floor(Math.max(0, time * 2.2 * gust + x + Math.sin(time * 0.6 + x) * 0.9)) % fr.length] : ANIMATED_SCENERY.has(key) ? fr[Math.floor(time * 2.2 + x) % fr.length] : fr[Math.floor(h * fr.length) % fr.length];
     }
     case O.TOR: return AL.tor[Math.floor(h * 3) % 3];
@@ -575,6 +583,8 @@ function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number,
     case O.RIDE_CART: return MO.rideCart[0];
     case O.CANARY_CAGE: return MO.canaryCage[Math.floor(time * 2) % 2];
     case O.GLOW_FUNGUS: return MO.fungus[Math.floor(time * 0.8 + h * 3) % 2];
+    case O.DEEP_GLIMMER: return MO.glimmer[Math.floor(time * 1.2 + h * 3) % 2];
+    case O.FRESNEL: return TS.fresnel[Math.floor(time * 0.6 + h) % 2];
     default: return null;
   }
 }
@@ -879,7 +889,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
             list.push({ y: (y + 1) * 16 - 0.5, fn: () => { g.globalAlpha = flick; g.drawImage(sil, (x + 1) * 16 - 4 - cx, (y + 1) * 16 - 24 - cy); g.globalAlpha = 1; } });
           }
         }
-        const dl = o >= O.FIRE_PIT && o <= O.PET_BED ? decoLight(game, o, x, y, cx, cy, night) : null;
+        const dl = o >= O.FIRE_PIT && o <= O.MANNEQUIN ? decoLight(game, o, x, y, cx, cy, night) : null;
         if (dl) lights.push(dl);
         if (o === O.FIREPLACE) lights.push({ x: x * 16 + 16 - cx, y: y * 16 + 4 - cy, r: 68, flicker: true });
       }
@@ -1187,7 +1197,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
 
   // ---- The Deep Seam: its own darkness instead of the day/night tint ----
   if (isMineMap(m.id)) { drawMineOverlay(game, g, cx, cy, time); drawMineHud(game, g); return; }
-  if (m.id === 'LAMP_HOUSE') { drawLampHouseTint(game, g, time); drawMineHud(game, g); return; }
+  if (m.id === 'LAMP_HOUSE') { drawLampHouseTint(game, g, time); return; }
   // ---- Lighting ----
   const ph = game.clock.phase();
   if (ph !== 'day') {
@@ -1213,6 +1223,9 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
   if (outdoors) {
     game.weatherFx.drawParticles(g, game.w, game.h, wthr, time, cx, cy);
     game.weatherFx.drawFlash(g, game.w, game.h);
+  } else if (!isMineMap(m.id)) {
+    // Indoors: rain on the panes and soft lightning at the windows.
+    game.weatherFx.drawIndoor(g, game.w, game.h, wthr, time);
   }
 }
 

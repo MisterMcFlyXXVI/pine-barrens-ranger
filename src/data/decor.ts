@@ -32,8 +32,48 @@ const TRAILHEAD_TEXT: Partial<Record<MapId, string>> = {
   RADIO_RIDGE_AND_CROSSROADS: 'RADIO RIDGE -- National Radio Quiet Zone. Please switch off phones and radios. Steep switchbacks. Lightning hazard on the summit.',
 };
 
+/** Audit Content Pass 3: a few wild-frame spots on the Rail Pass maps (the darkrooms read them too). */
+function regionalWildFrames(def: MapDef): void {
+  const want = def.id === 'BARRENS_PLATEAU' ? 2 : def.id === 'BARRENS_CRAGS' ? 1 : def.id === 'TIDEWATER_MARSH' ? 2 : def.id === 'TIDEWATER_VILLAGE' ? 1 : def.id === 'GHOST_GORGE' ? 2 : def.id === 'GHOST_VILLAGE' ? 1 : 0;
+  if (!want) return;
+  const W = def.w, H = def.h, seed = W * 7 + H * 13;
+  const i = (x: number, y: number) => y * W + x;
+  const nearPortal = (x: number, y: number, pad: number) => def.portals.some((p) => x >= p.x - pad && x < p.x + p.w + pad && y >= p.y - pad && y < p.y + p.h + pad);
+  const spots: number[] = [];
+  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+    const t = i(x, y);
+    if (def.objects[t] !== O.NONE || def.anchors.has(t) || def.structAt.has(t) || def.signs.has(t) || nearPortal(x, y, 2)) continue;
+    if (!WILD_GROUND.has(def.ground[t])) continue;
+    let nearPath = false, cover = false;
+    for (let dy = -2; dy <= 2 && !nearPath; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+      const g = def.ground[i(xx, yy)], o = def.objects[i(xx, yy)];
+      if (g === T.PATH || g === T.BOARDWALK || g === T.PLATFORM || g === T.RAIL) { nearPath = true; break; }
+      if (o === O.PINE || o === O.RED_SPRUCE || o === O.FLAG_SPRUCE || o === O.BRUSH || o === O.CORDGRASS || o === O.BOULDER) cover = true;
+    }
+    if (nearPath || !cover) continue;
+    if (hash2(x, y, seed + 97) > 0.35) continue;
+    spots.push(t);
+  }
+  spots.sort((a, b) => hash2(a % W, (a / W) | 0, seed + 98) - hash2(b % W, (b / W) | 0, seed + 99));
+  const placed: number[] = [];
+  for (const t of spots) {
+    const x = t % W, y = (t / W) | 0;
+    if (placed.some((p) => Math.abs((p % W) - x) + Math.abs(((p / W) | 0) - y) < 12)) continue;
+    def.objects[t] = O.WILD_FRAME;
+    placed.push(t);
+    if (placed.length >= want) break;
+  }
+}
+
 export function decorate(def: MapDef): void {
   if (def.indoor) return;
+  // Rail Pass stops (High Barrens, Tidewater, Cinderbank) have their own regional ground and plants.
+  if (def.id.startsWith('BARRENS_') || def.id.startsWith('TIDEWATER_') || def.id.startsWith('GHOST_')) {
+    regionalWildFrames(def);
+    return;
+  }
   const W = def.w, H = def.h;
   const i = (x: number, y: number) => y * W + x;
   const g = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? def.ground[i(x, y)] : T.VOID);

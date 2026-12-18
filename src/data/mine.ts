@@ -143,6 +143,7 @@ export const ALMANAC: Readonly<Record<string, { title: string; text: string }>> 
   decoy: { title: 'COAL DECOY', text: 'Throw a lump (select it, press A). The clatter pulls them to look. Seams in the rib give more.' },
   cart: { title: 'THE ORE CAR', text: 'Level 1 haulage. Ride it end to end, fast and very loud.' },
   oldworks: { title: 'THE OLD WORKS', text: 'An 1888 drift under Level 2, opened by the blast. A black lake, pale fish, fungus that glows. Nothing hunts here.' },
+  oldworks_lake: { title: 'THE BLACK LAKE', text: 'Cave water, the same as a pond but black as a closed eye: blind cavefish and ghost crayfish live in it. Fish it with your rod (the larder pail holds line and a horseshoe-nail hook). Your first catch keeps a creel. After the Seam closes and the epilogue is done, something pale turns in the deep: shutter the lamp before you face the glimmer.' },
 };
 
 /* ------------------------------------------------------------------ */
@@ -413,6 +414,7 @@ export function buildMineL4(): MapDef {
   put(b, 15, 4, O.CHALK, 'Chalk on the slate, so old it has gone into the stone: "1888. NO. 1 DRIFT. WATER HIGH. -- O.P." Beside it someone has drawn a fish with no eyes.');
   put(b, 8, 2, O.SEEP);
   put(b, 24, 9, O.BUCKET, 'A rusted lard pail with a wire bail. Inside, a fishing line wound on a stick, and a hook made from a bent horseshoe nail. Somebody fished this lake on their dinner break, a hundred years ago.');
+  put(b, 41, 20, O.DEEP_GLIMMER);
   return level(b, L4, []);
 }
 

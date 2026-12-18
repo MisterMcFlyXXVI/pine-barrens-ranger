@@ -42,6 +42,12 @@ export const PLAYER_BODY: Body = {
   pants: P.TWILIGHT, pantsSh: P.SHADOW, boot: P.CRAN, hairStyle: 'short',
 };
 
+/** A linen dress form for the cabin mannequin: outfits and hats preview on it. */
+export const MANNEQUIN_BODY: Body = {
+  id: 'mannequin', skin: P.MIST, skinSh: P.FOG, hair: P.AMBER, hairSh: P.RUST,
+  pants: P.MIST, pantsSh: P.FOG, boot: P.CRAN, hairStyle: 'bald', build: 'b',
+};
+
 // Active palette for the bake in progress (set by bake()).
 let SKIN: number = P.LANTERN, SKIN_SH: number = P.AMBER;
 let HAIR: number = P.RUST, HAIR_SH: number = P.CRAN;

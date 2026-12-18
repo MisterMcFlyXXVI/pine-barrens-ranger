@@ -40,7 +40,13 @@ export interface TownEvent {
   /** Morning summary + bulletin text. */
   blurb: string;
   /** The once-a-day thing to do at the stall. */
-  activity: { label: string; lines: string[]; give: [string, number] };
+  activity: {
+    label: string;
+    lines: string[];
+    give: [string, number];
+    /** Optional second daily errand at the same stall. */
+    extra?: { key: string; label: string; lines: string[]; give?: [string, number] };
+  };
   /** What the stall sells. */
   stock: Array<{ id: string; cost: number }>;
   /** What townsfolk say at the gathering. */
@@ -95,8 +101,16 @@ export const EVENTS: readonly TownEvent[] = [
         '(You got 2 jars of Spiced Apple Butter.)',
       ],
       give: ['apple_butter', 2],
+      extra: {
+        key: 'apple_butter_prize',
+        label: 'Enter your apple butter for judging',
+        lines: [
+          'Ruth takes your jar, holds it to the light, and sniffs. "Color\'s deep. Spice is honest." She passes it down the row of judges.',
+          'The judges compare your jar against the kettle\'s best. {grade} color, they say. Ruth announces the prize: {prize}. (You handed over 1 jar of Spiced Apple Butter.)',
+        ],
+      },
     },
-    stock: [{ id: 'apple_butter', cost: 60 }, { id: 'apple_cider', cost: 60 }, { id: 'wild_apple', cost: 20 }, { id: 'seed_cranberry', cost: 40 }, { id: 'seed_pepper', cost: 55 }],
+    stock: [{ id: 'apple_butter', cost: 200 }, { id: 'apple_cider', cost: 60 }, { id: 'wild_apple', cost: 20 }, { id: 'seed_cranberry', cost: 40 }, { id: 'seed_pepper', cost: 55 }],
     talk: {
       liesl: ['Apple butter! In Pennsylvania we call it Lattwaerick. You stir it till your arms fall off, and then you stir it with somebody else\'s arms.'],
       walter: ['Figure eights, never stop, never scrape the bottom. The same as climbing a mountain. And the same as a marriage.'],
@@ -124,6 +138,16 @@ export const EVENTS: readonly TownEvent[] = [
         '(You got 2 plates of Buckwheat Cakes & Sausage to take home.)',
       ],
       give: ['buckwheat_cakes', 2],
+      extra: {
+        key: 'buckwheat_griddle',
+        label: 'Work the griddle a spell',
+        lines: [
+          'Mabel puts a bowl of sour batter in your hands and nods at the spare griddle. "Small ladle. Wait for the bubbles. Flip when they pop."',
+          'You burn the first two. By the third the cakes come up lacy and brown, and someone at the long table calls for your batch by name.',
+          '(You got 1 Buckwheat Cake & Sausage to take home. You smell of batter and sausage.)',
+        ],
+        give: ['buckwheat_cakes', 1],
+      },
     },
     stock: [{ id: 'buckwheat_cakes', cost: 75 }, { id: 'pancakes', cost: 90 }, { id: 'black_coffee', cost: 40 }],
     talk: {
@@ -368,6 +392,11 @@ export const BIRTHDAY_LINES: Record<FriendId | 'vance', string> = {
   matthias: 'Oh. You -- nobody outside the family does that. Thanks. I mean it. I\'ll carve you something. Don\'t argue.',
   walter: 'A present, on my birthday! In the old country we would drink to this. Here we drink tea. Prost, my friend. Prost.',
   vance: 'A birthday present. I spent three of these alone in a warden cabin, talking to the weather. ...Thank you. Agnes put you up to this, didn\'t she? Don\'t answer that.',
+};
+
+/** Birthday lines that change once Elias is home (post-finale). */
+export const BIRTHDAY_LINES_POST: Partial<Record<FriendId | 'vance', string>> = {
+  agnes: 'Oh! You remembered. Seventy-... well. Never you mind which. Elias is home this year, and he has already made me a fuss. Now a present from you too. Thank you, dear.',
 };
 
 /** Candlelit Christmas trees (the old German way), Fall 22 through Old Christmas: where they stand. */

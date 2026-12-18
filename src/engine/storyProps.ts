@@ -7,12 +7,19 @@
  *  - Rowan's camp: past the orchard, once the new ranger stays.
  *  - Toast board: your bonfire toast, painted over by the diner, after the finale.
  *  - Archive drawer: Agnes's drawer in the Archive Basement (badge, irons, Danny's check).
+ *  - Tower / Strip the Ridge consequences: cell tower, emergency box, county tower, survey stake, wireless sign.
+ *  - Deep Seam memorial: the thirteen checks, after the rest ending.
+ *  - Hollow Completion plaque: beside Agnes's lectern at 100%.
  */
 import type { Game } from './game';
 import type { MapId } from '../data/mapgen';
 import type { MapRuntime } from './world';
 import { O, T } from '../data/tiles';
+import { MINERS } from '../data/mine';
 import { st } from './story';
+import { lockedTo } from './resonance';
+
+const ascii = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 interface Spot { o: number; map: MapId; at: [number, number]; when: (g: Game) => boolean }
 
@@ -22,6 +29,14 @@ const SPOTS: Spot[] = [
   { o: O.RANGER_CAMP, map: 'PINE_TRAIL_AND_ORCHARD', at: [43, 41], when: (g) => ['mentor', 'rival', 'alone'].includes(st(g, 'rowan') ?? '') && (g.progress.days.rowan_met ?? 1e9) < g.clock.day },
   { o: O.TOAST_BOARD, map: 'PINE_HOLLOW_TOWN', at: [19, 35], when: (g) => !!st(g, 'toast') && g.progress.flags.has('finale') },
   { o: O.KEEPSAKE_DRAWER, map: 'MUSEUM_BASEMENT', at: [12, 8], when: (g) => st(g, 'irons_shown') === 'agnes' || st(g, 'danny_tag') === 'agnes' || g.progress.flags.has('heart_agnes1') },
+  // Audit Content Pass 2: the tower vote, Strip the Ridge, the Deep Seam and Hollow Completion.
+  { o: O.CELL_TOWER, map: 'RADIO_RIDGE_AND_CROSSROADS', at: [19, 9], when: (g) => st(g, 'tower') === 'built' },
+  { o: O.EMERGENCY_BOX, map: 'PINE_HOLLOW_TOWN', at: [64, 34], when: (g) => st(g, 'tower') === 'quiet' },
+  { o: O.COUNTY_TOWER, map: 'PINE_HOLLOW_TOWN', at: [68, 20], when: (g) => st(g, 'tower') === 'line' },
+  { o: O.SURVEY_STAKE, map: 'RADIO_RIDGE_AND_CROSSROADS', at: [46, 70], when: (g) => lockedTo(g, 'exploitation') },
+  { o: O.WIRELESS_SIGN, map: 'PINE_HOLLOW_TOWN', at: [22, 35], when: (g) => lockedTo(g, 'exploitation') },
+  { o: O.DEEP_SEAM_MEMORIAL, map: 'LAMP_HOUSE', at: [8, 6], when: (g) => g.progress.flags.has('seam_sealed') && st(g, 'seam') === 'rest' },
+  { o: O.COMPLETION_PLAQUE, map: 'MUSEUM_INT', at: [9, 15], when: (g) => g.progress.flags.has('hollow_complete') },
 ];
 
 function open(m: MapRuntime, x: number, y: number): boolean {
@@ -76,6 +91,20 @@ export function storyPropText(game: Game, o: number): string[] {
       out.push(inside.length ? `Inside: ${inside.join('; ')}.` : 'It\'s empty, and dusted every day.');
       return out;
     }
+    case O.CELL_TOWER: return ['A cellular mast on a new concrete pad inside the summit fence, its red light blinking out of step with the old tower\'s. A steel sign: "ALLEGHENY WIRELESS -- PINE HOLLOW 5G." The air around it feels busy, like a room with too many people talking at once.'];
+    case O.EMERGENCY_BOX: return ['A red emergency call box bolted to a post by the station platform. Inside, a landline handset and a laminated card: "PINE HOLLOW EMERGENCY -- SHERIFF, AMBULANCE, FIRE." Someone has taped a quarter to the card, in case.'];
+    case O.COUNTY_TOWER: return ['A slim cellular mast on the ridge east of town, just outside the Quiet Zone line. A county sign: "ALLEGHENY WIRELESS -- COUNTY LINE SITE." From here it is a long way to the summit, and the summit stays dark.'];
+    case O.SURVEY_STAKE: return ['A surveyor\'s stake driven into the dirt at the edge of the Crossroads, orange ribbon snapping in the wind. Stenciled: "ALLEGHENY WIRELESS -- TOWER FOOTPRINT -- KEEP OUT." A second stake stands farther up the ridge road.'];
+    case O.WIRELESS_SIGN: return ['A vinyl banner strung across the diner porch: "ALLEGHENY WIRELESS -- PINE HOLLOW IS ON THE MAP." Mabel has hung a smaller hand-lettered card under it: "Wi-Fi password at the register. Ask nice."'];
+    case O.DEEP_SEAM_MEMORIAL: {
+      const checks = MINERS.map((m) => `${m.check} ${ascii(m.name.split(' ').pop() ?? m.name).toUpperCase()}`).join(', ');
+      return [
+        'A slab of slate set against the lamp-house wall, brass checks fixed to it in two rows. Twelve from the 1914 night shift, and a thirteenth at the end, a little apart: 1 GARRITY, FOREMAN.',
+        `The checks: ${checks}.`,
+        'Carved beneath, in a careful hand: "ALL THIRTEEN BROUGHT UP. THE SHIFT IS OVER." Someone has left a fresh sprig of ramps at the base.',
+      ];
+    }
+    case O.COMPLETION_PLAQUE: return ['A brass plaque mounted on a little oak stand beside Agnes\'s lectern. Engraved: "HOLLOW COMPLETION. Every creature logged and photographed, every case filled, every good shipped, every recipe made, every heart won, every project raised. Pine Hollow is whole. -- A.V."'];
   }
   return ['Nothing to read.'];
 }

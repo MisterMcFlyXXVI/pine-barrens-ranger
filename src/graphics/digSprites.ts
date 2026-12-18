@@ -144,6 +144,8 @@ export function bakeDigs(): void {
     check_312: art((p) => { p.ellipse(8, 9, 5, 5, MIST); p.ellipse(8, 3, 1.5, 1.5, SHADOW); p.hline(5, 11, 9, TWILIGHT); p.px(6, 11, TWILIGHT); p.px(10, 11, TWILIGHT); }),
     knit_salve: art((p) => { p.ellipse(8, 10, 5.5, 3.5, MIST); p.rect(3, 7, 11, 3, MIST); p.ellipse(8, 7, 5.5, 2, FERN); p.px(7, 7, LANTERN); }),
     forge_lantern: art((p) => { p.rect(5, 4, 6, 9, TWILIGHT); p.rect(6, 5, 4, 7, LANTERN); p.px(8, 8, RED); p.hline(5, 10, 3, SHADOW); p.vline(8, 1, 3, SHADOW); p.hline(4, 11, 13, SHADOW); }),
+    hollow_plaque: art((p) => { p.rect(2, 3, 12, 8, AMBER); p.rect(3, 4, 10, 6, LANTERN); for (let y = 5; y <= 8; y += 2) p.hline(4, 11, y, RUST); p.px(8, 3, MOON); p.px(7, 2, MOON); p.px(9, 2, MOON); }),
+    oldworks_creel: art((p) => { p.rect(3, 6, 10, 8, AMBER); for (let y = 7; y < 14; y += 2) p.hline(3, 12, y, RUST); p.line(3, 6, 8, 2, RUST); p.line(12, 6, 8, 2, RUST); p.ellipse(7, 7, 3, 1.4, MIST); p.px(10, 5, LANTERN); }),
   };
   for (const [id, c] of Object.entries(icons)) ICON[id] = c;
 }

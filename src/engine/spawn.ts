@@ -22,6 +22,7 @@ export interface SpawnCtx {
 }
 
 export function eligible(c: CryptidDef, ctx: SpawnCtx, ignoreSummon = false): boolean {
+  if (c.deep) return false; // the Old Works Glimmer is triggered by its own glimmer, never rolled
   if (!c.maps.includes(ctx.map)) return false;
   // Lightning-rod summons also roam storms naturally; totem/chime mythics are ritual-only.
   if (c.summon && c.summon !== 'rod' && !ignoreSummon) return false;

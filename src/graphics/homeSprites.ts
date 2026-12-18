@@ -5,6 +5,9 @@
 import { makeCanvas, Pen, outline, Canv } from './canvas';
 import { P } from './palette';
 import { ICON } from './sprites';
+import { OUTFITS, HATS } from '../data/outfits';
+import { personFrame, MANNEQUIN_BODY } from './playerSprite';
+import type { Look } from './playerSprite';
 
 const { VOID, SHADOW, PINE, FOREST, MOSS, FERN, FOG, LANTERN, AMBER, RUST, CRAN, RED, TWILIGHT, MIST, VIOLET, MOON } = P;
 
@@ -558,6 +561,23 @@ function wildFrame(v: number): Canv {
   }, 16, 16, false);
 }
 
+/** A dressed mannequin for the cabin: the player's outfit and hat preview on a linen form. */
+const mqCache = new Map<string, Canv>();
+export function mannequinSprite(look: Look, dir: 'down' | 'left' | 'right' | 'up' = 'down', frame = 0): Canv {
+  const key = `${look.outfit}|${look.hat}|${dir}|${frame}`;
+  let c = mqCache.get(key);
+  if (!c) {
+    const { c: out, g } = makeCanvas(24, 28);
+    const pen = new Pen(g);
+    pen.rect(11, 23, 2, 4, RUST); pen.rect(7, 27, 10, 1, CRAN); // post and foot
+    pen.rect(7, 26, 3, 1, SHADOW);
+    g.drawImage(personFrame(MANNEQUIN_BODY, look, dir, frame, 'walk'), 0, 2);
+    c = out;
+    mqCache.set(key, c);
+  }
+  return c;
+}
+
 /* ------------------------------ icons ------------------------------ */
 
 function shrink(c: Canv): Canv {
@@ -632,6 +652,7 @@ export function bakeHomestead(): void {
     deco_hammock: HS.hammock[0], deco_weather_vane: HS.vane[0], deco_carving_mothman: HS.carvemoth[0], deco_carving_sheepsquatch: HS.carvesheep[0],
     deco_flagpole: HS.flagpole[0], deco_jack_o_lantern: HS.jack[1], deco_path_stone: HS.pathstone[1], deco_record_player: HS.record[0],
     deco_rag_rug: HS.ragrug[0], deco_pet_bed: HS.petbed[0], deco_xmas_lights: xmasIcon(),
+    deco_mannequin: mannequinSprite({ outfit: OUTFITS[0].id, hat: HATS[0].id }),
   };
   for (const [id, c] of Object.entries(icons)) ICON[id] = shrink(c);
   ICON.field_pumpkin = art((p) => { p.ellipse(8, 10, 6.5, 5, RUST); p.ellipse(8, 10, 5.5, 4.2, AMBER); p.vline(5, 6, 14, RUST); p.vline(11, 6, 14, RUST); p.vline(8, 6, 14, RUST); p.rect(7, 3, 2, 3, FOREST); p.px(9, 3, MOSS); p.px(6, 8, LANTERN); });

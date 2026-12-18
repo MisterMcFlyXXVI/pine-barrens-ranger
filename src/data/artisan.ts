@@ -18,7 +18,7 @@ export const ARTISAN_ITEMS: readonly ItemDef[] = [
   // Sorghum
   { id: 'sorghum_cane', name: 'Sorghum Cane', kind: 'crop', price: 30, stack: 99, desc: 'Tall red-headed cane. Run it through the sorghum mill for syrup.' },
   // Machine goods
-  { id: 'apple_butter', name: 'Spiced Apple Butter', kind: 'food', price: 140, stack: 50, edible: 45, desc: '+45 energy. Dark, thick and cinnamon-heavy, stirred for hours in copper. Ages well in the root cellar.' },
+  { id: 'apple_butter', name: 'Spiced Apple Butter', kind: 'food', price: 140, stack: 50, edible: 45, buff: 'lucky', desc: '+45 energy. Lucky: double Rare Variant odds today. Dark, thick and cinnamon-heavy, stirred for hours in copper. Ages well in the root cellar.' },
   { id: 'maple_syrup', name: 'Maple Syrup', kind: 'food', price: 120, stack: 50, edible: 30, desc: '+30 energy. Forty gallons of sap to one of syrup, give or take. Worth it.' },
   { id: 'sweet_cider', name: 'Sweet Cider', kind: 'food', price: 85, stack: 50, edible: 30, desc: '+30 energy. Cloudy, fresh-pressed Golden Delicious. The Albatwitch would trade its soul for a jug. Ages well in the root cellar.' },
   { id: 'cranberry_cordial', name: 'Cranberry Cordial', kind: 'food', price: 95, stack: 50, edible: 28, desc: '+28 energy. Bright, tart, Glades-red. Ruth says it fixes everything but heartbreak.' },
@@ -26,6 +26,8 @@ export const ARTISAN_ITEMS: readonly ItemDef[] = [
   { id: 'pickled_ramps', name: 'Pickled Ramps', kind: 'food', price: 70, stack: 50, edible: 25, desc: '+25 energy. Spring in a jar, garlic-loud. Something that weeps in the rainy woods will not resist.' },
   { id: 'chow_chow', name: 'Chow-Chow', kind: 'food', price: 110, stack: 50, edible: 35, desc: '+35 energy. Sweet-hot mountain relish of corn and peppers. Goes on beans, goes on everything.' },
   { id: 'canned_goods', name: 'Canned Mushrooms', kind: 'food', price: 120, stack: 50, edible: 40, desc: '+40 energy. Glow-shrooms put up in brine. They still glow a little, in the dark of the pantry.' },
+  { id: 'smoked_egg', name: 'Smoked Egg', kind: 'food', price: 45, stack: 50, edible: 35, desc: '+35 energy. Brown eggs hung in hickory smoke until the whites turn amber and taste of campfire.' },
+  { id: 'smoked_cheese', name: 'Smoked Cheese', kind: 'food', price: 260, stack: 50, edible: 60, desc: '+60 energy. A wheel of farmhouse cheese smoked over hickory until the rind goes gold.' },
   { id: 'lantern_fuel', name: 'High-Proof Lantern Fuel', kind: 'material', price: 260, stack: 50, desc: 'For lantern fuel. Strictly. In the Deep Seam a splash fills your headlamp twice over. Ages well in the root cellar. Sells very well, quietly.' },
   // Darkroom
   { id: 'darkroom_chems', name: 'Developer & Fixer', kind: 'material', price: 6, stack: 99, desc: 'A paper packet of developer and a bottle of fixer: enough to develop one roll in a home darkroom. Gideon stocks them.' },
@@ -85,8 +87,10 @@ export const MACHINES: Record<MachineId, { name: string; item: string; verb: str
   ] },
 };
 
-/** Goods the root cellar's racks will age from plain to Silver to Gold (cheese, when there is any). */
-export const AGEABLE: ReadonlySet<string> = new Set(['apple_butter', 'sweet_cider', 'lantern_fuel', 'cheese', 'goat_cheese', 'maple_syrup', 'sorghum_syrup', 'aged_whiskey']);
+/** Goods the root cellar's racks will age from plain to Silver to Gold (cheese, butter, and Tidewater dairy). */
+export const AGEABLE: ReadonlySet<string> = new Set(['apple_butter', 'sweet_cider', 'lantern_fuel', 'cheese', 'goat_cheese', 'tide_cheese', 'tide_butter', 'maple_syrup', 'sorghum_syrup', 'aged_whiskey']);
+/** Cellar Master: taking these down has a 25% chance of one extra piece. */
+export const CELLAR_BONUS: ReadonlySet<string> = new Set(['tide_cheese', 'tide_butter']);
 /** Days on a rack for each grade step (Cellar Master: 25% faster). */
 export const AGE_DAYS = 7;
 
@@ -119,7 +123,7 @@ export const CABIN_UPGRADES: readonly CabinUpgrade[] = [
     desc: 'A small study off the east wall: wall space for framed prints, a keepsake shelf, and a darkroom bench under a red safelight (Clara would have to show you how to use it).',
     done: 'A study off the east wall: a long wall for prints, shelves, and a sink and bench under a dark red bulb. Clara will want to see it.' },
   { id: 'cellar', name: 'Root Cellar', gold: 1000, mats: [['field_stone', 20], ['timber', 8], ['iron_nail', 4]], needs: 'kitchen',
-    desc: 'Stone steps down to a cool, dry cellar under the kitchen floor. Aging racks turn apple butter, cider, syrup and lantern fuel from plain to Silver to Gold, given time.',
+    desc: 'Stone steps down to a cool, dry cellar under the kitchen floor. Aging racks turn apple butter, cider, syrup, lantern fuel, cheese and Tidewater butter from plain to Silver to Gold, given time.',
     done: 'Stone steps lead down from the corner of the cabin to a cellar that holds the cold like a cupped hand. Six oak racks, empty and waiting.' },
   { id: 'barn', name: 'Small Barn', gold: 1500, mats: [['timber', 24], ['iron_nail', 12], ['field_stone', 10]],
     desc: 'A red board-and-batten barn with a hay loft, on the open ground west of the garden, and a fenced paddock in front. Then Ruth Haddix will see about a goat, and later a cow. (Keep that ground clear of beds and decorations.)',

@@ -1,5 +1,6 @@
 /** Phase 3 progression state: quests, donations & milestones, blueprints, tool levels, buffs, displays, board. */
 import { type Orders, loadOrders } from './mailOrder';
+import { ITEMS } from '../data/items';
 import type { Print } from './album';
 import type { PetState } from '../data/pets';
 import type { Spill, Stolen } from './risk';
@@ -90,6 +91,65 @@ export interface Track {
   hint: string;
 }
 
+/** Shaped Artisan save: drop malformed machines/taps/racks instead of trusting a raw shallow spread. */
+function loadArtisan(d: unknown): ArtisanSave {
+  const out = freshArtisan();
+  if (!d || typeof d !== 'object') return out;
+  const s = d as Record<string, unknown>;
+  if (s.machines && typeof s.machines === 'object') {
+    for (const [k, m] of Object.entries(s.machines as Record<string, unknown>)) {
+      if (!m || typeof m !== 'object') continue;
+      const r = m as Record<string, unknown>;
+      if (typeof r.out !== 'string' || !ITEMS[r.out]) continue;
+      const n = typeof r.n === 'number' && Number.isFinite(r.n) && r.n >= 1 ? Math.floor(r.n) : 1;
+      const ready = typeof r.ready === 'number' && Number.isFinite(r.ready) ? Math.max(0, Math.floor(r.ready)) : 0;
+      out.machines[k] = { out: r.out, n, ready };
+    }
+  }
+  if (s.taps && typeof s.taps === 'object') {
+    for (const [k, v] of Object.entries(s.taps as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v)) out.taps[k] = Math.max(0, Math.floor(v));
+    }
+  }
+  if (s.racks && typeof s.racks === 'object') {
+    for (const [k, r] of Object.entries(s.racks as Record<string, unknown>)) {
+      if (!r || typeof r !== 'object') continue;
+      const q = r as Record<string, unknown>;
+      if (typeof q.id !== 'string' || !ITEMS[q.id]) continue;
+      const qual: 0 | 1 | 2 = q.q === 1 || q.q === 2 ? q.q : 0;
+      const since = typeof q.since === 'number' && Number.isFinite(q.since) ? Math.max(0, Math.floor(q.since)) : 0;
+      out.racks[k] = { id: q.id, q: qual, since };
+    }
+  }
+  return out;
+}
+
+/** Shaped Digs save: string lists, snapshot, stars and the pending-review queue. */
+function loadDigs(d: unknown): DigSave {
+  const out = freshDigs();
+  if (!d || typeof d !== 'object') return out;
+  const s = d as Record<string, unknown>;
+  const strs = (v: unknown): string[] => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  out.spots = strs(s.spots);
+  out.artifacts = strs(s.artifacts);
+  out.minerals = strs(s.minerals);
+  out.shipped = strs(s.shipped);
+  out.crafted = strs(s.crafted);
+  if (s.snap && typeof s.snap === 'object') {
+    const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    const sn = s.snap as Record<string, unknown>;
+    out.snap = { shipped: n(sn.shipped), logged: n(sn.logged), rare: n(sn.rare), museum: n(sn.museum), projects: n(sn.projects), sermons: n(sn.sermons) };
+  }
+  if (s.stars && typeof s.stars === 'object') {
+    for (const [y, v] of Object.entries(s.stars as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v)) out.stars[y] = Math.max(0, Math.min(4, Math.floor(v)));
+    }
+  }
+  const seen = new Set<number>();
+  out.pending = Array.isArray(s.pending) ? s.pending.filter((y): y is number => typeof y === 'number' && Number.isInteger(y) && y >= 1 && !seen.has(y) && !!seen.add(y)) : [];
+  return out;
+}
+
 export class Progress {
   quests: Record<string, QuestState> = {};
   donated = new Set<string>();
@@ -119,7 +179,7 @@ export class Progress {
   /** Story choices and their dates: key -> value (engine/story.ts). 'past' = what you lost or left. */
   story: Record<string, string> = {};
   /** Mail-order seeds: ordered today, waiting on the porch, or for Gideon to hand over (engine/mailOrder.ts). */
-  orders: Orders = { pending: [], porch: [], hand: [] };
+  orders: Orders = { pending: [], porch: [], hand: [], standing: [] };
   /** How you have treated the wild, counted quietly (engine/story.ts regard()). */
   conduct: Record<string, number> = {};
   /** Story letters: id -> the day they arrive in the cabin mailbox. Read ones get a `read_<id>` flag. */
@@ -183,7 +243,7 @@ export class Progress {
       days: { ...this.days },
       album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], angler: JSON.parse(JSON.stringify(this.angler)) as Record<string, AnglerRec>, spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, forge: this.forge ? { ...this.forge } : null, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
-      film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })) },
+      film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })), stakeouts: this.film.stakeouts.map((s) => ({ ...s })) },
       ...this.resonance, convertedNpcs: [...this.resonance.convertedNpcs], altarBoons: { ...this.resonance.altarBoons }, altarsAwake: [...this.resonance.altarsAwake],
     };
   }
@@ -218,9 +278,11 @@ export class Progress {
     p.days = { ...(d.days ?? {}) };
     p.album = (d.album ?? []).map((x) => ({ ...x }));
     p.spill = d.spill && Array.isArray(d.spill.items) ? { ...d.spill, items: d.spill.items.map((i) => [i[0], i[1]] as [string, number]) } : null;
-    p.artisan = { ...freshArtisan(), ...(d.artisan && typeof d.artisan === 'object' ? JSON.parse(JSON.stringify(d.artisan)) : {}) };
+    p.artisan = loadArtisan(d.artisan);
     p.farm = loadFarm(d.farm);
-    p.digs = { ...freshDigs(), ...(d.digs && typeof d.digs === 'object' ? JSON.parse(JSON.stringify(d.digs)) : {}) };
+    p.digs = loadDigs(d.digs);
+    // Old saves where Rowan was missed (or warned off) still have the mentor flag: treat him as gone.
+    if (p.story.rowan === 'alone' || p.story.rowan === 'warned') p.flags.add('rowan_gone');
     p.skills = {}; for (const [k, v] of Object.entries(d.skills ?? {})) if (typeof v === 'number' && isFinite(v)) p.skills[k] = Math.max(0, v);
     p.profs = {}; for (const [k, v] of Object.entries(d.profs ?? {})) if (typeof v === 'string') p.profs[k] = v;
     p.stolen = Array.isArray(d.stolen) ? d.stolen.map((x) => ({ ...x })) : [];

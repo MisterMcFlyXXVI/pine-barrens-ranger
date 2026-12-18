@@ -2,11 +2,11 @@
  * Batch 5 of the upgraded cryptid art: the last five.
  *
  * Slide-Rock Bolter, Skunk Ape, Grafton Monster, Sasquatch (Elder),
- * The Weaver (Fresno Elder).
+ * Black Shuck.
  *
  * Silhouette first: a big-headed lizard with a barbed tail, a
  * knuckle-walking swamp ape, a flat-topped headless hulk, a broad
- * upright elder, and a narrow hooded patriarch trailing silk streamers.
+ * upright elder, and a huge shaggy black hound facing you.
  */
 import { Pen } from './canvas';
 import { P } from './palette';
@@ -416,113 +416,77 @@ const sasquatch: CreatureArt = {
 };
 
 /* ---------------------------------------------------------------- */
-/* The Weaver: a narrow hooded patriarch trailing moonlit silk.      */
+/* Black Shuck: a huge shaggy black hound facing you, eyes like coals.*/
 /* ---------------------------------------------------------------- */
 
-const WEAVER_RAMPS: Ramps = {
-  robe: { dark: P.TWILIGHT, mid: P.VIOLET, light: P.MOON, line: P.VOID },
-  deep: { dark: P.VOID, mid: P.TWILIGHT, light: P.VIOLET, line: P.VOID },
-  silk: { dark: P.TWILIGHT, mid: P.MIST, light: P.FOG, line: P.TWILIGHT },
-  face: { dark: P.VOID, mid: P.SHADOW, light: P.TWILIGHT, line: P.VOID },
-  skin: { dark: P.TWILIGHT, mid: P.MIST, light: P.MOON, line: P.VIOLET },
-  rune: { dark: P.TWILIGHT, mid: P.MOON, light: P.FOG, line: P.VIOLET },
+const SHUCK_RAMPS: Ramps = {
+  fur: { dark: P.VOID, mid: P.SHADOW, light: P.PINE, line: P.VOID },
+  mane: { dark: P.SHADOW, mid: P.PINE, light: P.FOREST, line: P.VOID },
+  paw: { dark: P.VOID, mid: P.SHADOW, light: P.PINE, line: P.VOID },
 };
 
-const weaver: CreatureArt = {
-  frames: 4,
+const blackShuck: CreatureArt = {
+  frames: 2,
   seed: 431,
-  textures: { robe: 'smooth', deep: 'smooth', silk: 'smooth', skin: 'smooth' },
-  ramps: WEAVER_RAMPS,
-  albino: { ...WEAVER_RAMPS, robe: PALE_WARM, deep: PALE_BODY, silk: PALE_BONE, face: PALE_BODY, skin: PALE_BONE, rune: PALE_BONE },
-  static: { ...WEAVER_RAMPS, robe: STORM_WARM, deep: STORM_BODY, silk: STORM_BONE, face: STORM_BODY, skin: STORM_BONE, rune: STORM_BONE },
+  textures: { fur: 'fur', mane: 'fur', paw: 'smooth' },
+  ramps: SHUCK_RAMPS,
+  albino: { ...SHUCK_RAMPS, fur: PALE_BODY, mane: PALE_WARM, paw: PALE_BONE },
+  static: { ...SHUCK_RAMPS, fur: STORM_BODY, mane: STORM_WARM, paw: STORM_BONE },
   draw(p, f) {
-    const sway = f === 1 ? 1 : f === 2 ? -1 : 0;  // the silk billows
-    const tilt = f === 2 ? 0.6 : 0;               // the hood turns
-
-    // Long pale shins below the hem: the Nightcrawler's blood.
-    p.use('skin');
-    p.thick(10.4, 17.4, 10.0, 22.0, 0.9);
-    p.thick(13.6, 17.4, 14.0, 22.0, 0.9);
-    p.ellipse(9.7, 22.3, 1.2, 0.5);
-    p.ellipse(14.3, 22.3, 1.2, 0.5);
-
-    // A tall, narrow robe with a torn hem.
-    p.use('robe');
-    p.poly([
-      [9.4, 8.6], [14.6, 8.6], [15.2, 13.0], [15.8, 17.6], [14.6, 18.2],
-      [13.2, 17.6], [12.0, 18.4], [10.8, 17.6], [9.4, 18.2], [8.2, 17.6],
-      [8.8, 13.0],
-    ]);
-    p.organic(12, 9.4, 3.2, 1.8, 3, 0.06);
-
-    // A tall pointed hood over a deep, dark face cavity.
-    p.poly([[12, 1.2], [15.0, 3.8], [14.8, 8.2], [9.2, 8.2], [9.0, 3.8]]);
-    p.use('deep');
-    p.organic(12, 5.2, 2.9, 3.0, 7, 0.05);
-    p.use('face');
-    p.ellipse(12 + tilt * 0.3, 5.8, 2.4, 2.2);
-
-    // Wide sleeves and pale hands.
-    p.use('robe');
-    p.thick(9.4, 9.8, 6.2, 13.2, 1.3);
-    p.thick(14.6, 9.8, 17.8, 13.2, 1.3);
-    p.use('skin');
-    p.ellipse(6.0, 13.8, 0.9, 0.8);
-    p.ellipse(18.0, 13.8, 0.9, 0.8);
-
-    // A narrow patriarch's beard, below the face.
-    p.use('silk');
-    p.poly([[11.2, 8.4], [12, 12.6], [12.8, 8.4]]);
-
-    // Silk streamers running out into the fog.
-    p.curve([[8.4, 9.4], [4.2, 6.4 + sway], [1.6, 7.6], [1.2, 12.4]], 0.32);
-    p.curve([[15.6, 9.4], [19.4, 6.4 - sway], [21.8, 7.6], [22.2, 12.4]], 0.32);
-    p.curve([[8.4, 12.6], [3.8, 12.8], [1.6, 16.0], [2.2, 20.4]], 0.3);
-    p.curve([[15.6, 12.6], [20.2, 12.8], [22.4, 16.0], [21.8, 20.4]], 0.3);
-    p.curve([[13.6, 2.4], [16.8, 1.0 + sway * 0.5], [19.6, 1.8]], 0.28);
+    const breath = f ? -0.6 : 0.3; // chest heaves between the two frames
+    const swell = f ? 0.35 : 0;
+    // Bushy tail curling out behind the right haunch.
+    p.use('mane');
+    p.curve([[18.4, 17.6], [21.2, 15.4 + breath], [22.0, 11.8 + breath]], 1.05);
+    // Heavy haunches, low and wide.
+    p.use('fur');
+    p.organic(7.0, 17.6, 4.0, 4.4, 11, 0.08);
+    p.organic(17.0, 17.6, 4.0, 4.4, 13, 0.08);
+    // Broad barrel chest and massive shoulders.
+    p.organic(12, 14.8 + breath * 0.5, 6.5 + swell, 5.8 + swell * 0.5, 17, 0.08);
+    p.organic(7.2, 13.0 + breath * 0.4, 3.2 + swell, 3.8, 23, 0.07);
+    p.organic(16.8, 13.0 + breath * 0.4, 3.2 + swell, 3.8, 29, 0.07);
+    // Forelegs planted like gateposts.
+    p.use('fur');
+    p.thick(7.0, 14.8, 6.4, 21.8, 1.55);
+    p.thick(17.0, 14.8, 17.6, 21.8, 1.55);
+    p.use('paw');
+    p.ellipse(6.0, 22.3, 2.2 + swell * 0.2, 0.9);
+    p.ellipse(18.0, 22.3, 2.2 + swell * 0.2, 0.9);
+    // Big head, carried low between the shoulders.
+    p.use('mane');
+    p.organic(12, 10.8 + breath * 0.3, 4.1, 3.7, 31, 0.07);
+    p.use('fur');
+    p.organic(12, 12.8 + breath * 0.3, 2.4, 1.9, 37, 0.04);
+    // Ears, half laid back.
+    p.use('mane');
+    p.poly([[8.7, 9.0 + breath * 0.2], [7.6, 5.4], [10.4, 7.8 + breath * 0.2]]);
+    p.poly([[15.3, 9.0 + breath * 0.2], [16.4, 5.4], [13.6, 7.8 + breath * 0.2]]);
+    // Shaggy ruff hanging over the shoulders.
+    for (const [x, y, len] of [[6.2, 12.4, 2.4], [8.6, 13.4, 2.2], [15.4, 13.4, 2.2], [17.8, 12.4, 2.4]]) {
+      p.poly([[x - 0.9, y], [x, y + len + (f ? 0.3 : 0)], [x + 0.9, y]]);
+    }
   },
   details(g, f) {
     const p = new Pen(g);
-    const sway = f === 1 ? 1 : f === 2 ? -1 : 0;
-    const tilt = f === 2 ? 0.6 : 0;
-    const closed = f === 3;
-
-    // Two moon-pale eyes in the hood.
-    eye(p, 10.6 + tilt * 0.3, 5.4, P.MOON, { socket: P.VOID, glint: P.FOG, closed });
-    eye(p, 13.4 + tilt * 0.3, 5.4, P.MOON, { socket: P.VOID, glint: P.FOG, closed });
-
-    // Beard strands and the hood rim.
-    p.px(11.8, 9.4, P.FOG);
-    p.px(12.2, 10.4, P.MOON);
-    p.px(11.8, 11.4, P.MIST);
-    p.px(9.6, 3.6, P.MOON);
-    p.px(14.4, 3.6, P.MIST);
-    p.px(12.0, 1.5, P.FOG);
-
-    // Waist sash and runes stitched down the robe.
-    p.hline(9.4, 14.6, 13.0, P.TWILIGHT);
-    p.px(9.4, 11.0, P.TWILIGHT);
-    p.px(9.4, 11.8, P.TWILIGHT);
-    p.px(10.6, 12.6, P.TWILIGHT);
-    p.px(9.6, 14.4, P.TWILIGHT);
-    p.px(14.6, 11.4, P.TWILIGHT);
-    p.px(14.6, 12.2, P.TWILIGHT);
-    p.px(13.6, 13.8, P.TWILIGHT);
-    p.px(14.4, 15.0, P.TWILIGHT);
-    p.px(11.4, 15.8, P.MOON);
-    p.px(12.2, 16.6, P.TWILIGHT);
-    p.px(15.2, 17.0, P.MOON);
-    p.px(8.4, 16.4, P.TWILIGHT);
-
-    // Silk catches the moon, and loose beads drift free.
-    p.px(1.4, 10.8 + sway, P.FOG);
-    p.px(22.0, 10.8 - sway, P.FOG);
-    p.px(2.4, 19.2, P.MIST);
-    p.px(21.4, 19.2, P.MIST);
-    p.px(4.4, 7.0 + sway, P.MOON);
-    p.px(19.2, 7.0 - sway, P.MOON);
-    p.px(17.0, 1.4 + sway * 0.5, P.FOG);
-    p.px(6.2, 15.8, P.MIST);
+    const flare = f === 1;
+    // Two red-coal eyes with a hot centre.
+    eye(p, 10.2, 10.6, P.RED, { socket: P.VOID, glint: flare ? P.LANTERN : P.AMBER });
+    eye(p, 13.8, 10.6, P.RED, { socket: P.VOID, glint: flare ? P.LANTERN : P.AMBER });
+    if (flare) { p.px(9.2, 10.2, P.CRAN); p.px(14.8, 10.2, P.CRAN); }
+    // Broad nose and closed jaw with two small fangs.
+    p.rect(11.4, 12.6, 1.2, 0.8, P.VOID);
+    p.hline(10.8, 13.2, 13.6, P.VOID);
+    p.px(11.0, 13.8, P.FOG); p.px(13.0, 13.8, P.FOG);
+    // Fur glints along the ruff and back.
+    p.px(8.0, 11.6, P.FOREST); p.px(15.9, 11.6, P.FOREST);
+    p.px(9.8, 9.0, P.PINE); p.px(14.2, 9.0, P.PINE);
+    p.px(6.0, 12.7, P.PINE); p.px(18.0, 12.7, P.PINE);
+    // Toes on the huge front paws.
+    for (const x of [4.6, 5.8, 7.0, 16.9, 18.1, 19.3]) p.px(x, 22.8, P.VOID);
+    // Storm embers at the feet.
+    p.px(2.4 + (flare ? 1 : 0), 20.0, flare ? P.LANTERN : P.RED);
+    p.px(21.0 - (flare ? 0 : 1), 19.4, P.CRAN);
   },
 };
 
@@ -532,5 +496,5 @@ export const BATCH5: Record<string, CreatureArt> = {
   skunk_ape: skunkApe,
   grafton,
   sasquatch,
-  weaver,
+  black_shuck: blackShuck,
 };

@@ -48,7 +48,7 @@ export function isDangerous(id: string): boolean {
 export function safeMap(game: Game, id: MapId = game.cur.id): boolean {
   const def = game.getMap(id).def;
   // The High Barrens too: you're a guest up there, and the knockout rescue runs are a Holler thing.
-  return id === 'CABIN_YARD' || id === 'PINE_HOLLOW_TOWN' || !def.wild || def.indoor || isBarrens(id) || isTidewater(id);
+  return id === 'CABIN_YARD' || id === 'PINE_HOLLOW_TOWN' || !def.wild || def.indoor || isBarrens(id) || isTidewater(id) || id.startsWith('GHOST_');
 }
 
 export function riskOn(): boolean { return settings().risk !== 'gentle'; }
@@ -226,9 +226,8 @@ function theft(game: Game, def: CryptidDef): void {
   game.toast(`The ${def.name} snatched your ${ITEMS[s.id].name} on the way out! (It may turn up again.)`);
 }
 
-/** Record a stolen thing so it can come home in a few days. */
+/** Record a stolen thing so it can come home in a few days. Always recorded, even on Gentle: an item taken is an item owed back. */
 export function noteStolen(game: Game, id: string, n: number, by: string): void {
-  if (!riskOn()) return;
   game.progress.stolen.push({ id, n, by, back: game.clock.day + 2 + Math.floor(Math.random() * 3) });
 }
 

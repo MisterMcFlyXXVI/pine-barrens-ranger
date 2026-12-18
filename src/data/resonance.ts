@@ -165,7 +165,7 @@ export const GUARDRAIL_TEXT: Record<'worship' | 'exploitation', string[]> = {
 export const EPILOGUE_CHOIR: readonly string[] = [
   'At dawn the fog does not lift from Pine Holler. It settles, the way a dog settles at the foot of a bed.',
   'The county letters stop coming. Nobody answers the ones that do. The Elkins road grows over at the bend, and the town lets it.',
-  'In the Town Square the old fountain is a shrine now: a moth carved in white oak, a weaver\'s ribbons hung from every lamp. Jackalopes doze on the bench. Something tall and pale folds itself under the gazebo every evening, like a guest who knows where the coats go.',
+  'In the Town Square the old fountain is a shrine now: a moth carved in white oak, a black hound carved in dark oak at its foot, candles hung from every lamp. Jackalopes doze on the bench. Something tall and pale folds itself under the gazebo every evening, like a guest who knows where the coats go.',
   'Up on the ridge, Elias sits by the warden cabin\'s window and listens. He can hear the town humming. He is not ready to come down to it. Not yet. Not without a light to carry.',
   'Pine Holler is not a town that has cryptids any more. It is a place where people and the wild keep the same hours.',
 ];
@@ -229,6 +229,7 @@ export const RES_ITEMS: readonly ItemDef[] = [
   { id: 'tabloid_print', name: 'Tabloid Print', kind: 'material', price: 90, stack: 99, desc: 'A Flash-Rig shot, glossy and lurid. Buyers on the Elkins road pay well for them. Ship it.' },
   { id: 'collector_case', name: "Voss's Collector Case", kind: 'keepsake', price: 0, stack: 1, desc: 'Plum leather, a monogram: A.V. Tabloid prints sell for double while you walk the Strip the Ridge path.' },
   { id: 'signal_booster', name: 'Allegheny Signal Booster', kind: 'keepsake', price: 0, stack: 1, desc: 'A company-issue repeater in a weatherproof box. Shipments and prints pay 50% more while you walk the Strip the Ridge path.' },
+  { id: 'quiet_stone', name: 'The Quiet Stone', kind: 'keepsake', price: 0, stack: 1, desc: 'A smooth fieldstone from the Wayside Altar, warm in your pocket. The valley knows your promise: encounters start 5 Startle calmer while you keep the quiet.' },
 ];
 
 /* ---------------- Save state ---------------- */

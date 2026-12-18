@@ -7,8 +7,8 @@ import type { Game } from './game';
 import type { LogEntry } from '../data/campaign';
 
 export interface Memory {
-  /** Story key and value that must be set. */
-  key: string;
+  /** Story key and value that must be set. Absent for flag-driven memories. */
+  key?: string;
   value?: string;
   /** Who says it, and what. */
   npc?: string;
@@ -17,17 +17,22 @@ export interface Memory {
   log?: LogEntry;
   /** Only after this flag. */
   flag?: string;
+  /** Holds once this flag is set (used for post-heart-scene barks). */
+  when?: string;
 }
 
 const MEMORIES: Memory[] = [];
 export function remember(...m: Memory[]): void { MEMORIES.push(...m); }
 
 const holds = (game: Game, m: Memory) => {
+  if (m.flag && !game.progress.flags.has(m.flag)) return false;
+  if (m.when) return game.progress.flags.has(m.when);
+  if (!m.key) return false;
   const v = game.progress.story[m.key];
-  return v !== undefined && (m.value === undefined || v === m.value) && (!m.flag || game.progress.flags.has(m.flag));
+  return v !== undefined && (m.value === undefined || v === m.value);
 };
 
-const keyOf = (m: Memory) => `story_${m.key}_${m.value ?? ''}`;
+const keyOf = (m: Memory) => m.when && !m.key ? `story_when_${m.when}` : `story_${m.key}_${m.value ?? ''}`;
 
 export function storyBark(game: Game, id: string, said: (key: string) => boolean): { key: string; line: string } | null {
   const m = MEMORIES.find((x) => x.npc === id && x.line && holds(game, x) && !said(keyOf(x)));

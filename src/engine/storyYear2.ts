@@ -73,6 +73,7 @@ function marshTalk(g: Game): void {
 
 const TOWER_VOTE: Beat = {
   id: 'tower_vote', cast: ['agnes', 'barnaby', 'mabel', 'gideon'], map: 'PINE_HOLLOW_TOWN', near: [28, 22, 8],
+  urgent: true, eventOk: true,
   when: (t) => t.minutes >= h(18, 30) && t.minutes < h(22),
   req: (g) => towerOpen(g) && g.clock.day >= (g.progress.days.tower_vote ?? 1e9),
   run: (g) => {
@@ -118,7 +119,7 @@ remember(
 
 /** With the tower built, the quiet things of the ridge come less often. */
 export function towerHides(g: Game, cid: string): boolean {
-  return st(g, 'tower') === 'built' && ['indrid_cold', 'thunderbird', 'flatwoods_monster', 'hopkinsville_goblin', 'weaver'].includes(cid) && Math.random() < 0.5;
+  return st(g, 'tower') === 'built' && ['indrid_cold', 'thunderbird', 'flatwoods_monster', 'hopkinsville_goblin', 'black_shuck'].includes(cid) && Math.random() < 0.5;
 }
 
 /* ================================================================== */

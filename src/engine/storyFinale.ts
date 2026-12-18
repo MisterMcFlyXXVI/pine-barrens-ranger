@@ -5,7 +5,7 @@
  *    silence. Three wrong turns of the dial and the fog closes: try another night.
  *  - What you can say to Elias depends on what you've done (healed the white one or not,
  *    the TV lights, Indrid's short way, told Agnes or not), and every answer counts.
- *  - The Weaver speaks to how you treated the wild.
+ *  - The Black Shuck speaks to how you treated the wild.
  *  - Then one of two dawns: he comes down to the station, or he can't, and Agnes climbs up.
  */
 import { resonanceEnding } from './resonance';
@@ -84,19 +84,19 @@ export function finaleBeats(g: Game): FinaleBeat[] {
   const told = st(g, 'agnes_told') === 'told';
   const heart = p ? PASTS[p].finale : { option: 'They made room for me down there. They\'ll make room for you.', reply: '"They do that," he says softly. "I forgot. Up here, you forget."' };
   const r = regard(g);
-  const weaver = took
-    ? 'THE WEAVER: "The Wardens remember the storm, trackman. They remember the lights in the Glades also, and whose hand held them." The ribbons turn toward you, then back to the ridge. "And still this one came with bait, most nights. They forgive. Slowly. Come down."'
+  const shuck = took
+    ? 'THE BLACK SHUCK: "The Wardens remember the storm, trackman. They remember the lights in the Glades also, and whose hand held them." The great black dog turns its head toward you, then toward the ridge. "And still this one came with bait, most nights. They forgive. Slowly. Come down."'
     : r === 'kind'
-      ? 'THE WEAVER: "The Wardens remember the storm. They also remember the ranger who came after, with bait instead of iron, and patience instead of lights. They have forgiven. Come down from the ridge, trackman."'
+      ? 'THE BLACK SHUCK: "The Wardens remember the storm. They also remember the ranger who came after, with bait instead of iron, and patience instead of lights. They have forgiven. Come down from the ridge, trackman."'
       : r === 'careless'
-        ? 'THE WEAVER: "This one has frightened us too, trackman. Startled us, chased us, shot near our young." The ribbons hum. "And still this one stayed, and learned. As you might. Come down."'
-        : 'THE WEAVER: "The Wardens remember the storm. They remember a ranger who came with bait, mostly, and was sorry when it was not. They forgive. Come down from the ridge, trackman."';
+        ? 'THE BLACK SHUCK: "This one has frightened us too, trackman. Startled us, chased us, shot near our young." The red eyes narrow. "And still this one stayed, and learned. As you might. Come down."'
+        : 'THE BLACK SHUCK: "The Wardens remember the storm. They remember a ranger who came with bait, mostly, and was sorry when it was not. They forgive. Come down from the ridge, trackman."';
   const bog = dial(g, 'bog'), ridge = dial(g, 'ridge'), sil = dial(g, 'silence');
   return [
     { text: 'The needle drifts on its own. Fog pours across the Crossroads, and the four roads vanish one by one.' },
     { speaker: 'indrid', text: shortWay ? 'INDRID COLD: "As agreed. He is listening. Find his frequency, and I will carry your voice. The short way has its own toll, you understand."' : 'INDRID COLD: "Good evening, {name}. He is listening. He has listened every night since the storm. I can carry your voice up to his transmitter, if you can find his frequency."' },
-    { text: 'Silk ribbons unspool from the fog. Behind Indrid rises THE WEAVER, taller than the dead tree, the ribbons humming like wire in wind.' },
-    { text: 'Tune the dial. Elias\'s last page: "Start where the bog hums..."', tune: { ...bog, ok: 'A low hum fills the Crossroads. The ribbons sway toward the ridge.' } },
+    { text: 'Smoke and storm-rain roll out of the fog. Behind Indrid steps THE BLACK SHUCK, a black dog as tall as a calf, eyes burning red like coals.' },
+    { text: 'Tune the dial. Elias\'s last page: "Start where the bog hums..."', tune: { ...bog, ok: 'A low hum fills the Crossroads. The black dog lifts its head toward the ridge.' } },
     { text: '"...climb to the ridge\'s whistle..."', tune: { ...ridge, ok: 'Up on the ridge, a lit window in the old warden cabin flickers, once, in answer.' } },
     { text: '"...and finish in the silence between."', tune: { ...sil, ok: 'Every sound in the Barrens stops at once.' } },
     { speaker: 'vance', text: 'A MAN\'S VOICE: "...who is this? You\'re -- you\'re the one at my cabin. The new fire-watch." A shaky breath. "You shouldn\'t be at the Crossroads this late."' },
@@ -140,7 +140,7 @@ export function finaleBeats(g: Game): FinaleBeat[] {
         scores: [1, 1, 1],
       },
     },
-    { speaker: 'weaver', text: weaver },
+    { speaker: 'black_shuck', text: shuck },
   ];
 }
 

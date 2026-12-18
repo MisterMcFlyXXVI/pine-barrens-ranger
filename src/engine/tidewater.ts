@@ -23,7 +23,9 @@ import { timeTags } from '../data/weather';
 import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
 import { say } from './storyBeats';
-import { hasKit, mark, giveItem, railOpen, stopOpen } from './rail';
+import { hasKit, mark, giveItem, railOpen, stopOpen, takeBait, baitCount } from './rail';
+import { finishArc, arcDone } from './bonds';
+import { ITEMS } from '../data/items';
 import { hex, P } from '../graphics/palette';
 
 const absNow = (game: Game) => game.clock.day * 1440 + game.clock.minutes;
@@ -96,7 +98,14 @@ export function foghornBlow(game: Game): void {
   game.progress.days.foghorn = hr;
   game.progress.days.foghorn_until = absNow(game) + 120;
   sfx.foghorn();
-  if (seaFog(game)) mark(game, 'foghorn', 'tidewater');
+  if (seaFog(game)) {
+    mark(game, 'foghorn', 'tidewater');
+    // Regional Warden arc: the long fellow hears the note in the fog.
+    if (!game.progress.flags.has('arc_gloucester_serpent_1') && !arcDone(game, 'gloucester_serpent')) {
+      game.progress.flags.add('arc_gloucester_serpent_1');
+      game.toast('Out in the fog, something long rolls over in the deep water. (Leave it a fish at a bell buoy.)');
+    }
+  }
   const tags = timeTags(game.clock.minutes), w = game.weatherNow();
   const pool = REGIONAL.filter((c) => c.traits.includes('coastal') && c.maps.includes(m.id) && (c.times === 'ANY' || c.times.some((x) => tags.includes(x)))
     && (c.weather === 'ANY' || c.weather.includes(w)) && (!c.fullMoon || game.spawnCtx(game.player.tx, game.player.ty).fullMoon));
@@ -142,6 +151,13 @@ const TIDE_TEXT: Readonly<Record<string, string[]>> = {
   'TIDEWATER_LIGHT:stove': ['A cast-iron stove with a kettle that is never empty. Maeve takes her coffee black, "like the bay at four in the morning."'],
   'TIDEWATER_LIGHT:shelf': ['A tin of the C&O\'s 1934 calendar, the kitten Chessie asleep under a blanket: "Sleep like a kitten." Somebody framed the page for November.'],
   'TIDEWATER_VILLAGE:signal': ['The end-of-line signal at the terminus. Barney would like it: polished, wired, and very proud of itself.'],
+  'TIDEWATER_LIGHT:fresnel': ['The Fresnel lens: a beehive of hand-ground prisms in a brass frame, taller than you and heavy as a stove. A single lamp in its heart becomes a fixed white beam out over the bay. Every pane is dusted and bright: somebody still climbs up here to keep it.'],
+  'TIDEWATER_GAUGE:table': ['A brass float well runs down through the floor to the bay. A float on a wire rises and falls with the tide, and the wire turns the drum on the chart table.'],
+  'TIDEWATER_GAUGE:maptable': ['The clockwork drum: a pen on a pivoted arm has drawn sixty years of tides in ink, two high and two low strokes a day. The last line is dated 1971, and stops in the middle of a rising tide.'],
+  'TIDEWATER_GAUGE:bookshelf': ['Bound tide rolls, 1911 to 1971, in grey cloth. The 1960s volumes have a second set of pencil marks in the margin: somebody was checking the predictions by eye.'],
+  'TIDEWATER_GAUGE:shelf': ['A rack of pen nibs, a bottle of iron-gall ink gone to sludge, a brass magnifier, and a U.S. Coast & Geodetic Survey brass tag: "TIDEWATER, VA. -- 1911."'],
+  'TIDEWATER_GAUGE:desk': ['The observer\'s desk: a logbook open to a storm in 1933, the ink run where the roof leaked.'],
+  'TIDEWATER_GAUGE:crate': ['A crate of spare chart paper, warped at the edges but dry inside.'],
 };
 
 export function tideInteract(game: Game, tx: number, ty: number, kind: string): boolean {
@@ -155,7 +171,7 @@ export function tideInteract(game: Game, tx: number, ty: number, kind: string): 
     case O.OYSTER_BED: tong(game, tx, ty); return true;
     case O.WRECK: sfx.blip(); game.openOverlay(new Dialog(['Iron ribs, scaled with rust and barnacles, standing up out of the sand like the bones of something huge. A brass plate on one says "S.S. HINTON."'])); return true;
     case O.WRECK_CHEST: wreckChest(game); return true;
-    case O.BELL_BUOY: sfx.churchBell(); game.openOverlay(new Dialog(['A red bell buoy, rocking on the swell: clang... clang. It marks the channel. In fog the tongers steer by its sound.'])); return true;
+    case O.BELL_BUOY: bellBuoy(game); return true;
     case O.SKIFF: sfx.blip(); game.openOverlay(new Dialog([hasKit(game, 'kit_skiff') ? 'Your cedar skiff\'s twin, pulled up on the sand. Yours goes wherever you go: walk off the dock into open water and you\'re rowing.' : 'A cedar skiff, pulled up on the sand.'])); return true;
     case O.BEACH_WRECK:
       sfx.blip();
@@ -179,6 +195,37 @@ export function tideInteract(game: Game, tx: number, ty: number, kind: string): 
   const text = TIDE_TEXT[`${m.id}:${kind}`] ?? (kind === 'fountain' ? null : null);
   if (text) { sfx.blip(); game.openOverlay(new Dialog(text)); return true; }
   return false;
+}
+
+/** The bell buoys: channel marks, and where the Gloucester Sea Serpent is offered its fish. */
+function bellBuoy(game: Game): void {
+  const f = game.progress.flags;
+  sfx.churchBell();
+  if (arcDone(game, 'gloucester_serpent')) {
+    game.openOverlay(new Dialog(['A red bell buoy, rocking on the swell: clang... clang. The long fellow has your measure now: he rolls one dark hump out of the channel and sinks again, easy.']));
+    return;
+  }
+  if (!f.has('arc_gloucester_serpent_1')) {
+    game.openOverlay(new Dialog(['A red bell buoy, rocking on the swell: clang... clang... It marks the channel. In fog the tongers steer by its sound.']));
+    return;
+  }
+  const fish = ['striped_bass', 'smoked_fish', 'oyster_toadfish', 'blue_crab'].find((id) => baitCount(game, id) > 0);
+  if (!fish) {
+    game.openOverlay(new Dialog(['The buoy clangs on the swell. Since the foghorn, a long dark back has been rolling out in the channel, waiting. It wants a fish, and your basket has none. (Catch a striped bass, or bring a smoked fish, and come back.)']));
+    return;
+  }
+  const name = ITEMS[fish]?.name ?? fish;
+  game.openOverlay(new Dialog([`The bell buoy rocks on the swell. Since the foghorn, something long has been pacing the channel, waiting. Leave it your ${name}?`], [
+    { label: `Leave the ${name}`, fn: () => {
+      takeBait(game, fish);
+      finishArc(game, 'gloucester_serpent', [
+        'You lean over the buoy rail and set the fish on the flat of the buoy, where the gulls can\'t get it. The bell clangs once.',
+        'A hump rises beside the buoy, then another and another, and a long dark head considers you with one amber eye. The fish is gone. So is the serpent, in a slow boil of water.',
+      ]);
+      mark(game, 'serpent', 'tidewater');
+    } },
+    { label: 'Leave it be', fn: () => undefined },
+  ]));
 }
 
 /** Long-handled tongs on an oyster bed: low and mid tide only, once a day a bed. */
@@ -225,6 +272,8 @@ function wreckChest(game: Game): void {
 
 export function tidewaterTick(game: Game): void {
   const m = game.cur, f = game.progress.flags;
+  if (m.id === 'TIDEWATER_GAUGE') mark(game, 'gauge', 'tidewater');
+  if (f.has('climbed_TIDEWATER_LIGHT_5_6')) mark(game, 'lamp', 'tidewater');
   if (m.id === 'TIDEWATER_INN' && game.clock.weekday === 'Fri' && game.clock.minutes >= 19 * 60 && game.clock.minutes < 22 * 60 && !f.has('tide_shanty') && !game.overlays.length) {
     f.add('tide_shanty');
     f.add('tide_record');

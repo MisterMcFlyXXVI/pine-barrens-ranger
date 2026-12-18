@@ -51,7 +51,7 @@ You bring your own tools. What you bring home are **rewards that don't break the
    - Every regional creature must come from documented folklore, with an honest legend text: say when a source is thin or a known hoax.
    - Where a legend belongs to a specific people, name them.
    - Fiction (for example Lovecraft's own creations) is *not* folklore and is excluded.
-   - The owner is also unhappy that two existing Holler creatures were invented: **the Bog Polliwog (No. 11)** and **the Weaver (No. 35)**. Replacing them is a separate, optional follow-up (see §9).
+   - Two existing Holler creatures were once game-original. They have since been replaced with documented folklore: **Van Meter Visitor (No. 11)** and **Black Shuck (No. 35)** (see §9).
 4. **Tools:** you **bring your own tools** (hoe, can, axe, pickaxe, scythe, rod, camcorder and so on, at their current forge tiers).
 5. **Regional equipment:**
    - Each stop **issues special equipment you use there**.
@@ -183,10 +183,10 @@ Rewards should be **flavour and identity, not power**, so the Holler's balance s
   - a **New River ghost town** (inspired by real Thurmond, a C&O boomtown that emptied out);
   - a **grand spa hotel with a secret bunker** (inspired by The Greenbrier's real Cold War bunker).
   - Same rules: a village plus 1–2 maps, real folklore only.
-- **Follow-up:** replace the two invented Holler creatures with real-folklore ones.
-  - **Bog Polliwog** (No. 11, Cranberry Glades) and **The Weaver** (No. 35, Radio Ridge Crossroads) are game-original.
-  - Both are wired into existing systems: Dex numbering, encounters, sprites, lore, specimens, museum cases, Warden summons and the story. The Weaver is part of the finale.
-  - Any replacement needs a careful migration plan for old saves (Dex entries, donated specimens, album prints) and the finale script. Treat this as its own project.
+- **Follow-up (done):** the two game-original Holler creatures were replaced with documented folklore.
+  - **No. 11** (Cranberry Glades) is now the Van Meter Visitor and **No. 35** (Radio Ridge Crossroads) is now Black Shuck.
+  - Both stay wired into Dex numbering, encounters, sprites, lore, specimens, museum cases, Warden summons and the finale.
+  - Old saves are migrated on load for the old species and drop ids; the save version and other species numbers are unchanged.
 
 ---
 

@@ -17,7 +17,7 @@ import { goldNeedBonus, pathMoves, pathOf, resonanceAfterEncounter, resonanceInt
 import type { Game } from './game';
 import type { Overlay } from '../ui/overlay';
 import { CryptidDef, STANCE_COUNTERS, Stance, Trait, Variant } from '../data/cryptids';
-import { ITEMS, BAIT_KINDS } from '../data/items';
+import { ITEMS, BAIT_KINDS, EXTRA_BAIT_IDS } from '../data/items';
 import { dexEntry, baitCount, takeBait, satchelBaits, hasKit, railLogged } from './rail';
 import { isRegional } from '../data/regional';
 import { cryptidFrame } from '../graphics/cryptidSprites';
@@ -101,6 +101,13 @@ const SIGNATURES: Record<string, Signature> = {
     good: 'You meet its display with a steady light. The mist thins.',
     bad: 'The mist swallows your move, and its eyes flare.',
   },
+  van_meter_visitor: {
+    tells: ['THE HORN BLAZES WHITE', 'ITS WINGS SPREAD WIDE', 'IT SHRIEKS AT THE MOON'],
+    lines: ['The light on its brow swings across the bog, searching.', 'It lifts off the reeds and hangs there, wings beating slow.'],
+    answer: ['flash_photo', 'parabolic_dish'],
+    good: 'You answer its light with a flash of your own. It folds its wings, pleased.',
+    bad: 'The glare drives it up into the dark, shrieking.',
+  },
   sasquatch: {
     tells: ['IT STANDS TALL', 'IT LEANS CLOSER', 'IT HUFFS, PATIENT'],
     lines: ['It rises to its full height and waits to see what you are.', 'It leans down until its amber eyes are level with yours.'],
@@ -136,12 +143,12 @@ const SIGNATURES: Record<string, Signature> = {
     good: 'You hold still in the cold. It loses interest, for now.',
     bad: 'It snaps its head toward you. The cold bites.',
   },
-  weaver: {
-    tells: ['SILK FILLS THE AIR', 'IT WEAVES A SIGN', 'THE RUNES BRIGHTEN'],
-    lines: ['Ribbons drift across the crossroads, testing the wind.', 'It traces a shape in the air, and the fog holds it.'],
-    answer: ['dim_lantern', 'parabolic_dish'],
-    good: 'You answer its sign with a low light. The ribbons part.',
-    bad: 'The silk draws tight. You have answered wrongly.',
+  black_shuck: {
+    tells: ['ITS HACKLES RISE LIKE SMOKE', 'THE GREAT HEAD LOWERS', 'ITS EYES BURN LIKE COALS'],
+    lines: ['The black dog fills the road. Storm-smell rolls off its coat.', 'It sets one huge paw forward and waits to see if you run.'],
+    answer: ['silver_bell', 'hold_breath'],
+    good: 'You go still, then ring the silver bell. The hackles fall.',
+    bad: 'The great dog bares its teeth. You have read it wrong.',
   },
   awful: {
     tells: ['IT SCREAMS A CHALLENGE', 'IT BEATS ITS WINGS', 'IT BOWS ITS HEAD'],
@@ -225,7 +232,7 @@ const SIGNATURES: Record<string, Signature> = {
 
 export function availableBaits(game: Game): string[] {
   const out: string[] = [];
-  for (const s of game.inv.slots) if (s && BAIT_KINDS.has(ITEMS[s.id].kind) && !out.includes(s.id)) out.push(s.id);
+  for (const s of game.inv.slots) if (s && (BAIT_KINDS.has(ITEMS[s.id].kind) || EXTRA_BAIT_IDS.has(s.id)) && !out.includes(s.id)) out.push(s.id);
   // Up the mountain, the Specimen Satchel's finds can be thrown too.
   for (const id of satchelBaits(game)) if (!out.includes(id)) out.push(id);
   return out;
@@ -235,6 +242,7 @@ export function availableSignals(game: Game): string[] {
   const out: string[] = SIGNALS.filter((s) => !SIGNAL_GEAR[s] || game.inv.count(SIGNAL_GEAR[s]) > 0);
   if (hasKit(game, 'kit_alphorn')) out.push('alphorn_call');
   if (hasKit(game, 'kit_foghorn')) out.push('foghorn_call');
+  if (hasKit(game, 'kit_ghost_lantern')) out.push('signal_lantern');
   return out;
 }
 
@@ -495,7 +503,7 @@ export class Encounter implements Overlay {
    *  because Trust 100 ends the encounter and the window is easy to miss. */
   private goldNudge(): void {
     if (this.nudged || this.obs.photo || this.trust < this.goldNeed() || this.trust >= 100) return;
-    if (this.has('flashImmune') || !this.hasFilm()) return;
+    if (!this.hasFilm()) return;
     const e = dexEntry(this.game, this.def.id);
     if (e?.photo) return;
     this.nudged = true;
@@ -604,8 +612,9 @@ export class Encounter implements Overlay {
     if (this.has('beast') && id === 'silver_bell' && breathPrev) return win(30, 'The silver tone rings out over your stillness. The beast lowers its hackles.', 15);
     if (this.has('stillness') && id === 'dim_lantern' && breathPrev) return win(30, `Perfectly still, you raise the lantern. The ${n} steps closer.`);
     if (this.has('proud') && (id === 'brass_bell' || id === 'parabolic_dish')) return win(25, `You stand your ground. The ${n} respects that.`);
-    if (this.has('vocal') && id === 'parabolic_dish') return win(30, `The dish catches its calls perfectly. The ${n} seems flattered.`);
+    // Suppress the howl before the vocal branch returns, so the dish silences the Howler either way.
     if (this.has('howl') && (id === 'static_radio' || id === 'parabolic_dish')) { this.howlSuppressed = true; this.say('Your signal drowns out its howling!'); }
+    if (this.has('vocal') && id === 'parabolic_dish') return win(30, `The dish catches its calls perfectly. The ${n} seems flattered.`);
     if (id === 'foghorn_call') {
       if (this.has('coastal')) return win(30, `The foghorn moans out over the water, and far off a bell buoy answers. The ${n} turns toward the sound, settled, as if it knows the call.`, 10);
       this.addStartle(15); this.verdict = 'bad'; this.say(`The foghorn blares across the water. The ${n} doesn't care for it at all.`); return;
@@ -613,6 +622,10 @@ export class Encounter implements Overlay {
     if (id === 'alphorn_call') {
       if (this.has('alpine')) return win(30, `The long, low note rolls out over the mountain. The ${n} lifts its head as if it has heard it all its life.`, 10);
       this.addStartle(15); this.verdict = 'bad'; this.say(`The alphorn's blare bounces off the rock. The ${n} does not care for it at all.`); return;
+    }
+    if (id === 'signal_lantern') {
+      if (this.has('gorge')) return win(30, `You slide the signal lantern's shutter open. The pale beam crosses the ${n}, and it turns toward the light as if remembering an old road.`, 10);
+      this.addStartle(15); this.verdict = 'bad'; this.say(`The signal lantern's beam swings over the ${n}. Something about the place is wrong, and it flinches away.`); return;
     }
     if (STANCE_COUNTERS[this.stance].includes(id)) {
       this.addTrust(20); this.addStartle(-10); this.obs.behavior = true; sfx.trustChime(); this.verdict = 'good';
@@ -639,11 +652,12 @@ export class Encounter implements Overlay {
       } else { this.addStartle(12); this.say(`You kneel to cast a track and the ${n} backs away.`); }
       return;
     }
+    // A flash is useless on the flash-immune ones: they need a steady Long Exposure instead.
+    if (this.has('flashImmune')) { this.longExposure(); return; }
     // Flash Photo
     this.say('You raise the camera...', () => { this.flash = 1; sfx.shutter(); });
     const chronos = this.gear('chronos_shutter');
     if (this.has('surfacing') && !this.surfaced) { this.addStartle(4); this.say('Only bubbles on the film. Wait for it to surface!'); return; }
-    if (this.has('flashImmune')) { this.say('The flash passes right through it. Nothing on the film.'); return; }
     if (this.has('feedFirst') && !this.fedBait) { this.addStartle(40); this.say('The flash panics it! You should have offered food first.'); return; }
     if (this.window > 0) {
       if (!this.game.inv.remove('film_roll', 1)) { this.addStartle(4); this.say('The shutter clicks on an empty camera.'); return; }
@@ -665,6 +679,27 @@ export class Encounter implements Overlay {
     } else {
       this.addStartle(Math.round((this.has('flashSpook') ? 60 : 35) * (camLv >= 2 ? 0.5 : 1)));
       this.say(this.has('flashSpook') ? `The flash terrifies the ${n}!` : 'Too early -- the flash startles it. Blurry shot.');
+    }
+  }
+
+  /**
+   * Long Exposure (flash-immune species: Snarly Yow, Nachtkrapp, Hooper Strait Phantom).
+   * A flash passes straight through them, so no Startle and no flash: hold the camera steady, land the
+   * focus beat, and shoot at gold range (Trust >= goldNeed(), or during a PHOTO WINDOW).
+   */
+  private longExposure(): void {
+    const n = this.def.name;
+    this.say('You steady the camera for a long exposure. A flash would pass right through it.');
+    if (this.game.inv.count('film_roll') <= 0) { this.addStartle(4); this.say('No film left. The shutter clicks on nothing.'); return; }
+    this.game.inv.remove('film_roll', 1);
+    this.exposeFrame();
+    if (this.window > 0 || (this.focusSharp && this.trust >= this.goldNeed())) {
+      this.obs.photo = true; this.obs.behavior = true;
+      this.say(`The long exposure holds. GOLD PHOTO of the ${n} captured, and it never even flinched!`);
+    } else if (!this.focusSharp) {
+      this.say('Out of focus: the long exposure smears. (Press A when the marker is in the green.)');
+    } else {
+      this.say(`Too early -- the ${n} shifts before the shutter closes. Blurred shot. (Reach ${this.goldNeed()}% Trust first.)`);
     }
   }
 
@@ -804,7 +839,9 @@ export class Encounter implements Overlay {
     if (firstLog) this.say('A Museum Specimen is now available for the Historical Society.');
     const after = stars({ ...e, ...this.mergedObs(e), logged: true });
     if (after === 3 && before < 3) this.say('3-STAR MASTERY: Gold Photo + Specimen!');
-    else if (!this.obs.photo && !e.photo) this.say('Tip: a Gold Flash Photo completes 3-Star mastery. Put FLASH PHOTO in your DOCUMENT slot (KIT) and shoot at 75%+ Trust.');
+    else if (!this.obs.photo && !e.photo) this.say(this.has('flashImmune')
+      ? 'Tip: it ignores a flash. Put FLASH PHOTO in your DOCUMENT slot (KIT) for a steady Long Exposure at 75%+ Trust to complete 3-Star mastery.'
+      : 'Tip: a Gold Flash Photo completes 3-Star mastery. Put FLASH PHOTO in your DOCUMENT slot (KIT) and shoot at 75%+ Trust.');
   }
 
   private mergedObs(e: { sketch: boolean; cast: boolean; behavior: boolean; photo: boolean }) {
@@ -825,8 +862,11 @@ export class Encounter implements Overlay {
       if (this.setup.variant === 'albino') e.albino = true;
       if (this.setup.variant === 'static') e.static = true;
     }
-    if (isRegional(this.def.id)) railLogged(g, this.def, v, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
-    else g.onLogged(this.def, v, before, this.outcome === 'logged' && !wasLogged, this.outcome === 'logged' && !hadVariant);
+    // Album prints, hunches, XP and milestone news belong to a real log (Trust 100), not a fled/bolted ending.
+    if (this.outcome === 'logged') {
+      if (isRegional(this.def.id)) railLogged(g, this.def, v, !wasLogged, !hadVariant);
+      else g.onLogged(this.def, v, before, !wasLogged, !hadVariant);
+    }
     if (this.outcome === 'forced' && !charges(g, this.def)) g.stamina = Math.max(0, g.stamina - 15);
     afterEncounter(g, this.def, this.startled);
     if (this.outcome === 'logged' && this.def.id === 'sheepsquatch') g.progress.days.sheep_met = g.clock.day;
@@ -851,7 +891,17 @@ export class Encounter implements Overlay {
 
   /** A spent roll carries an exposure home; the first one names the darkroom. */
   private exposeFrame(): void {
-    if (!isRegional(this.def.id) && exposeFilm(this.game, this.def.id)) this.say('Frame exposed. Dr. Okafor develops film in the darkroom over the diner.');
+    if (!exposeFilm(this.game, this.def.id)) return;
+    if (isRegional(this.def.id)) {
+      const stop = this.game.rail.trip?.stop;
+      this.say(stop === 'tidewater'
+        ? 'Frame exposed. The chandlery has its own darkroom: drop the film there and collect the negatives the next morning.'
+        : stop === 'ghost'
+        ? 'Frame exposed. The company store has its own darkroom: drop the film there and collect the negatives the next morning.'
+        : 'Frame exposed. The Kaeserei has its own darkroom: drop the film there and collect the negatives the next morning.');
+      return;
+    }
+    this.say('Frame exposed. Dr. Okafor develops film in the darkroom over the diner.');
   }
 
   /** Roll the creature's next move: a signature tell every third turn for mythics, else a temperament-weighted intent. */
@@ -1047,7 +1097,7 @@ export class Encounter implements Overlay {
             this.nextMsg();
             return;
           }
-          if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.gear('chronos_shutter') && !this.has('flashImmune')) {
+          if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.gear('chronos_shutter')) {
             this.phase = 'focus'; this.focusPos = 0; this.t = 0; return;
           }
           this.focusSharp = true;
@@ -1249,7 +1299,7 @@ export class Encounter implements Overlay {
 
     // Cryptid status box (top-left)
     // Starts below the DOM corner toggles (SND/PAD) on desktop & landscape.
-    const bw = Math.min(124, Math.floor(W * 0.5)), bx = 4, by = 18;
+    const bw = Math.min(124, Math.floor(W * 0.5)), bx = 4, by = this.window > 0 ? 27 : 18;
     g.globalAlpha = 0.62; g.fillStyle = hex(P.VOID); g.fillRect(bx, by, bw, 40); g.globalAlpha = 1;
     g.fillStyle = hex(P.FOG); g.fillRect(bx, by, 4, 1); g.fillRect(bx, by, 1, 4); g.fillRect(bx + bw - 4, by + 39, 4, 1); g.fillRect(bx + bw - 1, by + 36, 1, 4);
     const label = this.name.length * 4 > bw - 24 ? this.def.name : this.name;
@@ -1423,7 +1473,7 @@ export class Encounter implements Overlay {
     // The cryptid is drawn 24*s square from (cx - 12s, cy - 22s): centre the reticle on it.
     const half = Math.round((14 * s * (game.progress.tools.camera >= 1 ? 1.25 : 1)) / zoom);
     const fx = cx, fy = cy - 10 * s;
-    const lock = this.shownTrust >= 75;
+    const lock = this.shownTrust >= this.goldNeed();
     for (const [x, y, dx, dy] of [[fx - half, fy - half, 1, 1], [fx + half, fy - half, -1, 1], [fx - half, fy + half, 1, -1], [fx + half, fy + half, -1, -1]] as Array<[number, number, number, number]>) bracket(x, y, dx, dy, 5, lock ? P.FERN : P.FOG);
     drawText(g, lock ? 'AF LOCK' : 'AF', fx - half, fy + half + 3, lock ? P.FERN : P.FOG, P.VOID);
     // Zoom bar.

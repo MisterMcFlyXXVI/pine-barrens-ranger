@@ -425,6 +425,14 @@ function hudBox(): Canv {
   return art(12, 12, (p) => { p.rect(2, 4, 8, 7, RUST); p.hline(2, 9, 4, AMBER); p.vline(6, 1, 4, MIST); p.hline(4, 8, 1, MIST); p.px(9, 6, RED); });
 }
 
+function glimmer(f: number): Canv {
+  return art(16, 14, (p) => {
+    p.ellipse(8, 11, 6, 2, TWILIGHT);
+    p.ellipse(8 - f, 9, 4.5, 1.8, MIST); p.ellipse(9 + f, 8, 2.6, 1.4, MOON);
+    p.px(6 + f, 6, MOON); p.px(10 - f, 5, FOG); p.px(8, 4, MIST); p.px(4, 8, FOG); p.px(12, 9, MIST);
+  });
+}
+
 export function bakeMine(): void {
   MG.floor = [coalFloor(901), coalFloor(902), coalFloor(903)];
   MG.ribTop = [ribTop(911), ribTop(912)];
@@ -458,6 +466,7 @@ export function bakeMine(): void {
   MO.rideCart = [rideCart()];
   MO.canaryCage = [canaryCage(0), canaryCage(1)];
   MO.fungus = [fungus(0), fungus(1)];
+  MO.glimmer = [glimmer(0), glimmer(1)];
   MO.foremanShape = [foremanShape()];
   MO.chewer = [chewer(0), chewer(1)];
   MO.foreman = [foreman(0), foreman(1)];

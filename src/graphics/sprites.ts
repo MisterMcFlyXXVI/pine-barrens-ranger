@@ -18,6 +18,7 @@ import { bakeSecrets } from './secretSprites';
 import { bakeChoir } from './choirSprites';
 import { bakeBarrens } from './barrensSprites';
 import { bakeTide } from './tideSprites';
+import { bakeGhost } from './ghostSprites';
 import { bakeCoast } from './coastSprites';
 import { bakeAlpine } from './alpineSprites';
 import { bakeDetail } from './detailSprites';
@@ -1335,6 +1336,7 @@ export function bakeAll(): void {
   bakeChoir();
   bakeBarrens();
   bakeTide();
+  bakeGhost();
   bakeCoast();
   bakeAlpine();
   bakeDetail();

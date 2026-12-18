@@ -19,6 +19,10 @@ import { CRYPTIDS } from '../data/cryptids';
 import { inRect, panel, Rect } from './panel';
 import { Dialog } from './menus';
 import { RAIL_LINKS, STOPS } from '../data/handcar';
+import { REGIONAL, stopOfCreature } from '../data/regional';
+import { isBarrens } from '../data/barrens';
+import { isTidewater } from '../data/tidewater';
+import { isGhost } from '../data/ghost';
 
 /** Outdoor regions on the valley map: position (0..1) and short label. */
 const NODES: Array<{ id: MapId; x: number; y: number; label: string }> = [
@@ -32,11 +36,15 @@ const NODES: Array<{ id: MapId; x: number; y: number; label: string }> = [
 
 const OUTDOOR = new Set(NODES.map((n) => n.id));
 
-/** Which outdoor region an interior belongs to (for "you are here"). */
-function outdoorOf(id: MapId): MapId {
+const CABIN_MAPS = new Set<MapId>(['CABIN_INTERIOR', 'CABIN_KITCHEN', 'CABIN_STUDY', 'CABIN_CELLAR', 'ARTISAN_SHED']);
+const TOWN_MAPS = new Set<MapId>(['DINER_INT', 'STORE_INT', 'MUSEUM_INT', 'MUSEUM_BASEMENT', 'CHAPEL_INT', 'HOUSE_VANCE', 'HOUSE_FINCH', 'HOUSE_MILLER', 'HOUSE_CALLOWAY', 'HOUSE_RUTH', 'STORE_LOFT', 'DINER_ROOM', 'HOUSE_MEISSGEIER']);
+
+/** Which valley region an interior belongs to (for "you are here"), or null off the valley map (Rail Pass stops, the mine). */
+function outdoorOf(id: MapId): MapId | null {
   if (OUTDOOR.has(id)) return id;
-  if (id === 'CABIN_INTERIOR') return 'CABIN_YARD';
-  return 'PINE_HOLLOW_TOWN';
+  if (CABIN_MAPS.has(id)) return 'CABIN_YARD';
+  if (TOWN_MAPS.has(id)) return 'PINE_HOLLOW_TOWN';
+  return null;
 }
 
 /** Region links from the portal graph. */
@@ -65,7 +73,7 @@ const PX = 2; // baked pixels per tile
 /** Landmark labels for map zones. */
 const ZONE_LABEL: Partial<Record<string, string>> = {
   lake: 'LAKE', deep: 'DEEP POOL', canal: 'OLD CANAL', springs: 'SULPHUR SPRINGS', sawmill: 'SAWMILL',
-  timber: 'TIMBER STAND', crossroads: 'CROSSROADS', cliffs: 'HIGH CLIFFS', slope: 'SLIDE ROCK', summit: 'RADIO TOWER', orchard: 'APPLE GROVE',
+  timber: 'TIMBER STAND', crossroads: 'CROSSROADS', cliffs: 'HIGH CLIFFS', slope: 'SLIDE ROCK', summit: 'SUMMIT', orchard: 'APPLE GROVE',
 };
 const STRUCT_LABEL: Partial<Record<string, string>> = {
   cabin: 'CABIN', shed: 'SHED', mine: 'MINE', tower: 'TOWER', diner: 'DINER', store: 'STORE', museum: 'MUSEUM', station: 'STATION',
@@ -94,12 +102,25 @@ function bakeMinimap(m: MapRuntime): Canv {
       else if (gr === T.FOREST || gr === T.HEMLOCK) col = odd ? P.FOREST : P.MOSS;
       else if (gr === T.CLOVER) col = odd ? P.FERN : P.MOSS;
       else if (gr === T.BOG) col = odd ? P.MOSS : P.VIOLET;
+      // Tidewater: dry sand, tidal flats and sandbars.
+      else if (gr === T.SAND) col = odd ? P.LANTERN : P.FOG;
+      else if (gr === T.FLAT) col = odd ? P.MIST : P.MOON;
+      else if (gr === T.BAR) col = odd ? P.LANTERN : P.AMBER;
+      // The Deep Seam and the Lamp House.
+      else if (gr === T.COAL_FLOOR || gr === T.LAMP_FLOOR) col = odd ? P.SHADOW : P.VOID;
+      else if (gr === T.COAL_RIB) col = P.VOID;
+      else if (gr === T.MINE_RAIL) col = px === 0 ? P.RUST : P.SHADOW;
+      else if (gr === T.ALCOVE) col = P.AMBER;
+      else if (gr === T.CRAWL) col = (X + Y) % 2 ? P.TWILIGHT : P.LANTERN;
+      else if (gr === T.GOB) col = odd ? P.RUST : P.SHADOW;
+      else if (gr === T.RUIN_FLOOR) col = odd ? P.RUST : P.AMBER;
       else if (gr === T.ROCKY) col = odd ? P.AMBER : P.LANTERN;
       else if (gr === T.SLOPE) col = (X + Y * 2) % 4 === 0 ? P.RUST : P.AMBER;
       else if (gr === T.STEPS) col = (Y % 2) ? P.LANTERN : P.SHADOW;
       else if (gr === T.LEDGE) col = P.CRAN;
       else if (gr === T.CLIFF) col = (X - Y) % 3 === 0 ? P.SHADOW : P.RUST;
       else if (gr === T.PLAZA || gr === T.MARBLE || gr === T.PLATFORM || gr === T.PORCH) col = P.FOG;
+      else if (gr === T.STAIRS || gr === T.CHECKER) col = (X + Y) % 2 ? P.LANTERN : P.SHADOW;
       else if (gr === T.RAIL) col = px === 0 ? P.SHADOW : P.MIST;
       else if (gr === T.SOIL) col = P.RUST;
       else if (gr === T.VOID) col = P.SHADOW;
@@ -357,10 +378,13 @@ export class WorldMap implements Overlay {
     scaleBar(g, ox + 4, oy + 4);
     // Footer info + legend
     const iy = oy + mh + 5;
-    const here = CRYPTIDS.filter((c) => c.maps.includes(m.id));
+    const regional = isBarrens(m.id) || isTidewater(m.id) || isGhost(m.id);
+    let here = regional ? REGIONAL.filter((c) => c.maps.includes(m.id)) : CRYPTIDS.filter((c) => c.maps.includes(m.id));
+    // Interiors of a Rail Pass stop: count that whole stop's regional species.
+    if (regional && !here.length) here = REGIONAL.filter((c) => stopOfCreature(c) === (isTidewater(m.id) ? 'tidewater' : isGhost(m.id) ? 'ghost' : 'barrens'));
     const seenC = here.filter((c) => game.dex[c.id]?.seen).length;
     const explored = Math.round((m.seen.reduce((a, v) => a + v, 0) / m.seen.length) * 100);
-    drawText(g, `EXPLORED ${explored}%   CRYPTIDS ${seenC}/${here.length}`, R.x + 1, iy, P.CRAN);
+    drawText(g, `EXPLORED ${explored}%   ${regional ? 'REGIONAL' : 'CRYPTIDS'} ${seenC}/${here.length}`, R.x + 1, iy, P.CRAN);
     let lx = R.x + 1;
     const ly = iy + 8;
     g.fillStyle = hex(P.RED); g.fillRect(lx, ly + 2, 3, 1); g.fillRect(lx + 6, ly + 2, 3, 1); drawText(g, 'TRAIL', lx + 11, ly, P.RUST); lx += 34;
@@ -443,7 +467,17 @@ export class WorldMap implements Overlay {
     const total = CRYPTIDS.filter((c) => c.maps.includes(n.id)).length;
     const seen = CRYPTIDS.filter((c) => c.maps.includes(n.id) && game.dex[c.id]?.seen).length;
     const stopTxt = game.stopRepaired(n.id) ? 'STOP OK' : 'STOP BROKEN';
-    const info = game.progress.visited.has(n.id) ? `${MAP_NAMES[n.id].toUpperCase()}: ${seen}/${total} SEEN, ${stopTxt}` : 'UNEXPLORED: FOLLOW THE TRAILS TO FIND IT';
+    // Off the valley map (a Rail Pass stop), say where you are and how the regional Dex stands.
+    const offValley = isBarrens(game.cur.id) || isTidewater(game.cur.id) || isGhost(game.cur.id);
+    let info: string;
+    if (offValley) {
+      const stop = isTidewater(game.cur.id) ? 'tidewater' : isGhost(game.cur.id) ? 'ghost' : 'barrens';
+      const pool = REGIONAL.filter((c) => stopOfCreature(c) === stop);
+      const rs = pool.filter((c) => game.dex[c.id]?.seen).length;
+      info = `${MAP_NAMES[game.cur.id].toUpperCase()}: ${rs}/${pool.length} REGIONAL SEEN`;
+    } else {
+      info = game.progress.visited.has(n.id) ? `${MAP_NAMES[n.id].toUpperCase()}: ${seen}/${total} SEEN, ${stopTxt}` : 'UNEXPLORED: FOLLOW THE TRAILS TO FIND IT';
+    }
     drawText(g, info, R.x + 1, R.y + R.h - 6, P.CRAN);
   }
 }

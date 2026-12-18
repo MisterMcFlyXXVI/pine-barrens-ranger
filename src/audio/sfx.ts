@@ -78,13 +78,14 @@ class Sfx {
     try { fn(); } finally { this.pan = 0; this.vs = 1; }
   }
 
-  /** The output for one sound: through a stereo panner when it's placed off-centre. */
-  private out(ac: AudioContext): AudioNode {
+  /** The output for one sound: through a stereo panner when it's placed off-centre, disconnected when the source ends. */
+  private out(ac: AudioContext, src?: AudioScheduledSourceNode): AudioNode {
     const dest = (this.dry ? this.uiBus : this.world) ?? this.sfxBus ?? this.master!;
     if (!this.pan || typeof ac.createStereoPanner !== 'function') return dest;
     const pn = ac.createStereoPanner();
     pn.pan.value = this.pan;
     pn.connect(dest);
+    if (src) src.onended = () => { try { pn.disconnect(); } catch { /* already gone */ } };
     return pn;
   }
 
@@ -263,7 +264,7 @@ class Sfx {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(this.out(ac));
+    o.connect(g).connect(this.out(ac, o));
     o.start(t);
     o.stop(t + dur + 0.02);
   }
@@ -285,7 +286,7 @@ class Sfx {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f).connect(g).connect(this.out(ac));
+    src.connect(f).connect(g).connect(this.out(ac, src));
     src.start(t, Math.random() * 0.5);
     src.stop(t + dur + 0.02);
   }
@@ -498,6 +499,15 @@ class Sfx {
   horn(): void { this.tone('sawtooth', 233, 233, 1.8, 0.012); this.tone('sawtooth', 294, 294, 1.8, 0.01); this.tone('sawtooth', 349, 349, 1.8, 0.008); }
   /** A hawk, high and far. */
   hawk(): void { this.tone('sine', 2200, 1400, 0.9, 0.02); }
+  /** Summer cicadas sawing in the pines. */
+  cicada(): void {
+    for (let k = 0; k < 24; k++) this.tone('triangle', 5100 + Math.sin(k * 0.55) * 320, 4900, 0.03, 0.007 + (k % 5 === 0 ? 0.005 : 0), k * 0.032);
+    this.noise(0.8, 0.01, 'highpass', 4800, 4200, 1);
+  }
+  /** A wild turkey gobbling from the brush. */
+  turkey(): void { this.tone('sawtooth', 185, 150, 0.08, 0.022); this.tone('sawtooth', 172, 140, 0.11, 0.018, 0.12); this.noise(0.1, 0.025, 'bandpass', 900, 600, 3, 0.02); }
+  /** Canada geese calling on the wing. */
+  goose(): void { this.tone('sawtooth', 540, 440, 0.17, 0.02); this.tone('sawtooth', 510, 420, 0.2, 0.016, 0.22); }
 
   door(): void { this.noise(0.18, 0.1, 'lowpass', 500, 180, 2); this.tone('triangle', 160, 110, 0.12, 0.1, 0.04); }
 
@@ -524,6 +534,12 @@ class Sfx {
   thunder(): void {
     this.noise(1.6, 0.3, 'lowpass', 420, 60, 0.7);
     this.noise(0.9, 0.18, 'lowpass', 900, 120, 1, 0.08);
+  }
+
+  /** Thunder heard from indoors: low, soft and round, with the crack gone. */
+  thunderIndoors(): void {
+    this.noise(2.0, 0.09, 'lowpass', 180, 50, 0.6);
+    this.noise(1.1, 0.045, 'lowpass', 260, 70, 1, 0.1);
   }
 
   /** The opening phrase of a hymn, sung low and soft (all below G4). Public-domain tunes: Amazing Grace, Wayfaring Stranger, Shall We Gather. */

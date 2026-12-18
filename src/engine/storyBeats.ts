@@ -5,7 +5,7 @@
  * heart scenes work. At most one beat a day unless a beat is `urgent`.
  *
  * Beats live in the story* modules (storyPast, storyMain, storyElias, storyTown,
- * storyYear2); this file holds the engine, the letters and shared helpers.
+ * storyYear2, storyResonance); this file holds the engine, the letters and shared helpers.
  */
 import type { Game } from './game';
 import type { MapId } from '../data/mapgen';
@@ -23,6 +23,8 @@ import { YEAR2_BEATS, YEAR2_LETTERS } from './storyYear2';
 import { MINE_BEATS } from './storyMine';
 import { RAIL_BEATS } from './rail';
 import { TIDE_BEATS } from './tidewater';
+import { GHOST_BEATS } from './ghost';
+import { RESONANCE_BEATS } from './storyResonance';
 import { missedOvernight } from './storyThreads';
 
 export interface Beat {
@@ -38,6 +40,8 @@ export interface Beat {
   run: (game: Game) => void;
   /** Plays even if another beat played today. */
   urgent?: boolean;
+  /** Plays even if one of its cast is away at a town event (a vote waits for no festival). */
+  eventOk?: boolean;
   /** Can play again (the beat clears or sets its own done-flag). */
   repeat?: boolean;
 }
@@ -54,7 +58,7 @@ let wired = false;
 function wire(): void {
   if (wired) return;
   wired = true;
-  BEATS.push(...PAST_BEATS, ...MAIN_BEATS, ...ELIAS_BEATS, ...TOWN_BEATS, ...MINE_BEATS, ...YEAR2_BEATS, ...RAIL_BEATS, ...TIDE_BEATS);
+  BEATS.push(...PAST_BEATS, ...MAIN_BEATS, ...ELIAS_BEATS, ...TOWN_BEATS, ...MINE_BEATS, ...YEAR2_BEATS, ...RAIL_BEATS, ...TIDE_BEATS, ...GHOST_BEATS, ...RESONANCE_BEATS);
   LETTERS.push(...PAST_LETTERS, ...MAIN_LETTERS, ...TOWN_LETTERS, ...YEAR2_LETTERS);
 }
 
@@ -73,7 +77,7 @@ export function beatTick(game: Game): void {
     if ((today && !b.urgent) || (!b.repeat && done(game, b.id))) continue;
     if (!mapOk(b, m) || (b.when && !b.when(t))) continue;
     if (b.near && Math.hypot(pl.tx - b.near[0], pl.ty - b.near[1]) > b.near[2]) continue;
-    if (b.cast?.some((id) => eventStop(game, id))) continue;
+    if (!b.eventOk && b.cast?.some((id) => eventStop(game, id))) continue;
     if (!b.req(game)) continue;
     const go = () => {
       if (!b.urgent) p.days.beat = game.clock.day;
@@ -145,6 +149,9 @@ export function give(game: Game, id: string, n = 1): void {
  * mail comes, the town carries on), and Barney drives you home from the Elkins depot.
  */
 export function awayDays(game: Game, n: number, back: string[]): void {
+  // Never run the "days away" hop while a Rail Pass trip is in progress: the trip's own
+  // overnight and return path stays in charge of the clock, beds and the kit.
+  if (game.rail.trip) return;
   game.afterOverlays(() => {
     sfx.whistle();
     game.transition(() => {

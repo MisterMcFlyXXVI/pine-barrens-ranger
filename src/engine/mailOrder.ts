@@ -6,13 +6,14 @@
  */
 import type { Game } from './game';
 import { ITEMS } from '../data/items';
+import { STANDING_ORDERS } from '../data/economy';
 import { O } from '../data/tiles';
 import { sfx } from '../audio/sfx';
 import { voice } from '../data/voice';
 import { Dialog } from '../ui/menus';
 
 export type OrderLine = [string, number];
-export interface Orders { pending: OrderLine[]; porch: OrderLine[]; hand: OrderLine[] }
+export interface Orders { pending: OrderLine[]; porch: OrderLine[]; hand: OrderLine[]; standing: string[] }
 
 /** The porch tile beside the cabin door where the parcel waits. */
 export const PARCEL_AT: readonly [number, number] = [29, 19];
@@ -23,7 +24,8 @@ function lines(v: unknown): OrderLine[] {
 }
 export function loadOrders(d: unknown): Orders {
   const o = (d ?? {}) as Partial<Orders>;
-  return { pending: lines(o.pending), porch: lines(o.porch), hand: lines(o.hand) };
+  const standing = Array.isArray(o.standing) ? o.standing.filter((id): id is string => typeof id === 'string' && STANDING_ORDERS.some((s) => s.id === id)) : [];
+  return { pending: lines(o.pending), porch: lines(o.porch), hand: lines(o.hand), standing: [...new Set(standing)] };
 }
 
 function add(list: OrderLine[], id: string, n: number): void {
@@ -44,6 +46,36 @@ export function mailOrder(game: Game, id: string, cost: number, qty = 1): boolea
   return true;
 }
 
+/** Is this daily standing order switched on? */
+export function standingActive(game: Game, id: string): boolean { return game.progress.orders.standing.includes(id); }
+
+/** Start or stop a daily standing order from Mabel or Ruth. */
+export function toggleStanding(game: Game, id: string): void {
+  const s = STANDING_ORDERS.find((x) => x.id === id);
+  if (!s) return;
+  const o = game.progress.orders;
+  const i = o.standing.indexOf(id);
+  if (i >= 0) { o.standing.splice(i, 1); sfx.cancel(); game.toast(`${s.name} stopped. No more deliveries.`); }
+  else { o.standing.push(id); sfx.confirm(); game.toast(`${s.name} starts tomorrow morning. ${s.cost}g a morning, paid when it's packed.`); }
+}
+
+/** The diner counter / Mabel / Ruth dialog for daily standing orders. */
+export function openStandingOrders(game: Game, who?: 'mabel' | 'ruth'): void {
+  const list = who ? STANDING_ORDERS.filter((s) => s.id === who) : STANDING_ORDERS;
+  const pages = [
+    'DAILY STANDING ORDERS. Mabel and Ruth will pack a breakfast basket with the morning mail truck. It comes to your porch like any mail-order parcel; you pay when it is packed, each night.',
+    ...list.map((s) => `${s.name} (${s.cost}g a morning): ${s.desc}`),
+  ];
+  const choices = [
+    ...list.map((s) => ({
+      label: `${standingActive(game, s.id) ? 'Stop' : 'Start'} ${s.name} (${s.cost}g a morning)`,
+      fn: () => { toggleStanding(game, s.id); openStandingOrders(game, who); },
+    })),
+    { label: 'Never mind', fn: () => undefined },
+  ];
+  game.openOverlay(new Dialog(pages, choices));
+}
+
 /** How many of this are on order or waiting for you (for the catalog's OWNED line). */
 export function onOrder(game: Game, id: string): number {
   const o = game.progress.orders;
@@ -54,12 +86,22 @@ export function onOrder(game: Game, id: string): number {
  * The mail truck comes in the night. Asleep in your own bed: it goes on the
  * porch. Not (collapsed on the trail, knocked out): Gideon keeps it to hand
  * over himself. Away on the Rail Pass: it waits at the post office.
+ * Daily standing orders are packed and paid for first, then ride the same truck.
  */
 export function ordersOvernight(game: Game, passOut: boolean, inBed: boolean): string[] {
   const o = game.progress.orders;
   const out: string[] = [];
   // Anything Gideon couldn't hand over yesterday, he left on the porch.
   if (o.hand.length) { for (const [id, n] of o.hand) add(o.porch, id, n); o.hand = []; }
+  if (!game.progress.flags.has('rail_away')) {
+    for (const id of o.standing) {
+      const s = STANDING_ORDERS.find((x) => x.id === id);
+      if (!s) continue;
+      if (game.gold < s.cost) { out.push(`${s.name} is on hold: not enough gold for this morning's standing order.`); continue; }
+      game.gold -= s.cost;
+      for (const [iid, n] of s.items) add(o.pending, iid, n);
+    }
+  }
   if (!o.pending.length || game.progress.flags.has('rail_away')) return out;
   if (passOut || !inBed) {
     for (const [id, n] of o.pending) add(o.hand, id, n);

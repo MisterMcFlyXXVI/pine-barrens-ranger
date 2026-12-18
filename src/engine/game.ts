@@ -2,9 +2,9 @@
  * Game orchestrator: owns world state, runs the update loop, resolves tool
  * use / interaction, and drives the sleep → grow → ship → save day cycle.
  */
-import { applyParcel, deliveryTick, ordersOvernight, parcelInteract } from './mailOrder';
+import { applyParcel, deliveryTick, ordersOvernight, parcelInteract, openStandingOrders } from './mailOrder';
 import { agnesReaction, totalDonations } from '../data/donations';
-import { digSpot, caseInteract, readAlmanac, selfCrack, GEODE_IDS, plaqueRead, noteCrafted, reviewTick, lanternTick, digsOvernight } from './digs';
+import { digSpot, caseInteract, readAlmanac, selfCrack, GEODE_IDS, plaqueRead, noteCrafted, reviewTick, completionTick, lanternTick, digsOvernight } from './digs';
 import { tapTree, tapInteract, rackInteract, darkroomInteract, keepsakeShelf, upgradesOvernight, applyUpgrades } from './artisan';
 import { ProfessionChoice } from '../ui/skillsMenu';
 import { gainXp, skillLevel, prof, rollQuality, sellPrice, QMULT, QNAME, skillsTick, dowsingTick, pendingChoice } from './skills';
@@ -12,7 +12,7 @@ import { voice } from '../data/voice';
 import { oriTick } from './orientation';
 import { recordPrints, goldCount, backfillAlbum } from './album';
 import { markMilestone } from './barks';
-import { developFilm, wildShot, resolveHunches } from './film';
+import { developFilm, wildShot, resolveHunches, stakeoutOvernight } from './film';
 import { manualTick, seedManual } from './hints';
 import { takeSpill, returnsOvernight, isDangerous, shaken, steady } from './risk';
 import { Stalker } from './stalker';
@@ -21,7 +21,7 @@ import { wispTick, travelerAt, travelerTalk } from './oddities';
 import { GhostLight, odditiesOvernight, firefliesTick, travelerTick, rLetter } from './oddities';
 import { nightSoundTick, porchOvernight, evidenceSolved, listenerCall } from './presence';
 import { pewSit, ringRope, hymnBoard, chapelPlaque, memorialStone, lecternLook } from './chapel';
-import { morningNews, eveningEventToday, eventNow, eventStallAt, winterBeaten, eventOn } from './calendar';
+import { morningNews, eveningEventToday, eventNow, eventStallAt, winterBeaten, eventOn, sundayBreakfastTick } from './calendar';
 import { Companion, petPet, petOvernight, adoptionTick , petHouseInteract, rareOddsUp } from './pet';
 import { NamePrompt } from '../ui/namePrompt';
 import { onSettings, settings, adoptSaveSettings } from './settings';
@@ -42,13 +42,14 @@ import { Clock, DAY_START, DAY_END } from './clock';
 import { Inventory, Stack, HOTBAR_SIZE } from './inventory';
 import { MapRuntime } from './world';
 import { Player, TOOL_DURATION } from './player';
-import { SaveData, Stats, clearResume, writeSave, writeResume, SAVE_VERSION, MapSave } from './save';
+import { SaveData, Stats, clearResume, writeSave, writeResume, SAVE_VERSION, MapSave, migrateSave } from './save';
 import { accountEmail, uploadSave } from './account';
-import { BUILT_MAPS, BED_SPAWN, MapId, MAP_NAMES } from '../data/maps';
+import { BUILT_MAPS, BED_SPAWN, MapId, MAP_NAMES, resetMapCache } from '../data/maps';
 import { RailState, loadRail, saveRail, railTick, railInteract, railOpen, railOvernight, bedSpawn, cramponsOn, satchelTake, isRailMap } from './rail';
 import { KitMenu, kitTrayHit } from '../ui/train';
 import { isBarrens } from '../data/barrens';
 import { isTidewater, TIDAL_MAPS } from '../data/tidewater';
+import { isGhost } from '../data/ghost';
 import { tideUpkeep, rowable } from './tidewater';
 import { REGIONAL_ITEM_IDS } from '../data/regional';
 import { O, T, objProps, Interact, SLOW_GROUND, WADE_GROUND, COVER_OBJECTS, MOUNT_OBJECT } from '../data/tiles';
@@ -87,7 +88,7 @@ import { hearts } from './friends';
 import { CraftMenu, SeedCatalogMenu, BoardMenu, PedestalMenu, ShopMenu } from '../ui/shops';
 import { GIFT_STOCK, MILESTONES, Recipe, ShopLine, UPGRADES } from '../data/economy';
 import { QUESTS } from '../data/quests';
-import { CRYPTIDS } from '../data/cryptids';
+import { CRYPTIDS, HOLLER_CRYPTIDS } from '../data/cryptids';
 import { hash2, touchOn } from '../util';
 import { campaignTick, setAct } from './campaign';
 import { heartTick, sceneWaitingIn, rescueOvernight } from './heartScenes';
@@ -125,7 +126,7 @@ import { MineMap } from '../ui/mineMap';
 import { isDeepSeam, isMineMap, MINE_LEVELS, MINERS } from '../data/mine';
 
 /** Rooms rebuilt to a new size since older saves (saves without a recorded size). */
-const RESIZED_MAPS: ReadonlySet<MapId> = new Set<MapId>(['CABIN_INTERIOR', 'LAMP_HOUSE']);
+const RESIZED_MAPS: ReadonlySet<MapId> = new Set<MapId>(['CABIN_INTERIOR', 'LAMP_HOUSE', 'TIDEWATER_LIGHT']);
 import { drawHud, hotbarHit } from '../ui/hud';
 import { checkSnares, waterAt, WEAPONS } from './outdoors';
 import { Wildlife } from './wildlife';
@@ -286,6 +287,7 @@ export class Game {
     this.look = { outfit: 'ranger_jacket', hat: 'ranger_cap' };
     this.setAppearance(DEFAULT_LOOK);
     this.wardrobe = this.starterWardrobe();
+    resetMapCache();
     this.maps.clear();
     this.shipped = [];
     this.stats = freshStats();
@@ -330,6 +332,7 @@ export class Game {
   }
 
   loadGame(d: SaveData): void {
+    d = migrateSave(d);
     this.lastSaveKey = null;
     this.clock = new Clock();
     this.clock.day = d.day;
@@ -354,6 +357,7 @@ export class Game {
     this.setAppearance(d.appearance ?? DEFAULT_LOOK);
     adoptSaveSettings(d.settings);
     this.wardrobe = new Set([...this.starterWardrobe(), ...d.wardrobe]);
+    resetMapCache();
     this.maps.clear();
     const rebuilt: MapId[] = [];
     for (const [id, ms] of Object.entries(d.maps) as Array<[MapId, MapSave]>) {
@@ -738,7 +742,7 @@ export class Game {
     if (!c || this.progress.donated.has(cid) || !this.inv.remove(c.drop.id, 1)) return;
     this.progress.donated.add(cid);
     sfx.trustChime();
-    this.toast(`Donated ${c.drop.name}! (${this.progress.donations}/${CRYPTIDS.length})`);
+    this.toast(`Donated ${c.drop.name}! (${this.progress.donations}/${HOLLER_CRYPTIDS.length})`);
     gainXp(this, 'folklore', 20 + c.tier * 5);
     const stipend = (skillLevel(this, 'folklore') >= 3 ? 10 : 0) + (prof(this, 'scholar') ? 25 * c.tier : 0);
     if (stipend) { this.gold += stipend; this.toast(`Agnes presses an envelope on you: a research stipend. +${stipend}g`); }
@@ -908,6 +912,9 @@ export class Game {
   /** Act IV: Static Radio at the Crossroads in the Witching Hour. */
   private tryFinale(): boolean {
     const p = this.progress;
+    // The Midnight Broadcast belongs to the Holler. While you are away on a Rail Pass trip the
+    // finale cannot start (and departureBlock already keeps tickets from being sold on finale day).
+    if (this.rail.trip) return false;
     // Anywhere Elias wrote about, the radio can be listened to: the needle settles on a number.
     if (listen(this)) return true;
     if (p.act !== 4) return false;
@@ -930,11 +937,12 @@ export class Game {
   }
 
   private finishCampaign(ending: Ending = 'platform'): void {
+    if (this.rail.trip) return;
     const p = this.progress;
     p.flags.add('finale');
     p.days.finale = this.clock.day;
     p.act = 5;
-    for (const id of ['indrid_cold', 'weaver']) {
+    for (const id of ['indrid_cold', 'black_shuck']) {
       const e = this.dex[id];
       e.seen = true;
       e.behavior = true;
@@ -1047,6 +1055,8 @@ export class Game {
     const s = new Set(['herb_satchel'].filter((k) => this.keepsake(k)));
     const e = eventOn(this.clock.day);
     if (e) s.add(`event:${e.id}`);
+    // Seasonal forage groups (Barrens/Cinderbank wintergreen, etc.) key off the clock's season.
+    s.add(`season:${this.clock.season}`);
     return s;
   }
 
@@ -1122,7 +1132,7 @@ export class Game {
         if (cold && !this.cur.def.indoor) this.particles.breath(this.player.x + 8 + (this.player.dir === 'left' ? -4 : this.player.dir === 'right' ? 4 : 0), this.player.y + 8);
       }
       this.campaignT -= dt;
-      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); deliveryTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); rainTick(this); resonanceTick(this); }
+      if (this.campaignT <= 0) { this.campaignT = 0.5; campaignTick(this); manualTick(this); encyclopediaTick(this); heartTick(this); beatTick(this); bondsTick(this); awfulTick(this); adoptionTick(this); oriTick(this); skillsTick(this); reviewTick(this); completionTick(this); deliveryTick(this); needsWatch.tick(this); firefliesTick(this); travelerTick(this); secretsTick(this); rainTick(this); resonanceTick(this); sundayBreakfastTick(this); }
       railTick(this, dt);
       this.updatePlayer(dt);
       mineTick(this, dt);
@@ -1132,7 +1142,10 @@ export class Game {
     }
 
     const outdoors = !this.cur.def.indoor;
-    if (this.weatherFx.update(dt, this.weatherNow(), outdoors) && outdoors) { sfx.thunder(); this.shake(0.6); }
+    if (this.weatherFx.update(dt, this.weatherNow(), outdoors)) {
+      if (outdoors) { sfx.thunder(); this.shake(0.6); }
+      else if (!isMineMap(this.cur.id)) sfx.thunderIndoors();
+    }
     this.particles.update(dt);
     livingTick(this, dt);
     this.cam.follow(this.player.x + 8, this.player.y + 8, this.cur.w * 16, this.cur.h * 16, dt);
@@ -1256,6 +1269,8 @@ export class Game {
     let wind = mine ? 0 : Math.min(1, base * wm);
     if (indoor && !(w === 'STORM' || w === 'RAIN' || w === 'SNOW')) wind = 0;
     beds.set('wind', wind, Math.sin(this.time * 0.05) * 0.3);
+    // A storm's low rumble and steady rain, softer through the walls indoors.
+    beds.set('storm', mine ? 0 : w === 'STORM' ? (indoor ? 0.4 : 0.75) : w === 'RAIN' && indoor ? 0.14 : 0, Math.sin(this.time * 0.03) * 0.3);
     // Crickets: summer nights, hushing around you as you walk.
     const moving = this.player.moving;
     this.cricketHush += ((moving ? 0.3 : 1) - this.cricketHush) * Math.min(1, dt * (moving ? 2.5 : 0.35));
@@ -1302,6 +1317,7 @@ export class Game {
     if (m.id === 'RADIO_RIDGE_AND_CROSSROADS') return 'ridge';
     if (isBarrens(m.id)) return 'barrens';
     if (isTidewater(m.id)) return 'tidewater';
+    if (isGhost(m.id)) return 'gorge';
     return 'woods';
   }
 
@@ -1431,17 +1447,22 @@ export class Game {
     const nx = p.tx + dx, ny = p.ty + dy;
     const portal = this.cur.portalAt(nx, ny);
     const locked = portal && ((portal.requires === 'archive' && !this.progress.has('archive')) || (portal.requires === 'chapel' && !funded(this, 'chapel')));
-    if (portal && portal.to === 'COAL_MINE' && funded(this, 'mine') && this.msgCd <= 0) {
-      this.msgCd = 1.5;
+    if (portal && portal.to === 'COAL_MINE' && funded(this, 'mine')) {
       p.chain = false;
-      // The town's adit is the drift mouth: first the teaser, then (kitted out) straight down to Level 1.
+      // The town's adit is the drift mouth: first the teaser (gated on funded(), never on msgCd), then
+      // (kitted out) straight down to Level 1.
       if (!this.progress.flags.has('mine') || this.cur.id !== 'PINE_HOLLOW_TOWN') {
         this.progress.flags.add('mine');
+        this.msgCd = 1.5;
         sfx.door();
         this.openOverlay(new Dialog(this.cur.id === 'PINE_HOLLOW_TOWN' ? [...MINE_TEASE] : ['The back way into No. 3 fell in back in \'78. You can climb OUT through the fall from Level 1 (the back drift, west of the first north room), but nobody gets down this way. The way in is the Lamp House on the hill above town.']));
         return;
       }
-      if (!this.progress.mine.kit) { this.notice('Gear up at the Lamp House locker first (face the Lamp House up the hill and press A).'); return; }
+      if (!this.progress.mine.kit) {
+        if (this.msgCd <= 0) { this.msgCd = 1.5; this.notice('Gear up at the Lamp House locker first (face the Lamp House up the hill and press A).'); }
+        return;
+      }
+      this.msgCd = 1.5;
       sfx.door();
       const L1 = MINE_LEVELS.MINE_L1;
       this.transition(() => this.enterMap('MINE_L1', L1.arrive[0], L1.arrive[1], 'up'));
@@ -1610,7 +1631,7 @@ export class Game {
   /** After an encounter commits to the Dex: album prints and news for the townsfolk. */
   onLogged(def: CryptidDef, variant: Variant, beforeStars: number, firstLog: boolean, rareNew: boolean): void {
     const made = recordPrints(this, def, variant, beforeStars, rareNew);
-    if (made.length) this.toast(`New ${made.join(' & ')} print in your Field Photo Album! (${goldCount(this)}/${CRYPTIDS.length} Gold)`);
+    if (made.length) this.toast(`New ${made.join(' & ')} print in your Field Photo Album! (${goldCount(this)}/${HOLLER_CRYPTIDS.length} Gold)`);
     if (firstLog && def.id === 'mothman') markMilestone(this, 'mothman');
     if (firstLog && ['sasquatch', 'wendigo', 'thunderbird', 'awful'].includes(def.id)) markMilestone(this, `warden_${def.id}`);
     if (rareNew && variant !== 'normal') markMilestone(this, `rare_${def.id}:${variant}`);
@@ -1689,7 +1710,12 @@ export class Game {
       // Cast one or two tiles out.
       const [dx, dy] = DIR_VEC[p.dir];
       const spot = [[tx, ty], [tx + dx, ty + dy]].find(([x, y]) => waterAt(this.cur, x, y));
-      if (!spot) { this.notice(this.cur.id.startsWith('TIDEWATER') ? 'Face open water to cast: off the pier, a sandbar or the skiff.' : 'Face a creek, the bog lake or the canal to cast.'); return; }
+      if (!spot) {
+        this.notice(this.cur.id.startsWith('GHOST_')
+          ? 'The gorge river is too fast and high for a line. The old stories in the rhododendron are another kind of catch.'
+          : this.cur.id.startsWith('TIDEWATER') ? 'Face open water to cast: off the pier, a sandbar or the skiff.' : 'Face a creek, the bog lake or the canal to cast.');
+        return;
+      }
       if (this.stamina < 2) { sfx.error(); this.notice("You're too exhausted to fish. Eat something or get some sleep."); return; }
       if (!this.rail.kit && !this.inv.slots.some((s) => !s)) { sfx.error(); this.notice('No room in your bag for a fish. Make space first.'); return; }
       this.stamina -= 2;
@@ -2224,7 +2250,8 @@ export class Game {
           const icon = ICON[id];
           if (icon) this.particles.pop(cx, cy, icon);
           gainXp(this, 'fieldcraft', 3);
-          this.toast(`Found ${ITEMS[id].name}! (In your Specimen Satchel.)`);
+          const satName = this.rail.trip?.stop === 'ghost' ? 'Depot Canvas Satchel' : this.rail.trip?.stop === 'tidewater' ? 'Bushel Basket' : 'Specimen Satchel';
+          this.toast(`Found ${ITEMS[id].name}! (In your ${satName}.)`);
           return true;
         }
         const fq = rollQuality(this, 'forage');
@@ -2305,6 +2332,7 @@ export class Game {
       case 'mineralcase': caseInteract(this, tx, ty, 'mineral'); return true;
       case 'machine': return true;
       case 'rack': rackInteract(this, tx, ty); return true;
+      case 'fresnel': return false;
       case 'darkroom': darkroomInteract(this); return true;
       case 'pantry': sfx.open(); this.openOverlay(new StorageMenu('pantry')); return true;
       case 'keepsakes': keepsakeShelf(this); return true;
@@ -2474,6 +2502,7 @@ export class Game {
         if (m.id === 'DINER_INT') {
           this.openOverlay(new Dialog(['A bell sits on the counter. "SERVING 6:15 AM TO 9 PM. BREAK 2 TO 2:30. SUNDAY BREAKFAST 8 TO 11 -- ALL WELCOME. FILM DEVELOPED UPSTAIRS -- ASK FOR DR. OKAFOR." Beside it, a stack of folded newspapers: the Pine Hollow Gazette.'], [
             { label: 'Read the Gazette', fn: () => { sfx.open(); this.openOverlay(new Dialog(gazettePages(this))); } },
+            { label: 'Standing orders', fn: () => openStandingOrders(this) },
             { label: 'Never mind', fn: () => undefined },
           ]));
           return true;
@@ -2570,7 +2599,7 @@ export class Game {
       totems: 'SURVEY MAP: OLD GROWTH. "Three carved lure totems placed among the hemlocks; visit one at DUSK. The Elder (Sasquatch) comes for honeycomb and apples." Pencilled below: Totem = charred wood (old logs and stumps, the burn scar) + wild honeycomb + wild acorn (both forage in the hemlocks and on Pine Trail).',
       chime: 'SURVEY MAP: OLD GROWTH. "A Bone & Antler Chime hung in the Old Growth rings for the WENDIGO in the WITCHING HOUR, but only in FOG or SNOW. Hold breath when its eyes flare." Pencilled below: Chime = Frost-Rim Antler (Old Growth leaf litter, or Ezri on foggy nights) + Silver Silk (from a logged Fresno Nightcrawler) + pine resin.',
       rod: 'SURVEY MAP: RADIO RIDGE. "A Copper Lightning Rod on the ridge during a THUNDERSTORM calls down the THUNDERBIRD. It also roams storms on its own." Pencilled below: Rod = 3 scrap copper (slag heaps, sawmill, ridge summit) + 1 iron nail. Storms come in every season, even as thundersnow in winter.',
-      weaver: 'SURVEY MAP: CROSSROADS. "The Weaver walks the Crossroads in the foggy WITCHING HOUR, only for researchers with 3-Star Nightcrawler and Will-o-the-Wisp entries. Lunar Dew."',
+      black_shuck: 'SURVEY MAP: CROSSROADS. "The Black Shuck walks the Crossroads in the foggy WITCHING HOUR, only for researchers with 3-Star Nightcrawler and Will-o-the-Wisp entries. Lunar Dew or smoked venison."',
       awful: 'SURVEY MAP: HIGH CLIFFS. "The Awful perches on Radio Ridge\'s western cliffs at DAWN, or any time during a THUNDERSTORM. Never cower."',
     };
     this.progress.archiveRead = true;
@@ -2682,7 +2711,7 @@ export class Game {
     const [tx, ty] = this.player.facing();
     const kind = this.interactKind(tx, ty);
     const labels: Partial<Record<string, string>> = {
-      forage: 'PICK UP', harvest: 'HARVEST', bed: 'SLEEP', desk: 'SAVE', dresser: 'WARDROBE', workbench: 'WORKBENCH', trap: 'DISMANTLE', gazebo: 'SIT', ledger: 'LEDGER',
+      forage: 'PICK UP', harvest: 'HARVEST', bed: 'SLEEP', desk: 'SAVE', dresser: 'WARDROBE', workbench: 'WORKBENCH', trap: 'DISMANTLE', gazebo: 'SIT', ledger: 'LEDGER', fresnel: 'LOOK',
       ship: 'SHIP', barrel: 'REFILL', sign: 'READ', rocker: 'SIT', radio: 'RADIO', cat: 'PET', dog: 'PET', gumball: 'GUMBALL 1G', mailbox: 'MAIL', fireplace: 'LOOK',
       bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', dig: 'DIG', artcase: 'LOOK', mineralcase: 'LOOK', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
@@ -2693,7 +2722,7 @@ export class Game {
     if (!kind && atCrossroadsMidnight(this) && this.progress.days.crossroads !== this.clock.day) return 'TOSS A COIN';
     if (kind === 'table' && this.cur.id === 'CABIN_INTERIOR') return 'READ JOURNAL';
     if (kind === 'pethouse') return this.progress.pet ? (this.progress.pet.along ? 'SEND HOME' : 'TAKE ALONG') : 'LOOK';
-    if (kind === 'deco') { const dd = DECO_BY_OBJ[this.cur.obj(tx, ty)]; return dd?.item === 'deco_coop' ? 'COOP' : dd?.item === 'deco_fire_pit' ? 'FIRE PIT' : 'LOOK'; }
+    if (kind === 'deco') { const dd = DECO_BY_OBJ[this.cur.obj(tx, ty)]; return dd?.item === 'deco_coop' ? 'COOP' : dd?.item === 'deco_fire_pit' ? 'FIRE PIT' : dd?.item === 'deco_mannequin' ? 'WARDROBE' : 'LOOK'; }
     if (this.cur.id === 'CABIN_INTERIOR' && this.cur.ground(tx, ty) === T.WALL_BASE && WALL_DECOS.has(this.cur.obj(tx, ty - 1))) return 'LOOK';
     if (kind === 'crate' && this.cur.id === 'CABIN_INTERIOR') return 'STORAGE';
     if (kind === 'stove' && this.cur.id === 'CABIN_INTERIOR') return 'COOK';
@@ -2814,8 +2843,11 @@ export class Game {
     this.clock.minutes = DAY_START;
     this.summoned.clear();
     this.rollDayWeather();
+    lines.push(...stakeoutOvernight(this));
     const strips = developFilm(this);
-    if (strips) lines.push(`Dr. Okafor's negatives are hanging to dry at the diner: ${strips} strip${strips === 1 ? '' : 's'} ready. (Ask her about film.)`);
+    if (strips) lines.push(this.rail.trip
+      ? `The darkroom has your negatives drying: ${strips} strip${strips === 1 ? '' : 's'} ready. (Ask at the ${this.rail.trip.stop === 'tidewater' ? 'chandlery' : this.rail.trip.stop === 'ghost' ? 'company store' : 'Kaeserei'}.)`
+      : `Dr. Okafor's negatives are hanging to dry at the diner: ${strips} strip${strips === 1 ? '' : 's'} ready. (Ask her about film.)`);
     const wm = this.dayWeather.morning;
     {
       const lv = this.progress.days.barrel ?? 2;
@@ -2911,6 +2943,10 @@ export class Game {
         const oldGrowth = m.id === 'OLD_GROWTH_AND_SAWMILL';
         if (oldGrowth && rareOddsUp(this)) return;
         const roll = Math.random();
+        // Seasonal critters: summer cicadas, spring/fall turkeys in the woods, geese overhead.
+        if (this.clock.season === 'Summer' && ph === 'day' && w === 'CLEAR' && roll < 0.2) { sfx.spatial(Math.random() * 2 - 1, 0.5, () => sfx.cicada()); return; }
+        if ((this.clock.season === 'Spring' || this.clock.season === 'Fall') && ph !== 'night' && (oldGrowth || m.id === 'PINE_TRAIL_AND_ORCHARD' || m.id === 'RADIO_RIDGE_AND_CROSSROADS') && roll < 0.1) { sfx.spatial(Math.random() * 2 - 1, 0.55, () => sfx.turkey()); return; }
+        if ((this.clock.season === 'Spring' || this.clock.season === 'Fall') && (ph === 'day' || ph === 'dusk') && m.id !== 'PINE_HOLLOW_TOWN' && roll > 0.94) { sfx.spatial(Math.random() * 2 - 1, 0.4, () => sfx.goose()); return; }
         if (m.id === 'PINE_TRAIL_AND_ORCHARD' && ph === 'day' && roll < 0.18) { sfx.spatial(Math.random() * 2 - 1, 0.6, () => sfx.woodpecker()); return; }
         if (m.id === 'CRANBERRY_BOG_AND_SPRINGS' && ph !== 'day' && roll < 0.45) { sfx.spatial(Math.random() * 2 - 1, 0.7, () => sfx.frogs()); return; }
         if (m.id === 'RADIO_RIDGE_AND_CROSSROADS' && roll < 0.2) { sfx.wire(); if (ph !== 'day' && Math.random() < 0.15 && !this.overlays.length) this.toast('The static on the wind almost says a word. Then it doesn\'t.'); return; }
@@ -2956,6 +2992,7 @@ function roomFor(id: MapId, indoor: boolean): Room {
   if (id === 'CHAPEL_INT') return 'chapel';
   if (indoor) return id.startsWith('CABIN') || id === 'BARRENS_LODGE' || id === 'BARRENS_STILL' ? 'cabin' : 'hall';
   if (isTidewater(id)) return 'boardwalk';
+  if (isGhost(id)) return 'heath';
   if (id === 'BARRENS_VILLAGE' || id === 'PINE_HOLLOW_TOWN') return 'town';
   if (isBarrens(id)) return 'heath';
   if (id === 'RADIO_RIDGE_AND_CROSSROADS') return 'ridge';

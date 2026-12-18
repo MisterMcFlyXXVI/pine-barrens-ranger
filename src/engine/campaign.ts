@@ -6,7 +6,7 @@
  */
 import type { Game } from './game';
 import { ACT_TITLES, WARDENS, JOURNAL_PAGES, ACT4_CALL, DECODE_SCENE } from '../data/campaign';
-import { CRYPTIDS, CRYPTID_BY_ID } from '../data/cryptids';
+import { HOLLER_CRYPTIDS, CRYPTID_BY_ID } from '../data/cryptids';
 import type { MapId } from '../data/mapgen';
 import { dexTotals } from './dex';
 import { PROJECTS } from '../data/restoration';
@@ -83,7 +83,7 @@ export function objectives(game: Game, act: number): Objective[] {
         { text: `Reach 32 donations: the County Restoration Grant (${p.donations}/32)`, done: p.donations >= 32 },
         { text: `Fund the Town Restoration Ledger (${PROJECTS.filter((x) => p.flags.has(x.flag)).length}/${PROJECTS.length} projects)`, done: PROJECTS.every((x) => p.flags.has(x.flag)) },
         { text: 'Re-light the Lamp House and walk up to the open mine gate', done: p.flags.has('mine') && p.flags.has('mine_open') },
-        { text: `Complete the Cryptid-Dex (${tot.entries}/${CRYPTIDS.length * 2})`, done: tot.entries >= CRYPTIDS.length * 2 },
+        { text: `Complete the Cryptid-Dex (${tot.entries}/${HOLLER_CRYPTIDS.length * 2})`, done: tot.entries >= HOLLER_CRYPTIDS.length * 2 },
         { text: `Recover every journal page (${pagesFound(game)}/${JOURNAL_PAGES.length - 1})`, done: pagesFound(game) >= JOURNAL_PAGES.length - 1 },
       ];
   }

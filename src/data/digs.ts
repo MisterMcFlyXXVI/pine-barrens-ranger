@@ -51,6 +51,8 @@ export const DIG_ITEMS: readonly ItemDef[] = [
   { id: 'gideon_loupe', name: "Gideon's Loupe", kind: 'keepsake', price: 0, stack: 1, desc: 'A jeweler\'s loupe in a worn leather case. Gideon cracks your geodes free from now on.' },
   { id: 'crystal_lamp', name: 'Geode Night-Lamp', kind: 'keepsake', price: 0, stack: 1, desc: 'An amethyst geode with a candle inside it. Geodes give a second mineral now and then.' },
   { id: 'forge_lantern', name: "Gideon's Masterwork Forge Lantern", kind: 'keepsake', price: 0, stack: 1, desc: 'Brass and blued steel, hand-forged, the glass blown in Morgantown. Warms you on the trail (+1 energy every few seconds outdoors) and throws a wider circle of light at night.' },
+  { id: 'hollow_plaque', name: 'Hollow Completion Plaque', kind: 'keepsake', price: 0, stack: 1, desc: 'A small brass plaque engraved with every good thing Pine Hollow gave back: the full tally at 100%. Agnes keeps its twin on her lectern at the Historical Society.' },
+  { id: 'oldworks_creel', name: "Old Works Creel", kind: 'keepsake', price: 0, stack: 1, desc: 'A willow fishing creel left in the Old Works, its lid mended with wire. Your first fish out of the black lake came home in it. Kept on your study shelf.' },
 ];
 
 export const ALMANAC_LEAVES: readonly string[] = [

@@ -88,6 +88,31 @@ export interface SaveData {
   savedAt?: number;
 }
 
+/** Retired species and drop ids remapped on load, so old saves keep Dex entries, gifts, donations and items. */
+const LEGACY_IDS: Readonly<Record<string, string>> = {
+  polliwog: 'van_meter_visitor',
+  bog_polliwog: 'van_meter_visitor',
+  weaver: 'black_shuck',
+  bog_slime: 'visitor_scale',
+  weaver_ribbon: 'shuck_fur',
+};
+
+function migrateIds(v: unknown): unknown {
+  if (typeof v === 'string') return LEGACY_IDS[v] ?? v;
+  if (Array.isArray(v)) return v.map(migrateIds);
+  if (v && typeof v === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, val] of Object.entries(v)) out[LEGACY_IDS[k] ?? k] = migrateIds(val);
+    return out;
+  }
+  return v;
+}
+
+/** Alias old species and item ids in a save (idempotent, no version bump). */
+export function migrateSave(d: SaveData): SaveData {
+  return migrateIds(d) as SaveData;
+}
+
 export function hasSave(): boolean {
   try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; }
 }
@@ -110,7 +135,7 @@ export function loadSave(): SaveData | null {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const d: unknown = JSON.parse(raw);
-    return isPlayableSave(d) ? d : null;
+    return isPlayableSave(d) ? migrateSave(d) : null;
   } catch {
     return null;
   }
@@ -155,7 +180,7 @@ export function loadResume(): SaveData | null {
     if (!isPlayableSave(d)) return null;
     const main = loadSave();
     if (main && (main.savedAt ?? 0) >= (d.savedAt ?? 0)) return null;
-    return d;
+    return migrateSave(d);
   } catch {
     return null;
   }

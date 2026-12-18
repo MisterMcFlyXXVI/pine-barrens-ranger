@@ -1,6 +1,6 @@
 /**
  * Act IV finale: the Midnight Broadcast. A scripted GBC-style encounter with
- * Indrid Cold and The Weaver, solved by tuning the Static Radio to the three
+ * Indrid Cold and the Black Shuck, solved by tuning the Static Radio to the three
  * frequencies hidden in Ranger Vance's journal. Wrong tunings just crackle.
  */
 import { textRate } from '../engine/settings';
@@ -109,8 +109,8 @@ export class FinaleScene implements Overlay {
         this.wrong++;
         this.signal = clamp(this.signal - 15, 0, 100);
         this.reply = this.wrong >= (game.look.hat === 'tinfoil_hat' ? 4 : 3)
-          ? 'The static roars up like a wave. The fog closes over the Crossroads, and the ribbons are gone. (Not tonight. Listen at the springs and the tower summit with the Static Radio, then come back in another Witching Hour.)'
-          : 'Only static hisses back. The Weaver waits, patient. (Elias\'s pages: the numbers are where you stand. Have you listened at each place?)';
+          ? 'The static roars up like a wave. The fog closes over the Crossroads, and the black dog is gone. (Not tonight. Listen at the springs and the tower summit with the Static Radio, then come back in another Witching Hour.)'
+          : 'Only static hisses back. The Black Shuck waits, patient. (Elias\'s pages: the numbers are where you stand. Have you listened at each place?)';
       }
       this.shown = 0;
       return;
@@ -144,12 +144,12 @@ export class FinaleScene implements Overlay {
     g.fillStyle = hex(P.RUST); g.fillRect(W / 2 - 10, arenaH * 0.55, 20, arenaH * 0.45); g.fillRect(0, arenaH * 0.78, W, 10);
     const s = arenaH > 150 ? 3 : 2;
     const f = Math.floor(t * 2) % 2;
-    const showWeaver = this.beat >= 2;
+    const showShuck = this.beat >= 2;
     const showIndrid = this.beat >= 1;
-    if (showWeaver) {
+    if (showShuck) {
       const k = Math.min(1, (this.beat === 2 ? this.t : 9) * 0.6);
       g.globalAlpha = k;
-      g.drawImage(cryptidFrame('weaver', 'normal', f), Math.round(W * 0.62 - 12 * (s + 1)), Math.round(arenaH * 0.62 - 24 * (s + 1)), 24 * (s + 1), 24 * (s + 1));
+      g.drawImage(cryptidFrame('black_shuck', 'normal', f), Math.round(W * 0.62 - 12 * (s + 1)), Math.round(arenaH * 0.62 - 24 * (s + 1)), 24 * (s + 1), 24 * (s + 1));
       g.globalAlpha = 1;
     }
     if (showIndrid) g.drawImage(cryptidFrame('indrid_cold', 'normal', f), Math.round(W * 0.3 - 12 * s), Math.round(arenaH * 0.7 - 24 * s), 24 * s, 24 * s);

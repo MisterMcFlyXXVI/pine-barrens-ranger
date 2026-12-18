@@ -90,15 +90,16 @@ export function giveGift(game: Game, npcId: FriendId, npcName: string, item: str
   if (t === 'love' || t === 'like') game.progress.days[`gift_warm_${npcId}`] = game.clock.day;
   if (!st.known.includes(item)) st.known.push(item);
   const before = hearts(game, npcId);
-  // Birthdays: any gift counts two and a half times (even one they wouldn't normally pick).
+  // Birthdays: any gift counts two and a half times (three with Folklore 9), even one they wouldn't normally pick.
   const bday = isBirthday(game, npcId);
   const fl = skillLevel(game, 'folklore');
+  const bdayMult = fl >= 9 ? 3 : 2.5;
   const boost = QGIFT[q] * (prof(game, 'chronicler') ? 1.2 : 1) * (t === 'love' && fl >= 6 ? 1.25 : 1);
-  const gain = bday ? Math.round(Math.max(GAIN[t], GAIN.neutral) * (fl >= 9 ? 3 : 2.5) * boost) : GAIN[t] > 0 ? Math.round(GAIN[t] * friendMult(game) * boost) : GAIN[t];
+  const gain = bday ? Math.round(Math.max(GAIN[t], GAIN.neutral) * bdayMult * boost) : GAIN[t] > 0 ? Math.round(GAIN[t] * friendMult(game) * boost) : GAIN[t];
   const scenes = addPoints(game, npcId, gain);
-  const line = bday ? `"${birthdayLine(npcId)}"` : REACT[t][game.clock.day % REACT[t].length].replace('{item}', ITEMS[item].name);
+  const line = bday ? `"${birthdayLine(npcId, game)}"` : REACT[t][game.clock.day % REACT[t].length].replace('{item}', ITEMS[item].name);
   const after = hearts(game, npcId);
   const qline = q && GAIN[t] > 0 ? ` A ${QNAME[q]} one, too.` : '';
-  const meter = bday ? `(Birthday gift! Friendship x2.5: ${after}/${MAX_HEARTS} hearts.)` : after > before ? `(Friendship grew: ${after}/${MAX_HEARTS} hearts!)` : t === 'dislike' ? '(They didn\'t care for that.)' : `(Friendship: ${after}/${MAX_HEARTS} hearts)`;
+  const meter = bday ? `(Birthday gift! Friendship x${bdayMult}: ${after}/${MAX_HEARTS} hearts.)` : after > before ? `(Friendship grew: ${after}/${MAX_HEARTS} hearts!)` : t === 'dislike' ? '(They didn\'t care for that.)' : `(Friendship: ${after}/${MAX_HEARTS} hearts)`;
   return { pages: [`${npcName.split(' ')[0].replace(/"/g, '')}: ${line}`, meter + qline], scenes };
 }

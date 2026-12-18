@@ -15,14 +15,16 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-04-tap-twice',
-  kicker: 'TAP TWICE, YARD VISITORS & CLEARER ENCOUNTERS',
+  id: '2027-05-cinderbank-fasnacht',
+  kicker: 'CINDERBANK IN THE GORGE & A BARRENS FASNACHT',
   notes: [
-    'Cryptids you have fully logged sometimes drop by the cabin yard (a Jackalope in the clover on clear early mornings, and others). Walk up next to one and press A: sit with it for its gift as before, or RAISE THE CAMCORDER for a calm encounter and another shot at a Rare Variant or specimen.',
-    'The squirrels and chipmunks at the foot of the trees are smaller and drawn as real squirrels now (one rusty colour with a curled tail), so they no longer look like little antlered rabbits.',
-    'Shipping Bin, selling to Gideon, the Storage Crate, cellar, pantry and your bag: one tap now picks an item and shows its name and description. Tap it again to ship, sell, move or pick it up. No more selling something by accident just to see what it is.',
-    'Each turn in an encounter is judged twice: once on whether your move suits the creature\'s mood (its stance), and once on whether you timed it to what it was doing (the line above it, like IT EDGES CLOSER).',
-    'Those two used to read like they contradicted each other ("doesn\'t respond well", then "you read the moment right"). Now the second message says it is about timing and links to the first with "But" or "too", for example: "The Mimic Call isn\'t what the SHY Jackalope wants. But your timing was right for its approach, so it settles a little anyway."',
+    'A third Rail Pass stop is open: CINDERBANK IN THE GORGE. Finish Tidewater\'s story (or reach Act IV) and Barney will put the old coal-gorge branch back on the ticket board. Ride down to the depot, the empty company store and the boarded tenant houses; walk north into the gorge to find the river trestle, the No. 2 tipple, the sealed drift and the Overlook above the town.',
+    'Ada Redfern, depot agent and archivist, keeps the waiting-room stove lit and a ledger of everything the gorge keeps. Meet her at her table in the depot; she will explain the town, the kit and the ledger. Your cot is by the stove, and she runs the darkroom in the back room of the company store.',
+    'The company store buys what the gorge grows at full price: wild ramps, serviceberries, pawpaws, black walnuts, river glass, old railroad spikes and, in winter, wintergreen berries. There is a new Depot Canvas Satchel for them, plus a Signal Lantern you can uncover from the kit tray in the gorge (once an hour) to call out the ghost-town creatures. It is also a new SIGNAL in encounters.',
+    'Five new Regional Dex creatures (G1-G5), each with two-frame idle art, lore and an encyclopedia entry: the Tailypo, the Tommyknocker, Rawhead and Bloody Bones, the Hidebehind and the Night Mail. Their lore says plainly which stories come from Appalachian, Cornish mining, British bogey-tale or lumber-camp tradition, and which parts (Cinderbank, the Night Mail, the Hidebehind\'s gorge home) are the game\'s own imagining.',
+    'WINTER IN THE HIGH BARRENS: Fasnacht is now kept on the Barrens too. Spend Winter 26, 5-10 PM in the village and the green fills with lanterns, masks and fastnacht donuts. A painted Fasnacht Mask joins your regional kit as a costume for the rest of that trip; it stays with the kit and rides back down the mountain, never into your bag or wardrobe. Wintergreen berries and winter forage now grow on the Barrens as well.',
+    'Two Holler cryptids now come from documented folklore: #11 is the VAN METER VISITOR (the 1903 Iowa winged creature with the glowing horn) and #35 is BLACK SHUCK (the East Anglian spectral black dog). Their old Dex entries, museum donations, album prints, specimens and dropped items carry over automatically in old saves.',
+    'Rail trips are protected: story errands that skip days will not run and the Midnight Broadcast cannot start while you are away on a trip. Old saves load unchanged; nothing NaN, no version bump, no renumbered items or objects.',
   ],
 };
 

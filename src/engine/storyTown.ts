@@ -22,8 +22,26 @@ const DAY = (t: { minutes: number }) => t.minutes >= h(9) && t.minutes < h(17);
 
 const AGNES_VOICE: Beat = {
   id: 'agnes_voice', cast: ['agnes'], map: ['MUSEUM_INT', 'PINE_HOLLOW_TOWN'], when: DAY,
-  req: (g) => g.progress.days.heard_voice !== undefined && since(g, 'heard_voice') >= 1 && !g.progress.flags.has('ridge_map') && !g.progress.flags.has('finale'),
-  run: (g) => ask(g, [
+  req: (g) => g.progress.days.heard_voice !== undefined && since(g, 'heard_voice') >= 1 && !st(g, 'agnes_told'),
+  run: (g) => {
+    // After the finale, Elias is home: the beat becomes the quiet accounting of what you never told her.
+    if (g.progress.flags.has('finale')) {
+      ask(g, [
+        'Agnes is winding the museum clock. She does not turn around.',
+        'AGNES: "Elias told me you heard him on the radio, dear. All those weeks, and you never said a word to me. I have decided not to be cross about it." She turns. "I would have wanted to know. But I know why you didn\'t. Come have tea sometime."',
+      ], [
+        { label: 'Tell her you\'re sorry for keeping it.', fn: () => {
+          setSt(g, 'agnes_told', 'missed');
+          say(g, ['AGNES: "Sorry? For sparing me a winter of hope? No, dear. You carry things quietly. I know the kind."']);
+        } },
+        { label: 'Tell her you were afraid of being wrong.', fn: () => {
+          setSt(g, 'agnes_told', 'missed');
+          say(g, ['AGNES: "So was I. Every night. But I\'d rather be wrong out loud than kept in the dark." She pats your arm. "You know better now."']);
+        } },
+      ]);
+      return;
+    }
+    ask(g, [
     'Agnes is straightening a placard that is already straight. She looks up when you come in, and something in your face makes her stop.',
     'AGNES: "You look like you\'ve been up half the night, dear. The radio?" A careful pause. "Clara thinks she hears things on it, some nights. I tell her it\'s the Quiet Zone playing tricks."',
     'You\'ve heard it too. A man\'s voice, under the static, counting trains. Asking about the garden. You know whose garden.',
@@ -36,7 +54,8 @@ const AGNES_VOICE: Beat = {
       setSt(g, 'agnes_told', 'kept');
       say(g, ['You say it\'s probably the Quiet Zone. Static plays tricks.', 'AGNES: "Yes." She looks at you a moment too long. "Yes, I expect it does." She goes back to her placards. You can feel her not asking.']);
     } },
-  ]),
+  ]);
+  },
 };
 
 /** A line for the decode scene at the festival, by what you told Agnes. */
@@ -51,6 +70,8 @@ remember(
   { key: 'agnes_told', value: 'told', npc: 'agnes', line: 'I sit up with the radio now, most nights. I don\'t key the mic. I just listen. He counts the trains. I count with him.' },
   { key: 'agnes_told', value: 'told', log: { title: '*The Voice', text: 'Told Agnes about the voice on the radio. She sat down on a display case. "I would rather hurt than not know." I think about that a lot.' } },
   { key: 'agnes_told', value: 'kept', log: { title: '*The Voice', text: 'I didn\'t tell Agnes about the voice. I told myself it was kindness. I think she knows I heard it.' } },
+  { key: 'agnes_told', value: 'missed', npc: 'agnes', line: 'Elias tells me you heard him too, dear. I wish you\'d told me. I\'d have liked the company.' },
+  { key: 'agnes_told', value: 'missed', log: { title: '*The Voice', text: 'Agnes found out after the finale that I heard Elias on the radio before anyone knew. She wasn\'t angry. She said she would have liked the company.' } },
 );
 
 /* ---------------- Ruth's suppers ---------------- */
@@ -58,7 +79,7 @@ remember(
 const RUTH_RIDGE: Beat = {
   id: 'ruth_ridge', cast: ['ruth'], map: 'RADIO_RIDGE_AND_CROSSROADS',
   when: (t) => t.minutes >= h(6) && t.minutes < h(10),
-  req: (g) => g.progress.act === 3 && !g.progress.flags.has('finale'),
+  req: (g) => g.progress.act >= 3 && !g.progress.flags.has('finale'),
   run: (g) => ask(g, [
     'Ruth Haddix is coming down the ridge trail in the early light with an empty covered basket over her arm. She sees you and stops dead.',
     'RUTH: "Well. Shoot." She sits down on a rock to catch her breath. "I suppose you\'d have worked it out sooner or later. You\'re sharp."',

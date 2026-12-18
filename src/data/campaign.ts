@@ -291,7 +291,7 @@ export const ACT4_CALL: readonly string[] = [
 /* ------------------------------------------------------------------ */
 
 export interface FinaleBeat {
-  speaker?: 'indrid' | 'weaver' | 'vance' | 'clara';
+  speaker?: 'indrid' | 'black_shuck' | 'vance' | 'clara';
   text: string;
   /** A radio-tuning choice: options, correct index, and the line on success. */
   tune?: { options: [string, string, string]; correct: number; ok: string };

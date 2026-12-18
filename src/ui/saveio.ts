@@ -1,5 +1,5 @@
 /** Export / import the localStorage save as a JSON file (desktop & mobile friendly). */
-import { SAVE_KEY, SaveData, clearResume, isPlayableSave } from '../engine/save';
+import { SAVE_KEY, SaveData, clearResume, isPlayableSave, migrateSave } from '../engine/save';
 
 /**
  * Export the save as a JSON file. Where the browser has a Share sheet that accepts
@@ -44,7 +44,7 @@ function download(raw: string, name: string): void {
 export function validateSave(text: string): SaveData | null {
   try {
     const d: unknown = JSON.parse(text);
-    return isPlayableSave(d) ? d : null;
+    return isPlayableSave(d) ? migrateSave(d) : null;
   } catch {
     return null;
   }

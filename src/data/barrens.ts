@@ -172,6 +172,7 @@ export function buildBarrensShop(): MapDef {
   b.setO(1, 3, O.SHELF); b.setO(2, 3, O.SHELF);
   b.setO(10, 3, O.SHELF); b.setO(11, 3, O.SHELF);
   b.setO(1, 7, O.MILK_CANS); b.setO(11, 7, O.CRATE); b.setO(11, 8, O.PLANT);
+  b.setO(3, 6, O.DARKROOM);
   return wrap(b, 'BARRENS_SHOP', 'Kaeserei & Baeckerei', {
     indoor: true, battleColors: [P.AMBER, P.RUST],
     portals: [{ x: 6, y: 9, w: 1, h: 1, to: 'BARRENS_VILLAGE', tx: 31, ty: 18, dir: 'down', closedMsg: '' }],
@@ -473,6 +474,7 @@ export function buildBarrensCrags(): MapDef {
   // The prospect adit: an old hole in the hill where somebody looked for iron in 1880 and found nothing.
   b.structure({ kind: 'mine', x: 38, y: 53, w: 5, h: 4, door: { x: 40, y: 56 }, open: false, windows: [],
     lockedMsg: 'An old prospect adit, timbered with hemlock gone silver. Ten feet in it ends at rock. Somebody has left a candle stub on a ledge inside, and it is still warm.' });
+  prop(b, 43, 53, 'adit_lamp');
   b.zone('adit', 30, 50, 22, 14);
   b.zone('fins', 14, 2, 46, 56);
 

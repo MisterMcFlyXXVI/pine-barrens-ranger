@@ -15,7 +15,8 @@ const NAMES: Record<string, string> = {
   skunk_ape: 'Skunk Ape',
   grafton: 'Grafton Monster',
   sasquatch: 'Sasquatch (Elder)',
-  weaver: 'The Weaver',
+  black_shuck: 'Black Shuck',
+  van_meter_visitor: 'Van Meter Visitor',
 };
 
 let root: HTMLDivElement | null = null;

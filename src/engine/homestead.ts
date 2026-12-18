@@ -21,10 +21,10 @@ import { rollWeather, WEATHER_LABEL } from '../data/weather';
 import { candleSeason } from '../data/calendar';
 import { StorageMenu } from '../ui/storage';
 import type { DecoDef } from '../data/homestead';
-import { HS } from '../graphics/homeSprites';
+import { HS, mannequinSprite } from '../graphics/homeSprites';
 import { BS } from '../graphics/barrensSprites';
 import { TS } from '../graphics/tideSprites';
-import { Dialog } from '../ui/menus';
+import { Dialog, DresserMenu } from '../ui/menus';
 import { stampOf, captionOf } from './album';
 import { CRYPTID_BY_ID } from '../data/cryptids';
 import { WorldMap } from '../ui/worldmap';
@@ -147,7 +147,7 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
   const pick = { label: d.where === 'wall' ? 'Take it down' : 'Pick it up', fn: () => {
     if (!game.inv.canFit(d.item)) { sfx.error(); game.toast(voice('bag')); return; }
     if (d.obj === O.ROOT_CELLAR && game.cellar.slots.some((st) => st)) { sfx.error(); game.notice('Empty the root cellar before you fill it in.'); return; }
-    if (d.obj === O.SMOKEHOUSE && Object.keys(days).some((k) => k.startsWith('smoke:') && days[k] > 0)) { sfx.error(); game.notice('Take out what\'s hanging in the smokehouse first.'); return; }
+    if (d.obj === O.SMOKEHOUSE && Object.keys(days).some((k) => (k.startsWith('smoke:') || k.startsWith('smoked:')) && days[k] > 0)) { sfx.error(); game.notice('Take out what\'s hanging in the smokehouse first.'); return; }
     m.removeObject(m.idx(x, y)); game.inv.add(d.item, 1); sfx.confirm();
     game.toast(`${d.name} back in your bag.`);
   } };
@@ -159,6 +159,11 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
   const lines: string[] = [];
   const opts: Array<{ label: string; fn: () => void }> = [];
   switch (d.obj) {
+    case O.MANNEQUIN: {
+      sfx.open();
+      game.openOverlay(new DresserMenu(game));
+      return true;
+    }
     case O.FIRE_PIT: {
       lines.push(lit(game) ? 'The fire pit is going: pine knots and a little hickory. Sparks climb into the dark.' : d.look);
       opts.push({ label: 'Sit by the fire', fn: () => restByFire(game, x, y) });
@@ -419,6 +424,7 @@ export function decoSprite(game: Game, o: number, x: number, y: number, time: nu
     case O.RECORD_PLAYER: return HS.record[game.progress.days.record ? Math.floor(time * 3) % 2 : 0];
     case O.RAG_RUG: return HS.ragrug[0];
     case O.PET_BED: return HS.petbed[0];
+    case O.MANNEQUIN: return mannequinSprite(game.look, 'down', 0);
   }
   return null;
 }

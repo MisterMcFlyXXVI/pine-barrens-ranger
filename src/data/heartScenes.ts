@@ -452,6 +452,45 @@ export const HEART_SCENES: readonly HeartScene[] = [
   },
 ];
 
+/** Post-heart-scene remarks: each remembers once after its heart_<id> flag is set. */
+export const HEART_BARKS: Readonly<Record<string, { npc: string; line: string }>> = {
+  agnes1: { npc: 'agnes', line: 'That badge in the drawer -- I am glad you know whose it was. I think it fits the both of us now.' },
+  agnes2: { npc: 'agnes', line: 'You read Clement\'s letters with such care. I slept easier after we talked, dear.' },
+  agnes3: { npc: 'agnes', line: 'I saw you at the memorial looking at the names. Thank you for standing there with me.' },
+  agnes4: { npc: 'agnes', line: 'That radio key was never mine to give. It was yours to find. I am glad you let me see it happen.' },
+  barney1: { npc: 'barnaby', line: 'Thought about our checkers game all week. You play like someone who listens to the board.' },
+  barney2: { npc: 'barnaby', line: 'That old ledger -- I keep opening it now, just to see somebody else has read it too.' },
+  barney3: { npc: 'barnaby', line: 'Your pond looked good with the lantern on it. Made the firebreak feel like a place, not a line on a map.' },
+  barney4: { npc: 'barnaby', line: 'You keep that whistle on you, hear? A conductor\'s whistle should be carried by someone who gets folks home.' },
+  gideon1: { npc: 'gideon', line: 'I noticed you handled those irons like you had done it before. I did not ask.' },
+  gideon2: { npc: 'gideon', line: 'Talked more than I have in years. I do not know if it helped. I think maybe it did.' },
+  gideon3: { npc: 'gideon', line: 'The lamp house key is yours to use. If you see me looking at the hill, do not say anything.' },
+  ruth1: { npc: 'ruth', line: 'I hope you ate what I put in that tin. No, you need not answer. I know.' },
+  ruth2: { npc: 'ruth', line: 'Earl\'s lamp tag has a good home now. I am glad we had that rain to sit through together.' },
+  ruth3: { npc: 'ruth', line: 'I still hear the music when the park is quiet. You were part of it.' },
+  mabel1: { npc: 'mabel', line: 'Tried something new with that recipe card. Thought of you at the stove.' },
+  mabel2: { npc: 'mabel', line: 'I sat in that booth again after you left. It does not feel so empty anymore.' },
+  mabel3: { npc: 'mabel', line: 'You looked after Elias\'s coat better than I could have. Bring it by for mending anytime.' },
+  clara1: { npc: 'clara', line: 'I kept thinking about those modulation charts after you left. You ask better questions than the archive does.' },
+  clara2: { npc: 'clara', line: 'That tape still wakes me up at 2 AM. But now I know somebody else has heard it.' },
+  clara3: { npc: 'clara', line: 'I keep the dial marks where you left them. The signal is clearer since.' },
+  kids1: { npc: 'pippa', line: 'The crayon patrol map is on the wall now! We marked the cabin with a secret symbol so we can find you.' },
+  kids2: { npc: 'pippa', line: 'Sam still checks the handbook every night. Page three. We are ready next time. Thank you for coming.' },
+  kids3: { npc: 'pippa', line: 'I have been practicing with the binoculars. You are the first person I would want on patrol with me.' },
+  toby1: { npc: 'toby', line: 'I checked the copper wire again. It really does go where you said. I still cannot believe you listened.' },
+  toby2: { npc: 'toby', line: 'I look at the map before bed and think about somebody keeping watch. It feels less lonely now.' },
+  toby3: { npc: 'toby', line: 'The crank is yours to keep. I hope you think of the cinder yard every time it turns.' },
+  liesl1: { npc: 'liesl', line: 'The springerle are dry now, Schatz. Patience. The picture always comes out.' },
+  liesl2: { npc: 'liesl', line: 'Did you paint your star yet? Nobody believes it works. Everybody paints one anyway.' },
+  liesl3: { npc: 'liesl', line: 'How is the starter? You must feed it every morning, remember. Bread is a promise.' },
+  matthias1: { npc: 'matthias', line: 'The oldest mask is still on the wall. I think it looks a little less stern since our talk.' },
+  matthias2: { npc: 'matthias', line: 'Elias\'s knife is yours now. Carve something worth leaving behind.' },
+  matthias3: { npc: 'matthias', line: 'You wore the mask like a ranger. I think Opa was right about you.' },
+  walter1: { npc: 'walter', line: 'The High Bald was good to you. Come back on a picking morning and we will walk it again.' },
+  walter2: { npc: 'walter', line: 'I checked 312 again after we spoke. It was still OUT. It felt good to see the sky after.' },
+  walter3: { npc: 'walter', line: 'That satchel has carried forty years of weather. Carry it well, and leave the mountain richer than you found it.' },
+};
+
 /** The kids' rescue: where they're hiding, and the territorial cryptid between you and them. */
 export const RESCUE = {
   map: 'OLD_GROWTH_AND_SAWMILL' as MapId,

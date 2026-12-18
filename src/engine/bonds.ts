@@ -218,7 +218,7 @@ export function bondsMade(game: Game): string[] {
 export type WardenId = 'sasquatch' | 'wendigo' | 'thunderbird' | 'awful';
 
 export function arcDone(game: Game, id: string): boolean { return game.progress.flags.has(`arc_${id}`); }
-function arcStarted(game: Game, id: WardenId): boolean { return game.progress.flags.has(`arc_${id}_1`); }
+export function arcStarted(game: Game, id: string): boolean { return game.progress.flags.has(`arc_${id}_1`); }
 
 /** Act III objective text for each Warden's errand. */
 export function arcStatus(game: Game, id: WardenId): string {
@@ -232,7 +232,7 @@ export function arcStatus(game: Game, id: WardenId): string {
   }
 }
 
-function finishArc(game: Game, id: WardenId, lines: string[]): void {
+export function finishArc(game: Game, id: string, lines: string[]): void {
   game.progress.flags.add(`arc_${id}`);
   sfx.fanfare();
   game.openOverlay(new Dialog([...lines, '(The Warden will remember this. Your next meeting starts with +25 Trust.)']));
@@ -345,5 +345,5 @@ export function wardenUse(game: Game, held: string): boolean {
 
 /** Shown in an encounter's opening log when you've made peace. */
 export function arcBonus(game: Game, id: string): number {
-  return ['sasquatch', 'wendigo', 'thunderbird', 'awful'].includes(id) && arcDone(game, id) ? 25 : 0;
+  return ['sasquatch', 'wendigo', 'thunderbird', 'awful', 'bergmonch', 'gloucester_serpent'].includes(id) && arcDone(game, id) ? 25 : 0;
 }

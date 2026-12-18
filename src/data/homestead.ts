@@ -248,6 +248,10 @@ export const DECOS: readonly DecoDef[] = [
     inputs: [['plant_fiber', 6], ['deer_hide', 1]],
     desc: 'A stuffed bed for your companion. They sleep in it at night instead of by the stove.',
     look: 'A round bed stuffed with cedar shavings. It smells like your companion already.' },
+  { item: 'deco_mannequin', obj: O.MANNEQUIN, name: 'Wardrobe Mannequin', where: 'floor',
+    inputs: [['timber', 2], ['plant_fiber', 4], ['iron_nail', 1]],
+    desc: 'A linen dress form on a wooden stand for inside the cabin. It wears your current outfit and hat: press A to change clothes.',
+    look: 'A linen mannequin on a walnut stand, dressed in whatever you last put on. Handy for deciding before the mirror.' },
 ];
 
 export const DECO_BY_ITEM: Readonly<Record<string, DecoDef>> = Object.fromEntries(DECOS.map((d) => [d.item, d]));
@@ -273,7 +277,12 @@ export const RECORDS: ReadonlyArray<[string, string]> = [
 ];
 /** Raw things the smokehouse takes, and what they come out as. */
 export const SMOKES: Readonly<Record<string, string>> = {
-  raw_venison: 'smoked_venison', brook_trout: 'smoked_fish', creek_chub: 'smoked_fish', smallmouth_bass: 'smoked_fish', channel_catfish: 'smoked_fish', brown_trout: 'smoked_fish', walleye: 'smoked_fish', black_crappie: 'smoked_fish', rock_bass: 'smoked_fish', bluegill: 'smoked_fish',
+  raw_venison: 'smoked_venison',
+  // Every valley fish the smokehouse will take (the candy darter is released, never kept).
+  brook_trout: 'smoked_fish', creek_chub: 'smoked_fish', smallmouth_bass: 'smoked_fish', channel_catfish: 'smoked_fish', brown_trout: 'smoked_fish', walleye: 'smoked_fish', black_crappie: 'smoked_fish', rock_bass: 'smoked_fish', bluegill: 'smoked_fish',
+  mottled_sculpin: 'smoked_fish', blacknose_dace: 'smoked_fish', pumpkinseed: 'smoked_fish', longnose_gar: 'smoked_fish', muskie: 'smoked_fish', cave_crayfish: 'smoked_fish', blind_cavefish: 'smoked_fish',
+  // Smoked snacks from the coop and the cheese press.
+  foraged_egg: 'smoked_egg', cheese: 'smoked_cheese', goat_cheese: 'smoked_cheese',
 };
 
 /** The hens' names (Ruth sends three). */

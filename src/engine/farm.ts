@@ -101,7 +101,7 @@ export function barnSiteBlocked(game: Game): string | null {
   const m = game.getMap(YARD);
   for (let y = BARN.y; y < PADDOCK.y + PADDOCK.h; y++) for (let x = PADDOCK.x; x < PADDOCK.x + PADDOCK.w; x++) {
     const i = m.idx(x, y);
-    if (m.placed.has(i) || m.plotIndex(x, y) >= 0) return 'Clear the barn site first: the open ground west of the garden (beds, trees and things you set out).';
+    if (m.placed.has(i) || m.plotIndex(x, y) >= 0 || m.obj(x, y) !== O.NONE) return 'Clear the barn site first: the open ground west of the garden (beds, trees, rocks and things you set out).';
   }
   return null;
 }

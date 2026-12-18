@@ -406,6 +406,19 @@ export const O = {
   SEASONED_BARREL: 257,
   DRYING_RACK: 258,
   DEADRISE: 252,
+  // Appended at the end so older saves keep their object ids.
+  MANNEQUIN: 259,
+  /** Audit Content Pass 2: story consequences, the Deep Seam memorial and the completion plaque. */
+  CELL_TOWER: 260,
+  EMERGENCY_BOX: 261,
+  COUNTY_TOWER: 262,
+  SURVEY_STAKE: 263,
+  WIRELESS_SIGN: 264,
+  DEEP_SEAM_MEMORIAL: 265,
+  COMPLETION_PLAQUE: 266,
+  /** Audit Content Pass 3 (IDs 267-268). */
+  DEEP_GLIMMER: 267,
+  FRESNEL: 268,
 } as const;
 
 /** Objects that count as encounter cover when stepped through. */
@@ -425,7 +438,7 @@ export type Interact =
   | 'apple' | 'hollow' | 'mount' | 'sawblade' | 'rodbase'
   | 'board' | 'counter' | 'case' | 'kiosk' | 'maptable' | 'railcar' | 'booth' | 'signal' | 'jukebox'
   | 'grill' | 'shelf' | 'anvil' | 'fountain' | 'poster' | 'trap' | 'gazebo' | 'ledger' | 'barnstar' | 'mine' | 'deco' | 'pethouse' | 'shoot'
-  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern' | 'farm' | 'story' | 'secret' | 'rail';
+  | 'dig' | 'artcase' | 'mineralcase' | 'machine' | 'rack' | 'darkroom' | 'pantry' | 'keepsakes' | 'spill' | 'pew' | 'bellrope' | 'hymnboard' | 'plaque' | 'memorial' | 'lectern' | 'farm' | 'story' | 'secret' | 'rail' | 'fresnel';
 
 export interface Drop {
   item: string;
@@ -465,6 +478,13 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.RANGER_CAMP]: { name: 'Rowan\'s Camp', solid: true, interact: 'story' },
   [O.TOAST_BOARD]: { name: 'Painted Board', solid: true, interact: 'story' },
   [O.KEEPSAKE_DRAWER]: { name: 'Archive Drawer', solid: true, interact: 'story' },
+  [O.CELL_TOWER]: { name: 'Cell Tower', solid: true, interact: 'story' },
+  [O.EMERGENCY_BOX]: { name: 'Emergency Call Box', solid: true, interact: 'story' },
+  [O.COUNTY_TOWER]: { name: 'County Line Tower', solid: true, interact: 'story' },
+  [O.SURVEY_STAKE]: { name: 'Surveyor\'s Stake', solid: true, interact: 'story' },
+  [O.WIRELESS_SIGN]: { name: 'Allegheny Wireless Sign', solid: true, interact: 'story' },
+  [O.DEEP_SEAM_MEMORIAL]: { name: 'Deep Seam Memorial', solid: true, interact: 'story' },
+  [O.COMPLETION_PLAQUE]: { name: 'Hollow Completion Plaque', solid: true, interact: 'story' },
   [O.OUTCROP]: { name: 'Iron Outcrop', solid: true, tool: 'pick', hp: 12, minTier: 2, drops: [{ item: 'field_stone', chance: 1, min: 2, max: 3 }, { item: 'bog_iron', chance: 0.5, min: 1, max: 1 }, { item: 'crushed_quartz', chance: 0.5, min: 1, max: 2 }, { item: 'banded_agate', chance: 0.25, min: 1, max: 1 }, { item: 'smoky_quartz', chance: 0.2, min: 1, max: 1 }] },
   [O.FENCE]: { name: 'Fence', solid: true },
   [O.TALLGRASS]: { name: 'Tall Grass', solid: false, tool: 'machete', hp: 1, drops: [{ item: 'plant_fiber', chance: 0.45, min: 1, max: 1 }] },
@@ -565,6 +585,7 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.RECORD_PLAYER]: { name: 'Record Player', solid: true, interact: 'deco' },
   [O.RAG_RUG]: { name: 'Rag Rug', solid: false, interact: 'deco' },
   [O.PET_BED]: { name: 'Pet Bed', solid: false, interact: 'deco' },
+  [O.MANNEQUIN]: { name: 'Wardrobe Mannequin', solid: true, interact: 'deco' },
   [O.PET_HOUSE]: { name: 'Pet House', solid: true, interact: 'pethouse' },
   [O.HANDCAR]: { name: 'Handcar', solid: true, interact: 'handcar' },
   [O.FORGET_ME_NOT]: { name: 'Forget-me-nots', solid: false },
@@ -710,6 +731,8 @@ export const OBJ_PROPS: Record<number, ObjProps> = {
   [O.HYMN_BOARD]: { name: 'Hymn Board', solid: true, interact: 'hymnboard' },
   [O.CHAPEL_PLAQUE]: { name: 'Brass Plaque', solid: true, interact: 'plaque' },
   [O.MEMORIAL_STONE]: { name: 'Memorial Stone', solid: true, interact: 'memorial' },
+  [O.DEEP_GLIMMER]: { name: 'Pale Glimmer', solid: false, interact: 'mine' },
+  [O.FRESNEL]: { name: 'Fresnel Lens', solid: true, interact: 'fresnel' },
 };
 
 export function objProps(o: number): ObjProps {

@@ -75,7 +75,7 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'c_smoke_fish', out: 'smoked_fish', qty: 2, station: 'stove', inputs: [['creek_chub', 2], ['pine_resin', 1]] },
   { id: 'r_mash', out: 'fermented_mash', qty: 1, inputs: [['cranberries', 1], ['wild_apple', 1]] },
   { id: 'r_egg', out: 'sulfur_egg', qty: 1, inputs: [['foraged_egg', 1], ['mineral_salt', 1]] },
-  { id: 'r_battery', out: 'battery_pack', qty: 1, inputs: [['scrap_copper', 1], ['glow_shroom', 1], ['bog_slime', 1]] },
+  { id: 'r_battery', out: 'battery_pack', qty: 1, inputs: [['scrap_copper', 1], ['glow_shroom', 1], ['visitor_scale', 1]] },
   { id: 'r_totem', out: 'lure_totem', qty: 1, inputs: [['charred_wood', 1], ['wild_honeycomb', 1], ['wild_acorn', 1]] },
   { id: 'r_rod', out: 'lightning_rod', qty: 1, inputs: [['scrap_copper', 3], ['iron_nail', 1]] },
   { id: 'r_chime', out: 'antler_chime', qty: 1, inputs: [['frost_rim_antler', 1], ['silver_silk', 1], ['pine_resin', 1]] },
@@ -106,7 +106,7 @@ export const RECIPES: readonly Recipe[] = [
   // Merchant blueprints
   { id: 'bp_lunar', out: 'lunar_dew', qty: 1, inputs: [['moonberry', 2], ['silver_silk', 1], ['mineral_salt', 1]], blueprint: 'bp_lunar' },
   { id: 'bp_incense', out: 'brimstone_incense', qty: 1, inputs: [['pine_resin', 2], ['sulfur_crust', 1], ['catnip_mint', 1]], blueprint: 'bp_incense' },
-  { id: 'bp_wisp', out: 'wisp_oil', qty: 1, inputs: [['glow_shroom', 1], ['bog_slime', 1], ['ghost_pepper', 1]], blueprint: 'bp_wisp' },
+  { id: 'bp_wisp', out: 'wisp_oil', qty: 1, inputs: [['glow_shroom', 1], ['visitor_scale', 1], ['ghost_pepper', 1]], blueprint: 'bp_wisp' },
   { id: 'bp_tesla', out: 'tesla_pylon', qty: 1, inputs: [['scrap_copper', 3], ['battery_pack', 2], ['static_feather', 1]], blueprint: 'bp_tesla' },
   { id: 'bp_dish', out: 'parabolic_dish', qty: 1, inputs: [['scrap_copper', 2], ['crushed_quartz', 1], ['moth_scale', 1]], blueprint: 'bp_dish' },
   { id: 'bp_chronos', out: 'chronos_shutter', qty: 1, inputs: [['frost_rim_antler', 1], ['crushed_quartz', 2], ['silver_silk', 1]], blueprint: 'bp_chronos' },
@@ -156,7 +156,7 @@ export const UPGRADES: Readonly<Record<ShopLine, UpgradeTier[]>> = {
   waders: [
     { name: 'No Waders', cost: 0, mats: [], desc: 'Shallow bog water blocks your way.' },
     { name: 'Bog Waders', cost: 800, mats: [], desc: 'Wade shallow bog water and spring pools.' },
-    { name: 'Insulated Waders', cost: 1400, mats: [['bog_slime', 2]], desc: 'No slowdown in water or bog muck.' },
+    { name: 'Insulated Waders', cost: 1400, mats: [['visitor_scale', 2]], desc: 'No slowdown in water or bog muck.' },
   ],
   lantern: [
     { name: 'Tin Lantern', cost: 0, mats: [], desc: 'A small pool of light at night.' },
@@ -242,6 +242,20 @@ export const DINER_MENU: readonly ShopEntry[] = [
   { id: 'black_coffee', cost: 40 }, { id: 'pancakes', cost: 90 }, { id: 'cranberry_pie', cost: 120 },
   { id: 'ghost_chili', cost: 150 }, { id: 'pepperoni_roll', cost: 60 }, { id: 'soup_beans', cost: 110 },
   { id: 'smoked_fish', cost: 70 }, { id: 'apple_cider', cost: 60 },
+];
+
+/** Daily diner standing orders: Mabel and Ruth pack a basket with the morning mail truck. */
+export interface StandingOrder {
+  id: 'mabel' | 'ruth';
+  name: string;
+  who: string;
+  items: ReadonlyArray<[string, number]>;
+  cost: number;
+  desc: string;
+}
+export const STANDING_ORDERS: readonly StandingOrder[] = [
+  { id: 'mabel', name: "Mabel's Diner Breakfast", who: 'Mabel', items: [['pancakes', 1], ['black_coffee', 1]], cost: 120, desc: 'Buckwheat pancakes and a black coffee, packed hot and left on your porch with the morning mail truck. 120g a morning.' },
+  { id: 'ruth', name: "Ruth's Holler Basket", who: 'Ruth', items: [['pepperoni_roll', 1], ['foraged_egg', 2]], cost: 90, desc: "A pepperoni roll and two of Ruth's brown eggs, left on your porch with the morning mail truck. 90g a morning." },
 ];
 
 export interface Milestone {

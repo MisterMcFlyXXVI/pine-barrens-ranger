@@ -1,5 +1,5 @@
 /** Cryptid-Dex progress model + Field Kit loadout. */
-import { CRYPTIDS } from '../data/cryptids';
+import { CRYPTIDS, HOLLER_CRYPTIDS } from '../data/cryptids';
 
 export interface DexEntry {
   /** 1-Star: sighted in an encounter. */
@@ -10,7 +10,7 @@ export interface DexEntry {
   cast: boolean;
   /** Favourite bait or a stance counter observed working. */
   behavior: boolean;
-  /** Gold-quality Flash Photo taken. */
+  /** Gold-quality photo taken: a Flash Photo, or a Long Exposure for flash-immune cryptids. */
   photo: boolean;
   albino: boolean;
   static: boolean;
@@ -50,7 +50,9 @@ export function stars(e: DexEntry): number {
 
 export function dexTotals(dex: Dex): { seen: number; logged: number; rare: number; entries: number; gold: number } {
   let seen = 0, logged = 0, rare = 0, gold = 0;
-  for (const e of Object.values(dex)) {
+  for (const c of HOLLER_CRYPTIDS) {
+    const e = dex[c.id];
+    if (!e) continue;
     if (e.seen) seen++;
     if (e.logged) logged++;
     if (e.albino || e.static) rare++;
@@ -78,7 +80,7 @@ export const SIGNAL_GEAR: Readonly<Record<string, string>> = {
 
 export const MOVE_NAMES: Readonly<Record<string, string>> = {
   dim_lantern: 'Dim Lantern', mimic_call: 'Mimic Call', brass_bell: 'Brass Bell', silver_bell: 'Silver Bell',
-  static_radio: 'Static Radio', parabolic_dish: 'Parabolic Dish', alphorn_call: 'Alphorn Call', foghorn_call: 'Foghorn',
+  static_radio: 'Static Radio', parabolic_dish: 'Parabolic Dish', alphorn_call: 'Alphorn Call', foghorn_call: 'Foghorn', signal_lantern: 'Signal Lantern',
   quick_sketch: 'Quick Sketch', flash_photo: 'Flash Photo', plaster_cast: 'Plaster Cast',
   hold_breath: 'Hold Breath', crouch_step: 'Crouch Step',
   steward_focus: 'Steward Focus', attune: 'Attune', flash_rig: 'Flash-Rig',
@@ -92,11 +94,14 @@ export const MOVE_DESC: Readonly<Record<string, string>> = {
   static_radio: 'Crackling bands. Counters AGITATED and SPECTRAL.',
   parabolic_dish: 'Reveals stance; big Trust on vocal cryptids.',
   quick_sketch: 'Safe field sketch. Needs a little Trust.',
-  flash_photo: 'Gold photo at 75% Trust (less with camera upgrades). Risky before that!',
+  flash_photo: 'Gold photo at 75% Trust (less with upgrades). Risky early! Flash-immune ones need a Long Exposure at the same Trust.',
   plaster_cast: 'Cast a track for evidence (2-Star). Needs 40%.',
   hold_breath: 'Freeze. -25% Startle.',
   crouch_step: 'Creep closer. +Trust; needed for stealth cryptids.',
   steward_focus: 'KEEP THE QUIET. -12 Startle; at 0 Startle, +10 Trust. Log at 0 for a double specimen.',
   attune: 'HOLLOW CHOIR. Hum with it: +8 Trust, answers any tell, no Startle this turn. Not two turns running.',
   flash_rig: 'STRIP THE RIDGE. Film + tabloid print (sells high). +25 Startle; rare odds halved today.',
+  alphorn_call: 'Mountain signal. Alpine creatures answer it warmly; others dislike the noise.',
+  foghorn_call: 'Bay signal. Coastal creatures answer it; others dislike the noise.',
+  signal_lantern: 'Gorge signal. Ghost-town creatures turn toward the beam; others flinch away.',
 };

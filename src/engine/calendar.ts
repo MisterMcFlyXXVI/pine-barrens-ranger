@@ -1,6 +1,6 @@
 /** Calendar logic: today's gathering, where townsfolk stand for it, the stall, and birthdays. */
 import type { Game } from './game';
-import { EVENTS, BIRTHDAYS, BIRTHDAY_LINES, MEMORIAL } from '../data/calendar';
+import { EVENTS, BIRTHDAYS, BIRTHDAY_LINES, BIRTHDAY_LINES_POST, MEMORIAL } from '../data/calendar';
 import type { TownEvent } from '../data/calendar';
 import type { Stop } from '../data/npcs';
 import { DAYS_PER_SEASON } from './clock';
@@ -97,10 +97,47 @@ export function eventStallAt(game: Game, x: number, y: number): boolean {
       sfx.harvest();
       game.openOverlay(new Dialog([...e.activity.lines, ...(left ? [`(No room in your bag: ${ITEMS[it].name} went to the Storage Crate.)`] : [])]));
     } }]),
+    ...(e.activity.extra && game.progress.days[`event_${e.activity.extra.key}`] !== game.clock.day
+      ? [{ label: e.activity.extra.label, fn: () => runExtra(game, e) }] : []),
     { label: 'Browse the stall', fn: () => game.openOverlay(new ShopMenu(e.name.toUpperCase(), () => e.stock)) },
     { label: 'Leave', fn: () => undefined },
   ]));
   return true;
+}
+
+/** A second daily errand at the stall: the buckwheat griddle, or judging your own apple butter. */
+function runExtra(game: Game, e: TownEvent): void {
+  const ex = e.activity.extra;
+  if (!ex) return;
+  sfx.open();
+  if (ex.key === 'apple_butter_prize') {
+    let idx = -1, q = 0;
+    game.inv.slots.forEach((s, i) => {
+      if (!s || s.id !== 'apple_butter') return;
+      const sq = s.q ?? 0;
+      if (idx < 0 || sq > q) { idx = i; q = sq; }
+    });
+    if (idx < 0) {
+      game.openOverlay(new Dialog(['Ruth shakes her head, kindly. "Bring me a jar of your own apple butter, honey. Store-bought won\'t fool these judges."']));
+      return;
+    }
+    game.inv.removeAt(idx, 1);
+    const prize = q === 2 ? 480 : q === 1 ? 280 : 140;
+    const grade = q === 2 ? 'Gold' : q === 1 ? 'Silver' : 'Brown-ribbon';
+    game.gold += prize;
+    game.progress.days[`event_${ex.key}`] = game.clock.day;
+    sfx.trustChime();
+    game.openOverlay(new Dialog(ex.lines.map((l) => l.replace('{grade}', grade).replace('{prize}', `${prize} gold`))));
+    return;
+  }
+  game.progress.days[`event_${ex.key}`] = game.clock.day;
+  let left = 0;
+  if (ex.give) {
+    left = game.inv.add(ex.give[0], ex.give[1]);
+    if (left) game.storage.add(ex.give[0], left);
+  }
+  sfx.harvest();
+  game.openOverlay(new Dialog([...ex.lines, ...(left && ex.give ? [`(No room in your bag: ${ITEMS[ex.give[0]].name} went to the Storage Crate.)`] : [])]));
 }
 
 /** What an activity does beyond its gift. */
@@ -111,6 +148,26 @@ function eventEffect(game: Game, e: TownEvent): void {
   }
   if (e.effect === 'burn') game.progress.days.fasnacht_burn = game.clock.day;
   if (e.effect === 'memorial') for (const [id] of GATHER) if (isFriend(id)) befriend(game, id, 20);
+}
+
+/** Sunday breakfast at the Whistle-Stop: the whole town in one room, once each Sunday morning. */
+export function sundayBreakfastTick(game: Game): void {
+  if (game.clock.weekday !== 'Sun') return;
+  const m = game.clock.minutes;
+  if (m < 7 * 60 + 30 || m >= 10 * 60) return;
+  if (game.cur.id !== 'DINER_INT') return;
+  if (game.progress.days.sunday_breakfast === game.clock.day) return;
+  if (game.overlays.length) return;
+  game.progress.days.sunday_breakfast = game.clock.day;
+  sfx.trustChime();
+  game.openOverlay(new Dialog([
+    'The Whistle-Stop on a Sunday morning is one long table. Mabel is running plates two at a time, Buster is under the corner booth on his very best behavior, and every stool has a hat on it.',
+    'MABEL: "Sit anywhere, honey. Coffee\'s fresh. Biscuits are coming out in four minutes, and I will not be held responsible for what happens to them."',
+    'RUTH: "Sunday breakfast is the one meal nobody in this town is late for. Not even the preacher. Especially not the preacher."',
+    'AGNES: [happy] "We do this every Sunday. No museum, no ledger, no meeting. Just butter, and whoever shows up. You showed up."',
+    'BARNEY: "Buster knows the sound of the bacon. He has known it since he was a pup. It is the only thing that gets him out from under that booth."',
+    '(You linger over hot coffee and a plate of Mabel\'s biscuits. For a little while, the whole hollow feels like one room.)',
+  ]));
 }
 
 /** Memorial Night's lantern: who hangs which, and the quiet after. */
@@ -188,4 +245,10 @@ export function isBirthday(game: Game, id: string): boolean {
   return b[0] === seasonIndex(game.clock.day) && b[1] === dayOfSeason(game.clock.day);
 }
 
-export function birthdayLine(id: string): string { return (BIRTHDAY_LINES as Record<string, string>)[id] ?? 'You remembered my birthday!'; }
+export function birthdayLine(id: string, game?: Game): string {
+  if (id === 'agnes' && game?.progress.flags.has('finale')) {
+    const post = BIRTHDAY_LINES_POST[id];
+    if (post) return post;
+  }
+  return (BIRTHDAY_LINES as Record<string, string>)[id] ?? 'You remembered my birthday!';
+}

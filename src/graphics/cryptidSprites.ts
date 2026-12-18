@@ -24,6 +24,17 @@ const thick = (p: Pen, x0: number, y0: number, x1: number, y1: number, r: number
 };
 
 const DRAW: Record<string, Draw> = {
+  seam_glimmer(p, f) {
+    const b = f ? 1 : 0;
+    for (const [x, y] of [[3, 19], [5, 20], [18, 20], [20, 19], [2, 16], [21, 17]]) p.px(x, y, f ? MIST : TWILIGHT);
+    E(p, 12, 15 - b, 5.5, 3, MIST); E(p, 12, 14 - b, 4, 2, MOON);
+    p.vline(9, 15, 22, FOG); p.vline(15, 15, 22, FOG);
+    p.line(9, 22, 7, 23, FOG); p.line(15, 22, 17, 23, FOG);
+    p.line(8, 13, 4, 10 + b, FOG); p.line(16, 13, 20, 10 - b, FOG);
+    E(p, 12, 8 - b, 3.2, 3.6, FOG); E(p, 12, 8 - b, 2.2, 2.6, MOON);
+    p.px(9, 6 - b, LANTERN); p.px(15, 6 - b, LANTERN);
+    E(p, 12, 4 - b, 2, 1.6, MIST);
+  },
   sheepsquatch(p, f) {
     const b = f ? 1 : 0; // heavy breathing: the whole fleece rises and falls
     for (let i = 0; i < 3; i++) p.px(3 + i * 2 + f, 5 - i - f, i % 2 ? LANTERN : FOG); // sulfur wisps
@@ -127,17 +138,22 @@ const DRAW: Record<string, Draw> = {
     p.px(20, 7 + f, LANTERN); if (f) { p.px(21, 6, MOON); p.px(19, 5, FOG); } else { p.px(22, 8, MOON); p.px(21, 9, FOG); }
     p.rect(7, 20, 3, 2, MOSS); p.rect(12, 20, 3, 2, MOSS);
   },
-  polliwog(p, f) {
-    const w = f ? 2 : -2;
-    for (let x = 15; x < 24; x++) {
-      const y = 13 + Math.round(w * Math.sin((x - 15) / 3));
-      const th = Math.max(0, 3 - (x - 15) / 3);
-      p.vline(x, y - th, y + th, x > 20 ? RED : CRAN);
+  van_meter_visitor(p, f) {
+    const lift = f ? -2 : 0;
+    for (const s of [-1, 1]) {
+      p.line(12 + s * 2, 11, 12 + s * 6, 6 + lift, TWILIGHT);
+      p.line(12 + s * 6, 6 + lift, 12 + s * 10, 5 + lift, MIST);
+      p.line(12 + s * 6, 6 + lift, 12 + s * 9, 12 + f, TWILIGHT);
+      p.line(12 + s * 9, 12 + f, 12 + s * 6, 13, VIOLET);
+      p.line(12 + s * 6, 6 + lift, 12 + s * 5, 11, VIOLET);
     }
-    E(p, 9, 13, 7, 6, CRAN); E(p, 8, 15, 4, 2.5, RED);
-    p.px(14, 10, FERN); p.px(15, 12, FERN); p.px(14, 15, FERN); p.px(15, 9, FERN);
-    E(p, 6, 11, 1.5, 1.5, FOG); p.px(6, 11, VOID);
-    p.px(4, 4 + f, MIST); p.px(7, 2 + f, MOON); p.px(3, 7 - f, MIST);
+    E(p, 12, 14, 3, 4, MIST); E(p, 12, 15, 2, 2.5, FOG);
+    E(p, 12, 8, 2.2, 2, VIOLET);
+    p.rect(10, 17, 1, 4, MIST); p.rect(13, 17, 1, 4, MIST);
+    p.rect(9, 21, 3, 1, FOG); p.rect(12, 21, 3, 1, FOG);
+    p.px(12, 6, AMBER); p.px(12, 5, LANTERN);
+    p.px(11, 8, LANTERN); p.px(13, 8, LANTERN);
+    if (f) { p.px(12, 4, FOG); p.px(12, 3, MOON); p.px(10, 5, LANTERN); p.px(14, 5, LANTERN); }
   },
   skunk_ape(p, f) {
     E(p, 12, 14, 7 + f * 0.6, 7, CRAN);
@@ -348,11 +364,17 @@ const DRAW: Record<string, Draw> = {
     p.line(13 + hx, 4, 18 + hx, 0, a); p.line(16 + hx, 2, 18 + hx, 3, a); p.px(19 + hx, 1, a);
     if (f) { p.px(16, 8, FOG); p.px(17, 7, MOON); p.px(18, 8, FOG); } else { p.px(15, 9, MOON); }
   },
-  weaver(p, f) {
-    for (let y = 2; y < 23; y++) { const w = Math.round(2 + y * 0.35); p.hline(12 - w, 11 + w, y, y < 7 ? MOON : y % 4 ? MOON : FOG); }
-    E(p, 12, 5, 2.5, 2.5, SHADOW); p.px(11, 5, FOG); p.px(13, 5, FOG);
-    for (const [x, y] of [[9, 11], [14, 13], [10, 17], [15, 19], [12, 15]]) p.px(x, y, TWILIGHT);
-    for (const side of [-1, 1]) for (let k = 0; k < 7; k++) p.px(12 + side * (6 + k), 9 + k + Math.round(Math.sin(k + f * 2)), FOG);
+  black_shuck(p, f) {
+    const b = f ? -1 : 0;
+    E(p, 12, 15 + b, 7, 5, SHADOW); E(p, 8, 13 + b, 3, 3, PINE); E(p, 16, 13 + b, 3, 3, PINE);
+    E(p, 12, 10 + b, 4.2, 3.4, PINE); E(p, 12, 12.4 + b, 2.4, 1.8, SHADOW);
+    thick(p, 9, 8 + b, 8, 5, 1.2, PINE); thick(p, 15, 8 + b, 16, 5, 1.2, PINE);
+    thick(p, 7, 15, 6, 22, 1.4, SHADOW); thick(p, 17, 15, 18, 22, 1.4, SHADOW);
+    p.rect(4, 22, 4, 1, VOID); p.rect(16, 22, 4, 1, VOID);
+    p.px(10, 10 + b, RED); p.px(14, 10 + b, RED);
+    if (f) { p.px(9, 10 + b, CRAN); p.px(15, 10 + b, CRAN); }
+    p.px(12, 12 + b, VOID); p.px(11, 13 + b, FOG); p.px(13, 13 + b, FOG);
+    p.px(2 + f, 20, RED); p.px(21 - f, 19, CRAN);
   },
   awful(p, f) {
     const s = f ? 2 : 0;
@@ -492,6 +514,59 @@ const DRAW: Record<string, Draw> = {
       p.rect(13, 9, 5, 10, MOON); E(p, 15, 7, 2.4, 2.4, MOON); p.rect(13, 5, 5, 3, SHADOW); p.vline(13, 7, 13, SHADOW);
       p.px(14, 7, VOID); p.px(16, 7, VOID); p.rect(13, 19, 2, 2, MOON); p.rect(16, 19, 2, 2, MOON);
     }
+  },
+  tailypo(p, f) {
+    const b = f ? 1 : 0;
+    // Low, lean body and a long bare tail that switches behind it.
+    E(p, 11, 15, 6.5, 4.5, RUST); E(p, 11, 17, 5, 2.2, AMBER);
+    for (const x of [6, 9, 13, 16]) p.rect(x, 18, 2, 4 - (x === 9 ? 1 : 0), SHADOW);
+    p.line(4, 14, 1, 12 - f, CRAN); p.line(1, 12 - f, 2, 18, CRAN); p.px(2, 19, SHADOW);
+    E(p, 17, 12 - b, 3.6, 3.2, RUST); p.px(15, 10 - b, RUST); p.px(19, 10 - b, RUST);
+    p.px(18, 12 - b, LANTERN); p.px(20, 13 - b, CRAN); p.px(20, 14 - b, VOID); p.px(17, 14 - b, AMBER);
+    for (const [x, y] of [[8, 12], [11, 11], [13, 14], [9, 15]]) p.px(x, y - b, CRAN);
+  },
+  tommyknocker(p, f) {
+    const b = f ? 1 : 0;
+    // Small miner in a leather cap, candle held up.
+    E(p, 11, 20, 6, 1.6, SHADOW);
+    for (const x of [8, 13]) p.rect(x, 18, 2, 4, SHADOW);
+    E(p, 11, 14, 5, 5.5, CRAN); E(p, 11, 15, 3.6, 4, RUST); p.hline(7, 15, 13, SHADOW);
+    E(p, 11, 8, 3.6, 3.4, AMBER); p.ellipse(11, 6, 4.4, 2.2, SHADOW); p.hline(8, 14, 5, RUST);
+    p.px(10, 8, VOID); p.px(13, 8, VOID); p.rect(9, 10, 5, 2, FOG); p.px(10, 10, SHADOW);
+    p.rect(16, 10, 2, 7, AMBER); p.rect(15, 7 - b, 4, 4, LANTERN); p.px(16, 6 - b, MOON); p.px(17, 5 - b, LANTERN); p.px(15, 2 - b, LANTERN);
+    p.rect(5, 15, 2, 4, RUST); p.px(5, 19, AMBER);
+  },
+  rawhead_bloodybones(p, f) {
+    const b = f ? 1 : 0;
+    // Hunched bogey with a raw red head, pale ribs showing.
+    E(p, 12, 16 + b, 5.5, 6, FOG); E(p, 12, 17 + b, 4, 4, SHADOW);
+    for (const y of [14, 17, 20]) p.hline(8, 15, y + b, MOON);
+    E(p, 12, 7 - b, 4.4, 4, RED); E(p, 11, 6 - b, 2.4, 2, CRAN); p.px(10, 7 - b, LANTERN); p.px(14, 7 - b, LANTERN);
+    p.hline(10, 14, 10 - b, VOID); for (const x of [10, 12, 14]) p.px(x, 11 - b, FOG);
+    p.line(7, 13 + b, 3, 18 + b, FOG); p.line(17, 13 + b, 21, 18 - b, FOG);
+    p.px(3, 19 + b, MOON); p.px(21, 19 - b, MOON);
+    for (const x of [9, 14]) p.rect(x, 21 + b, 2, 3, SHADOW);
+    for (const [x, y] of [[4, 9 - b], [19, 5 + b], [2, 14], [22, 11]]) p.px(x, y, VIOLET);
+  },
+  hidebehind(p, f) {
+    const s = f ? 1 : 0;
+    // Only slivers show: a long arm round a trunk, narrow back, two low eyes.
+    p.rect(10, 4, 4, 18, PINE); p.vline(11, 4, 21, SHADOW); p.vline(13, 4, 21, FOREST);
+    p.line(6, 10, 9, 13 + s, RUST); p.line(8, 9, 10, 12 + s, AMBER); p.line(4, 13 + s, 6, 19, RUST); p.px(4, 20, SHADOW);
+    p.rect(14, 8 + s, 4, 10, RUST); p.vline(17, 9 + s, 17 + s, CRAN); p.rect(14, 15 + s, 2, 5, SHADOW);
+    p.px(15, 8 + s, AMBER); p.px(18, 8 + s, AMBER); p.px(16, 11 + s, FOREST); p.px(17, 11 + s, FOREST);
+    E(p, 16, 12 + s, 5, 3.5, SHADOW); p.px(15, 9 + s, LANTERN); p.px(19, 9 + s, LANTERN);
+  },
+  night_mail(p, f) {
+    const b = f ? 1 : 0;
+    // A dark Shay and one coach, a pale headlamp cone through fog, steam drifting.
+    E(p, 12, 18, 10, 3, SHADOW);
+    p.rect(3, 10, 10, 8, VOID); p.rect(4, 11, 8, 5, TWILIGHT); p.rect(7, 7, 3, 4, VOID); p.px(8, 6 - b, FOG);
+    p.rect(13, 11, 8, 7, VOID); p.rect(14, 12, 6, 3, LANTERN); for (const x of [15, 17]) p.vline(x, 12, 14, SHADOW);
+    for (const x of [5, 9, 15, 19]) { p.rect(x, 18, 3, 3, VOID); p.px(x + 1, 19, RUST); }
+    p.rect(19, 12, 2, 3, LANTERN); p.hline(20, 23, 13, LANTERN); p.px(23, 12, MOON); p.px(23, 14, MOON);
+    for (const [x, y] of [[1, 8 - b], [3, 5 + b], [0, 11], [6, 4]]) p.px(x, y, MIST);
+    p.hline(2, 21, 16, RUST); p.px(4, 13, MOON); p.px(6, 14, MOON);
   },
 };
 

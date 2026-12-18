@@ -2,6 +2,7 @@
 import { SellMenu } from '../ui/shipping';
 import { secretTalk } from './secrets';
 import { choirChoices, eliasLantern } from './resonance';
+import { openStandingOrders } from './mailOrder';
 import { gideonChoices } from './digs';
 import { badDayThanks } from './oddities';
 import { O } from '../data/tiles';
@@ -117,7 +118,10 @@ function completeQuest(game: Game, q: QuestDef): string[] {
   }
   p.complete(q.id);
   game.gold += q.reward.gold;
-  for (const [id, n] of q.reward.items ?? []) game.inv.add(id, n);
+  for (const [id, n] of q.reward.items ?? []) {
+    const left = game.inv.add(id, n);
+    if (left) game.storage.add(id, left);
+  }
   sfx.fanfare();
   const items = (q.reward.items ?? []).map(([id, n]) => `${n} ${ITEMS[id].name}`).join(', ');
   const lines = [DONE_TEXT[q.id] ?? 'Thank you!', `QUEST COMPLETE: ${q.title}. +${q.reward.gold}g${items ? `, ${items}` : ''}.`];
@@ -301,6 +305,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
       // 4 hearts with Mabel: family prices. The kitchen's only open while she's in it.
       if (npc.map === 'DINER_INT') choices.push({ label: 'Menu', fn: () => game.openOverlay(new ShopMenu('WHISTLE-STOP DINER', () => p.flags.has('diner_discount') ? DINER_MENU.map((e) => ({ ...e, cost: Math.round(e.cost * 0.75) })) : DINER_MENU)) });
       else pages.push(tag === 'break' ? '(Mabel\'s on her break. The kitchen opens back up at 2:30.)' : '(The diner\'s closed. Mabel cooks from 6:15 in the morning till 9 at night.)');
+      choices.push({ label: 'Standing order', fn: () => openStandingOrders(game, 'mabel') });
       break;
     case 'gideon':
       choices.unshift(...forgeChoices(game, () => game.openOverlay(new ForgeMenu())));
@@ -358,6 +363,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
     case 'ruth':
       // A goat for the new barn, then a cow.
       choices.unshift(...ruthFarmChoices(game));
+      choices.push({ label: 'Standing order', fn: () => openStandingOrders(game, 'ruth') });
       break;
     case 'barnaby':
       choices.push({ label: 'Boots & rods', fn: () => game.openOverlay(new GearMenu('barney')) });

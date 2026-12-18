@@ -3,6 +3,7 @@
  * press A (or tap) while the marker is inside the sweet spot.
  */
 import { satchelTake } from '../engine/rail';
+import { oldWorksCatch } from '../engine/mine';
 import { wishToday } from '../engine/secrets';
 import { conduct } from '../engine/story';
 import { safeMap } from '../engine/risk';
@@ -347,6 +348,7 @@ export class FishingGame implements Overlay {
     const xp = Math.round((10 + f.diff * 16) * (this.perfect ? 1.25 : 1));
     game.progress.flags.add('did_fish');
     game.progress.flags.add(`fish_${f.id}`);
+    oldWorksCatch(game, f.id);
     const loot = this.treasure?.done && this.treasure.got > 0 ? this.giveTreasure(game) : '';
     const lenTxt = `${len}"${rec ? ' NEW RECORD!' : ''}`;
     if (f.release) {
@@ -358,7 +360,8 @@ export class FishingGame implements Overlay {
     if (satchelTake(game, f.id, 1)) {
       gainXp(game, 'fishing', xp);
       sfx.harvest();
-      this.end(`A ${name}! ${lenTxt} Into the ${game.rail.trip?.stop === 'tidewater' ? 'bushel basket' : 'Specimen Satchel'} it goes.${loot}`);
+      const holder = game.rail.trip?.stop === 'tidewater' ? 'bushel basket' : game.rail.trip?.stop === 'ghost' ? 'depot canvas satchel' : 'Specimen Satchel';
+      this.end(`A ${name}! ${lenTxt} Into the ${holder} it goes.${loot}`);
       return;
     }
     const qq = q as 0 | 1 | 2;

@@ -76,10 +76,15 @@ export function memorialStone(game: Game): void {
   const tags = game.progress.mine.tags;
   const out = MINERS.filter((m) => tags[m.id] === 'out').length;
   const names = MINERS.map((m) => ascii(m.name.split(' ').pop() ?? m.name).toUpperCase());
+  const rest = game.progress.story.seam === 'rest';
   game.openOverlay(new Dialog([
     'A fieldstone set in the chapel wall, carved: "THE ONES WHO WERE NEVER BROUGHT UP. NO. 3, 1914."',
     `The names: ${names.join(', ')}.`,
-    out >= MINERS.length ? 'A newer bronze strip beneath: "D. VANCE, 1978." Twelve brass checks hang on a wire beside it, every one home.' : out > 0 ? `A newer bronze strip beneath: "D. VANCE, 1978." ${out} of the twelve brass checks now hang on a wire beside it.` : 'A newer bronze strip beneath: "D. VANCE, 1978."',
+    out >= MINERS.length
+      ? rest
+        ? 'A newer bronze strip beneath: "D. VANCE, 1978." Thirteen brass checks hang on a wire beside it, every one home: the twelve of the night shift, and 1 GARRITY, FOREMAN.'
+        : 'A newer bronze strip beneath: "D. VANCE, 1978." Twelve brass checks hang on a wire beside it, every one home.'
+      : out > 0 ? `A newer bronze strip beneath: "D. VANCE, 1978." ${out} of the twelve brass checks now hang on a wire beside it.` : 'A newer bronze strip beneath: "D. VANCE, 1978."',
   ]));
 }
 

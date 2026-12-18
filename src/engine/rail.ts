@@ -24,10 +24,15 @@ import type { MapId } from '../data/maps';
 import type { Beat } from './storyBeats';
 import type { Dex, DexEntry } from './dex';
 import { emptyEntry, stars } from './dex';
-import { REGIONAL, REGIONAL_BY_ID, REGIONAL_ITEM_IDS, BARRENS_KIT, TIDE_KIT, LEFTOVER_RATE, isRegional, stopOfCreature } from '../data/regional';
-import type { KitDef } from '../data/regional';
+import { REGIONAL, REGIONAL_BY_ID, REGIONAL_ITEM_IDS, BARRENS_KIT, TIDE_KIT, GHOST_KIT, LEFTOVER_RATE, isRegional, stopOfCreature } from '../data/regional';
+import type { KitDef, RailStop } from '../data/regional';
 import { TIDE_ARRIVE, INN_BED, isTidewater } from '../data/tidewater';
+import { GHOST_ARRIVE, DEPOT_BED, isGhost } from '../data/ghost';
+import { ghostInteract, ghostLead } from './ghost';
+import { eventOn } from './calendar';
 import { tideInteract, tidewaterTick, tideLead } from './tidewater';
+import { finishArc, arcDone } from './bonds';
+import { resolveHunches, railDarkroom } from './film';
 import { LODGE_BED, WALTER_HUT, WALTER_SPOT, CAIRN_AT, STILL_HELL, WINDY_MAPS, isBarrens } from '../data/barrens';
 import { ITEMS, CROP_BY_ID } from '../data/items';
 import { O, T } from '../data/tiles';
@@ -44,7 +49,7 @@ import type { Dir } from '../util';
 import { timeTags } from '../data/weather';
 import { TrainRide, TripSummary, TicketBoard, KaesereiMenu } from '../ui/train';
 
-export type StopId = 'barrens' | 'tidewater';
+export type StopId = RailStop;
 
 /** What differs from stop to stop. */
 interface StopInfo {
@@ -62,9 +67,10 @@ interface StopInfo {
 export const STOPS: Readonly<Record<StopId, StopInfo>> = {
   barrens: { name: 'THE HIGH BARRENS', fare: [150, 100], arrive: { map: 'BARRENS_VILLAGE', x: 12, y: 33, dir: 'up' }, bed: LODGE_BED, kitBase: ['kit_satchel', 'kit_crampons'], kitDefs: BARRENS_KIT, shop: 'the Kaeserei', bedName: 'the Hutte' },
   tidewater: { name: 'TIDEWATER', fare: [250, 150], arrive: TIDE_ARRIVE, bed: INN_BED, kitBase: ['kit_basket', 'kit_skiff', 'kit_tongs', 'kit_foghorn', 'kit_tides'], kitDefs: TIDE_KIT, shop: 'the chandlery', bedName: 'Mrs. Pearce\'s boarding house' },
+  ghost: { name: 'CINDERBANK IN THE GORGE', fare: [200, 120], arrive: GHOST_ARRIVE, bed: DEPOT_BED, kitBase: ['kit_ghost_satchel', 'kit_ghost_lantern'], kitDefs: GHOST_KIT, shop: 'the company store', bedName: 'your cot at the Cinderbank depot' },
 };
 /** Any map of any stop. */
-export const isRailMap = (id: MapId): boolean => isBarrens(id) || isTidewater(id);
+export const isRailMap = (id: MapId): boolean => isBarrens(id) || isTidewater(id) || isGhost(id);
 /** The kit pieces for the stop you're at. */
 export const kitDefsNow = (game: Game): readonly KitDef[] => STOPS[game.rail.trip?.stop ?? 'barrens'].kitDefs;
 
@@ -96,6 +102,8 @@ export interface Trip {
 export interface RegionalKit {
   items: string[];
   satchel: Record<string, number>;
+  /** Regional costume worn only while away (Fasnacht mask in the Barrens). Never touches the wardrobe. */
+  costume?: 'fasnacht';
 }
 
 export interface StopStamps { trips: number; first?: number; marks: string[] }
@@ -117,7 +125,7 @@ export function loadRail(d: { railPass?: Partial<RailPass>; activeTrip?: Trip | 
   if (d.railPass) r.pass = { stops: [...(d.railPass.stops ?? [])], kit: [...(d.railPass.kit ?? [])] };
   if (d.activeTrip) r.trip = { ...d.activeTrip, dry: { ...(d.activeTrip.dry ?? {}) }, logged: [...(d.activeTrip.logged ?? [])], earned: [...(d.activeTrip.earned ?? [])] };
   if (d.regionalDex) for (const id of Object.keys(r.dex)) if (d.regionalDex[id]) r.dex[id] = { ...emptyEntry(), ...d.regionalDex[id] };
-  if (d.regionalKit) r.kit = { items: [...d.regionalKit.items], satchel: { ...d.regionalKit.satchel } };
+  if (d.regionalKit) r.kit = { items: [...d.regionalKit.items], satchel: { ...d.regionalKit.satchel }, ...(d.regionalKit.costume === 'fasnacht' ? { costume: 'fasnacht' as const } : {}) };
   if (d.railStamps) for (const [k, v] of Object.entries(d.railStamps)) r.stamps[k] = { trips: v.trips ?? 0, first: v.first, marks: [...(v.marks ?? [])] };
   return r;
 }
@@ -216,7 +224,12 @@ export function beginDeparture(game: Game, stop: StopId): void {
   const lines = [
     stop === 'tidewater'
       ? `TIDEWATER: ${fare}g, ${S.bedName} included. Clear across the state and down to the Chesapeake. Stay as long as you like and catch any train home from the terminus.`
+      : stop === 'ghost'
+      ? `CINDERBANK IN THE GORGE: ${fare}g, ${S.bedName} included. Down into the old coal gorge: the depot, the company store, the tipple and the old works. Stay as long as you like and catch any train home from the platform.`
       : `THE HIGH BARRENS: ${fare}g, the Hutte included. Stay as long as you like and catch any train home from the platform up top.`,
+    ...(stop === 'barrens' && game.clock.season === 'Winter'
+      ? ['The Barrens in winter: the village keeps Fasnacht on Winter 26, 5-10 PM. If you are up there that night, a mask and costume join your regional kit, and they go back on the train with it.']
+      : []),
     'While you\'re away the days pass at home. Beds that no sprinkler reaches get no water but the rain, and a crop that goes three dry nights in a row withers.',
     animals ? `Gideon will look in on the animals (${animals}): fed and safe, 1g each a day, billed when you get back. They won't grow any fonder of you while you're gone.` : 'You have no animals at home for Gideon to look after.',
     'The Signal won\'t wait on you while you\'re gone, and it won\'t come to you either: nothing on Radio Ridge happens while you\'re away.',
@@ -226,6 +239,8 @@ export function beginDeparture(game: Game, stop: StopId): void {
     { label: 'Not today', fn: () => undefined },
   ]));
 }
+
+const rideMinutes = (stop: StopId): number => (stop === 'tidewater' ? 240 : stop === 'ghost' ? 210 : 150);
 
 function depart(game: Game, stop: StopId, fare: number): void {
   game.gold -= fare;
@@ -244,7 +259,7 @@ function depart(game: Game, stop: StopId, fare: number): void {
   {
     game.openOverlay(new TrainRide('up', stop, first && stop === 'barrens', () => {
       game.transition(() => {
-        game.clock.minutes = Math.min(game.clock.minutes + (stop === 'tidewater' ? 240 : 150), 20 * 60);
+        game.clock.minutes = Math.min(game.clock.minutes + rideMinutes(stop), 20 * 60);
         game.enterMap(S.arrive.map, S.arrive.x, S.arrive.y, S.arrive.dir);
         game.banner.t = 0;
         music.stinger('train');
@@ -263,14 +278,30 @@ function depart(game: Game, stop: StopId, fare: number): void {
           game.saveGame();
           return;
         }
+        if (stop === 'ghost') {
+          game.openOverlay(new Dialog(first ? [
+            'The car shudders to a stop at a plank platform gone soft with moss. Cinderbank: hemlocks and rhododendron climbing the gorge wall, a river somewhere below, the store and the depot with their shutters half open. Nothing moves except a curtain in the depot window.',
+            'A woman in a depot agent\'s visor comes out under the eaves, dusting flour from her hands. "Barney\'s ranger. I\'m Ada Redfern. I keep the depot and the ledger. The waiting room is warm and the kettle is on."',
+            `REGIONAL KIT: ${kit.join(', ')}. (Press T or tap the tray at the top of the screen. The kit stays here when you go home.)`,
+            'Anything you pick in the gorge goes in the depot canvas satchel, not your bag. The company store across the lane buys it at full price, and keeps a darkroom. Your cot is in the depot waiting room. The gorge trail and the old works are north, up the lane.',
+          ] : [
+            'The car rolls to a stop at mossy Cinderbank. Ada Redfern is waiting under the depot eaves with a fresh pot of tea and your kit.',
+            `REGIONAL KIT: ${kit.join(', ')}.`,
+          ]));
+          game.saveGame();
+          return;
+        }
+        const winter = game.clock.season === 'Winter';
         game.openOverlay(new Dialog(first ? [
           'The car shudders to a stop at the end of the line. The air is thin and cold and smells of spruce and woodsmoke. Somebody is ringing a cowbell on the green.',
           'The depot agent, a lean woman in a loden vest, looks you up and down. "Walter\'s ranger. He went up to his hut on the Sods already. He left these for you."',
           `REGIONAL KIT: ${kit.join(', ')}. (Press T or tap the tray at the top of the screen. The kit stays up here when you go home.)`,
           'Anything you pick or catch up here goes in the Specimen Satchel, not your bag. The Kaeserei on the green buys it. Your bed is at the Hutte. Walter\'s hut is up the north trail, on the plateau, by the brook.',
+          ...(winter ? ['It is deep winter on the Sods. The heath is under snow, the village has its Fasnacht masks ready, and wintergreen berries and black walnuts are out along the treeline. The Kaeserei keeps its counter open, and the Hutte keeps its stove lit.'] : []),
         ] : [
           'The car rolls to a stop at the end of the line. The cowbells, the cold, the spruce. The depot agent nods you a "Gruess Gott" and hands over your kit.',
           `REGIONAL KIT: ${kit.join(', ')}.`,
+          ...(winter ? ['Winter on the Barrens. The stove in the Hutte is lit and the village green is hung for Fasnacht.'] : []),
         ]));
         game.saveGame();
       });
@@ -286,13 +317,25 @@ export function beginReturn(game: Game): void {
   const t = game.rail.trip;
   if (!t) return;
   const m = game.clock.minutes;
-  const S = STOPS[t.stop], tide = t.stop === 'tidewater';
-  if (m < 7 * 60 || m >= 17 * 60) { sfx.error(); game.openOverlay(new Dialog([tide ? 'The board: "NEXT TRAIN WEST, 7 AM." Trains run 7 AM to 5 PM. Mrs. Pearce has your room.' : 'The board: "NEXT TRAIN DOWN THE MOUNTAIN, 7 AM." Trains run 7 AM to 5 PM. Your bed at the Hutte is waiting.'])); return; }
+  const S = STOPS[t.stop], tide = t.stop === 'tidewater', fasnachtToday = t.stop === 'barrens' && eventOn(game.clock.day)?.id === 'fasnacht';
+  if (m < 7 * 60 || m >= 17 * 60) {
+    sfx.error();
+    game.openOverlay(new Dialog([tide
+      ? 'The board: "NEXT TRAIN WEST, 7 AM." Trains run 7 AM to 5 PM. Mrs. Pearce has your room.'
+      : t.stop === 'ghost'
+      ? 'The board: "NEXT TRAIN WEST, 7 AM." Trains run 7 AM to 5 PM. Ada has kept your cot at the depot, and the stove is lit.'
+      : fasnachtToday
+      ? 'The board: "NEXT TRAIN DOWN THE MOUNTAIN, 7 AM." Trains run 7 AM to 5 PM. Nobody rides the branch on Fasnacht night: the lanterns are lit on the green and the Hutte has your bed.'
+      : 'The board: "NEXT TRAIN DOWN THE MOUNTAIN, 7 AM." Trains run 7 AM to 5 PM. Your bed at the Hutte is waiting.']));
+    return;
+  }
   const sat = game.rail.kit?.satchel ?? {};
   const left = Object.values(sat).reduce((a, n) => a + n, 0);
-  const holder = tide ? 'basket' : 'satchel';
+  const holder = tide ? 'basket' : t.stop === 'ghost' ? 'canvas satchel' : 'satchel';
   game.openOverlay(new Dialog([
-    tide ? 'The departure board at the terminus: "WESTBOUND. ALL STOPS TO PINE HOLLOW."' : 'The departure board, chalked fresh: "PINE HOLLOW AND ALL POINTS DOWN THE MOUNTAIN."',
+    tide ? 'The departure board at the terminus: "WESTBOUND. ALL STOPS TO PINE HOLLOW."'
+      : t.stop === 'ghost' ? 'The departure board under the depot eaves, chalked fresh: "WESTBOUND. PINE HOLLOW AND ALL POINTS."'
+      : 'The departure board, chalked fresh: "PINE HOLLOW AND ALL POINTS DOWN THE MOUNTAIN."',
     left ? `Your ${holder} still holds ${left} find${left === 1 ? '' : 's'}. The conductor buys leftovers at ${Math.round(LEFTOVER_RATE * 100)}% (${S.shop} pays full price).` : `Your ${holder} is empty. The kit stays here: they'll take it back at the door.`,
   ], [
     { label: 'Take the train home', fn: () => goHome(game) },
@@ -345,7 +388,7 @@ function goHome(game: Game): void {
   {
     game.openOverlay(new TrainRide('down', t.stop, false, () => {
       game.transition(() => {
-        game.clock.minutes = Math.min(game.clock.minutes + (t.stop === 'tidewater' ? 240 : 150), 20 * 60);
+        game.clock.minutes = Math.min(game.clock.minutes + rideMinutes(t.stop), 20 * 60);
         game.enterMap('PINE_HOLLOW_TOWN', 66, 36, 'right');
         game.banner.t = 0;
         music.stinger('train');
@@ -353,6 +396,8 @@ function goHome(game: Game): void {
         game.openOverlay(new Dialog([
           firstHome && t.stop === 'tidewater'
             ? 'BARNEY: "You smell like the bay! Good Lord, I\'d forgotten. Coal smoke and low tide, that was Newport News." He turns the brass pass over in his fingers if you show it to him, and has to sit down on the bench. "Well. Well, well. Go on, tell me everything. Slowly."'
+            : firstHome && t.stop === 'ghost'
+            ? 'BARNEY: [happy] "Cinderbank! Ada Redfern wired ahead that you got in all right and did not fuss the store shelves. She does not wire about just anybody." He takes your bag before you can stop him. "Well? Is the old tipple still standing? Is the river still going the wrong way round that bend?"'
             : firstHome
             ? 'BARNEY: "There they are! Buster heard the whistle a mile off." He takes your bag off the step before you can stop him. "Well? Is it still cold up there in July? Walter will tell me it is. Walter tells me everything twice."'
             : 'BARNEY: "Welcome home, Ranger. Buster\'s been sitting on this platform since the noon train, like he knew."',
@@ -475,9 +520,38 @@ export function railTick(game: Game, dt: number): void {
     }
   }
   if (game.rail.trip.stop === 'tidewater') { tidewaterTick(game); return; }
+  if (game.rail.trip.stop === 'ghost') return;
+  // Barrens winter: Fasnacht at the village on Winter 26, 5-10 PM. The mask and costume live only in
+  // the regional kit for this trip (never the wardrobe, bag or pass ki); both go back on the train.
+  if (m.id === 'BARRENS_VILLAGE') {
+    const ev = eventOn(game.clock.day);
+    if (ev?.id === 'fasnacht' && game.clock.minutes >= ev.start && game.clock.minutes < ev.end && game.progress.days.rail_fasnacht !== game.clock.day && !game.overlays.length) {
+      game.progress.days.rail_fasnacht = game.clock.day;
+      const kit = game.rail.kit;
+      if (kit) {
+        if (!kit.items.includes('kit_fasnacht_mask')) kit.items.push('kit_fasnacht_mask');
+        kit.costume = 'fasnacht';
+        game.rail.trip?.earned.push('Fasnacht Mask (regional kit costume, stays on the mountain)');
+      }
+      mark(game, 'fasnacht');
+      sfx.chimes();
+      say(game, [
+        'The green in the Barrens is full of lanterns and masks: a goat, an owl, two bears, a stag with real antlers, and a whole school of children in paper crowns. Someone presses a warm fastnacht donut into your hand before you can even ask what is happening.',
+        'A masked figure with Matthias\'s height and Matthias\'s careful hands holds out a painted paper-mache mask: a hooked nose, red cheeks, a ribbon for tying it. "On Fasnacht nobody is anybody. Wear it tonight. The old country is in the streets, and so is Old Man Winter, and one of them is going to lose."',
+        'Somebody has already hung a second mask on your regional kit: a smaller, plainer one tied with red ribbon. It is not for keeping. In the morning it goes back in the kit box and rides down the mountain with the crampons and the satchel.',
+        '(A Fasnacht Mask has joined your REGIONAL KIT as a costume for this trip. Press T to see it in the tray. It cannot be worn in Pine Holler: it stays with the kit and goes back on the train.)',
+      ]);
+    }
+  }
   // Stamps for the high places (the climbs record themselves).
   const f = game.progress.flags;
   if (f.has('climbed_BARRENS_CRAGS_38_4')) mark(game, 'chimney');
+  // Warden arc (regional): the Bergmoench notices a climber on the Chimney Fin.
+  if (m.id === 'BARRENS_CRAGS' && f.has('climbed_BARRENS_CRAGS_38_4') && !f.has('arc_bergmonch_1') && !f.has('arc_bergmonch')) {
+    f.add('arc_bergmonch_1');
+    sfx.chimes();
+    game.toast('From the top of the Chimney Fin a cold draft rises, smelling of lamp oil and old stone. Something in the Crags noticed you. (Leave a light at the old prospect adit.)');
+  }
   if ([...f].some((k) => k.startsWith('climbed_BARRENS_PLATEAU_62_'))) mark(game, 'raven');
   // The moonshiner's hut: found by walking into the laurel hell round it (or through its door).
   if (!f.has('rail_still')) {
@@ -529,6 +603,8 @@ export function regionalTotals(game: Game, stop?: StopId): { seen: number; logge
 export function railLogged(game: Game, def: CryptidDef, variant: Variant, firstLog: boolean, rareNew: boolean): void {
   gainXp(game, 'tracking', firstLog ? 20 + def.tier * 10 : 5);
   if (rareNew && variant !== 'normal') game.toast(`${variant === 'albino' ? 'Albino' : 'Static-Charged'} ${def.name} logged in the Regional Dex!`);
+  const solved = resolveHunches(game, def);
+  if (solved) game.toast(solved);
   if (!firstLog) return;
   game.rail.trip?.logged.push(def.id);
   const stop = stopOfCreature(def);
@@ -546,6 +622,19 @@ export function railLogged(game: Game, def: CryptidDef, variant: Variant, firstL
       game.progress.flags.add('tide_dex5');
       mark(game, 'dex5', 'tidewater');
       game.toast('All five of the bay\'s logged. The tongers will be telling this one for years.');
+    }
+    return;
+  }
+  if (stop === 'ghost') {
+    if (n >= 3 && !game.progress.flags.has('ghost_dex3')) {
+      game.progress.flags.add('ghost_dex3');
+      mark(game, 'dex3', 'ghost');
+      game.afterOverlays(() => say(game, ['Ada Redfern turns the ledger around on her table and reads back three entries: three names, three nights, three things the gorge kept after the people left. "Three of them logged. Barney will want to hear it, and I want to hear how you got the pictures."']));
+    }
+    if (n >= tot.of && !game.progress.flags.has('ghost_dex5')) {
+      game.progress.flags.add('ghost_dex5');
+      mark(game, 'dex5', 'ghost');
+      game.afterOverlays(() => say(game, ['All five of Cinderbank\'s old stories logged in the Regional Dex. Ada writes the last line in the depot ledger, caps her pen, and sits back. "There. Let them say the gorge is empty now. I have it in writing that it is not."']));
     }
     return;
   }
@@ -579,6 +668,9 @@ export const TIDE_STAMPS: ReadonlyArray<{ id: string; name: string; how: string 
   { id: 'shanty', name: 'CAPSTAN', how: 'Sing at Mrs. Pearce\'s on a Friday night.' },
   { id: 'dex3', name: 'THREE LOGGED', how: 'Log three of the bay\'s creatures.' },
   { id: 'dex5', name: 'ALL FIVE', how: 'Log all five.' },
+  { id: 'gauge', name: 'TIDE GAUGE', how: 'Step inside the old U.S. Coast & Geodetic Survey tide-gauge house in the Salt Marsh.' },
+  { id: 'lamp', name: 'THE LAMP ROOM', how: 'Climb the iron ladder up to the Fresnel lens in the Point Light.' },
+  { id: 'serpent', name: 'THE LONG FELLOW', how: 'Make peace with the Gloucester Sea Serpent: blow the foghorn in a sea fog, then leave it a fish at a bell buoy.' },
 ];
 
 export const STAMPS: ReadonlyArray<{ id: string; name: string; how: string }> = [
@@ -590,15 +682,28 @@ export const STAMPS: ReadonlyArray<{ id: string; name: string; how: string }> = 
   { id: 'chimney', name: 'CHIMNEY FIN', how: 'Climb the iron ladder up the Chimney Fin, in the Crags.' },
   { id: 'raven', name: 'RAVEN ROCK', how: 'Rope up Raven Rock, above the Allegheny Front.' },
   { id: 'still', name: 'THE DRY YEARS', how: 'Somebody ran a still on the Sods once. Nobody ever found where.' },
+  { id: 'fasnacht', name: 'FASNACHT', how: 'Join Fasnacht on the Barrens village green, Winter 26, 5-10 PM.' },
   { id: 'dex3', name: 'THREE LOGGED', how: 'Log three creatures in the Regional Dex.' },
   { id: 'dex6', name: 'ALL SIX', how: 'Log all six.' },
+  { id: 'monk', name: 'THE MOUNTAIN MONK', how: 'Make peace with the Bergmoench: climb the Chimney Fin, then leave a light at the old prospect adit.' },
+];
+
+export const GHOST_STAMPS: ReadonlyArray<{ id: string; name: string; how: string }> = [
+  { id: 'ride', name: 'TO THE GORGE', how: 'Ride the C&O to Cinderbank in the Gorge.' },
+  { id: 'agent', name: 'THE AGENT', how: 'Meet Ada Redfern at the Cinderbank depot.' },
+  { id: 'store', name: 'COMPANY STORE', how: 'Step up to the counter of the Cinderbank Company Store.' },
+  { id: 'tipple', name: 'THE TIPPLE', how: 'Find the old No. 2 tipple in the gorge.' },
+  { id: 'overlook', name: 'THE OVERLOOK', how: 'Climb to the Overlook above Cinderbank.' },
+  { id: 'lantern', name: 'SIGNAL LANTERN', how: 'Uncover the Signal Lantern in the gorge and bring something out to look.' },
+  { id: 'dex3', name: 'THREE LOGGED', how: 'Log three of the gorge\'s creatures.' },
+  { id: 'dex5', name: 'ALL FIVE', how: 'Log all five.' },
 ];
 
 export function mark(game: Game, id: string, stop: StopId = 'barrens'): void {
   const st = game.rail.stamps[stop] ?? (game.rail.stamps[stop] = { trips: 0, marks: [] });
   if (st.marks.includes(id)) return;
   st.marks.push(id);
-  const list = stop === 'tidewater' ? TIDE_STAMPS : STAMPS;
+  const list = stop === 'tidewater' ? TIDE_STAMPS : stop === 'ghost' ? GHOST_STAMPS : STAMPS;
   const s = list.find((x) => x.id === id);
   if (s) { sfx.stamp(); game.toast(`RAIL PASS: stamped "${s.name}" (${st.marks.length}/${list.length}).`); }
 }
@@ -680,9 +785,16 @@ export function railInteract(game: Game, tx: number, ty: number, kind: string): 
   }
   if (isTidewater(m.id)) {
     if (o === O.RAIL_BOARD) { sfx.blip(); beginReturn(game); return true; }
+    if (kind === 'darkroom') { railDarkroom(game, 'tidewater'); return true; }
     return tideInteract(game, tx, ty, kind);
   }
+  if (isGhost(m.id)) {
+    if (o === O.RAIL_BOARD) { sfx.blip(); beginReturn(game); return true; }
+    if (kind === 'darkroom') { railDarkroom(game, 'ghost'); return true; }
+    return ghostInteract(game, tx, ty, kind);
+  }
   if (!isBarrens(m.id)) return false;
+  if (kind === 'darkroom') { railDarkroom(game, 'barrens'); return true; }
   switch (o) {
     case O.RAIL_BOARD: sfx.blip(); beginReturn(game); return true;
     case O.CAIRN: cairn(game); return true;
@@ -695,6 +807,7 @@ export function railInteract(game: Game, tx: number, ty: number, kind: string): 
   const ao = m.objects[m.anchorIdx(m.idx(tx, ty))];
   if (o === O.SCENERY || ao === O.TOR || ao === O.HEUSTADEL) {
     const key = o === O.SCENERY ? m.def.meta?.get(m.idx(tx, ty)) ?? '' : ao === O.TOR ? 'tor' : 'stadel';
+    if (key === 'adit_lamp') { aditLamp(game); return true; }
     const t = ALPINE_TEXT[`${m.id}:${key}`] ?? ALPINE_TEXT[key];
     if (t) { sfx.blip(); game.openOverlay(new Dialog(t)); return true; }
   }
@@ -725,6 +838,30 @@ const ALPINE_TEXT: Readonly<Record<string, string[]>> = {
   tor: ['A tor: beds of hard sandstone stacked one on another, the softer layers weathered out between them until the whole thing looks balanced by hand. Frost, wind and ten thousand winters.'],
   stadel: ['The Dahles\' old hay barn (Heustadel): logs laid with gaps between them so the wind cures the hay, a shingle roof held down with stones. The Dahles\' sheep are long gone, but the village still summers a flock up on the Sods and puts hay up in here for the spring.'],
 };
+
+/** Warden arc: leave a light at the prospect adit for the Bergmoench. */
+function aditLamp(game: Game): void {
+  const f = game.progress.flags;
+  sfx.blip();
+  if (arcDone(game, 'bergmonch')) {
+    game.openOverlay(new Dialog(['The little miner\'s lamp burns steady at the mouth of the old prospect adit, shading a tin plate: FOR THE MONK. The Crags feel easier than they did.']));
+    return;
+  }
+  if (!f.has('arc_bergmonch_1')) {
+    game.openOverlay(new Dialog(['An old iron hook is bolted to the adit\'s timbering, empty. A cold draft breathes out of the rock. (Something up here wants noticing first: climb the Chimney Fin.)']));
+    return;
+  }
+  if (game.inv.count('lantern_fuel') < 1) {
+    game.openOverlay(new Dialog(['An old iron hook is bolted to the adit\'s timbering, where a miner\'s lamp used to hang. The Bergmoench keeps his mountain quiet; a light left burning here might square things with him. (Hold High-Proof Lantern Fuel and press A.)']));
+    return;
+  }
+  game.inv.remove('lantern_fuel', 1);
+  finishArc(game, 'bergmonch', [
+    'You fill the little miner\'s lamp at the adit and hang it on the hook. The flame steadies, though there is no wind.',
+    'A tall shadow bends in the dark of the adit, hooding its own lamp in answer. The cold draft turns warm, and smells of tallow and pine.',
+  ]);
+  mark(game, 'monk');
+}
 
 const BARRENS_TEXT: Readonly<Record<string, string[]>> = {
   'BARRENS_LODGE:bookshelf': ['The Hutte\'s guest book, a century of it. "Saw the Wolpertinger! (Fritz says it was a rabbit.)" "Fog for three days. Ate roesti for three days. No complaints." And, in 1962, in a careful hand: "W. Meissgeier, Pine Hollow. Up to the hut."'],
@@ -804,6 +941,12 @@ export function railPassLines(game: Game): string[] {
     out.push(`STOP 2: TIDEWATER. Trips: ${ts.trips}. Fare ${fareFor(game, 'tidewater')}g. Regional Dex ${tt.logged}/${tt.of}.`);
     out.push(...TIDE_STAMPS.map((s) => `${ts.marks.includes(s.id) ? '[X]' : '[ ]'} ${s.name}: ${ts.marks.includes(s.id) ? 'stamped' : s.how}`));
   } else out.push('STOP 2: TIDEWATER. The line east is closed. (Opens after Walter\'s story on the Barrens, or in Act IV: Barney will find something.)');
+  const gs = game.rail.stamps.ghost ?? { trips: 0, marks: [] };
+  const gt = regionalTotals(game, 'ghost');
+  if (stopOpen(game, 'ghost')) {
+    out.push(`STOP 3: CINDERBANK IN THE GORGE. Trips: ${gs.trips}. Fare ${fareFor(game, 'ghost')}g. Regional Dex ${gt.logged}/${gt.of}.`);
+    out.push(...GHOST_STAMPS.map((s) => `${gs.marks.includes(s.id) ? '[X]' : '[ ]'} ${s.name}: ${gs.marks.includes(s.id) ? 'stamped' : s.how}`));
+  } else out.push('STOP 3: CINDERBANK IN THE GORGE. The gorge branch is closed. (Opens after Tidewater\'s story, or in Act IV: Barney will find something.)');
   if (game.keepsake('honorary_pass')) out.push('HONORARY C&O RAIL PASS: repeat fares half price at every stop.');
   if (game.rail.trip) out.splice(2, 0, `Away now (${STOPS[game.rail.trip.stop].name}): ${game.rail.trip.nights} night${game.rail.trip.nights === 1 ? '' : 's'}. Gideon's bill so far: ${game.rail.trip.owed}g.`);
   return out;
@@ -815,6 +958,7 @@ export const REGIONAL_IDS = REGIONAL.map((c) => c.id);
 /** NEXT STEPS: what the Rail Pass wants from you right now. */
 export function railLead(game: Game): { text: string; hot?: boolean } | null {
   const f = game.progress.flags, t = game.rail.trip;
+  if (t && t.stop === 'ghost') return ghostLead(game) ?? { text: 'RAIL PASS: the departure board on the platform takes you home whenever you like (7 AM to 5 PM).' };
   if (t && t.stop === 'tidewater') return tideLead(game) ?? { text: 'RAIL PASS: the departure board at the terminus takes you home whenever you like (7 AM to 5 PM).' };
   if (t) {
     if (!f.has('rail_part1')) return { text: 'RAIL PASS: find Opa Walter at his forager\'s hut, up the north trail on the plateau, by the brook (daytime).', hot: true };
@@ -824,5 +968,6 @@ export function railLead(game: Game): { text: string; hot?: boolean } | null {
   }
   if (stopOpen(game, 'barrens') && !(game.rail.stamps.barrens?.trips)) return { text: 'RAIL PASS: the High Barrens is open. Buy a ticket at the depot\'s ticket booth (7 AM to 5 PM).' };
   if (stopOpen(game, 'tidewater') && !(game.rail.stamps.tidewater?.trips)) return { text: 'RAIL PASS: Tidewater is open. Buy a ticket east at the depot\'s ticket booth (7 AM to 5 PM).' };
+  if (stopOpen(game, 'ghost') && !(game.rail.stamps.ghost?.trips)) return { text: 'RAIL PASS: Cinderbank in the Gorge is open. Buy a ticket at the depot\'s ticket booth (7 AM to 5 PM).' };
   return null;
 }

@@ -7,8 +7,9 @@
  * (`when`). Keep the text honest: where a source is thin, a report is disputed or
  * a detail is a later embellishment, say so. Stories from living Indigenous
  * traditions are told with care and say whose stories they are. Game-original
- * creatures and items (the Bog Polliwog, the Weaver, moonberries, the Folklore
- * Festival, Memorial Night...) and generic staples get no entry.
+ * creatures and items (moonberries, the Folklore Festival, Memorial Night...)
+ * and generic staples get no entry; every Holler cryptid is now a documented
+ * legend. Where a source is thin, say so in the entry.
  */
 
 import { O } from './tiles';
@@ -52,7 +53,7 @@ const L = (id: string, title: string, where: string, text: string): EncEntry => 
 
 export const ENCYCLOPEDIA: readonly EncEntry[] = [
   /* ================================================================ */
-  /* A. Folklore & Legends (35: every cryptid but the game's own)      */
+  /* A. Folklore & Legends (37: every Holler cryptid plus regionals)   */
   /* ================================================================ */
   L('jackalope', 'Jackalope', 'Pine Trail meadows',
     'Popularized in the 1930s in Douglas, Wyoming, where taxidermist brothers Douglas and Ralph Herrick grafted deer antlers onto a jackrabbit and sold the result; the town still calls itself home of the jackalope. Older tall tales of horned hares fed it, and so did real rabbits infected with the Shope papilloma virus, which raises horn-like keratin growths on the head.'),
@@ -74,6 +75,8 @@ export const ENCYCLOPEDIA: readonly EncEntry[] = [
     'Vermont folklore of Mount Mansfield, one of New England\'s many "sidehill" creatures: its legs are shorter on one side than the other, so it can walk level around a steep mountainside but only ever in one direction. Related tall tales across America include the sidehill gouger and the sidewinder.'),
   L('loveland_frog', 'Loveland Frog', 'The Glades in rain',
     'Reported near the Little Miami River in Loveland, Ohio. A 1955 account (retold years later) described three-foot-tall, frog-faced figures by a roadside, one holding a wand that threw sparks; in 1972 two police officers reported a frog-like creature on a riverside road. One officer later said what he saw was probably a large lizard. The town now celebrates it with good humor.'),
+  L('van_meter_visitor', 'Van Meter Visitor', 'The Glades after dusk',
+    'Reported in and around Van Meter, Iowa, over several nights in late September and early October 1903. An implement dealer first saw a strange moving light above the storefronts; the next night a doctor was woken by a bright light in his face and described a half-human, half-beast shape with great bat-like wings and a blunt horn on his brow that threw a blinding beam. A bank cashier and others later told similar stories, with three-toed tracks and a stupefying odor. The Des Moines Daily News printed the story and other papers reprinted and embroidered it. Sceptics have called it a newspaper hoax, and no physical evidence has been found.'),
   L('skunk_ape', 'Skunk Ape', 'The Glades at dusk and night',
     'The swamp ape of the Southeast, centered on Florida\'s Everglades and Big Cypress Swamp: a shaggy, upright ape-like creature named for an overpowering odor often compared to rotten eggs, skunk and wet dog. Reports run through the 20th century; photographs, like the 2000 "Myakka photographs," remain disputed.'),
   L('altamaha', 'Altamaha-ha', 'The Glades\' lake, in fog or rain',
@@ -120,6 +123,8 @@ export const ENCYCLOPEDIA: readonly EncEntry[] = [
     'Reported along Bray Road near Elkhorn, Wisconsin, from the late 1980s into the 1990s: a large, wolf-like creature that kneels, walks upright, and stares with glowing eyes. Reporter Linda Godfrey\'s articles and books made it nationally known.'),
   L('wendigo', 'Wendigo', 'The Old Growth in the witching hour',
     'The wendigo belongs to the living traditions of Algonquian peoples, including the Cree, Ojibwe and Innu. It is tied to winter, starvation and greed: a warning about what happens when people take more than they need or turn on one another, answered by generosity and community. It is not a monster for entertainment, and the game tries to keep that weight.'),
+  L('black_shuck', 'Black Shuck', 'The Crossroads in the witching hour',
+    'A spectral black dog of English folklore, especially East Anglia. The best-known account is Abraham Fleming\'s 1577 pamphlet: on 4 August 1577, during a violent thunderstorm, a black dog was said to run through St Mary\'s Church in Bungay and Holy Trinity Church in Blythburgh, Suffolk, and to leave claw marks and scorch marks on the church doors that visitors are still shown. Fleming, who was not there, presented it as the Devil in the shape of a dog. The Bungay parish register names two deaths and blames lightning, not a dog, and the name Black Shuck appears only in later tellings. It is one of many British black-dog legends; Maryland\'s Snarly Yow is a separate American tradition.'),
   L('awful', 'The Awful', 'The high cliffs of Radio Ridge',
     'A Vermont folk creature recorded by Charles M. Skinner in "Myths and Legends of Our Own Land" (1896): a griffin-like beast with an eagle\'s head and wings and a lion\'s body, said to haunt the mountains and frighten travelers. Very little else is known about its origins, which makes it one of the thinnest sources in this book.'),
   L('sheepsquatch', 'Sheepsquatch', 'The Glades and the Old Growth at dusk',
@@ -385,7 +390,21 @@ export const ENCYCLOPEDIA: readonly EncEntry[] = [
     text: 'The Eastern oyster (Crassostrea virginica) built reefs across the Chesapeake, and in the late 1800s the bay was one of the world\'s great oyster grounds. Watermen worked the shallows with hand tongs, two long wooden shafts with rakes at the ends, while sail-powered skipjacks dredged deeper water (Maryland\'s skipjacks were among the last working sailboats in North America). Overharvest, disease and silt cut the harvest to a sliver of its peak, and oyster restoration is a major effort on the bay today.' },
   { id: 'fl_saltmarsh', tab: 'flora', title: 'Salt Marsh, Glasswort & Blue Crabs', icon: 'blue_crab', where: 'The Tidewater salt marsh (Rail Pass)', when: { visit: 'TIDEWATER_MARSH' },
     text: 'Chesapeake salt marshes are meadows of cordgrass (Spartina) cut by tidal creeks, flooded and drained twice a day. Glasswort (Salicornia), the salty "sea bean," grows in the high marsh. The marshes are nursery ground for the blue crab, Callinectes sapidus, the "beautiful swimmer," and for striped bass, the rockfish, which spawn in the bay\'s rivers. The oyster toadfish lives among the shells and hums to attract a mate.' },
-
+  /* ================================================================ */
+  /* The Ranger's Rail Pass: Cinderbank in the Gorge                   */
+  /* ================================================================ */
+  L('tailypo', 'Tailypo', 'Cinderbank: the gorge, after dark',
+    'An Appalachian fireside tale told in many versions, especially in eastern Kentucky and Tennessee. A hungry hunter in the deep woods cuts the tail from a strange creature and eats it; that night a voice returns to the cabin: "Tailypo, tailypo, all I want is my tailypo." The story is folklore, not a wildlife report, and its tellings differ from family to family. The creature in the game is our own imagining of the thing behind the voice.'),
+  L('tommyknocker', 'Tommyknockers', 'Cinderbank: around the old tipple at night',
+    'Knockers are Cornish mining spirits, heard tapping in the tin and copper mines of Cornwall. Cornish miners carried the stories to American mining towns in the nineteenth century; some said the knockings warned of a cave-in, others that the knockers teased or stole from miners who cursed. Evidence for a distinct knocker tradition in West Virginia coal camps is thin, mostly anecdotes and local retellings. The game leans on that wider Cornish-American lore and places the knockers at Cinderbank\'s tipple as its own story.'),
+  L('rawhead_bloodybones', 'Rawhead and Bloody Bones', 'Cinderbank: the gorge pools, at night',
+    'A bogeyman tale known in Britain and in parts of Appalachia, used to keep children from pools, wells and quarries. In some versions Rawhead is a goblin; in others it is the bones of a murdered person pulled from a bog. The story has many forms and no single agreed appearance. The hunched figure in the game is our own composite of those old bogey-tale pieces.'),
+  L('hidebehind', 'The Hidebehind', 'Cinderbank: the hemlock gorge',
+    'A "fearsome critter" of northern lumber-camp tall tales, best known from early twentieth-century lumberjack story collections of the upper Midwest and Pacific Northwest. So thin that it could hide behind a sapling, it was said to follow lone woodsmen and grab them when they strayed from camp. It is a tall tale with a practical warning in it. Cinderbank was a railroad and coal town, so putting the Hidebehind in its gorge is the game\'s own transplant.'),
+  { id: 'lm_cinderbank', tab: 'landmarks', title: 'Thurmond, WV & the New River Gorge', icon: 'gorge_spike', where: 'Cinderbank (Rail Pass Stop 3)', when: { visit: 'GHOST_VILLAGE' },
+    text: 'Thurmond, West Virginia, grew in the 1870s at a crossing of the New River and became a busy Chesapeake & Ohio railway town: coal from the surrounding mines passed through its tipple and yards, and the railroad built a grand depot and hotel while the town stayed small. As the coal trade changed, the town emptied, and today it is a district of the New River Gorge National Park and Preserve with many of its old buildings standing. Cinderbank is not Thurmond: it is the game\'s own composite of New River Gorge coal-and-rail towns, placed in a different hollow.' },
+  { id: 'fl_gorge', tab: 'flora', title: 'Ramps, Pawpaws & Black Walnuts', icon: 'gorge_ramp', where: 'Cinderbank and the High Barrens in winter', when: { items: ['gorge_ramp', 'gorge_pawpaw', 'gorge_walnut', 'gorge_serviceberry', 'wintergreen_berry'] },
+    text: 'The gorge country grows the same mountain larder as the rest of the Appalachians: wild ramps (Allium tricoccum) in shady spring coves, pawpaws (Asimina triloba) along the river bottoms, serviceberries (Amelanchier) ripening in June, and black walnuts (Juglans nigra) staining every hand that gathers them. Wintergreen (Gaultheria procumbens) keeps its glossy leaves and red berries through the cold and tastes of root beer. Harvest what you use, leave the roots and the patch to recover.' },
 ];
 
 export const ENC_BY_ID: Record<string, EncEntry> = Object.fromEntries(ENCYCLOPEDIA.map((e) => [e.id, e]));

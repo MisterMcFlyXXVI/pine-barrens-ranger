@@ -23,7 +23,7 @@ import { CRYPTID_BY_ID } from '../data/cryptids';
 import { BLUEPRINTS, MERCHANT_GOODS, MILESTONES, RECIPES, ShopEntry, TOOL_LINES, UPGRADES, Recipe, type ShopLine } from '../data/economy';
 import { FORGE_LINES, FORGE_NAMES, FORGE_ITEM, FORGE_COST, FORGE_DESC } from '../data/gear';
 import { handIn } from '../engine/forge';
-import { CRYPTIDS } from '../data/cryptids';
+import { HOLLER_CRYPTIDS } from '../data/cryptids';
 import { inRect, panel, Rect } from './panel';
 import { drawMoreTag, TextPopup } from './readMore';
 import { addNeed, haveCount, listStatus, removeNeed } from '../engine/materials';
@@ -384,7 +384,7 @@ export class MerchantMenu extends ListMenu {
 /** Agnes Vance's donation desk + milestone list. */
 export class DonateMenu extends ListMenu {
   override tabs(): string[] { return ['DONATE', 'MILESTONES']; }
-  title(game: Game): string { return `HISTORICAL SOCIETY  ${game.progress.donations}/${CRYPTIDS.length}`; }
+  title(game: Game): string { return `HISTORICAL SOCIETY  ${game.progress.donations}/${HOLLER_CRYPTIDS.length}`; }
   override showGold(): boolean { return false; }
   override footer(): string { return this.tab === 0 ? 'L/R: TAB  A: DONATE  B: CLOSE' : 'L/R: TAB  B: CLOSE'; }
   rows(game: Game): Row[] {
@@ -395,7 +395,7 @@ export class DonateMenu extends ListMenu {
       });
     }
     const out: Row[] = [];
-    for (const c of CRYPTIDS) {
+    for (const c of HOLLER_CRYPTIDS) {
       if (game.progress.donated.has(c.id)) continue;
       const have = game.inv.count(c.drop.id);
       if (have <= 0) continue;

@@ -721,6 +721,82 @@ function barnQuilt(): Canv {
   }, 12, 12);
 }
 
+/** A cellular mast on a concrete pad, red light at the top. */
+function cellTower(): Canv {
+  return art((p) => {
+    p.hline(2, 13, 15, SHADOW);
+    p.rect(4, 13, 8, 2, MIST); p.hline(4, 11, 13, FOG);
+    p.vline(8, 2, 13, SHADOW); p.vline(7, 5, 13, MIST); p.vline(9, 5, 13, MIST);
+    for (let y = 5; y < 13; y += 2) { p.px(7, y, RUST); p.px(9, y, RUST); p.px(8, y + 1, RUST); }
+    p.hline(6, 10, 4, MIST); p.px(6, 3, MIST); p.px(10, 3, MIST);
+    p.px(8, 1, RED); p.px(8, 2, CRAN);
+  }, 16, 16, true);
+}
+
+/** A red emergency call box on a post. */
+function emergencyBox(): Canv {
+  return art((p) => {
+    p.hline(4, 11, 15, SHADOW);
+    p.vline(8, 9, 14, SHADOW);
+    p.rect(4, 3, 8, 7, RED); p.hline(4, 11, 3, CRAN); p.rect(5, 4, 6, 4, FOG);
+    p.px(7, 5, RED); p.px(8, 5, RED); p.px(7, 6, RED); p.px(8, 6, RED);
+    p.hline(5, 10, 9, SHADOW); p.px(8, 10, LANTERN);
+  }, 16, 16, true);
+}
+
+/** A slim county-line mast with a blinking amber light. */
+function countyTower(): Canv {
+  return art((p) => {
+    p.hline(2, 13, 15, SHADOW);
+    p.rect(5, 13, 6, 2, MIST);
+    p.vline(8, 4, 13, SHADOW); p.vline(7, 7, 13, MIST); p.vline(9, 7, 13, MIST);
+    p.hline(6, 10, 6, MIST); p.px(6, 5, MIST); p.px(10, 5, MIST);
+    p.px(8, 2, LANTERN); p.px(8, 3, AMBER);
+  }, 16, 16, true);
+}
+
+/** A surveyor's stake with orange ribbon. */
+function surveyStake(): Canv {
+  return art((p) => {
+    p.hline(4, 11, 15, SHADOW);
+    p.vline(8, 3, 14, AMBER); p.vline(7, 3, 14, RUST);
+    p.rect(5, 4, 7, 3, CRAN); p.hline(5, 11, 4, RED); p.px(6, 5, LANTERN); p.px(10, 6, LANTERN);
+    p.px(8, 2, FOG);
+  }, 16, 16, true);
+}
+
+/** A vinyl Allegheny Wireless banner on two posts. */
+function wirelessSign(): Canv {
+  return art((p) => {
+    p.hline(1, 14, 15, SHADOW);
+    for (const x of [3, 12]) p.vline(x, 8, 14, SHADOW);
+    p.rect(1, 3, 14, 6, TWILIGHT); p.hline(1, 14, 3, MIST); p.hline(1, 14, 8, MIST);
+    for (let x = 3; x < 13; x += 2) p.px(x, 5, LANTERN);
+    p.px(7, 6, RED); p.px(8, 6, RED); p.px(4, 6, MOON); p.px(11, 6, MOON);
+  }, 16, 16, true);
+}
+
+/** A slate slab with brass checks fixed in two rows. */
+function deepSeamMemorial(): Canv {
+  return art((p) => {
+    p.hline(1, 14, 15, SHADOW);
+    p.rect(3, 2, 10, 13, TWILIGHT); p.hline(3, 12, 2, MIST); p.vline(3, 2, 14, MIST);
+    for (let y = 4; y <= 12; y += 2) for (let x = 5; x <= 10; x += 2) p.px(x, y, AMBER);
+    p.hline(4, 11, 13, RUST); p.px(8, 1, LANTERN);
+  }, 16, 16, true);
+}
+
+/** A brass completion plaque on a little oak stand. */
+function completionPlaque(): Canv {
+  return art((p) => {
+    p.hline(2, 13, 15, SHADOW);
+    p.rect(5, 10, 6, 4, RUST); p.hline(4, 11, 14, CRAN);
+    p.rect(2, 3, 12, 8, AMBER); p.rect(3, 4, 10, 6, LANTERN);
+    for (let y = 5; y <= 8; y += 2) p.hline(4, 11, y, RUST);
+    p.px(8, 3, MOON); p.px(7, 2, MOON); p.px(9, 2, MOON);
+  }, 16, 16, true);
+}
+
 export function bakeDecor(): void {
   DECOR.forgetmenot = [forgetMeNot(true), forgetMeNot(true), forgetMeNot(false), null];
   DECOR.thistle = [thistle('rosette'), thistle('bloom'), thistle('seed'), thistle('dry')];
@@ -771,6 +847,13 @@ export function bakeDecor(): void {
   PROP.ledger = [ledgerStand()];
   for (const k of ['new_year', 'st_martin', 'belsnickel', 'fasnacht', 'fasnacht_burnt', 'osterhase', 'memorial']) PROP[`ev_${k}`] = [eventProp(k, 0), eventProp(k, 1)];
   PROP.barnstar = [barnStarPost()];
+  PROP.celltower = [cellTower()];
+  PROP.emergencybox = [emergencyBox()];
+  PROP.countytower = [countyTower()];
+  PROP.surveystake = [surveyStake()];
+  PROP.wirelesssign = [wirelessSign()];
+  PROP.deepseammemorial = [deepSeamMemorial()];
+  PROP.completionplaque = [completionPlaque()];
   PROP.candletree = [candleTree(0), candleTree(1)];
   for (const k of ['pie', 'cider', 'lantern', 'crafts']) PROP[`stall_${k}`] = [stall(0, k), stall(1, k), stall(2, k)];
   DECAL.puddle = [puddle(1), puddle(2), puddle(3)];

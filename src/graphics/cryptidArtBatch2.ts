@@ -1,11 +1,11 @@
 /**
  * Batch 2 of the upgraded cryptid art: the water and bog roster.
  *
- * Hoop Snake, Altamaha-ha, Chessie, Bessie, Bog Polliwog, Loveland Frog,
+ * Hoop Snake, Altamaha-ha, Chessie, Bessie, Van Meter Visitor, Loveland Frog,
  * Ole Slippery Skin.
  *
  * Silhouette first: each one owns a distinct outline (a wheel, three humps,
- * a periscoping neck, an S with barbels, a tadpole, an upright frog, a bear)
+ * a periscoping neck, an S with barbels, a horned bat-winged figure, an upright frog, a bear)
  * before any shading or detail is added.
  */
 import { Pen } from './canvas';
@@ -288,73 +288,82 @@ const bessie: CreatureArt = {
 };
 
 /* ---------------------------------------------------------------- */
-/* Bog Polliwog: a canoe-sized cranberry tadpole.                    */
+/* Van Meter Visitor: bat-winged figure with a blazing brow horn.    */
 /* ---------------------------------------------------------------- */
 
-const POLLI_RAMPS: Ramps = {
-  skin: { dark: P.VOID, mid: P.CRAN, light: P.RUST, line: P.VOID },
-  belly: { dark: P.CRAN, mid: P.RUST, light: P.AMBER, line: P.VOID },
-  fin: { dark: P.CRAN, mid: P.RUST, light: P.AMBER, line: P.VOID },
-  gill: { dark: P.PINE, mid: P.MOSS, light: P.FERN, line: P.PINE },
+const VISITOR_RAMPS: Ramps = {
+  hide: { dark: P.TWILIGHT, mid: P.VIOLET, light: P.MIST, line: P.VOID },
+  wing: { dark: P.VOID, mid: P.TWILIGHT, light: P.VIOLET, line: P.VOID },
+  belly: { dark: P.TWILIGHT, mid: P.MIST, light: P.FOG, line: P.VOID },
+  horn: { dark: P.RUST, mid: P.AMBER, light: P.LANTERN, line: P.RUST },
 };
 
-const polliwog: CreatureArt = {
-  frames: 4,
+const vanMeterVisitor: CreatureArt = {
+  frames: 2,
   seed: 233,
-  textures: {},
-  ramps: POLLI_RAMPS,
-  albino: { ...POLLI_RAMPS, skin: PALE_BODY, belly: PALE_WARM, fin: PALE_WARM, gill: PALE_BONE },
-  static: { ...POLLI_RAMPS, skin: STORM_BODY, belly: STORM_WARM, fin: STORM_WARM, gill: STORM_BONE },
+  textures: { hide: 'smooth', wing: 'smooth', belly: 'smooth', horn: 'smooth' },
+  ramps: VISITOR_RAMPS,
+  albino: { ...VISITOR_RAMPS, hide: PALE_BODY, wing: PALE_WARM, belly: PALE_BONE, horn: PALE_BONE },
+  static: { ...VISITOR_RAMPS, hide: STORM_BODY, wing: STORM_WARM, belly: STORM_BONE, horn: STORM_BONE },
   draw(p, f) {
-    const swish = f === 1 ? 1.6 : f === 2 ? -1.2 : 0;
-    // Big round cranberry body with a long finned tail.
-    p.use('fin');
-    p.poly([[6.0, 9.8], [2.6, 6.6], [0.8, 10.6], [2.2, 15.0], [5.4, 15.4]]);
-    p.use('skin');
-    p.curve([[6.8, 12.4], [4.2, 10.4], [2.2, 11.4 + swish]], 1.4);
-    p.organic(11.2, 12.0, 5.6, 4.6, 3, 0.08);
+    const lift = f ? -1.1 : 0.7; // the wings beat between the two frames
+    const bob = f ? -0.4 : 0.2;
+    // Broad bat wings, scalloped between long finger bones.
+    p.use('wing');
+    p.poly([[10.6, 10.2 + bob], [7.2, 7.0 + lift], [2.8, 4.2 + lift], [0.8, 8.8 + lift * 0.5], [3.0, 8.4 + lift * 0.4], [1.8, 12.2], [4.4, 11.4], [3.8, 15.2], [6.2, 13.0], [7.4, 14.8], [9.2, 12.8], [10.4, 13.4]]);
+    p.poly([[13.4, 10.2 + bob], [16.8, 7.0 + lift], [21.2, 4.2 + lift], [23.2, 8.8 + lift * 0.5], [21.0, 8.4 + lift * 0.4], [22.2, 12.2], [19.6, 11.4], [20.2, 15.2], [17.8, 13.0], [16.6, 14.8], [14.8, 12.8], [13.6, 13.4]]);
+    p.thick(10.8, 10.6 + bob, 3.0, 4.6 + lift, 0.55);
+    p.thick(13.2, 10.6 + bob, 21.0, 4.6 + lift, 0.55);
+    // Lean torso and pale belly.
+    p.use('hide');
+    p.organic(12, 13.0 + bob, 2.7, 3.9, 5, 0.06);
     p.use('belly');
-    p.organic(11.4, 15.0, 3.8, 1.9, 7, 0.1);
-    // Two stubby hind legs just breaking through.
-    p.use('skin');
-    p.thick(8.4, 15.4, 7.0, 18.6, 0.9);
-    p.thick(11.0, 15.6, 11.2, 18.8, 0.9);
+    p.organic(12, 14.4 + bob, 1.8, 2.2, 7, 0.08);
+    // Bent legs with broad three-toed feet.
+    p.use('hide');
+    p.thick(10.8, 16.0 + bob, 10.2, 20.6, 0.75);
+    p.thick(13.2, 16.0 + bob, 13.8, 20.6, 0.75);
     p.use('belly');
-    p.ellipse(6.8, 18.9, 1.3, 0.6);
-    p.ellipse(11.2, 19.1, 1.3, 0.6);
-    // Fern gills behind the head, at the front of the body.
-    p.use('gill');
-    p.curve([[16.0, 9.4], [17.4, 8.6], [18.2, 7.8]], 0.55);
-    p.curve([[16.4, 11.0], [18.0, 10.6], [18.8, 10.0]], 0.55);
-    p.curve([[16.0, 12.6], [17.4, 13.4], [18.0, 14.2]], 0.55);
+    p.ellipse(9.6, 21.0, 1.3, 0.55);
+    p.ellipse(14.4, 21.0, 1.3, 0.55);
+    // Small clawed arms folded at the chest.
+    p.use('hide');
+    p.thick(10.4, 12.4 + bob, 8.8, 14.6, 0.5);
+    p.thick(13.6, 12.4 + bob, 15.2, 14.6, 0.5);
+    // Head with a short, blunt horn on the brow.
+    p.organic(12, 8.0 + bob, 1.9, 1.7, 3, 0.05);
+    p.use('horn');
+    p.thick(12, 6.8 + bob, 12, 4.8 + bob, 0.75);
+    p.ellipse(12, 4.3 + bob, 0.95, 0.85);
   },
   details(g, f) {
     const p = new Pen(g);
-    // Big tadpole eyes at the front of the head.
-    p.hline(11.8, 15.6, 7.8, P.VOID);
-    for (const x of [12.0, 14.4]) {
-      p.rect(x, 8.0, 2, 2, P.LANTERN);
-      p.px(x + 1, 8.0, P.RED);
-      p.px(x + 1, 9.0, P.RED);
-      p.px(x, 8.0, P.FOG);
+    const bob = f ? -0.4 : 0.2;
+    // Big lamp-yellow eyes, no red glow: its light is on its brow.
+    p.rect(10, 8, 2, 2, P.LANTERN); p.px(10, 8, P.FOG); p.px(11, 9, P.VOID);
+    p.rect(13, 8, 2, 2, P.LANTERN); p.px(13, 8, P.FOG); p.px(14, 9, P.VOID);
+    // Beak-like mouth and tiny fangs.
+    p.hline(11.2, 12.8, 9.0 + bob, P.VOID);
+    p.px(11.4, 8.7 + bob, P.RUST);
+    p.px(12.6, 8.7 + bob, P.RUST);
+    // Wing finger bones.
+    p.line(8.0, 8.0 + bob, 3.2, 5.4, P.TWILIGHT);
+    p.line(7.0, 10.4, 2.0, 10.0, P.TWILIGHT);
+    p.line(16.0, 8.0 + bob, 20.8, 5.4, P.TWILIGHT);
+    p.line(17.0, 10.4, 22.0, 10.0, P.TWILIGHT);
+    // Toes.
+    p.px(8.6, 21.2, P.PINE); p.px(9.6, 21.3, P.PINE); p.px(10.6, 21.2, P.PINE);
+    p.px(13.4, 21.2, P.PINE); p.px(14.4, 21.3, P.PINE); p.px(15.4, 21.2, P.PINE);
+    // The horn's beam, stronger on the second frame.
+    p.px(12, 3, P.LANTERN);
+    if (f) {
+      p.px(12, 2, P.FOG); p.px(12, 1, P.MOON);
+      p.px(10, 2, P.LANTERN); p.px(14, 2, P.LANTERN);
+      p.px(9, 1, P.MOON); p.px(15, 1, P.MOON);
+    } else {
+      p.px(11, 3, P.AMBER); p.px(13, 3, P.AMBER);
+      p.px(12, 2, P.FOG);
     }
-    // Wide mouth with a small beak.
-    p.hline(14.2, 16.4, 11.2, P.VOID);
-    p.px(14.6, 11.5, P.SHADOW);
-    p.px(16.0, 11.5, P.SHADOW);
-    p.px(15.4, 10.8, P.AMBER);
-    // Gill fronds and cranberry speckles.
-    p.px(18.4, 7.8, P.FERN);
-    p.px(19.0, 10.0, P.FERN);
-    p.px(18.2, 14.2, P.MOSS);
-    p.px(8.6, 10.9, P.CRAN);
-    p.px(10.6, 13.2, P.RUST);
-    p.px(13.0, 14.4, P.CRAN);
-    // Bubbles.
-    const b = f % 2;
-    p.px(17.8, 6.0 - b, P.MIST);
-    p.px(19.0, 5.0 - b, P.FOG);
-    p.px(18.6, 7.4 - b, P.MIST);
   },
 };
 
@@ -540,7 +549,7 @@ export const BATCH2: Record<string, CreatureArt> = {
   altamaha,
   chessie,
   bessie,
-  polliwog,
+  van_meter_visitor: vanMeterVisitor,
   loveland_frog: lovelandFrog,
   slippery_skin: slipperySkin,
 };

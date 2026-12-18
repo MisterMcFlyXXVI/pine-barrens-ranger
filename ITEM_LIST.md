@@ -218,13 +218,13 @@ Each line goes Tin/Rusted, then Wrought Iron, then Coke-Fired Steel, then Master
 | Brimstone & Cedar Incense | Base game | Craft: Porch Workbench (2x Pine Resin + Sulfur Crust + Catnip Mint) [blueprint from Old Ezri 300g] |
 | Cranberry Spinner | Base game | Craft: Porch Workbench (2x Cranberries + Scrap Copper) makes 3 |
 | Fermented Berry Mash | Base game | Craft: Porch Workbench (Cranberries + Golden Delicious) |
-| Ionized Battery Pack | Base game | Buy: Prof. Pike (traveling merchant, festival / foggy nights), 190g; Craft: Porch Workbench (Scrap Copper + Glow-Shroom + Bog Slime); Friendship: Clara at 2 hearts; Quest reward: Audio Proof: Ozark Howler; Quest reward: Night Show: The Lights |
+| Ionized Battery Pack | Base game | Buy: Prof. Pike (traveling merchant, festival / foggy nights), 190g; Craft: Porch Workbench (Scrap Copper + Glow-Shroom + Visitor Wing Scale); Friendship: Clara at 2 hearts; Quest reward: Audio Proof: Ozark Howler; Quest reward: Night Show: The Lights |
 | Lunar Dew Distillate | Base game | Craft: Porch Workbench (2x Moonberry + Silver Silk + Mineral Salt) [blueprint from Old Ezri 450g]; Friendship: Agnes at 2 hearts |
 | Rabbit Haunch | Base game | Cook: cabin stove (Raw Rabbit + Pine Resin) makes 2 |
 | Smoked Fish | Base game | Buy: General Store/Outfitter (Gideon), 70g; Buy: Whistle-Stop Diner, 70g; Cook: cabin stove (2x Creek Chub + Pine Resin) makes 2; Smokehouse: hang Brook Trout overnight; Smokehouse: hang Creek Chub overnight; Smokehouse: hang Smallmouth Bass overnight; Smokehouse: hang Channel Catfish overnight |
 | Smoked Venison | Base game | Craft: Porch Workbench (Foraged Meat + Pine Resin + Mineral Salt); Cook: cabin stove (Raw Venison + Pine Resin + Mineral Salt) makes 2; Smokehouse: hang Raw Venison overnight; Quest reward: Lost Pet: Buster |
 | Sulfur Rotten Egg | Base game | Craft: Porch Workbench (Egg + Mineral Salt) |
-| Wisp-Light Lantern Oil | Base game | Craft: Porch Workbench (Glow-Shroom + Bog Slime + Ghost Pepper) [blueprint from Old Ezri 350g] |
+| Wisp-Light Lantern Oil | Base game | Craft: Porch Workbench (Glow-Shroom + Visitor Wing Scale + Ghost Pepper) [blueprint from Old Ezri 350g] |
 
 ## 6. Forage, fish & produce
 | Item | Origin | How to get it |
@@ -474,7 +474,7 @@ One drop per cryptid, earned by logging it to 100% Trust. The 37 Holler specimen
 | Bolter Tail Hook | Base game | Specimen drop: log the Slide-Rock Bolter (100% Trust) |
 | Wampahoofus Antler Tine | Base game | Specimen drop: log the Wampahoofus (100% Trust) |
 | Wand Spark Crystal | Base game | Specimen drop: log the Loveland Frog (100% Trust) |
-| Bog Slime | Base game | Specimen drop: log the Bog Polliwog (100% Trust); Forage: Cranberry Glades |
+| Visitor Wing Scale | Base game | Specimen drop: log the Van Meter Visitor (100% Trust); Forage: Cranberry Glades |
 | Matted Swamp Hair | Base game | Specimen drop: log the Skunk Ape (100% Trust) |
 | Altamaha Fin Ray | Base game | Specimen drop: log the Altamaha-ha (100% Trust) |
 | Wisp Ember | Base game | Specimen drop: log the Will-o'-the-Wisp (100% Trust) |
@@ -498,7 +498,7 @@ One drop per cryptid, earned by logging it to 100% Trust. The 37 Holler specimen
 | Shimmer Suit Thread | Base game | Specimen drop: log the Indrid Cold (100% Trust) |
 | Werewolf Claw | Base game | Specimen drop: log the Beast of Bray Road (100% Trust) |
 | Frost-Rim Antler | Base game | Buy: Old Ezri (traveling merchant, festival / foggy nights), 420g; Specimen drop: log the Wendigo (100% Trust); Forage: Old Growth & Sawmill; Forage: any wild region in winter |
-| Weaver's Silk Ribbon | Base game | Specimen drop: log the The Weaver (Fresno Elder) (100% Trust) |
+| Black Shuck Fur | Base game | Specimen drop: log the Black Shuck (100% Trust) |
 | Awful Talon | Base game | Specimen drop: log the The Awful (100% Trust) |
 | Sulfur-Matted Fleece | Base game | Specimen drop: log the Sheepsquatch (100% Trust) |
 | Wolpertinger Tuft | Rail Pass: High Barrens | Specimen drop: log the Wolpertinger (Rail Pass) |

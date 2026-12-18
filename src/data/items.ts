@@ -197,7 +197,6 @@ const base: ItemDef[] = [
   { id: 'soup_beans', name: 'Soup Beans & Cornbread', kind: 'food', price: 35, stack: 20, edible: 90, desc: '+90 energy. Pintos, ham hock, a skillet of cornbread.' },
   // ---- Seasonal community events (Calendar) ----
   { id: 'ramp_skillet', name: 'Ramps & Taters Skillet', kind: 'food', price: 45, stack: 20, edible: 100, buff: 'haul', desc: '+100 energy. Long Haul: tools cost 1 energy today. The Ramp Feed\'s pride: you\'ll smell of ramps for a week.' },
-  { id: 'apple_butter', name: 'Spiced Apple Butter', kind: 'food', price: 40, stack: 20, edible: 35, buff: 'lucky', desc: '+35 energy. Lucky: double Rare Variant odds today. Stirred all day in a copper kettle.' },
   { id: 'buckwheat_cakes', name: 'Buckwheat Cakes & Sausage', kind: 'food', price: 50, stack: 20, edible: 90, buff: 'calm', desc: '+90 energy. Steady Nerves: +20% Trust gains today. Buckwheat Festival supper.' },
   { id: 'hot_cider', name: 'Old Christmas Hot Cider', kind: 'food', price: 30, stack: 20, edible: 40, buff: 'stealth', desc: '+40 energy. Stealth: -25% Startle gains today. Mulled with cinnamon and a little black pepper.' },
   // ---- The Meissgeiers: Omi's bakery, Opa's high-country herbs, the old feast days ----
@@ -259,6 +258,8 @@ export const CATALOG: readonly CatalogTab[] = [
 
 /** Inventory kinds that can be thrown as bait in an encounter. */
 export const BAIT_KINDS: ReadonlySet<ItemKind> = new Set<ItemKind>(['crop', 'forage', 'bait', 'material']);
+/** Artisan food & drink that also work as bait (Tier 3/4 lures). */
+export const EXTRA_BAIT_IDS: ReadonlySet<string> = new Set(['sweet_cider', 'apple_butter']);
 
 export const STARTING_ITEMS: ReadonlyArray<[string, number]> = [
   ['hoe', 1], ['watering_can', 1], ['machete', 1], ['felling_axe', 1], ['pickaxe', 1],

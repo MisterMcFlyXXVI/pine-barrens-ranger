@@ -30,6 +30,8 @@ export const MANUAL: readonly ManualEntry[] = [
       'Each strip names a cryptid that shares that ground: its hours, where it walks, and the bait it favors. Every strip also marks the rumor in your Cryptid-Dex, so a roll is never spent for nothing.',
       'She works the diner counter until three, is in town till five, and broadcasts from the radio tower after that; in rain she keeps to her room above the diner. Film is six rolls for 40g at the General Store counter, and you start with six.',
       'A wild frame is the other use of film. Tracks, a rubbed tree, a flattened nest: face it and press A, and one roll buys you a photograph without an encounter. The negative comes back as a hunch (its hours, its ground, the bait it wants) and never a name; only a real sighting puts a species in the Dex.',
+      'A TRAIL CAMERA STAKE-OUT is the patient use of a wild frame: leave one roll there and the camera keeps watch all night. Whatever passes leaves a hunch by morning, marked on that spot; the spot is spent for a few days after.',
+      'On the Rail Pass, the Kaeserei on the Barrens, the Tidewater chandlery and the company store at Cinderbank keep darkrooms too: drop your rolls there, and collect the regional negatives next morning before you head home. Regional hunches settle against the regional Dex.',
     ],
   },
   {
@@ -83,7 +85,7 @@ export const MANUAL: readonly ManualEntry[] = [
       'The SMALL BARN is built from the Workbench HOME tab, on the open ground west of the garden, with a fenced paddock. Then ask Ruth Haddix about a goat; a week later, a cow.',
       'Animals eat a forkful of hay from the loft every night (press A on the barn to fork hay in), or graze the paddock all summer. Cutting tall grass with the Scythe gives hay; the Outfitter sells it too.',
       'Press A on an animal once a day to give it a scratch: a fed animal gives milk each morning, and a well-loved one gives better milk. When they are in the barn (night, rain, snow), tend them from the barn door.',
-      'The barn\'s manure pile is fertilizer. A Butter Churn turns two milk into butter; a Cheese Press turns three into a cheese, which ages on the root cellar racks.',
+      'The barn\'s manure pile is fertilizer. A Butter Churn turns two milk into butter; a Cheese Press turns three into a cheese. Cheese, butter, and Tidewater cheese and butter from the chandlery age on the root cellar racks (Cellar Master: 25% faster, and Tidewater cheese and butter sometimes give an extra piece).',
     ],
   },
   {
@@ -93,7 +95,7 @@ export const MANUAL: readonly ManualEntry[] = [
       'Little tufts of turned earth with worm-curls on top are DIG SPOTS. With your hoe in your bag, face one and press A: clay, old coins, torn almanac pages, geodes, and now and then a piece of the valley\'s past. New spots turn up every morning across the valley, more after rain and in the spring thaw.',
       'GEODES (river geodes, coal-seam geodes, quartz nodules): Gideon cracks them at the forge for 25g apiece (ask him). At Field Craft 7 you can crack them yourself from the hotbar. Inside: Fool\'s Gold, Smoky Quartz, Banded Agate, Petrified Wood, Bog Iron and seven more.',
       'The Historical Society has two new wings in the middle of the hall: VALLEY ARTIFACTS and HOLLOW MINERALS, twelve cases each. Press A on a case to donate. Agnes rewards you at 4, 8 and 12 in each wing.',
-      'Your RANGER\'S RECORD now shows HOLLOW COMPLETION: the Dex and variants, the museum, every kind of good you have shipped, every recipe you have made, and your friends and restorations, plus the next closest things to finish.',
+      'Your RANGER\'S RECORD now shows HOLLOW COMPLETION: the Dex and variants, the museum, every kind of good you have shipped, every recipe you have made, and your friends and restorations, plus the next closest things to finish. At 100%, Agnes hangs a brass plaque at her lectern and leaves you a keepsake.',
       'On the last day of Winter, Gideon walks up to the cabin with a notebook and scores your year in five parts. He fits one to four iron-oak stars to the plaque over your mantel, and comes back every year. Four stars earns his Masterwork Forge Lantern.',
     ],
   },
@@ -146,6 +148,20 @@ export const MANUAL: readonly ManualEntry[] = [
       'Stay as long as you like. The clock keeps running, you sleep and save at the Hutte, and you catch a train home from the departure board on the village platform whenever you\'re ready.',
       'The days pass at home while you\'re gone. Rain and sprinklers still water the garden; a bed with neither goes dry, and a crop that has three dry nights in a row withers. Nothing in the story happens on Radio Ridge while you\'re away, and Barney won\'t sell you a ticket when something timed is a day off.',
       'Up there you keep a REGIONAL DEX (the Dex\'s second tab, T to switch) of six creatures from German and Alpine folklore. They have nothing to do with the museum or the Holler Dex, and what you earn for them comes home with you: things to wear, things for the cabin and the yard, a record, and recipes. The Journal\'s RAIL PASS page is your stamp card.',
+      'Later the line opens a second stop, Tidewater (Chesapeake terminus), and a third, Cinderbank in the Gorge: an old C&O coal town where Ada Redfern keeps the depot, the ledger and the stove. Each stop has its own Regional Dex entries, kit, shop and stamps.',
+      'WINTER IN THE BARRENS: Fasnacht is kept in the Barrens village on Winter 26, 5-10 PM. If your trip is under way, the green fills with masks and lanterns, and a painted Fasnacht Mask joins your regional kit as a costume for the rest of that trip. It never enters your bag or wardrobe and never goes home: it stays with the kit and is returned on the train. Trains still run only 7 AM to 5 PM, so on Fasnacht night the Hutte is your bed.',
+    ],
+  },
+  {
+    id: 'gorge', title: 'CINDERBANK: THE GORGE', announce: true,
+    show: (g) => railOpen(g) || g.rail.pass.stops.length > 0,
+    body: [
+      'Stop 3 of the Rail Pass: Cinderbank, an abandoned coal-and-rail town in a New River Gorge-style hollow. Barney opens the branch once Tidewater\'s story is finished (or in Act IV). 200g the first trip, 120g after; a cot in the depot waiting room is in the fare. Trains run 7 AM to 5 PM.',
+      'THE TOWN: Cinderbank village (platform, company store, depot, boarded tenant houses) and the gorge north of it (river and trestle, old tipple, sealed drift mouth, shut mine office, and the Overlook). Ada Redfern, depot agent and archivist, waits at her table in the depot; talk to her for the ledger, the kit and the town\'s rules.',
+      'COMPANY STORE: the counter buys ramps, serviceberries, pawpaws, black walnuts, river glass and old railroad spikes from your Depot Canvas Satchel at full price, and the conductor buys leftovers at 80% on the train home. In winter, wintergreen berries also ripen in the Barrens and the gorge. The darkroom in the back room takes spent film. The gorge river is not fishable: no valley fish wind up in your satchel.',
+      'SIGNAL LANTERN: from your kit tray, once an hour in the open gorge, uncover the lantern to draw a ghost-town creature out of the dark. It also appears as a SIGNAL in encounters, and the five gorge creatures answer it warmly.',
+      'THE FIVE: Tailypo, Tommyknocker, Rawhead and Bloody Bones, Hidebehind and the Night Mail, logged as G1-G5 in the Regional Dex (separate from the Holler Dex and museum). The encyclopedia and Dex lore say where each story really comes from and which parts are the game\'s own (the Hidebehind is a lumber-camp transplant; the Night Mail is the game\'s composite of railroad ghost lore; Cinderbank is inspired by Thurmond, WV, not a copy of it).',
+      'STAMPS: ride, the agent, the company store, the tipple, the overlook, the signal lantern, three logged and all five. The Journal\'s RAIL PASS page shows the card.',
     ],
   },
   {
@@ -159,6 +175,7 @@ export const MANUAL: readonly ManualEntry[] = [
       'Sometimes a crate or a shell drifts in the track. Hold your bar over it until it fills to bring it up too: geodes, coins, bait, sea glass or antique tackle.',
       'Every catch is measured. The Journal\'s ANGLER\'S CATALOGUE keeps your count, record length and best grade for every species, with hints for the ones you haven\'t caught: VALLEY WATERS and REGIONAL (the Rail Pass stops). The candy darter is endangered: you log it and let it go.',
       'At Tidewater, fish off the old coal pier, the sandbars at low water, or from the skiff out in deep water. Big fish (red drum, the rare cobia by the bell buoys) come up the channels on a high or rising tide. Salt-water fish go in the bushel basket like the rest of your catch: the oyster shanty & chandlery buys them, and the conductor takes what\'s left at 80%.',
+      'In the Deep Seam, the Old Works lake on Level 4 holds blind cavefish and ghost crayfish, fishable from the ledge with your rod. Your first catch there adds THE BLACK LAKE to the Miner\'s Almanac and leaves an Old Works Creel keepsake.',
     ],
   },
   {
@@ -170,6 +187,7 @@ export const MANUAL: readonly ManualEntry[] = [
       'THE SKIFF: walk off a dock or a beach into open water and you\'re rowing, a little slower than walking. You can row the bay, the deep channels and flooded flats at any tide; the bars and flats are for walking only when they\'re dry.',
       'OYSTER TONGS work an oyster bed at low or mid tide, once a day a bed. SEA FOG closes in on foggy days and most early mornings: blow the BRASS FOGHORN from the kit tray to push it back for two hours, and something coastal may come to see who called. The foghorn is also an encounter signal the coastal creatures answer.',
       'Your catch (oysters, crabs, rockfish, toadfish, glasswort, sea glass) goes in the Waterman\'s Bushel Basket, never your bag. The chandlery buys at full price, the conductor buys what\'s left at 80% on the way home. Finish Captain Callahan\'s story for the Honorary C&O Rail Pass: half fare on every repeat trip.',
+      'The TIDE-GAUGE HOUSE out in the marsh keeps the tidal record: step in, read the gauge board and the day\'s marks on the chart drum, and stamp your pass inside. At the lighthouse, climb the lamp-room ladder from the keeper\'s room: the Fresnel lens turns above, and the stamp is up there beside it.',
     ],
   },
   {
@@ -178,7 +196,9 @@ export const MANUAL: readonly ManualEntry[] = [
     body: [
       'Each stop hands you a regional kit when you step off the train, and takes it back when you leave. It sits in its own tray under your energy bar (T or a tap opens it) and never mixes with your bag, the crate, the cellar, the shipping bin or gifts. Your own tools and bag go with you as always.',
       'THE HIGH BARRENS: ALPINE CRAMPONS (no slowdown on wet rock, scree and steps; rope pitches cost half the energy, wet or dry). HEAVY WOOL LODEN CAPE (the plateau wind drains energy without it; Opa Walter has it at his hut). CARVED ALPHORN CALL (from the stand on the village green: blow it from the tray on the plateau or the Crags, once an hour, and a shy alpine creature comes out to listen; also a signal in encounters). HERBALIST\'S SPECIMEN SATCHEL.',
-      'THE SATCHEL: blueberries, peat, gentian, edelweiss, golden trout and alpine char go in the satchel, not your bag. You can throw them as bait up there. The Kaeserei on the green buys them at full price; on the train home the conductor buys whatever is left at 80%. None of it comes down the mountain.',
+      'THE SATCHEL: blueberries, peat, gentian, edelweiss, golden trout and alpine char go in the satchel, not your bag. You can throw them as bait up there. The Kaeserei on the green buys them at full price; on the train home the conductor buys whatever is left at 80%. None of it comes down the mountain. In winter, wintergreen berries also grow on the Barrens and at Cinderbank.',
+      'A BARRENS FASNACHT COSTUME: on Winter 26, 5-10 PM, if you are in the Barrens village on Fasnacht night, a painted Fasnacht Mask joins your regional kit and the kit marks you as costumed. It is only ever a regional costume for that trip: it cannot be equipped in Pine Holler and is never put in your wardrobe or bag. When you take the train home the kit is handed back and the mask goes with it.',
+      'CINDERBANK IN THE GORGE: DEPOT CANVAS SATCHEL (ramps, serviceberries, pawpaws, black walnuts, river glass, old spikes and wintergreen go in it, never your bag) and the SIGNAL LANTERN (from the tray in the gorge, once an hour, uncover it to draw a ghost-town creature out; also a signal in encounters). The company store pays full price for the satchel\'s finds; the conductor buys what\'s left at 80%. The kit stays in the gorge when you go home.',
     ],
   },
   {
@@ -272,7 +292,7 @@ export const MANUAL: readonly ManualEntry[] = [
     id: 'bench', title: 'THE WORKBENCH',
     body: [
       'Your porch workbench crafts from your bag and the cabin Storage Crate both. Hold A to make more than one.',
-      'Order Seeds at the bench opens the mail-order seed catalog: pay now, and the parcel is on your porch next morning (if you never made it to bed, Gideon brings it by). The LIST tab tracks the parts for anything you are saving up to build, and the Journal Materials page reads the same list.',
+      'Order Seeds at the bench opens the mail-order seed catalog: pay now, and the parcel is on your porch next morning (if you never made it to bed, Gideon brings it by). The LIST tab tracks the parts for anything you are saving up to build, and the Journal Materials page reads the same list. Mabel and Ruth at the diner also take daily standing orders: a breakfast basket comes with the morning mail truck, paid when it is packed.',
     ],
   },
   {

@@ -222,7 +222,7 @@ export function drawMineOverlay(game: Game, g: CanvasRenderingContext2D, cx: num
 
 export function drawMineHud(game: Game, g: CanvasRenderingContext2D): void {
   const s = game.progress.mine;
-  if (!s.kit) { rt.lampRect = null; return; }
+  if (!isMineMap(game.cur.id) || !s.kit) { rt.lampRect = null; return; }
   const x = 3, y = 34, w = 84, h = 40;
   panel(g, x, y, w, h);
   const open = !s.shut, lit = lampLit(game);

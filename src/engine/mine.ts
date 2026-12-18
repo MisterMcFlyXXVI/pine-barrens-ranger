@@ -17,6 +17,7 @@ import { NamePrompt } from '../ui/namePrompt';
 import { BankingScene } from '../ui/bankingScene';
 import { O, T } from '../data/tiles';
 import { ITEMS } from '../data/items';
+import { CRYPTID_BY_ID } from '../data/cryptids';
 import { Dialog } from '../ui/menus';
 import type { Choice } from '../ui/menus';
 import { sfx } from '../audio/sfx';
@@ -362,9 +363,10 @@ export function mineTick(game: Game, dt: number): void {
   // Walter's lapel tag: calm breathing, anywhere.
   if (game.look.outfit === 'lapel_tag') { regen += dt; if (regen >= 3) { regen = 0; game.stamina = Math.min(game.maxStamina, game.stamina + 1); } }
   const id = game.cur.id;
-  document.body.classList.toggle('in-mine', isDeepSeam(id) && game.progress.mine.kit);
+  // The Lamp House is above ground: no mine HUD and no mine-only touch pills there.
+  document.body.classList.toggle('in-mine', isMineMap(id) && game.progress.mine.kit);
   if (id === 'LAMP_HOUSE') lampHouseTick(game);
-  if (!isMineMap(id)) { rt.map = null; rt.ents = []; rt.ride = null; return; }
+  if (!isMineMap(id)) { rt.map = null; rt.ents = []; rt.ride = null; rt.lampRect = null; return; }
   if (rt.map !== id) enterLevel(game);
   if (rt.passing) return;
   const s = game.progress.mine, inp = game.input;
@@ -836,6 +838,7 @@ export function mineInteract(game: Game, tx: number, ty: number): boolean {
       if (!once(game, id, ax, ay)) { say(sign ?? 'The carbide tin is empty for today. It refills by morning (somebody keeps it filled).'); return true; }
       give(game, 'carbide_pellets', 3); sfx.harvest(); game.toast('Took 3 Carbide Pellets.'); return true;
     case O.SEEP:
+      if (!once(game, id, ax, ay)) { say(sign ?? 'The seep has slowed to a drip for today. It runs fresh again by morning.'); return true; }
       give(game, 'seep_water', 1); sfx.water(); game.toast('You fill a flask from the seep: Drip-Seep Water. Cold as January.'); return true;
     case O.CUPBOARD:
       if (!once(game, id, ax, ay)) { say('The biscuit tin is empty. Liesl brings a fresh batch up the hill every morning, now.'); return true; }
@@ -891,6 +894,7 @@ export function mineInteract(game: Game, tx: number, ty: number): boolean {
       return true;
     case O.RIDE_CART: rideCart(game, ax, ay); return true;
     case O.GLOW_FUNGUS: say('Pale cave fungus, faintly glowing green, like a handful of moonlight left on the stone. It smells of mushrooms and old pennies.'); return true;
+    case O.DEEP_GLIMMER: deepGlimmer(game); return true;
     case O.CHALK: say(sign ?? 'Fresh chalk tally marks, five and five and five. The dust is still on the floor beneath them.'); return true;
     case O.HEMLOCK_PROP: say('Your hemlock prop, wedged tight. It smells like Christmas down here, which is strange.'); return true;
     case O.MINE_POST: say('An old timber set: two legs and a collar beam, black with a century of damp. (Tap things with the Sounding Bar, T, to hear what\'s sound.)'); return true;
@@ -898,6 +902,38 @@ export function mineInteract(game: Game, tx: number, ty: number): boolean {
       if (sign) { say(sign); return true; }
       return false;
   }
+}
+
+/** Old Works lake after the epilogue: a light-sensitive glimmer that only shows for a shuttered lamp. */
+function deepGlimmer(game: Game): void {
+  const s = game.progress.mine, f = game.progress.flags;
+  const say = (...pages: string[]) => { sfx.blip(); game.openOverlay(new Dialog(pages)); };
+  if (!f.has('finale')) { say('Something pale turns over in the black water, far out. The lake keeps its own counsel until the valley\'s business is settled.'); return; }
+  if (!s.kit) { say('The black water stirs at the edge of the cavern, a pale glow under the surface. You would not want to be down here without a lamp you can shutter.'); return; }
+  if (!s.shut) { say('A pale shape rolls under the surface and turns away from your open lamp. Whatever it is, it does not want to be seen in full light. (Shutter your lamp with F, then face the water.)'); return; }
+  if (game.progress.days.deep_glimmer === game.clock.day) { say('The black water is still. Whatever came to the glimmer has gone back down for tonight.'); return; }
+  const def = CRYPTID_BY_ID.seam_glimmer;
+  if (!def) return;
+  game.progress.days.deep_glimmer = game.clock.day;
+  sfx.blip();
+  game.openOverlay(new Dialog([
+    'In the shuttered dark the lake gives off a faint pale light, like moonlight under ice. Something rises at the edge of it: long limbs, no eyes, skin like frosted glass.',
+    'It has not seen you. Not yet. Raise the camcorder?',
+  ], [
+    { label: 'Raise the camcorder', fn: () => { game.startEncounter(def, 'normal', false, false, 'quiet'); } },
+    { label: 'Back away', fn: () => undefined },
+  ]));
+}
+
+/** Fishing the Old Works lake: note the Almanac entry, and the first catch keeps a creel. */
+export function oldWorksCatch(game: Game, id: string): void {
+  if (game.cur.id !== 'MINE_L4') return;
+  note(game, 'oldworks_lake');
+  if (game.progress.flags.has('oldworks_fish')) return;
+  game.progress.flags.add('oldworks_fish');
+  const left = game.inv.add('oldworks_creel', 1);
+  if (left) game.storage.add('oldworks_creel', left);
+  game.toast(`Your first catch from the black lake: an Old Works Creel, mended with wire, for your study shelf. (Miner\'s Almanac: THE BLACK LAKE${id === 'blind_cavefish' ? ' -- a blind cavefish' : id === 'cave_crayfish' ? ' -- a ghost crayfish' : ''})`);
 }
 
 function enterLampHouse(game: Game, tx: number, ty: number): boolean {

@@ -21,7 +21,7 @@ const TRACK_NAMES: Record<TrackId, string> = {
   title: 'Title: Moonlit Hollow', cabin: 'The Cabin (dulcimer)', town: 'Main Street', station: 'The Depot (harmonica)', trail: 'Pine Trail & Orchard',
   woods: 'Under the Hemlocks', bog: 'Cranberry Glades', ridge: 'Radio Ridge', night: 'Old Night Record', interior: 'Indoors',
   encounter: 'Encounter: Held Breath', encounter_warm: 'Encounter: Trusting', festival: 'Folklore Festival', mine: 'The Deep Seam',
-  mine_warm: 'The Seam, Warming', mine_hymn: "Miners' Hymn", barrens: 'The High Barrens', tidewater: 'Tidewater Shanty',
+  mine_warm: 'The Seam, Warming', mine_hymn: "Miners' Hymn", barrens: 'The High Barrens', tidewater: 'Tidewater Shanty', gorge: 'Cinderbank',
 };
 const TRACK_NOTES: Record<TrackId, string> = {
   title: 'D minor, slow. A dulcimer far off over a held drone.',
@@ -42,6 +42,7 @@ const TRACK_NOTES: Record<TrackId, string> = {
   mine_hymn: 'A slow miners\' hymn on the harmonica.',
   barrens: 'D major Laendler: accordion tune, zither roll, oom-pah bass.',
   tidewater: 'D dorian capstan shanty: concertina, guitar like the swell, a march drum.',
+  gorge: 'A minor at a slow walk: low drone, sparse guitar and zither, a hushed room of a tune for an empty coal town.',
 };
 const SEASONS: Season[] = ['Spring', 'Summer', 'Fall', 'Winter'];
 const TIMES: TimeOfDay[] = ['day', 'dusk', 'night'];
@@ -61,7 +62,7 @@ const SOUNDS: Array<[string, () => void]> = [
   ['Chimes', () => sfx.chimes()], ['Freight horn', () => sfx.horn()], ['Steam whistle', () => sfx.steamWhistle()], ['Foghorn', () => sfx.foghorn()],
   ['Alphorn', () => sfx.alphorn()], ['Growl', () => sfx.growl()], ['Creak', () => sfx.creak()], ['Drip', () => sfx.drip()], ['Radio static', () => sfx.radioStatic()],
 ];
-const BED_NAMES: Record<BedId, string> = { creek: 'Creek', wind: 'Wind', crickets: 'Crickets', chatter: 'Diner chatter', hearth: 'Woodstove', surf: 'Surf' };
+const BED_NAMES: Record<BedId, string> = { creek: 'Creek', wind: 'Wind', crickets: 'Crickets', chatter: 'Diner chatter', hearth: 'Woodstove', surf: 'Surf', storm: 'Storm' };
 const ROOM_LIST = Object.keys(ROOMS) as Room[];
 const ROOM_NAMES: Record<Room, string> = { open: 'Open (dry)', woods: 'The woods', ridge: 'Radio Ridge', heath: 'The Barrens heath', town: 'Main Street', cabin: 'The cabin', hall: 'Shops & homes', chapel: 'The chapel', mine: 'The mine', boardwalk: 'Tidewater boardwalk' };
 

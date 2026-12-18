@@ -34,7 +34,7 @@ export function missedOvernight(g: Game): string[] {
     out.push('Harlan Pruitt waited on the platform all Saturday and rode back down with the mail truck.');
   }
   if (gone('rowan', p.days.rowan !== undefined ? p.days.rowan + 6 : undefined)) {
-    setSt(g, 'rowan', 'alone'); p.flags.add('rowan_mentor'); p.days.rowan_met = d;
+    setSt(g, 'rowan', 'alone'); p.flags.add('rowan_gone'); p.days.rowan_met = d;
     out.push('The new ranger, Rowan, set up camp past the orchard without ever meeting you. Barney showed them around.');
   }
   if (p.days.tower_vote !== undefined && d > p.days.tower_vote && !p.flags.has('tower_decided')) {
@@ -49,7 +49,8 @@ remember(
   { key: 'iron', value: 'missed', log: { title: '*The TV Man', text: 'A TV producer came up the mountain to film the white one and waited three days for me on the platform. I never went. Maybe that was its own kind of answer.' } },
   { key: 'voss', value: 'missed', npc: 'agnes', line: 'A man in a very expensive coat asked me where to find you. I said I couldn\'t possibly say. I could. I didn\'t.' },
   { key: 'pruitt', value: 'missed', npc: 'mabel', line: 'That county man waited all Saturday on the platform. I sent Toby with a pie. He ate it alone. Poor thing.' },
-  { key: 'rowan', value: 'alone', npc: 'rowan', line: 'You never came by the platform. That\'s okay. Barney showed me the trails. He says you\'re worth knowing anyway.' },
+  { key: 'rowan', value: 'alone', npc: 'barnaby', line: 'That new ranger asked after you. I showed them the trails myself. Told them you were worth knowing anyway.' },
+  { key: 'rowan', value: 'alone', log: { title: '*The New Ranger', text: 'Rowan Ash set up camp past the orchard without ever meeting me. Barney showed them around. They asked after me anyway.' } },
   { key: 'tower_missed', value: '1', npc: 'agnes', line: 'You weren\'t at the vote, dear. The tower passed. I\'m not angry. I just thought you\'d want a say.' },
 );
 

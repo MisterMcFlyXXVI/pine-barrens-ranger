@@ -9,7 +9,7 @@ import type { MapId } from '../data/mapgen';
 import { O, T } from '../data/tiles';
 import { ITEMS } from '../data/items';
 import { ACADIAN_FLAG, ACADIAN_TEXT } from '../data/tobacco';
-import { MACHINES, TAP_YIELD, AGEABLE, AGE_DAYS, CABIN_UPGRADES, UPGRADE_BY_ID, type MachineId, type Process, type UpgradeId } from '../data/artisan';
+import { MACHINES, TAP_YIELD, AGEABLE, CELLAR_BONUS, AGE_DAYS, CABIN_UPGRADES, UPGRADE_BY_ID, type MachineId, type Process, type UpgradeId } from '../data/artisan';
 import { Dialog, type Choice } from '../ui/menus';
 import { sfx } from '../audio/sfx';
 import { gainXp, prof, skillLevel, QNAME } from './skills';
@@ -195,13 +195,25 @@ export function rackInteract(game: Game, tx: number, ty: number): boolean {
     const days = game.clock.day - r.since;
     sfx.blip();
     game.openOverlay(new Dialog([`${q ? `${QNAME[q]} ` : ''}${ITEMS[r.id].name}, aging ${days} day${days === 1 ? '' : 's'} on the rack.${q >= 2 ? ' It will not get any better than this.' : ` Another step in about ${(prof(game, 'cellar') ? Math.ceil(AGE_DAYS * 0.75) : AGE_DAYS) - (days % (prof(game, 'cellar') ? Math.ceil(AGE_DAYS * 0.75) : AGE_DAYS))} days.`}`], [
-      { label: 'Take it down', fn: () => { if (!game.inv.canFit(r.id, q)) { sfx.error(); game.notice('Your bag is full.'); return; } game.inv.add(r.id, 1, q); delete game.progress.artisan.racks[k]; sfx.harvest(); if (q > r.q) gainXp(game, 'homestead', 10 * (q - r.q)); } },
+      { label: 'Take it down', fn: () => {
+        if (!game.inv.canFit(r.id, q)) { sfx.error(); game.notice('Your bag is full.'); return; }
+        game.inv.add(r.id, 1, q);
+        let bonus = 0;
+        if (prof(game, 'cellar') && CELLAR_BONUS.has(r.id) && Math.random() < 0.25) {
+          const left = game.inv.add(r.id, 1, q);
+          if (left) game.storage.add(r.id, left);
+          bonus = 1;
+        }
+        delete game.progress.artisan.racks[k]; sfx.harvest();
+        if (q > r.q) gainXp(game, 'homestead', 10 * (q - r.q));
+        if (bonus) game.toast(`Cellar Master: the ${ITEMS[r.id].name.toLowerCase()} came off the rack with an extra piece!`);
+      } },
       { label: 'Leave it to age', fn: () => undefined },
     ]));
     return true;
   }
   const stacks = game.inv.slots.map((s, i) => [s, i] as const).filter(([s]) => s && AGEABLE.has(s.id) && (s.q ?? 0) < 2);
-  if (!stacks.length) { sfx.blip(); game.openOverlay(new Dialog(['An oak aging rack. Set a jar or jug of apple butter, cider, syrup or lantern fuel here and the cellar will do the rest: plain to Silver, Silver to Gold, a week at a time.'])); return true; }
+  if (!stacks.length) { sfx.blip(); game.openOverlay(new Dialog(['An oak aging rack. Set a jar or jug of apple butter, cider, syrup or lantern fuel, or a wheel of cheese or Tidewater butter, here and the cellar will do the rest: plain to Silver, Silver to Gold, a week at a time. (Cellar Master: 25% faster, and Tidewater cheese and butter sometimes give an extra piece.)'])); return true; }
   game.openOverlay(new Dialog(['Set something on the rack to age?'], [
     ...stacks.slice(0, 5).map(([s, i]) => ({ label: `${s!.q ? `${QNAME[s!.q]} ` : ''}${ITEMS[s!.id].name}`, fn: () => {
       game.progress.artisan.racks[k] = { id: s!.id, q: s!.q ?? 0, since: game.clock.day };

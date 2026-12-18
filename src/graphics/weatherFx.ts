@@ -6,6 +6,8 @@ export class WeatherFx {
   private flash = 0;
   private boltT = 5;
   private thunderIn = -1;
+  /** Indoor lightning is a soft flicker at the windows, not a whiteout. */
+  private indoorFlash = false;
 
   /** Returns true on the frame thunder should sound. */
   update(dt: number, w: Weather, outdoors: boolean): boolean {
@@ -16,7 +18,8 @@ export class WeatherFx {
       this.boltT -= dt;
       if (this.boltT <= 0) {
         this.boltT = 4 + Math.random() * 9;
-        if (outdoors) this.flash = 1;
+        this.flash = 1;
+        this.indoorFlash = !outdoors;
         this.thunderIn = 0.25 + Math.random() * 0.9;
       }
     }
@@ -80,10 +83,40 @@ export class WeatherFx {
   }
 
   drawFlash(g: CanvasRenderingContext2D, W: number, H: number): void {
-    if (this.flash <= 0) return;
+    if (this.flash <= 0 || this.indoorFlash) return;
     g.globalAlpha = Math.min(0.75, this.flash * 0.75);
     g.fillStyle = hex(P.FOG);
     g.fillRect(0, 0, W, H);
     g.globalAlpha = 1;
+  }
+
+  /** Indoors: rain running down the window panes and a soft lightning flicker through the glass. */
+  drawIndoor(g: CanvasRenderingContext2D, W: number, H: number, w: Weather, time: number): void {
+    if (w === 'RAIN' || w === 'STORM') {
+      const n = w === 'STORM' ? 42 : 26;
+      g.fillStyle = hex(P.MIST);
+      for (let i = 0; i < n; i++) {
+        const band = 16 + ((i * 13) % 18);
+        const side = i % 2 === 0;
+        const slide = (time * (22 + (i % 7) * 5) + i * 53) % band;
+        const x = side ? W - 4 - slide : 2 + slide;
+        const y = ((i * 71 + time * (80 + (i % 5) * 20)) % (H + 14)) - 8;
+        g.globalAlpha = (w === 'STORM' ? 0.24 : 0.16) * (0.55 + ((i * 7) % 5) * 0.1);
+        g.fillRect(Math.floor(x), Math.floor(y), 1, 3 + (i % 3));
+      }
+      g.globalAlpha = 1;
+    }
+    if (this.flash > 0 && this.indoorFlash) {
+      const f = Math.min(0.38, this.flash * 0.34);
+      g.fillStyle = hex(P.MOON);
+      g.globalAlpha = f;
+      g.fillRect(0, 0, W, H);
+      // Two panes of glass catch the bolt at the screen edges.
+      g.fillStyle = hex(P.FOG);
+      g.globalAlpha = f * 0.8;
+      g.fillRect(0, 0, Math.floor(W * 0.08), H);
+      g.fillRect(W - Math.floor(W * 0.08), 0, Math.ceil(W * 0.08), H);
+      g.globalAlpha = 1;
+    }
   }
 }

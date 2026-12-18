@@ -1,7 +1,7 @@
 /**
  * Art for Valley Resonance: the four Cryptid Altars (dormant / awake), the marks a
  * Hollow Choir convert wears over their usual sprite (a red glass-bead Mothman pin, a
- * paper lantern at dusk, faintly luminous eyes at night), the Weaver & Moth Shrine
+ * paper lantern at dusk, faintly luminous eyes at night), the Black Shuck & Moth Shrine
  * over the fountain, barn stars and Watcher Lanterns for the cottages, and bag icons.
  * The same marks are applied to the overworld sprite and the dialogue portrait (both
  * go through `choirMarked`), so the two always match. Same 16 colours.
@@ -40,6 +40,18 @@ export function bakeChoir(): void {
   });
   RS.altar_town = [town(false, 0), town(true, 0), town(true, 1)];
 
+  // ---- The Wayside Altar dedicated to Keep the Quiet: white cloth, green sprig, moth in fern ----
+  const townQuiet = () => art((p) => {
+    p.rect(2, 7, 12, 4, MIST); p.hline(2, 13, 7, FOG); p.hline(2, 13, 10, TWILIGHT);
+    p.rect(3, 11, 3, 4, TWILIGHT); p.rect(10, 11, 3, 4, TWILIGHT); p.hline(3, 12, 14, SHADOW);
+    const c = FERN;
+    p.px(7, 8, c); p.px(8, 8, c); p.px(6, 9, c); p.px(9, 9, c); p.px(5, 8, c); p.px(10, 8, c);
+    p.px(4, 13, MOSS); p.px(12, 13, MOSS); p.px(1, 14, FERN); p.px(14, 14, FERN);
+    p.hline(4, 11, 6, MOON); p.px(4, 7, FOG); p.px(11, 7, FOG);
+    p.px(6, 5, MOSS); p.px(7, 4, FERN); p.px(8, 5, MOSS);
+  });
+  RS.altar_town_quiet = [townQuiet()];
+
   // ---- The Spring Altar: a travertine basin, rimmed orange, warm water through it ----
   const glades = (awake: boolean, f: number) => art((p) => {
     p.rect(1, 9, 14, 5, AMBER); p.hline(1, 14, 9, LANTERN); p.hline(2, 13, 13, RUST); p.rect(2, 14, 12, 1, CRAN);
@@ -74,7 +86,7 @@ export function bakeChoir(): void {
   });
   RS.altar_crossroads = [cross(false, 0), cross(true, 0), cross(true, 1)];
 
-  // ---- The Weaver & Moth Shrine, laid over the Founders Fountain (32x40) ----
+  // ---- The Black Shuck & Moth Shrine, laid over the Founders Fountain (32x40) ----
   const shrine = (f: number) => art((p) => {
     // White-oak moth on a post at the fountain's heart.
     p.rect(15, 6, 2, 14, AMBER); p.vline(15, 6, 19, LANTERN);
@@ -109,6 +121,7 @@ export function bakeChoir(): void {
     tabloid_print: icon((p) => { p.rect(2, 3, 12, 10, FOG); p.rect(3, 4, 10, 7, SHADOW); p.ellipse(8, 7, 2, 2, VOID); p.px(7, 7, RED); p.px(9, 7, RED); p.hline(3, 12, 12, RED); }),
     collector_case: icon((p) => { p.rect(2, 5, 12, 8, CRAN); p.hline(2, 13, 5, RED); p.rect(6, 3, 4, 2, SHADOW); p.rect(7, 8, 2, 2, LANTERN); p.hline(2, 13, 12, SHADOW); }),
     signal_booster: icon((p) => { p.rect(4, 7, 8, 7, TWILIGHT); p.hline(4, 11, 7, MIST); p.vline(8, 1, 6, MIST); p.px(8, 1, RED); p.px(6, 3, MIST); p.px(10, 3, MIST); p.px(6, 10, FERN); p.px(9, 10, RED); }),
+    quiet_stone: icon((p) => { p.ellipse(8, 9, 5, 4, MIST); p.ellipse(7, 8, 3, 2, FOG); p.px(6, 7, MOON); p.px(9, 10, TWILIGHT); p.px(10, 6, FERN); p.px(11, 5, MOSS); }),
   };
   for (const [k, v] of Object.entries(icons)) ICON[k] = v;
 }

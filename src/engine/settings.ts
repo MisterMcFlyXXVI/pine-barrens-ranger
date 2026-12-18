@@ -16,13 +16,17 @@ export interface Settings {
   sfx: number;
   shake: boolean;
   mineMode: MineMode;
-  /** Dialogue text: normal, or large (double size, more pages). */
-  textSize: 'normal' | 'large';
+  /** Dialogue text: 1x (normal), 1.5x (large), or 2x (huge). */
+  textSize: TextSize;
   /** How much the dangerous cryptids can do to you. */
   risk: Risk;
 }
 export type Risk = 'gentle' | 'standard' | 'wild';
 export const RISKS: readonly Risk[] = ['gentle', 'standard', 'wild'];
+/** Old saves store 'large'; it stays the 1.5x setting. */
+export type TextSize = 'normal' | 'large' | 'huge';
+export const TEXT_SIZES: readonly TextSize[] = ['normal', 'large', 'huge'];
+export const TEXT_SIZE_LABEL: Record<TextSize, string> = { normal: '1X', large: '1.5X', huge: '2X' };
 
 const KEY = 'pbr_settings';
 export const DEFAULT_SETTINGS: Settings = { textSpeed: 'normal', music: 80, sfx: 80, shake: true, mineMode: 'standard', textSize: 'normal', risk: 'standard' };
@@ -44,7 +48,7 @@ function sanitize(s: Partial<Settings> | null | undefined): Settings {
     sfx: clamp(s?.sfx, d.sfx),
     shake: typeof s?.shake === 'boolean' ? s.shake : d.shake,
     mineMode: MINE_MODES.includes(s?.mineMode as MineMode) ? (s!.mineMode as MineMode) : d.mineMode,
-    textSize: s?.textSize === 'large' ? 'large' : 'normal',
+    textSize: TEXT_SIZES.includes(s?.textSize as TextSize) ? (s!.textSize as TextSize) : d.textSize,
     risk: RISKS.includes(s?.risk as Risk) ? (s!.risk as Risk) : d.risk,
   };
 }
@@ -72,6 +76,11 @@ export function adoptSaveSettings(s: Partial<Settings> | undefined): void {
 }
 
 export function onSettings(f: (s: Settings) => void): void { listeners.push(f); f(current); }
+
+/** Dialogue glyph scale for the chosen text size: 1, 1.5 or 2. */
+export function textScale(s: Settings = current): number {
+  return s.textSize === 'huge' ? 2 : s.textSize === 'large' ? 1.5 : 1;
+}
 
 /** Characters per second for typewriter text (Infinity = instant). */
 export function textRate(base: number): number {

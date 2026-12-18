@@ -22,6 +22,16 @@ export interface FilmFrame {
   hint?: string;
 }
 
+/** A trail camera left at a wild-frame spot for the night (Audit Content Pass 3). */
+export interface Stakeout {
+  map: string;
+  x: number;
+  y: number;
+  variant: number;
+  /** The day it was set; the night after turns it into a hunch. */
+  day: number;
+}
+
 /** What a wild frame leaves behind once shot: a hunch that closes when you log that species. */
 export interface Hunch {
   map: string;
@@ -50,6 +60,8 @@ export interface FilmState {
   developed: number;
   /** Wild-frame hunches, oldest first. */
   hunches: Hunch[];
+  /** Trail cameras out overnight, oldest first. */
+  stakeouts: Stakeout[];
 }
 
 /** How many hunches are remembered, and how long an unanswered one lasts. */
@@ -68,8 +80,11 @@ export const FRAME_MEMORY = 24;
 /** Most negatives Clara will read out in one sitting; the rest are marked in the Dex. */
 export const READS_PER_BATCH = 3;
 
+export const STAKE_HINT = 'Leave a film roll at a wild spot (tracks, a rubbed tree, a flattened nest) and the trail camera keeps watch: whatever passes in the night leaves a hunch by morning.';
+export const STAKE_MEMORY = 6;
+
 export const freshFilm = (): FilmState => ({
-  exposed: 0, frames: [], dropRolls: 0, dropDay: 0, readyDay: 0, strips: 0, developed: 0, hunches: [],
+  exposed: 0, frames: [], dropRolls: 0, dropDay: 0, readyDay: 0, strips: 0, developed: 0, hunches: [], stakeouts: [],
 });
 
 const count = (n: unknown): number => (typeof n === 'number' && isFinite(n) && n > 0 ? Math.floor(n) : 0);
@@ -86,6 +101,10 @@ export function loadFilm(d: Partial<FilmState> | null | undefined): FilmState {
     .filter((h) => h && typeof h.map === 'string' && typeof h.hint === 'string')
     .slice(-HUNCH_MEMORY)
     .map((h) => ({ map: h.map, variant: count(h.variant) % 4, hint: h.hint, day: count(h.day), resolved: h.resolved === true }));
+  f.stakeouts = (Array.isArray(d.stakeouts) ? d.stakeouts : [])
+    .filter((s) => s && typeof s.map === 'string' && typeof s.x === 'number' && typeof s.y === 'number')
+    .slice(-STAKE_MEMORY)
+    .map((s) => ({ map: s.map, x: count(s.x), y: count(s.y), variant: count(s.variant) % 4, day: count(s.day) }));
   f.dropRolls = count(d.dropRolls);
   f.dropDay = count(d.dropDay);
   f.readyDay = count(d.readyDay);
@@ -95,4 +114,4 @@ export function loadFilm(d: Partial<FilmState> | null | undefined): FilmState {
 }
 
 /** The one line every player should meet before they have to guess at the darkroom. */
-export const DARKROOM_HINT = 'Dr. Okafor develops film in the darkroom over the diner: drop a roll off, collect the negatives the next morning.';
+export const DARKROOM_HINT = 'Dr. Okafor develops film in the darkroom over the diner: drop a roll off, collect the negatives the next morning. Up the Rail Pass, the Kaeserei and the Tidewater chandlery keep darkrooms too.';

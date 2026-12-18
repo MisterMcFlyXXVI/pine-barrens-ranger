@@ -6,7 +6,7 @@ import type { Rect } from './panel';
 import { drawText, drawTextCentered, drawTextRight } from '../graphics/font';
 import { P, hex } from '../graphics/palette';
 import { sfx } from '../audio/sfx';
-import { settings, setSettings, TEXT_SPEEDS, MINE_MODES, RISKS } from '../engine/settings';
+import { settings, setSettings, TEXT_SPEEDS, TEXT_SIZES, TEXT_SIZE_LABEL, MINE_MODES, RISKS } from '../engine/settings';
 
 type Row = 'text' | 'size' | 'music' | 'sfx' | 'shake' | 'risk' | 'mine' | 'done';
 const ROWS: Row[] = ['text', 'size', 'music', 'sfx', 'shake', 'risk', 'mine', 'done'];
@@ -26,7 +26,7 @@ export class SettingsMenu implements Overlay {
     if (row === 'text') {
       const i = TEXT_SPEEDS.indexOf(s.textSpeed);
       setSettings({ textSpeed: TEXT_SPEEDS[Math.max(0, Math.min(TEXT_SPEEDS.length - 1, i + d))] });
-    } else if (row === 'size') setSettings({ textSize: s.textSize === 'large' ? 'normal' : 'large' });
+    } else if (row === 'size') { const i = TEXT_SIZES.indexOf(s.textSize); setSettings({ textSize: TEXT_SIZES[(i + d + TEXT_SIZES.length) % TEXT_SIZES.length] }); }
     else if (row === 'risk') { const i = RISKS.indexOf(s.risk); setSettings({ risk: RISKS[(i + d + RISKS.length) % RISKS.length] }); }
     else if (row === 'music') setSettings({ music: s.music + d * 10 });
     else if (row === 'sfx') setSettings({ sfx: s.sfx + d * 10 });
@@ -89,7 +89,7 @@ export class SettingsMenu implements Overlay {
         this.rects.push({ row, r, track });
         return;
       }
-      const val = row === 'text' ? s.textSpeed.toUpperCase() : row === 'size' ? s.textSize.toUpperCase() : row === 'risk' ? s.risk.toUpperCase() : row === 'mine' ? MINE_LABEL[s.mineMode] : s.shake ? 'ON' : 'OFF';
+      const val = row === 'text' ? s.textSpeed.toUpperCase() : row === 'size' ? TEXT_SIZE_LABEL[s.textSize] : row === 'risk' ? s.risk.toUpperCase() : row === 'mine' ? MINE_LABEL[s.mineMode] : s.shake ? 'ON' : 'OFF';
       drawText(g, '<', vx, ry, sel ? P.AMBER : P.SHADOW);
       drawTextCentered(g, val, vx + vw / 2, ry, sel ? P.LANTERN : P.FOG);
       drawTextRight(g, '>', x + w - 8, ry, sel ? P.AMBER : P.SHADOW);

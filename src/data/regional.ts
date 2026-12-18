@@ -95,6 +95,42 @@ export const REGIONAL: readonly CryptidDef[] = [
     look: 'A grey seal hauled out on the bar under the full moon, and then, when you look again, a pale figure folding a dark pelt beside it.',
     notes: 'Only at the full moon. Keep still, hold your breath, show a light. The foghorn tells it you mean no harm.',
   },
+  /* ---- Stop 3: Cinderbank in the Gorge (G1-G5) ---- */
+  {
+    id: 'tailypo', num: 1, name: 'Tailypo', tier: 2, maps: ['GHOST_GORGE'], zones: ['gorge'], times: ['NIGHT', 'WITCHING'], weather: 'ANY',
+    lures: ['smoked_venison', 'wild_onion'], stances: ['SHY', 'CURIOUS'], temperament: 'skittish', traits: ['gorge', 'flashSpook'],
+    drop: { id: 'tailypo_tuft', name: 'Tailypo Tuft', desc: 'A tuft of wiry dark fur, warm as if something had been curled around it a moment ago.', price: 75 },
+    look: 'A low, lean creature the size of a coonhound, with a long naked tail, a ragged ruff and eyes that hold the lantern light a beat too long.',
+    notes: 'Skittish: an early Flash Photo sends it bolting. It comes close for smoked meat, and the Signal Lantern draws it out of the rhododendron.',
+  },
+  {
+    id: 'tommyknocker', num: 2, name: 'Tommyknocker', tier: 2, maps: ['GHOST_GORGE'], zones: ['tipple'], times: ['NIGHT', 'WITCHING'], weather: 'ANY',
+    lures: ['coal_lump', 'mineral_salt'], stances: ['CURIOUS', 'SHY'], temperament: 'neutral', traits: ['gorge', 'loudSpook'],
+    drop: { id: 'knocker_candle', name: 'Tommyknocker\'s Candle Stub', desc: 'A stub of tallow candle, still soft at the wick, smelling of coal smoke and damp rock.', price: 85 },
+    look: 'A small, stocky miner no taller than a knee, in a leather cap and a coat too big for it, carrying a candle in a clay holder.',
+    notes: 'Loud gear offends it: keep the bells and the radio stowed. It likes a lump of coal and a quiet question, and the Signal Lantern brings it round the tipple timbers.',
+  },
+  {
+    id: 'rawhead_bloodybones', num: 3, name: 'Rawhead and Bloody Bones', tier: 3, maps: ['GHOST_GORGE'], times: ['NIGHT', 'WITCHING'], weather: ['FOG', 'RAIN', 'CLEAR'],
+    lures: ['raw_venison', 'gorge_ramp'], stances: ['SPECTRAL', 'SHY'], temperament: 'spectral', traits: ['gorge', 'flashImmune'],
+    drop: { id: 'rawhead_knuckle', name: 'Old Knucklebone', desc: 'A knucklebone polished by long handling, with a hole bored through it for a cord.', price: 115 },
+    look: 'A hunched, long-armed bogey with a raw red head and pale bones showing through its coat, standing in the shallows where the path bends.',
+    notes: 'The flash passes straight through it. Hold still with the dim lantern and let it look you over, or shine the Signal Lantern to show it you are not afraid.',
+  },
+  {
+    id: 'hidebehind', num: 4, name: 'Hidebehind', tier: 3, maps: ['GHOST_GORGE'], zones: ['gorge'], times: ['DUSK', 'NIGHT'], weather: ['FOG', 'CLEAR', 'RAIN'],
+    lures: ['smoked_fish', 'raw_venison'], stances: ['SHY', 'SPECTRAL'], temperament: 'skittish', startStartle: 15, traits: ['gorge', 'phaseOut'],
+    drop: { id: 'hidebehind_tuft', name: 'Hidebehind Tuft', desc: 'A patch of coarse grey-brown fur, always slightly warm, that never quite lies flat in the hand.', price: 125 },
+    look: 'You only ever see it in pieces: a long arm around a hemlock, a narrow back, a pair of eyes at exactly the height of your shoulder, and then only the tree.',
+    notes: 'It slips out of the frame if you stare too long, so keep it moving with bait and take your shot early. The Signal Lantern holds its attention.',
+  },
+  {
+    id: 'night_mail', num: 5, name: 'The Night Mail', tier: 3, maps: ['GHOST_GORGE'], times: ['NIGHT', 'WITCHING'], weather: ['FOG', 'RAIN', 'STORM'],
+    lures: ['lantern_fuel', 'coal_lump'], stances: ['SPECTRAL', 'CURIOUS'], temperament: 'spectral', traits: ['gorge', 'foodImmune', 'flashImmune'],
+    drop: { id: 'night_mail_whistle', name: 'Night Mail Whistle', desc: 'A brass train whistle, green at the seams, that makes no sound when you blow it and yet leaves your ears ringing.', price: 140 },
+    look: 'A Shay engine and a single coach, dark as a silhouette, running the old grade without a track beneath it, its headlamp throwing a pale cone through the fog.',
+    notes: 'Food means nothing to it and the flash goes straight through. Shine the Signal Lantern to flag it down, and stand still while it passes.',
+  },
 ];
 
 export const REGIONAL_BY_ID: Readonly<Record<string, CryptidDef>> = Object.fromEntries(REGIONAL.map((c) => [c.id, c]));
@@ -146,6 +182,26 @@ export const REGIONAL_LORE: Readonly<Record<string, { legend: string; local: str
     legend: 'The seal-folk of Orkney, Shetland, the Faroe Islands, Ireland and the Scottish coast: seals who come ashore, shed their skins and walk as people, often on special nights. The best-known tales are about a fisherman who hides a selkie woman\'s skin so she must stay with him, until she finds it and returns to the sea. The stories travelled wherever Scots and Irish fishing families settled; whether any took root on the Chesapeake is the game\'s imagining, not a recorded tradition.',
     local: 'Callahans came from Donegal. Maeve\'s great-grandmother kept a sealskin in a cedar chest "for a friend," and nobody in the family ever asked which friend.',
   },
+  tailypo: {
+    legend: 'A story told across Appalachia, especially in eastern Kentucky and Tennessee: a hunter deep in the woods is so hungry he cuts the tail off a strange creature and eats it. That night a voice comes back to the cabin door: "Tailypo, tailypo, all I want is my tailypo." The creature returns night after night, and in most versions the hunter does not keep the tail. It is a fireside tale, not a natural-history report; the name and the exact tellings vary from family to family.',
+    local: 'Ada Redfern says Cinderbank mothers used it to keep children from wandering up the gorge after dark, and the boys from the tipple used it on each other. The tuft in the company store\'s specimen case is labeled, in her handwriting, "found on the porch step. Probably a dog. Probably."',
+  },
+  tommyknocker: {
+    legend: 'The knockers are Cornish mining folklore: underground spirits of the tin and copper mines of Cornwall, heard tapping in the rock. Miners took the stories with them to the metal and coal camps of North America in the nineteenth century, and some said the knockings warned of a cave-in or pointed toward good ore, while others said the knockers stole tools and laughed at the men who cursed. How far the belief took root in West Virginia coal camps is not well recorded; most of what we have is anecdote and mining-town lore, and the game leans on that wider Cornish-American tradition rather than a documented local legend.',
+    local: 'The Cinderbank men called the noises in the No. 2 drift "the knockers" and left them a lump of coal and a pinch of salt at the shift change. Ada keeps a candle stub in the depot desk that she says was found at the sealed drift mouth. She also says it is probably a candle stub.',
+  },
+  rawhead_bloodybones: {
+    legend: 'A bogeyman story told in Britain and in parts of Appalachia, with roots in older English tales of Rawhead and Bloody Bones, a water-haunting creature used to frighten children away from pools, wells and quarries. In some versions it is a goblin; in others a murdered man\'s bones pulled from a bog. The story was carried and retold in many forms, and there is no single agreed appearance or home for it.',
+    local: 'Along the Cinderbank gorge, the story moved from the river pools to the old mine ponds: children were told Rawhead would have them if they went near the water after dark. The figure the game puts in the gorge is its own imagining, built from those bogey-tale pieces.',
+  },
+  hidebehind: {
+    legend: 'A "fearsome critter" from the tall tales of northern lumber camps, best known from the upper Midwest and Pacific Northwest lumberjack story collections of the early twentieth century. The hidebehind was said to be so thin it could hide behind a sapling, following lone woodsmen and grabbing them when they were too far from camp. It is a joke and a warning wrapped together: stay near your crew, and do not believe every story a lumberjack tells you.',
+    local: 'Cinderbank was a railroad and coal town, not a lumber camp, so the Hidebehind is the game\'s own transplant of the lumber-camp tale into the gorge\'s hemlock woods. Ada says the loggers who cut the crossties told it first, and she has the survey notes to prove it (she does not).',
+  },
+  night_mail: {
+    legend: 'Railroad ghost lore is full of phantom trains: a headlamp on a vanished line, a bell heard at a crossing that has no track, a wreck that runs again on the anniversary of its disaster. There is no single documented "Night Mail" legend tied to the New River Gorge or to Cinderbank; this one is the game\'s own composite, assembled from those wider railroad-ghost stories and from the real history of C&O coal trains working the gorge grades at night.',
+    local: 'Ada has a column in the depot ledger headed "Night Mail" and eleven entries since 1958, each just a date and the weather. The old-timers in the hollow below Cinderbank say the last train out of the gorge never got the order to stop.',
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -166,6 +222,14 @@ export const REGIONAL_ITEMS: readonly ItemDef[] = [
   { id: 'oyster_toadfish', name: 'Oyster Toadfish', kind: 'forage', price: 25, stack: 99, desc: 'An ugly, grumpy little fish that lives among the oyster shells and hums to its mate like a foghorn.' },
   ...TIDE_FISH_ITEMS,
   { id: 'alpine_char', name: 'Alpine Char', kind: 'forage', price: 70, stack: 99, desc: 'What the old Swiss called the deep-pool brook trout: Saibling, alpine char. They weren\'t wrong; a brook trout is a char.' },
+  /* ---- Cinderbank in the Gorge ---- */
+  { id: 'gorge_ramp', name: 'Wild Ramps', kind: 'forage', price: 28, stack: 99, edible: 5, desc: 'Broad-leafed wild leeks from the shady hemlock slopes. The company store pays by the bunch; the smell follows you up the gorge.' },
+  { id: 'gorge_serviceberry', name: 'Serviceberries', kind: 'forage', price: 20, stack: 99, edible: 7, desc: 'Small purple-blue June berries from the old company-town orchards. Sweet and a little almondy; the birds get there first if you dawdle.' },
+  { id: 'gorge_pawpaw', name: 'Gorge Pawpaw', kind: 'forage', price: 26, stack: 99, edible: 10, desc: 'A custardy wild pawpaw from the river bottom, the hill-country banana. Best eaten over a sink or a creek.' },
+  { id: 'gorge_walnut', name: 'Black Walnut', kind: 'forage', price: 22, stack: 99, edible: 3, desc: 'A green-husked black walnut, stained and stubborn. Crack it for the meat or sell it to the company store for its dye and shell.' },
+  { id: 'gorge_glass', name: 'River Glass', kind: 'forage', price: 24, stack: 99, desc: 'A river-tumbled bit of bottle glass, frosted soft as sea glass. The company store keeps a jar of it by the register.' },
+  { id: 'gorge_spike', name: 'Old Railroad Spike', kind: 'forage', price: 18, stack: 99, desc: 'A rusted iron spike from the old C&O grade, square head and all. The company store buys it for scrap, and Ada buys any with a date stamp.' },
+  { id: 'wintergreen_berry', name: 'Wintergreen Berries', kind: 'forage', price: 24, stack: 99, edible: 4, desc: 'Bright red wintergreen berries on low glossy leaves, tasting of root beer and winter. A High Barrens and Cinderbank winter find.' },
 ];
 export const REGIONAL_ITEM_IDS: ReadonlySet<string> = new Set(REGIONAL_ITEMS.map((i) => i.id));
 
@@ -191,6 +255,12 @@ export const BARRENS_KIT: readonly KitDef[] = [
   { id: 'kit_cape', name: 'Heavy Wool Loden Cape', desc: 'Felted loden, oiled against the weather. Keeps the plateau wind from draining your energy.' },
   { id: 'kit_alphorn', name: 'Carved Alphorn Call', desc: 'A short spruce alphorn, bound in birch bark. Blow it (from the kit tray) to draw shy alpine creatures out, or use it as an encounter signal.' },
   { id: 'kit_satchel', name: 'Herbalist\'s Specimen Satchel', desc: 'A herbalist\'s satchel from Walter\'s hut. Everything you pick or catch up here goes in it, not your bag. Sell it at the Kaeserei; what\'s left is bought off you on the train home.' },
+  { id: 'kit_fasnacht_mask', name: 'Fasnacht Mask', desc: 'A painted paper-mache mask given to rail travelers on Fasnacht night in the Barrens village. It stays with the regional kit and goes back on the train; it is never yours to take down the mountain.' },
+];
+
+export const GHOST_KIT: readonly KitDef[] = [
+  { id: 'kit_ghost_lantern', name: 'Signal Lantern', desc: 'A shielded railroad signal lantern. Uncover it (from the kit tray) in the gorge to draw ghost-town creatures out of the dark, once an hour; it works as an encounter signal too.' },
+  { id: 'kit_ghost_satchel', name: 'Depot Canvas Satchel', desc: 'A waxed canvas satchel from the Cinderbank depot. Everything you pick up in the gorge goes in it, not your bag. Sell it at the company store; what\'s left is bought off you on the train home.' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -203,6 +273,8 @@ export const RAIL_ITEMS: readonly ItemDef[] = [
   { id: 'hinton_bell', name: 'The Hinton\'s Bell', kind: 'keepsake', price: 0, stack: 1, desc: 'A ship\'s brass bell from the outer bar, green with ninety years of salt.' },
   { id: 'flour_sack', name: 'Flour Sack', kind: 'material', price: 6, stack: 99, desc: 'Ten pounds of plain flour from the Outfitter. Hardtack needs nothing fancier.' },
   { id: 'corn_cakes', name: 'Tidewater Crab-Style Corn Cakes', kind: 'food', price: 55, stack: 20, edible: 50, buff: 'stealth', desc: '+50 energy. Corn cakes seasoned the way the bay seasons crab cakes, with celery salt, mustard and a little cayenne. Quiet Steps: cryptids startle less today.' },
+  { id: 'tide_cheese', name: 'Tidewater Cheese', kind: 'food', price: 280, stack: 50, edible: 55, desc: '+55 energy. A salt-brined wheel of bay-country cheese, firm and sharp. Ages well on a root cellar rack.' },
+  { id: 'tide_butter', name: 'Tidewater Butter', kind: 'food', price: 180, stack: 50, edible: 35, desc: '+35 energy. Cultured, salted bay butter wrapped in parchment. Ages well on a root cellar rack.' },
   { id: 'hardtack', name: 'Sailor\'s Hardtack & Apple Compote', kind: 'food', price: 45, stack: 20, edible: 40, buff: 'haul', desc: '+40 energy. Ship\'s biscuit you could build a house with, made bearable by warm stewed apples. Long Haul: tools cost less energy today.' },
   { id: 'plumb_bob', name: 'Great-Uncle Josef\'s Brass Plumb-Bob', kind: 'keepsake', price: 0, stack: 1, desc: 'A heavy brass plumb-bob on a waxed line, "J.M." stamped in the cap. It hung from Josef Meissgeier\'s tripod in 1913 and from his cairn ever since. It always points straight down, Walter says, which is more than most people.' },
   { id: 'field_potato', name: 'Pendleton Potatoes', kind: 'material', price: 8, stack: 99, desc: 'A peck of waxy potatoes from over the mountain in Pendleton County. Roesti wants them grated raw.' },
@@ -215,4 +287,5 @@ export const RAIL_ITEMS: readonly ItemDef[] = [
 export const RAIL_RECIPE_IDS = ['c_rosti', 'c_kuchen', 'c_corncakes', 'c_hardtack'] as const;
 
 /** Which stop a regional creature belongs to. */
-export const stopOfCreature = (c: CryptidDef): 'barrens' | 'tidewater' => (c.maps.some((m) => m.startsWith('TIDEWATER')) ? 'tidewater' : 'barrens');
+export type RailStop = 'barrens' | 'tidewater' | 'ghost';
+export const stopOfCreature = (c: CryptidDef): RailStop => (c.maps.some((m) => m.startsWith('GHOST')) ? 'ghost' : c.maps.some((m) => m.startsWith('TIDEWATER')) ? 'tidewater' : 'barrens');

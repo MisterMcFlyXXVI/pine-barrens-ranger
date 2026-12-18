@@ -16,7 +16,8 @@ import { placeStop } from './handcar';
 import { decorate } from './decor';
 import { buildLampHouse, buildMineL1, buildMineL2, buildMineL3, buildMineL4 } from './mine';
 import { buildBarrensVillage, buildBarrensLodge, buildBarrensShop, buildBarrensHall, buildBarrensPlateau, buildBarrensCrags, buildBarrensStill } from './barrens';
-import { buildTideVillage, buildTideInn, buildTideShop, buildTideLight, buildTideMarsh, buildTideBay } from './tidewater';
+import { buildTideVillage, buildTideInn, buildTideShop, buildTideLight, buildTideMarsh, buildTideBay, buildTideGauge } from './tidewater';
+import { buildGhostVillage, buildGhostGorge, buildGhostStore, buildGhostDepot } from './ghost';
 import { buildVance, buildFinch, buildMiller, buildCalloway, buildRuth, buildLoft, buildDinerRoom, buildMeissgeier } from './homes';
 
 export type { MapDef, MapId, Portal, Structure, PlotDef, ZoneRect, ForageGroup } from './mapgen';
@@ -28,7 +29,8 @@ export const BUILT_MAPS: ReadonlySet<MapId> = new Set<MapId>([
   'HOUSE_VANCE', 'HOUSE_FINCH', 'HOUSE_MILLER', 'HOUSE_CALLOWAY', 'HOUSE_RUTH', 'STORE_LOFT', 'DINER_ROOM', 'HOUSE_MEISSGEIER',
   'LAMP_HOUSE', 'MINE_L1', 'MINE_L2', 'MINE_L3', 'MINE_L4',
   'BARRENS_VILLAGE', 'BARRENS_LODGE', 'BARRENS_SHOP', 'BARRENS_HALL', 'BARRENS_PLATEAU', 'BARRENS_CRAGS', 'BARRENS_STILL',
-  'TIDEWATER_VILLAGE', 'TIDEWATER_INN', 'TIDEWATER_SHOP', 'TIDEWATER_LIGHT', 'TIDEWATER_MARSH', 'TIDEWATER_BAY',
+  'TIDEWATER_VILLAGE', 'TIDEWATER_INN', 'TIDEWATER_SHOP', 'TIDEWATER_LIGHT', 'TIDEWATER_MARSH', 'TIDEWATER_BAY', 'TIDEWATER_GAUGE',
+  'GHOST_VILLAGE', 'GHOST_GORGE', 'GHOST_STORE', 'GHOST_DEPOT',
 ]);
 
 export const MAP_NAMES: Record<MapId, string> = {
@@ -76,6 +78,11 @@ export const MAP_NAMES: Record<MapId, string> = {
   TIDEWATER_LIGHT: 'Tidewater Point Light',
   TIDEWATER_MARSH: 'The Salt Marsh',
   TIDEWATER_BAY: 'The Bay & the Bars',
+  TIDEWATER_GAUGE: 'The Tide-Gauge House',
+  GHOST_VILLAGE: 'Cinderbank',
+  GHOST_GORGE: 'The Gorge',
+  GHOST_STORE: 'Cinderbank Company Store',
+  GHOST_DEPOT: 'Cinderbank Depot',
 };
 
 /* ------------------------------------------------------------------ */
@@ -416,6 +423,11 @@ export function getMapDef(id: MapId): MapDef {
     else if (id === 'TIDEWATER_LIGHT') m = buildTideLight();
     else if (id === 'TIDEWATER_MARSH') m = buildTideMarsh();
     else if (id === 'TIDEWATER_BAY') m = buildTideBay();
+    else if (id === 'TIDEWATER_GAUGE') m = buildTideGauge();
+    else if (id === 'GHOST_VILLAGE') m = buildGhostVillage();
+    else if (id === 'GHOST_GORGE') m = buildGhostGorge();
+    else if (id === 'GHOST_STORE') m = buildGhostStore();
+    else if (id === 'GHOST_DEPOT') m = buildGhostDepot();
     else if (id === 'CABIN_KITCHEN' || id === 'CABIN_STUDY' || id === 'CABIN_CELLAR' || id === 'ARTISAN_SHED') m = buildCabinRoom(id);
     else throw new Error(`Region ${id} is not built yet`);
     decorate(m);
@@ -426,6 +438,10 @@ export function getMapDef(id: MapId): MapDef {
   }
   return m;
 }
+
+/** Drop the cached MapDefs (new game / load): restoration mutates town signs and gazebo anchors, so a
+ *  fresh session must rebuild them from the base builders rather than inherit another save's state. */
+export function resetMapCache(): void { cache.clear(); }
 
 /** Bed tile where the player wakes up. */
 export const BED_SPAWN = { map: 'CABIN_INTERIOR' as MapId, x: 2, y: 4, dir: 'down' as Dir };

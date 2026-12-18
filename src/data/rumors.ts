@@ -211,6 +211,76 @@ export const RUMOR_POOLS: Readonly<Record<string, RumorPool>> = {
       'ROWAN: "Patrol tip, ranger to ranger: {place}, {time}. Something big. I\'m not saying what. You\'d think I\'m making it up."',
     ],
   },
+  ezri: {
+    full: [
+      'EZRI: "The moon was low over {place} {time}. {C} came for the {lure} I set on a stump, and it did not blink once."',
+      'EZRI: "{C} keeps to {place}, {time}. Bring {lure} and hood your lantern. It will come close enough to count its eyes."',
+      'EZRI: [happy] "My cousin Agnes writes the dead things down. I only note what comes to {place} {time}: {c}, drawn by {lure}, soft as a rumor."',
+    ],
+    vague: [
+      'EZRI: "Something walks {place} {time}. {C}, if the old books are right. What it takes from your hand, the books do not say."',
+      'EZRI: "I saw {c} at {place}, {time}. I offered it nothing, and it looked at me like it knew my name."',
+    ],
+    hush: [
+      'EZRI: "The mist gathered at {place} {time}, and something gathered with it. I left a saucer out. It was empty by dawn, and the saucer was warm."',
+    ],
+  },
+  pike: {
+    full: [
+      'PIKE: "Field notes, page forty: {c} at {place}, {time}, feeding on {lure}. I have photographed stranger things and been believed less."',
+      'PIKE: "A farm wife near {place} tells me {c} comes {time} for {lure}. I have no instrument to measure that, so I am choosing to believe her."',
+      'PIKE: [happy] "The pattern is elegant: {place}, {time}, {c}, and {lure} as the constant. Science rarely hands you a tidy variable."',
+    ],
+    vague: [
+      'PIKE: "Two sightings place {c} near {place}, {time}. I am still missing one variable, and it is the kind you leave on a plate."',
+      'PIKE: "I would tell you what {place} holds {time}, but my recorder was running and the tape tells me I said simply: {c}."',
+    ],
+    hush: [
+      'PIKE: "Something crossed my lens at {place}, {time}. The photograph shows fog. The fog shows eyes."',
+    ],
+  },
+  voss: {
+    full: [
+      'VOSS: "A collector in Charleston had a case of {c} sightings from {place}, {time}. Every account mentions {lure}. Provenance, I find, is usually something you can eat."',
+      'VOSS: "I did not pay for the story of {c} at {place}, {time}. I paid for the jar of {lure} beside it. The jar, I believe, is older than the story."',
+      'VOSS: [smirk] "{C}, {place}, {time}. A neat little triptych. And the artist used {lure} as the binding medium."',
+    ],
+    vague: [
+      'VOSS: "A correspondent writes of {c} near {place}, {time}. I am skeptical. I am also driving out to look."',
+      'VOSS: "{C} at {place}, {time}. I have photographs, but photographs in my trade are called opinions."',
+    ],
+    hush: [
+      'VOSS: "Something was at {place}, {time}. It left a print I could not buy and would not sell."',
+    ],
+  },
+  marsh: {
+    full: [
+      'DANA MARSH: "A caller from {place} says {c} turns up {time}. Their granddad always left {lure} out. I want that on the record."',
+      'DANA MARSH: "My logbook entry for {c}: {place}, {time}, and a note that {lure} was missing from the porch. The mic was still warm."',
+      'DANA MARSH: [happy] "WKPB has a rule: if three people say {c} is at {place} {time}, bring {lure}. Tonight the phones have not stopped."',
+    ],
+    vague: [
+      'DANA MARSH: "We are getting calls about {c} around {place}, {time}. The callers all sound calm. That is what worries me."',
+      'DANA MARSH: "A man on the ridge line says {c} was by {place}, {time}. He would not say what it wanted."',
+    ],
+    hush: [
+      'DANA MARSH: "Something was reported at {place}, {time}. The caller left the line open and I listened to it breathing."',
+    ],
+  },
+  maeve: {
+    full: [
+      'CAPT. MAEVE: "Had a poacher near {place} swear he saw {c}, {time}. Says the thing was eating {lure}. I wrote him up and kept the jar as evidence."',
+      'CAPT. MAEVE: "Out by {place} {time}, {c} shows up regular as a court date. I would not file it unless it liked {lure}."',
+      'CAPT. MAEVE: "I am not saying {c} is real. I am saying there is a jar of {lure} missing from the evidence locker and {place} has fresh tracks, {time}."',
+    ],
+    vague: [
+      'CAPT. MAEVE: "Report came in about {c} at {place}, {time}. No suspect description worth filing. No motive either."',
+      'CAPT. MAEVE: "I do not like reports about {c} near {place}, {time}. I like them even less when the report is from one of my own rangers."',
+    ],
+    hush: [
+      'CAPT. MAEVE: "Something was seen at {place} {time}, and nobody wants to make a statement. Fine. I will go look at the mud myself."',
+    ],
+  },
   vance: {
     full: [
       'ELIAS: "On my rounds from the warden cabin I watched {c}, {time}, near {place}. It always came for {lure}. Thirty years of ridge watch and that was the steadiest thing in it."',

@@ -81,8 +81,10 @@ export class MineMap implements Overlay {
     let lx = x + 6;
     lx = key(lx, P.RED, 'YOU'); lx = key(lx, P.VOID, 'LIFT'); lx = key(lx, P.AMBER, 'ALCOVE'); lx = key(lx, P.LANTERN, 'TORCH');
     const drops = s.dropped.filter((d) => d.map === m.id);
-    if (drops.length) drawTextRight(g, `DROPPED: ${drops.map((d) => MINER_BY_ID[d.id].check).join(', ')}`, x + W - 6, ly, P.CRAN);
-    else drawTextRight(g, 'A/B: CLOSE', x + W - 6, ly, P.RUST);
+    if (drops.length) {
+      drawTextRight(g, `DROPPED: ${drops.map((d) => MINER_BY_ID[d.id].check).join(', ')}`, x + W - 6, ly, P.CRAN);
+      drawTextRight(g, 'A/B: CLOSE', x + W - 6, ly + 8, P.RUST);
+    } else drawTextRight(g, 'A/B: CLOSE', x + W - 6, ly, P.RUST);
     if (!L) drawTextCentered(g, 'NO SURVEY OF THIS LEVEL', x + W / 2, y + H / 2, P.RUST);
   }
 }

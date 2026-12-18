@@ -7,7 +7,7 @@ import type { Game } from './game';
 import { EVENTS } from '../data/calendar';
 import { WEATHER_LABEL } from '../data/weather';
 import { PRESENCE } from '../data/presence';
-import { CRYPTIDS } from '../data/cryptids';
+import { HOLLER_CRYPTIDS } from '../data/cryptids';
 import { MAP_NAMES } from '../data/maps';
 import type { TimeTag, Weather } from '../data/weather';
 import { hash2 } from '../util';
@@ -46,7 +46,7 @@ const AIR_WORD: Record<Weather, string> = {
  * left out, since those have their own rules.
  */
 export function fieldLead(game: Game): string | null {
-  const unlogged = CRYPTIDS.filter((c) => !game.dex[c.id]?.logged && !c.summon && !c.requires?.length);
+  const unlogged = HOLLER_CRYPTIDS.filter((c) => !game.dex[c.id]?.logged && !c.summon && !c.requires?.length);
   if (!unlogged.length) return null;
   const lowest = Math.min(...unlogged.map((c) => c.tier));
   const pool = unlogged.filter((c) => c.tier === lowest);
@@ -81,7 +81,7 @@ export function gazettePages(game: Game): string[] {
   out.push(`TOWN NOTICES. ${notices.join(' ')}`);
   // The rumor column keeps up with you.
   const unlogged = Object.keys(PRESENCE).filter((id) => !game.dex[id]?.logged);
-  const logged = CRYPTIDS.filter((c) => game.dex[c.id]?.logged).length;
+  const logged = HOLLER_CRYPTIDS.filter((c) => game.dex[c.id]?.logged).length;
   const rumor = p.spill ? 'Word is the new ranger took a tumble in the woods this week and lived to tell it. The editor wishes to remind everyone that the woods are not a petting zoo.'
     : logged >= 30 ? `The new ranger has now logged ${logged} creatures. Agnes Vance has had to order more glass.`
     : unlogged.length && hash2(day, 9, 3) < 0.6 ? `HEARD AROUND TOWN: ${PRESENCE[pick(unlogged, 4)].call}`

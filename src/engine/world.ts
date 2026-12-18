@@ -25,6 +25,8 @@ export interface PlotState {
 
 /** Winter-only finds in the wilds. */
 const WINTER_FORAGE: readonly string[] = ['winterberry', 'winterberry', 'chaga', 'frost_rim_antler'];
+/** Rail Pass stops keep their own regional forage: never swap valley winter finds onto them. */
+const REGIONAL_MAP = (id: string): boolean => id.startsWith('BARRENS_') || id.startsWith('TIDEWATER_') || id.startsWith('GHOST_');
 
 export class MapRuntime {
   readonly def: MapDef;
@@ -192,7 +194,7 @@ export class MapRuntime {
       for (let k = 0; k < count && spots.length; k++) {
         const j = Math.floor(rnd() * spots.length);
         // Winter in the wilds: a share of finds are winter-only (winterberry, chaga, frost-rim antler).
-        const winter = Math.floor((day - 1) / 28) % 4 === 3 && this.def.wild && this.id !== 'CABIN_YARD';
+        const winter = Math.floor((day - 1) / 28) % 4 === 3 && this.def.wild && this.id !== 'CABIN_YARD' && !REGIONAL_MAP(this.id);
         const table = winter && rnd() < 0.3 ? WINTER_FORAGE : grp.table;
         this.forage.set(spots[j], table[Math.floor(rnd() * table.length)]);
         spots.splice(j, 1);
