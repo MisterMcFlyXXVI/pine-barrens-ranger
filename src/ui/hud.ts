@@ -78,7 +78,7 @@ export function drawItemSlot(game: Game, g: CanvasRenderingContext2D, r: Rect, i
   if (label) drawText(g, label, r.x + 1, r.y + 1, P.MIST);
 }
 
-/** Tools Gideon reworks: their names change with the tier (a machete becomes a scythe, then a brush hook). */
+/** Tools Caleb reworks: their names change with the tier (a machete becomes a scythe, then a brush hook). */
 const FORGE_ITEM_LINE: Record<string, ForgeLine> = {
   hoe: 'hoe', watering_can: 'can', felling_axe: 'axe', pickaxe: 'pick', machete: 'machete',
 };

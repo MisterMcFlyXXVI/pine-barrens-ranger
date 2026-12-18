@@ -62,6 +62,7 @@ import { touchOn } from '../util';
 import { accountEmail } from '../engine/account';
 import { drawClipped, More, tapMore, TextPopup } from './readMore';
 import { SplitPicker, drawSplitButton, half, splitButton } from './split';
+import { dropItem } from '../engine/drops';
 import { listStatus } from '../engine/materials';
 import { friendState, giftedToday, hearts, taste } from '../engine/friends';
 import { FRIENDS, FriendId, MAX_HEARTS, POINTS_PER_HEART } from '../data/friends';
@@ -69,6 +70,17 @@ import { UPGRADES } from '../data/economy';
 
 function anyConfirm(game: Game): boolean {
   return game.input.pressed('a') || game.input.taps.length > 0;
+}
+
+/** The DROP button in the bag's footer, left of SPLIT (O on the keyboard). */
+function dropButton(panelRect: Rect): Rect {
+  return { x: panelRect.x + panelRect.w - 76, y: panelRect.y + panelRect.h - 12, w: 34, h: 10 };
+}
+
+function drawDropButton(g: CanvasRenderingContext2D, r: Rect, on: boolean): void {
+  g.fillStyle = hex(on ? P.FOREST : P.SHADOW); g.fillRect(r.x, r.y, r.w, r.h);
+  g.fillStyle = hex(on ? P.FERN : P.PINE); g.fillRect(r.x, r.y, r.w, 1);
+  drawTextCentered(g, 'O: DROP', r.x + r.w / 2, r.y + 3, on ? P.FOG : P.PINE);
 }
 
 /* ------------------------------------------------------------------ */
@@ -344,9 +356,11 @@ export class BagMenu implements Overlay {
     let act = inp.pressed('a');
     const L = this.layout(game);
     if (inp.pressed('split')) { this.split(game); return; }
+    if (inp.pressed('drop')) { this.drop(game); return; }
     for (const t of inp.taps) {
       if (tapMore(game, this.mores, t)) return;
       if (inRect(splitButton(L), t.x, t.y)) { this.split(game); return; }
+      if (inRect(dropButton(L), t.x, t.y)) { this.drop(game); return; }
       const hit = L.slots.findIndex((r) => inRect(r, t.x, t.y));
       // One tap picks a slot (its name shows below); a second tap picks it up. While holding, one tap places.
       if (hit >= 0) { if (this.held !== null || hit === this.cursor) act = true; else sfx.blip(); this.cursor = hit; }
@@ -392,6 +406,22 @@ export class BagMenu implements Overlay {
     } }, half(st.n, st.n - 1)));
   }
 
+  /**
+   * Set the stack under the cursor (or the one picked up) on the ground: the whole stack,
+   * or as many as the slider picks. Piles are picked back up with A in the world.
+   */
+  private drop(game: Game): void {
+    const i = this.held ?? this.cursor;
+    const st = game.inv.slots[i];
+    if (!st) { sfx.error(); game.toast('Pick a stack to drop.'); return; }
+    const put = (n: number) => {
+      if (dropItem(game, i, n) && !game.inv.slots[i]) this.held = null;
+    };
+    if (st.n < 2) { put(1); return; }
+    sfx.open();
+    game.openOverlay(new SplitPicker({ id: st.id, q: st.q, max: st.n, verb: 'DROP', onPick: put }, st.n));
+  }
+
   private close(game: Game): void {
     this.closed = true;
     sfx.cancel();
@@ -429,10 +459,11 @@ export class BagMenu implements Overlay {
       this.mores = [drawClipped(g, itemDesc(game, st.id), L.x + 5, iy + 8, L.w - 10, 3, 7, P.MIST, itemName(game, st.id), [P.FOREST, P.LANTERN])];
     } else {
       this.mores = [];
-      drawText(g, this.held !== null ? 'A: PLACE  B: CANCEL' : 'A / TAP TWICE: PICK UP  B: CLOSE', L.x + 5, iy, P.MIST);
+      drawText(g, this.held !== null ? 'A: PLACE  B: CANCEL' : 'A: PICK UP  O: DROP ON GROUND  B: CLOSE', L.x + 5, iy, P.MIST);
     }
     const sp = game.inv.slots[this.held ?? this.cursor];
     drawSplitButton(g, splitButton(L), !!sp && sp.n > 1);
+    drawDropButton(g, dropButton(L), !!sp);
   }
 }
 
@@ -1098,7 +1129,7 @@ export class JournalMenu implements Overlay {
       if (shown < list.length) drawText(g, `+${list.length - shown} MORE: SEE THE WORKBENCH LIST TAB`, lx, bottom, P.CRAN);
     } else if (page === 3) {
       // Townsfolk friendships: hearts, today's gift, and (on tap) tastes found + rewards.
-      const names: Record<FriendId, string> = { mabel: 'MABEL', gideon: 'GIDEON', agnes: 'AGNES', barnaby: 'BARNEY', clara: 'DR. OKAFOR', pippa: 'PIPPA', sam: 'SAM', toby: 'TOBY', ruth: 'RUTH', liesl: 'OMI LIESL', matthias: 'MATTHIAS', walter: 'OPA WALTER' };
+      const names: Record<FriendId, string> = { mabel: 'IDA', gideon: 'CALEB', agnes: 'NORA', barnaby: 'ARTIE', clara: 'DR. OKAFOR', pippa: 'WREN', sam: 'LEO', toby: 'MILO', ruth: 'ESTHER', liesl: 'OMI LIESL', matthias: 'MATTHIAS', walter: 'OPA WALTER' };
       for (const id of Object.keys(names) as FriendId[]) {
         const h = hearts(game, id);
         const st = friendState(game, id);
@@ -1156,12 +1187,14 @@ export class JournalMenu implements Overlay {
         'TALK WHILE HOLDING AN ITEM TO GIVE A GIFT',
         'TAP A DESCRIPTION (OR MORE) TO READ IT ALL',
         'FIELD MANUAL: TAP TO TURN PAGES, THEN A SYSTEM',
+        'IN THE BAG: DROP SETS A STACK ON THE GROUND (O)',
         'TALL GRASS, REEDS, FERNS, SHALLOWS & FOG HIDE CRYPTIDS',
         'SLEEP IN BED TO SAVE & END THE DAY', 'HOLD A TO KEEP SWINGING A TOOL',
       ] : [
         'MOVE: WASD / ARROWS / D-PAD', 'A: SPACE / E / ENTER - USE, TALK', 'B: SHIFT / ESC - RUN, CANCEL',
         '1-9 / WHEEL / TAP: HOTBAR', 'I or B: BAG   TAB or J: CRYPTID-DEX   P: MAP', 'M: MUSIC/SOUND   PAD: TOUCH CONTROLS',         'TALK WHILE HOLDING AN ITEM TO GIVE A GIFT',
         'H: FIELD MANUAL - EVERY SYSTEM, IN PLAIN WORDS',
+        'BAG: O DROPS A STACK ON THE GROUND; A PICKS IT BACK UP',
         'TALL GRASS, REEDS, FERNS, SHALLOWS & FOG HIDE CRYPTIDS',
         'SLEEP IN BED TO SAVE & END THE DAY', 'HOLD A TO KEEP SWINGING A TOOL',
       ];

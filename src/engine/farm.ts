@@ -6,7 +6,7 @@
  *  - crop seasons: full speed in a crop's home seasons, half speed otherwise;
  *  - sprinklers water their neighbours each morning; fertilizer per bed;
  *  - fruit trees and berry canes planted in the yard;
- *  - the small barn, its paddock, hay loft, manure pile, and Ruth's goat and cow.
+ *  - the small barn, its paddock, hay loft, manure pile, and Esther's goat and cow.
  *
  * State lives in `progress.farm` (FarmSave); trees and canes are also ordinary
  * placed objects on the yard map, so they save and load with it.
@@ -42,7 +42,7 @@ export interface FarmSave {
   /** Hay in the loft; manure waiting by the barn door. */
   hay: number;
   manure: number;
-  /** An animal Ruth is bringing (arrives the morning after `day`). */
+  /** An animal Esther is bringing (arrives the morning after `day`). */
   order: { kind: AnimalKind; day: number } | null;
 }
 
@@ -96,7 +96,7 @@ export function barnReserved(game: Game, x: number, y: number): boolean {
   return (barnBuilt(game) || barnPending(game)) && inBarnSite(x, y);
 }
 
-/** Anything in the way of Gideon building the barn? */
+/** Anything in the way of Caleb building the barn? */
 export function barnSiteBlocked(game: Game): string | null {
   const m = game.getMap(YARD);
   for (let y = BARN.y; y < PADDOCK.y + PADDOCK.h; y++) for (let x = PADDOCK.x; x < PADDOCK.x + PADDOCK.w; x++) {
@@ -453,7 +453,7 @@ function tend(game: Game, a: AnimalState): void {
 
 function barnInteract(game: Game): void {
   const f = game.progress.farm;
-  const lines = [`THE SMALL BARN. Hay in the loft: ${f.hay}/${LOFT_MAX}. ${f.animals.length ? `In the stalls: ${f.animals.map((a) => `${a.name} the ${a.kind}`).join(' and ')}.` : 'The stalls are empty and swept. Ruth Haddix knows where to find a good goat.'}`];
+  const lines = [`THE SMALL BARN. Hay in the loft: ${f.hay}/${LOFT_MAX}. ${f.animals.length ? `In the stalls: ${f.animals.map((a) => `${a.name} the ${a.kind}`).join(' and ')}.` : 'The stalls are empty and swept. Esther Haddix knows where to find a good goat.'}`];
   if (f.animals.length) lines.push(game.clock.season === 'Summer' ? 'Summer: the animals graze the paddock and leave the hay alone.' : 'They eat a forkful of hay from the loft every night. No hay, no milk.');
   const opts: Array<{ label: string; fn: () => void }> = [];
   const have = game.inv.count('hay');
@@ -473,7 +473,7 @@ function barnInteract(game: Game): void {
   game.openOverlay(new Dialog(lines, opts));
 }
 
-/** Ruth's offers once there is a barn (talk.ts). */
+/** Esther's offers once there is a barn (talk.ts). */
 export function ruthFarmChoices(game: Game): Array<{ label: string; fn: () => void }> {
   const f = game.progress.farm;
   if (!barnBuilt(game) || f.order) return [];
@@ -481,13 +481,13 @@ export function ruthFarmChoices(game: Game): Array<{ label: string; fn: () => vo
   const offer = (k: AnimalKind): { label: string; fn: () => void } => {
     const def = ANIMALS[k];
     return { label: `Ask about a ${k} (${def.price}g)`, fn: () => game.openOverlay(new Dialog([
-      `RUTH: "${k === 'goat' ? `I've got a doe I'd let go to a good barn. ${def.name}: ${def.desc}. Sweet as pie, eats like a furnace.` : `So the goat didn't run you off. Well. ${def.name}: ${def.desc}. You'll never drink store milk again.`}"`,
-      `RUTH: "${def.price} dollars, and I'll walk her up myself in the morning. Keep hay in the loft, or let her graze come summer, and give her a scratch every day."`,
+      `ESTHER: "${k === 'goat' ? `I've got a doe I'd let go to a good barn. ${def.name}: ${def.desc}. Sweet as pie, eats like a furnace.` : `So the goat didn't run you off. Well. ${def.name}: ${def.desc}. You'll never drink store milk again.`}"`,
+      `ESTHER: "${def.price} dollars, and I'll walk her up myself in the morning. Keep hay in the loft, or let her graze come summer, and give her a scratch every day."`,
     ], [
       { label: `Yes (${def.price}g)`, fn: () => {
         if (game.gold < def.price) { sfx.error(); game.toast(`Not enough gold: ${def.price}g.`); return; }
         game.gold -= def.price; f.order = { kind: k, day: game.clock.day }; sfx.coin();
-        game.toast(`Ruth will bring ${def.name} up to your barn in the morning.`);
+        game.toast(`Esther will bring ${def.name} up to your barn in the morning.`);
       } },
       { label: 'Not yet', fn: () => undefined },
     ])) };
@@ -505,7 +505,7 @@ function barnMorning(game: Game): string[] {
   if (f.order && game.clock.day > f.order.day) {
     const def = ANIMALS[f.order.kind];
     f.animals.push({ kind: def.kind, name: def.name, day: game.clock.day, fed: true, milk: false, petted: -1, bond: 0 });
-    out.push(`Ruth Haddix walked ${def.name} up the road at first light on a length of rope. "${def.kind === 'goat' ? 'She\'ll try to eat your hat. Don\'t let her.' : 'She\'s a good girl. Milk her of a morning and she\'ll love you for it.'}"`);
+    out.push(`Esther Haddix walked ${def.name} up the road at first light on a length of rope. "${def.kind === 'goat' ? 'She\'ll try to eat your hat. Don\'t let her.' : 'She\'s a good girl. Milk her of a morning and she\'ll love you for it.'}"`);
     f.order = null;
   }
   if (!f.animals.length) return out;
@@ -574,7 +574,7 @@ export function farmLead(game: Game): { text: string; hot?: boolean } | null {
   if (barnBuilt(game) && f.animals.length && f.hay < f.animals.length && game.clock.season !== 'Summer') return { hot: true, text: `BARN: the loft is ${f.hay ? 'nearly' : ''} out of hay. Cut tall grass with the Scythe and fork it in, or buy hay at the Outfitter.`.replace('  ', ' ') };
   const due = f.animals.filter((a) => a.milk || a.petted !== day);
   if (due.length) return { text: `BARN: ${due.map((a) => a.name).join(' and ')} ${due.length === 1 ? 'wants' : 'want'} a scratch${due.some((a) => a.milk) ? ' and milking' : ''}.` };
-  if (barnBuilt(game) && !f.animals.length && !f.order) return { text: 'BARN: the stalls are empty. Ask Ruth Haddix about a goat.' };
+  if (barnBuilt(game) && !f.animals.length && !f.order) return { text: 'BARN: the stalls are empty. Ask Esther Haddix about a goat.' };
   const fruit = Object.values(f.trees).filter((t) => t.fruit > 0).length;
   if (fruit) return { text: `ORCHARD: ${fruit} tree${fruit === 1 ? ' has' : 's have'} fruit to pick in the yard.` };
   if (Object.values(f.canes).some((c) => caneReady(game, c))) return { text: 'BERRIES: the canes are ready to pick.' };
@@ -584,7 +584,7 @@ export function farmLead(game: Game): { text: string; hot?: boolean } | null {
   return null;
 }
 
-/** Ruth's hen names, three to a coop. */
+/** Esther's hen names, three to a coop. */
 export function henNames(coops: number): string[] { return HEN_NAMES.slice(0, Math.max(3, Math.min(HEN_NAMES.length, coops * 3))); }
 
 /* ================================================================== */

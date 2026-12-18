@@ -1,7 +1,7 @@
 /**
  * Cabin companions. In the first week (or any later morning if you said "not
- * yet"), Barney and Mabel come by the porch with a basket: one of Buster's pups,
- * a tuxedo kitten from Mabel's barn, and a raven Dr. Okafor found on the ridge
+ * yet"), Artie and Ida come by the porch with a basket: one of Buster's pups,
+ * a tuxedo kitten from Ida's barn, and a raven Dr. Okafor found on the ridge
  * with a mended wing. You take one home.
  */
 export type PetKind = 'pup' | 'cat' | 'raven';
@@ -40,13 +40,13 @@ export interface PetDef {
 export const PETS: Record<PetKind, PetDef> = {
   pup: {
     kind: 'pup', title: 'Buster\'s Hound Pup', names: ['Biscuit', 'Rusty', 'Pepper'], hikes: true, house: 'Dog House', indoors: 0.3,
-    pitch: 'One of Buster\'s pups, all ears and paws. Barney swears she can already smell a jackalope across the county.',
+    pitch: 'One of Buster\'s pups, all ears and paws. Artie swears she can already smell a jackalope across the county.',
     pet: ['The pup flops over for a belly rub, ears everywhere.', 'The pup leans her whole weight against your leg and sighs.', 'Sniff, sniff, lick. You have been inspected and approved.'],
     perk: 'Sniffs out nearby cryptid clues in the wilds and barks toward them.',
   },
   cat: {
     kind: 'cat', title: 'Tuxedo Barn Cat', names: ['Socks', 'Domino', 'Mittens'], hikes: false, house: 'Cat Tower', indoors: 0.5,
-    pitch: 'A tuxedo kitten from Mabel\'s porch: white boots, white bib, opinions. "Keeps the mice honest," Mabel says.',
+    pitch: 'A tuxedo kitten from Ida\'s porch: white boots, white bib, opinions. "Keeps the mice honest," Ida says.',
     pet: ['The cat permits exactly three strokes, then headbutts your hand for a fourth.', 'A rumbling purr, like a tiny truck idling.', 'The cat blinks slowly at you. In cat, that\'s a love letter.'],
     perk: 'Some mornings, leaves a gift on the cabin doormat: a feather, clover or a little fish.',
   },

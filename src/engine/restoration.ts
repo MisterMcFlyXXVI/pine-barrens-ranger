@@ -24,8 +24,8 @@ export function projectGold(game: Game, p: Project): number {
 /** Why a project can't be started yet (null = it can). */
 export function lockedWhy(game: Game, p: Project): string | null {
   if (p.id !== 'mine') return null;
-  if (!game.progress.flags.has('finale')) return 'Agnes: "Not yet, dear. Not until Elias is home. It\'s his brother down there."';
-  if (!game.keepsake('lamphouse_key')) return 'The lamp house is padlocked, and nobody in town has the key. (Gideon might, if you\'re close enough to him.)';
+  if (!game.progress.flags.has('finale')) return 'Nora: "Not yet, dear. Not until Harlan is home. It\'s his brother down there."';
+  if (!game.keepsake('lamphouse_key')) return 'The lamp house is padlocked, and nobody in town has the key. (Caleb might, if you\'re close enough to him.)';
   return null;
 }
 
@@ -33,7 +33,7 @@ export function openLedger(game: Game, where: 'museum' | 'bench'): void {
   const n = PROJECTS.filter((p) => funded(game, p.id)).length;
   sfx.open();
   const intro = where === 'museum'
-    ? `TOWN RESTORATION LEDGER. Agnes keeps it open on the lectern, every donation entered in her copperplate hand. (${n}/${PROJECTS.length} projects funded.)${game.progress.flags.has('hollow_complete') ? ' A brass plaque beside the lectern reads: HOLLOW COMPLETION.' : ''}`
+    ? `TOWN RESTORATION LEDGER. Nora keeps it open on the lectern, every donation entered in her copperplate hand. (${n}/${PROJECTS.length} projects funded.)${game.progress.flags.has('hollow_complete') ? ' A brass plaque beside the lectern reads: HOLLOW COMPLETION.' : ''}`
     : `Your copy of the Town Restoration Ledger, tacked up over the workbench. (${n}/${PROJECTS.length} projects funded.)`;
   const grant = game.progress.has('grant') ? ' The County Grant is matching the town: coin costs are halved.' : '';
   game.openOverlay(new Dialog([intro + grant], [
@@ -130,7 +130,7 @@ export function gazeboRest(game: Game): void {
     game.stamina = game.maxStamina;
     sfx.trustChime();
     game.openOverlay(new Dialog([
-      'You sit on the gazebo step. Barney has a fiddle under his chin, Gideon is thumping a washtub bass, and Ruth is singing harmony on a song older than the railroad.',
+      'You sit on the gazebo step. Artie has a fiddle under his chin, Caleb is thumping a washtub bass, and Esther is singing harmony on a song older than the railroad.',
       'You don\'t notice the time going. When you stand up, you feel like you slept all night. (Stamina fully restored.)',
     ]));
     return;
@@ -140,15 +140,15 @@ export function gazeboRest(game: Game): void {
       : 'The gazebo is quiet. Somebody has left a harmonica on the rail, and a jar of lightning bugs with holes punched in the lid. (Sunday afternoons, the town plays here.)']));
 }
 
-/** When Barney runs the handcar. Elias's spare crank or Barney's whistle: any hour. */
+/** When Artie runs the handcar. Harlan's spare crank or Artie's whistle: any hour. */
 export function handcarClosed(game: Game): string | null {
   if (game.keepsake('handcar_crank') || game.keepsake('conductor_whistle')) return null;
   const m = game.clock.minutes;
   const late = funded(game, 'station');
   if (m >= 6 * 60 && m < (late ? 24 : 21) * 60) return null;
-  return m < 6 * 60 && m >= 3 * 60 ? 'The line is dark. Barney starts the first run at 6 AM.' : late
-    ? 'Barney\'s gone home for the night. The first run is at 6 AM.'
-    : 'Barney\'s gone home to bed. The handcar runs 6 AM to 9 PM. (Fund the Station Roof & Signal Lamp on the Restoration Ledger for runs until midnight.)';
+  return m < 6 * 60 && m >= 3 * 60 ? 'The line is dark. Artie starts the first run at 6 AM.' : late
+    ? 'Artie\'s gone home for the night. The first run is at 6 AM.'
+    : 'Artie\'s gone home to bed. The handcar runs 6 AM to 9 PM. (Fund the Station Roof & Signal Lamp on the Restoration Ledger for runs until midnight.)';
 }
 
 /** Merchants come in by rail on foggy weekend afternoons (P2). */

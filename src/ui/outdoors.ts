@@ -177,7 +177,7 @@ export class FishingGame implements Overlay {
   private startWait(game: Game): void {
     this.phase = 'wait'; this.t = 0; this.hooked = null;
     const fr = this.frenzy && Math.hypot(this.bob[0] - this.frenzy.x, this.bob[1] - this.frenzy.y) < 2.5;
-    // Barney's fishing secrets (4 hearts): bites come twice as fast. Fishing levels 2 and 6 speed them too.
+    // Artie's fishing secrets (4 hearts): bites come twice as fast. Fishing levels 2 and 6 speed them too.
     this.waitFor = (2 + Math.random() * 3) * (game.progress.flags.has('barney_fishing') ? 0.5 : 1) * (this.lv >= 6 ? 0.7 : this.lv >= 2 ? 0.85 : 1)
       * [1, 0.85, 0.7, 0.6][this.rod] * (this.lure ? 0.5 : 1) * (wishToday(game, 'fish') ? 0.85 : 1) * (fr ? 0.5 : 1);
     this.msg = this.lure ? `A ${ITEMS[this.lure].name.toLowerCase()} on the clip. Waiting...` : `Waiting... (${WATER_NAME[this.water]})`;

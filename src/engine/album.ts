@@ -87,7 +87,7 @@ export function captionOf(p: Print): string {
     skittish: 'It held still for exactly one frame.', neutral: 'It looked right down the lens.', territorial: 'It let me stay. Barely.',
     predator: 'Steady hands. It decided I was no threat.', spectral: 'The print came out stranger than the moment.',
   };
-  if (p.variant === 'albino') return `Pale as frost, ${air}. Agnes will want to see this one twice.`;
+  if (p.variant === 'albino') return `Pale as frost, ${air}. Nora will want to see this one twice.`;
   if (p.variant === 'static') return `The camcorder hummed the whole time. The print still crackles if you touch it.`;
   return `${c.name}, ${air}. ${mood[c.temperament] ?? 'A good print.'}`;
 }

@@ -19,6 +19,8 @@ const KEYMAP: Record<string, Action> = {
   KeyV: 'split',
   // Field Manual: search pages, or cycle the recent-updates view.
   Slash: 'search', KeyN: 'newer',
+  // Bag: set a stack (or part of it) down on the ground.
+  KeyO: 'drop',
 };
 
 /** Binds WASD/Arrows, Space/E interact, Shift/Esc cancel+sprint, 1-9 hotbar, Tab dex, M mute. */

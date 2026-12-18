@@ -3,16 +3,16 @@
  *
  *   Gate      : Act III + the station restored (Ledger P2) + the Grant's rail car. Then Opa Walter's
  *               invitation beat opens Stop 1 (flag `rail_invited`).
- *   Tickets   : the ticket booth / rail car at Barney's depot opens the board (150g the first visit,
+ *   Tickets   : the ticket booth / rail car at Artie's depot opens the board (150g the first visit,
  *               100g after). Trains run 7 AM to 5 PM. A departure is refused only while the epilogue
  *               is playing out, or when a timed story beat falls within a day (storyThreads.ts).
  *   Away      : the clock runs as usual; you sleep in the Hutte. At home, beds no sprinkler waters
- *               wither after WITHER_DRY dry nights, and Gideon feeds the animals for 1g each a day,
+ *               wither after WITHER_DRY dry nights, and Caleb feeds the animals for 1g each a day,
  *               billed on your return (fed and safe, but no affection grows while you're gone).
  *   Kit       : `regionalKit` (crampons, loden cape, alphorn, specimen satchel) is its own tray. It
  *               never touches the bag, crate, cellar, bin or gifts. Regional finds go in the satchel.
  *   Home      : the kit is handed back, the satchel's leftovers are bought off you on the train, the
- *               caretaker bill is paid, and a Trip Summary card plays at Barney's depot.
+ *               caretaker bill is paid, and a Trip Summary card plays at Artie's depot.
  *   Dex       : the regionals log into `regionalDex`, never the 37-species Holler Dex or the museum.
  *
  * Save fields (all optional, so old saves load unchanged): railPass, activeTrip, regionalDex,
@@ -165,7 +165,7 @@ export function fareFor(game: Game, stop: StopId): number {
   return game.keepsake('honorary_pass') ? Math.round(repeat / 2) : repeat;
 }
 
-/** Animals Gideon looks after while you're away. */
+/** Animals Caleb looks after while you're away. */
 export function animalsAtHome(game: Game): number {
   const f = game.progress.flags;
   let n = 0;
@@ -178,9 +178,9 @@ export function animalsAtHome(game: Game): number {
 /** Why the train can't leave right now, or null. */
 export function departureBlock(game: Game): string | null {
   const p = game.progress;
-  if (p.days.finale === game.clock.day) return 'Not today. The whole town is at the station for Elias, and so should you be.';
+  if (p.days.finale === game.clock.day) return 'Not today. The whole town is at the station for Harlan, and so should you be.';
   const soon = timedSoon(game, 1);
-  if (soon) return `Not with ${soon} so close. Barney won't sell you a ticket and let it slip by: "Go see to it, and the train will be here after."`;
+  if (soon) return `Not with ${soon} so close. Artie won't sell you a ticket and let it slip by: "Go see to it, and the train will be here after."`;
   const m = game.clock.minutes;
   if (m < 7 * 60 || m >= 17 * 60) return 'The board says the next train is at seven in the morning. Trains run 7 AM to 5 PM.';
   return null;
@@ -199,11 +199,11 @@ const INVITE: Beat = {
     if (!g.rail.pass.stops.includes('barrens')) g.rail.pass.stops.push('barrens');
     befriend(g, 'walter', 40);
     say(g, [
-      'Opa Walter comes up the platform at a trot that his knees will make him pay for, waving his hat. Barney is right behind him with a fresh-painted timetable.',
-      'OPA WALTER: "The rail car! Barney says the line is sound all the way to the high country. The Spruce Knob branch. Eleven miles up, past the bald, to the Barrens. I told you, when it runs, you go first."',
+      'Opa Walter comes up the platform at a trot that his knees will make him pay for, waving his hat. Artie is right behind him with a fresh-painted timetable.',
+      'OPA WALTER: "The rail car! Artie says the line is sound all the way to the high country. The Spruce Knob branch. Eleven miles up, past the bald, to the Barrens. I told you, when it runs, you go first."',
       'OPA WALTER: "And I go too, of course. I have a little hut up there, by the brook. One room, a stove, a rack for drying. I do not live there, ach, no. Liesl would not have it. It is for the herbs, and for when I need to see a long way."',
       'OPA WALTER: "There is something of my great-uncle Josef\'s on Bald Knob. A cairn. I have not been strong enough to climb to it in years. Will you come up and see it with me?"',
-      'BARNEY: "Tickets are at the booth on the platform. A hundred and fifty the first time, a hundred after, and a bed at the Hutte up top is in the fare. Bring your tools. They\'ll hand you what you need for the mountain when you get off."',
+      'ARTIE: "Tickets are at the booth on the platform. A hundred and fifty the first time, a hundred after, and a bed at the Hutte up top is in the fare. Bring your tools. They\'ll hand you what you need for the mountain when you get off."',
       '(RAIL PASS: Stop 1, the High Barrens, is open. Buy a ticket at the depot\'s ticket booth, 7 AM to 5 PM.)',
     ]);
   },
@@ -231,7 +231,7 @@ export function beginDeparture(game: Game, stop: StopId): void {
       ? ['The Barrens in winter: the village keeps Fasnacht on Winter 26, 5-10 PM. If you are up there that night, a mask and costume join your regional kit, and they go back on the train with it.']
       : []),
     'While you\'re away the days pass at home. Beds that no sprinkler reaches get no water but the rain, and a crop that goes three dry nights in a row withers.',
-    animals ? `Gideon will look in on the animals (${animals}): fed and safe, 1g each a day, billed when you get back. They won't grow any fonder of you while you're gone.` : 'You have no animals at home for Gideon to look after.',
+    animals ? `Caleb will look in on the animals (${animals}): fed and safe, 1g each a day, billed when you get back. They won't grow any fonder of you while you're gone.` : 'You have no animals at home for Caleb to look after.',
     'The Signal won\'t wait on you while you\'re gone, and it won\'t come to you either: nothing on Radio Ridge happens while you\'re away.',
   ];
   game.openOverlay(new Dialog(lines, [
@@ -251,7 +251,7 @@ function depart(game: Game, stop: StopId, fare: number): void {
   game.rail.kit = { items: [...new Set([...S.kitBase, ...earned])], satchel: {} };
   game.progress.flags.add('rail_away');
   game.progress.flags.add(`rail_at_${stop}`);
-  // The companion stays home with Gideon (it doesn't ride the train).
+  // The companion stays home with Caleb (it doesn't ride the train).
   if (game.progress.pet) game.progress.pet.along = false;
   const st = game.rail.stamps[stop] ?? (game.rail.stamps[stop] = { trips: 0, marks: [] });
   if (st.first === undefined) st.first = game.clock.day;
@@ -268,7 +268,7 @@ function depart(game: Game, stop: StopId, fare: number): void {
         if (stop === 'tidewater') {
           game.openOverlay(new Dialog(first ? [
             'The train comes out of the pines and the world goes flat and wide and silver: salt marsh, then the bay. Gulls. Woodsmoke and low tide. At the end of the line a bell buoy is ringing somewhere in the fog.',
-            'A boy in rubber boots meets the car with a handcart. "You\'re Barney Finch\'s ranger? Captain Callahan said to give you the waterman\'s kit." He runs through it like a catechism.',
+            'A boy in rubber boots meets the car with a handcart. "You\'re Artie Finch\'s ranger? Captain Callahan said to give you the waterman\'s kit." He runs through it like a catechism.',
             `REGIONAL KIT: ${kit.join(', ')}. (Press T or tap the tray. The tide table shows under it. The kit stays here when you go home.)`,
             'What you catch, tong or pick up goes in the bushel basket, not your bag: the chandlery buys it. Your bed is at Mrs. Pearce\'s. The captain is at the lighthouse on the point, east along the waterfront.',
           ] : [
@@ -281,7 +281,7 @@ function depart(game: Game, stop: StopId, fare: number): void {
         if (stop === 'ghost') {
           game.openOverlay(new Dialog(first ? [
             'The car shudders to a stop at a plank platform gone soft with moss. Cinderbank: hemlocks and rhododendron climbing the gorge wall, a river somewhere below, the store and the depot with their shutters half open. Nothing moves except a curtain in the depot window.',
-            'A woman in a depot agent\'s visor comes out under the eaves, dusting flour from her hands. "Barney\'s ranger. I\'m Ada Redfern. I keep the depot and the ledger. The waiting room is warm and the kettle is on."',
+            'A woman in a depot agent\'s visor comes out under the eaves, dusting flour from her hands. "Artie\'s ranger. I\'m Ada Redfern. I keep the depot and the ledger. The waiting room is warm and the kettle is on."',
             `REGIONAL KIT: ${kit.join(', ')}. (Press T or tap the tray at the top of the screen. The kit stays here when you go home.)`,
             'Anything you pick in the gorge goes in the depot canvas satchel, not your bag. The company store across the lane buys it at full price, and keeps a darkroom. Your cot is in the depot waiting room. The gorge trail and the old works are north, up the lane.',
           ] : [
@@ -373,11 +373,11 @@ function goHome(game: Game): void {
     logged.length ? `Logged in the Regional Dex: ${logged.join(', ')}.` : 'Nothing new in the Regional Dex this time.',
     t.sold ? `Sold at ${STOPS[t.stop].shop}: ${t.sold}g.` : '',
     leftover ? `Leftovers bought on the train: +${leftover}g (${sold.slice(0, 3).join(', ')}${sold.length > 3 ? ', ...' : ''}).` : '',
-    t.owed ? `Gideon's caretaker bill: -${fee}g${forgiven ? ` (he waved off the last ${forgiven}g)` : ''}.` : '',
+    t.owed ? `Caleb's caretaker bill: -${fee}g${forgiven ? ` (he waved off the last ${forgiven}g)` : ''}.` : '',
     t.withered ? `${t.withered} unwatered crop${t.withered === 1 ? '' : 's'} withered at home.` : '',
     ...t.earned.map((e) => `Earned: ${e}.`),
   ].filter(Boolean);
-  // So the town can talk about it: back from this stop, and Gideon kept your place.
+  // So the town can talk about it: back from this stop, and Caleb kept your place.
   game.progress.days[`m_rail_${t.stop}`] = game.clock.day;
   if (t.owed) game.progress.days.m_caretaker = game.clock.day;
   game.rail.trip = null;
@@ -395,13 +395,13 @@ function goHome(game: Game): void {
         game.openOverlay(new TripSummary(STOPS[t.stop].name, summary));
         game.openOverlay(new Dialog([
           firstHome && t.stop === 'tidewater'
-            ? 'BARNEY: "You smell like the bay! Good Lord, I\'d forgotten. Coal smoke and low tide, that was Newport News." He turns the brass pass over in his fingers if you show it to him, and has to sit down on the bench. "Well. Well, well. Go on, tell me everything. Slowly."'
+            ? 'ARTIE: "You smell like the bay! Good Lord, I\'d forgotten. Coal smoke and low tide, that was Newport News." He turns the brass pass over in his fingers if you show it to him, and has to sit down on the bench. "Well. Well, well. Go on, tell me everything. Slowly."'
             : firstHome && t.stop === 'ghost'
-            ? 'BARNEY: [happy] "Cinderbank! Ada Redfern wired ahead that you got in all right and did not fuss the store shelves. She does not wire about just anybody." He takes your bag before you can stop him. "Well? Is the old tipple still standing? Is the river still going the wrong way round that bend?"'
+            ? 'ARTIE: [happy] "Cinderbank! Ada Redfern wired ahead that you got in all right and did not fuss the store shelves. She does not wire about just anybody." He takes your bag before you can stop him. "Well? Is the old tipple still standing? Is the river still going the wrong way round that bend?"'
             : firstHome
-            ? 'BARNEY: "There they are! Buster heard the whistle a mile off." He takes your bag off the step before you can stop him. "Well? Is it still cold up there in July? Walter will tell me it is. Walter tells me everything twice."'
-            : 'BARNEY: "Welcome home, Ranger. Buster\'s been sitting on this platform since the noon train, like he knew."',
-          t.owed ? 'BARNEY: "Gideon left a note on the booth: \'Animals fed. Goat ate the note I left before this one.\' Make of that what you will."' : 'BARNEY: "The cabin\'s right where you left it. I checked."',
+            ? 'ARTIE: "There they are! Buster heard the whistle a mile off." He takes your bag off the step before you can stop him. "Well? Is it still cold up there in July? Walter will tell me it is. Walter tells me everything twice."'
+            : 'ARTIE: "Welcome home, Ranger. Buster\'s been sitting on this platform since the noon train, like he knew."',
+          t.owed ? 'ARTIE: "Caleb left a note on the booth: \'Animals fed. Goat ate the note I left before this one.\' Make of that what you will."' : 'ARTIE: "The cabin\'s right where you left it. I checked."',
         ]));
         game.saveGame();
       });
@@ -434,7 +434,7 @@ export function railOvernight(game: Game): string[] {
     }
   }
   if (gone) { t.withered += gone; out.push(`(At home, ${gone} crop${gone === 1 ? '' : 's'} withered in a dry bed.)`); }
-  // Gideon looks in on the animals: the barn never runs out of hay while you're gone.
+  // Caleb looks in on the animals: the barn never runs out of hay while you're gone.
   const n = animalsAtHome(game);
   if (n) {
     t.owed += n;
@@ -629,7 +629,7 @@ export function railLogged(game: Game, def: CryptidDef, variant: Variant, firstL
     if (n >= 3 && !game.progress.flags.has('ghost_dex3')) {
       game.progress.flags.add('ghost_dex3');
       mark(game, 'dex3', 'ghost');
-      game.afterOverlays(() => say(game, ['Ada Redfern turns the ledger around on her table and reads back three entries: three names, three nights, three things the gorge kept after the people left. "Three of them logged. Barney will want to hear it, and I want to hear how you got the pictures."']));
+      game.afterOverlays(() => say(game, ['Ada Redfern turns the ledger around on her table and reads back three entries: three names, three nights, three things the gorge kept after the people left. "Three of them logged. Artie will want to hear it, and I want to hear how you got the pictures."']));
     }
     if (n >= tot.of && !game.progress.flags.has('ghost_dex5')) {
       game.progress.flags.add('ghost_dex5');
@@ -733,13 +733,13 @@ const HUT: Beat = {
     befriend(g, 'walter', 40);
     g.rail.trip?.earned.push('Roesti & Fried Egg (stove recipe)');
     say(g, [
-      'Opa Walter is sitting on an upturned crate outside a hut no bigger than Barney\'s ticket booth, bundles of herbs hanging from every rafter inside. He is out of breath and grinning.',
+      'Opa Walter is sitting on an upturned crate outside a hut no bigger than Artie\'s ticket booth, bundles of herbs hanging from every rafter inside. He is out of breath and grinning.',
       'OPA WALTER: "You found it! My hut. Josef built it, in 1913, for the survey crew: a shanty for the axemen who cut the sight lines for the railroad. He was the timber-wright, so he built their towers. I found it again in 1962, with the roof on the floor, and I put the roof back on."',
       'He holds out a heavy green cape, felted loden, smelling of lanolin and smoke. "Put this on. The wind up here does not care that it is your first day. In the Allgaeu every shepherd has one. Here, only me, and now you." (REGIONAL KIT: Heavy Wool Loden Cape. The plateau wind won\'t drain you now.)',
       'OPA WALTER: "Great-Uncle Josef wrote letters home to my grandmother, his sister. Thirty years of letters. \'Here there is a mountain like home,\' he wrote. \'Cold, high, the flowers small and brave.\' My father died after the war, and there was nothing left for me in Germany, so I came over in \'48 and worked in Pennsylvania. Fourteen years. That is where I met Liesl."',
       'OPA WALTER: "In 1962 Josef\'s old place in Pine Hollow came to the family, and I came up to claim it, and No. 3 was hiring. That is why I came. Not for the mine. For this."',
       'He points north, to a rocky knob above the heath with something standing on top of it, small against the sky. "Bald Knob. Josef raised a cairn up there, for the survey. Something of his is on it still, he wrote. My knees will not go. Will you go, and tell me what is there?"',
-      'OPA WALTER: "And tonight eat roesti at the Hutte. Potatoes, grated raw, fried in a skillet with butter till the edges are like glass. An egg on top. I will write it down for you: it is better than anything Mabel makes, and you will never tell her I said so." (New stove recipe: Helvetia Roesti & Fried Egg.)',
+      'OPA WALTER: "And tonight eat roesti at the Hutte. Potatoes, grated raw, fried in a skillet with butter till the edges are like glass. An egg on top. I will write it down for you: it is better than anything Ida makes, and you will never tell her I said so." (New stove recipe: Helvetia Roesti & Fried Egg.)',
     ]);
   },
 };
@@ -759,7 +759,7 @@ const STAYED: Beat = {
       'OPA WALTER, reading: "\'Bald Knob, September 1913. The line is run. Tomorrow we go down. I leave my plumb-bob on the cairn, so that whoever comes after knows which way is down, and which way is up. In a new country a man needs both. -- J. M.\'"',
       'He is quiet a long time. The wind moves the herbs on the rafters. "Down and up. He would say that. The next year he was down in No. 3 with the cribs, and after 1914 he never went down again. Only up. Like me."',
       'OPA WALTER: "You know what they asked me, in \'78, after Danny? My sister wrote: come home, Walter, you have no reason to stay. And she was right, a little. I had no wife yet, no Liesl, a bad knee, and a mountain that had kept the better man."',
-      'OPA WALTER: "I stayed because Danny traded me his place, and a man does not walk away from a gift like that. You stay and you make the place better for it, or what was it for? And because Earl Haddix dug me out with his hands, and Elias never said a hard word, and the town brought me soup for a month."',
+      'OPA WALTER: "I stayed because Danny traded me his place, and a man does not walk away from a gift like that. You stay and you make the place better for it, or what was it for? And because Earl Haddix dug me out with his hands, and Harlan never said a hard word, and the town brought me soup for a month."',
       'OPA WALTER: "And because of up here. Down and up. A man needs both. I go down to the town, to Liesl, to the boy carving his masks. And then I come up here and I can see the sky all the way round, and I am not angry at the mountain anymore."',
       'He presses the plumb-bob back into your hand and closes your fingers on it. "Keep it. On a shelf in your cabin, where you can see it. Josef would want it to point somewhere it is needed." (Great-Uncle Josef\'s Brass Plumb-Bob: a keepsake for your study shelf.)',
       'Then he reaches into the hut and brings out a coat on a hanger, loden green with horn buttons, the twin of his own. "Liesl sent it up. She measured you at the Sunday supper with her eyes; she is never wrong." (The Allgaeu Loden Coat is in your wardrobe.)',
@@ -940,15 +940,15 @@ export function railPassLines(game: Game): string[] {
   if (stopOpen(game, 'tidewater')) {
     out.push(`STOP 2: TIDEWATER. Trips: ${ts.trips}. Fare ${fareFor(game, 'tidewater')}g. Regional Dex ${tt.logged}/${tt.of}.`);
     out.push(...TIDE_STAMPS.map((s) => `${ts.marks.includes(s.id) ? '[X]' : '[ ]'} ${s.name}: ${ts.marks.includes(s.id) ? 'stamped' : s.how}`));
-  } else out.push('STOP 2: TIDEWATER. The line east is closed. (Opens after Walter\'s story on the Barrens, or in Act IV: Barney will find something.)');
+  } else out.push('STOP 2: TIDEWATER. The line east is closed. (Opens after Walter\'s story on the Barrens, or in Act IV: Artie will find something.)');
   const gs = game.rail.stamps.ghost ?? { trips: 0, marks: [] };
   const gt = regionalTotals(game, 'ghost');
   if (stopOpen(game, 'ghost')) {
     out.push(`STOP 3: CINDERBANK IN THE GORGE. Trips: ${gs.trips}. Fare ${fareFor(game, 'ghost')}g. Regional Dex ${gt.logged}/${gt.of}.`);
     out.push(...GHOST_STAMPS.map((s) => `${gs.marks.includes(s.id) ? '[X]' : '[ ]'} ${s.name}: ${gs.marks.includes(s.id) ? 'stamped' : s.how}`));
-  } else out.push('STOP 3: CINDERBANK IN THE GORGE. The gorge branch is closed. (Opens after Tidewater\'s story, or in Act IV: Barney will find something.)');
+  } else out.push('STOP 3: CINDERBANK IN THE GORGE. The gorge branch is closed. (Opens after Tidewater\'s story, or in Act IV: Artie will find something.)');
   if (game.keepsake('honorary_pass')) out.push('HONORARY C&O RAIL PASS: repeat fares half price at every stop.');
-  if (game.rail.trip) out.splice(2, 0, `Away now (${STOPS[game.rail.trip.stop].name}): ${game.rail.trip.nights} night${game.rail.trip.nights === 1 ? '' : 's'}. Gideon's bill so far: ${game.rail.trip.owed}g.`);
+  if (game.rail.trip) out.splice(2, 0, `Away now (${STOPS[game.rail.trip.stop].name}): ${game.rail.trip.nights} night${game.rail.trip.nights === 1 ? '' : 's'}. Caleb's bill so far: ${game.rail.trip.owed}g.`);
   return out;
 }
 

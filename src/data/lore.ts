@@ -7,34 +7,34 @@
  *
  * Why they're all here: the Quiet Zone. Everywhere else the sky is full of signal;
  * this valley is one of the last quiet places, and the stories come here to sleep
- * (Clara's theory, in her first heart scene and her chatter).
+ * (Amara's theory, in her first heart scene and her chatter).
  */
 export interface Lore { legend: string; local: string }
 
 export const LORE: Record<string, Lore> = {
   jackalope: {
     legend: 'Made famous by 1930s Wyoming taxidermists and older frontier tall tales, in which prairie travelers swore that horned jackrabbits could mimic cowboys singing around the campfire. A small colony seems to have followed the rail lines east into the quiet clover meadows.',
-    local: 'Nests in the clover borders along the Pine Trail. Pippa and Sam swear one has been stealing ribbon scraps from their clubhouse, and Buster refuses to bark at it.',
+    local: 'Nests in the clover borders along the Pine Trail. Wren and Leo swear one has been stealing ribbon scraps from their clubhouse, and Buster refuses to bark at it.',
   },
   nightcrawler: {
     legend: 'First glimpsed on grainy security footage in Fresno, California, in the late 2000s, and later in the Yosemite foothills: armless, pale-legged wanderers that step quietly along moonlit fence rows wherever human noise fades.',
-    local: 'Drifts past the cabin fence posts at night like walking pale laundry. Ruth always thought it was a sheet blown off somebody\'s clothesline.',
+    local: 'Drifts past the cabin fence posts at night like walking pale laundry. Esther always thought it was a sheet blown off somebody\'s clothesline.',
   },
   hoop_snake: {
     legend: 'A staple of Appalachian and lumber-camp yarns since the 1700s: a snake that takes its tail in its jaws and bowls down steep trails like a wagon wheel whenever the sun warms the shale.',
-    local: 'Coils on the sunny rocky switchbacks above the Apple Grove. Gideon jokes that if one ever rolls down the hill it\'ll take out Mabel\'s diner porch.',
+    local: 'Coils on the sunny rocky switchbacks above the Apple Grove. Caleb jokes that if one ever rolls down the hill it\'ll take out Ida\'s diner porch.',
   },
   squonk: {
     legend: 'Recorded by timber cruisers in the hemlock forests of northern Pennsylvania and written up in Fearsome Creatures of the Lumberwoods (1910): a wrinkled, self-conscious creature that weeps so bitterly that, if cornered, it dissolves into its own tears.',
-    local: 'Hides under wet hemlock ferns in the rain, weeping into the puddles. Toby heard one crying by the creek and left a dry wool blanket on a stump for it.',
+    local: 'Hides under wet hemlock ferns in the rain, weeping into the puddles. Milo heard one crying by the creek and left a dry wool blanket on a stump for it.',
   },
   albatwitch: {
     legend: 'From the Susquehanna River bluffs near Chickies Rock, Pennsylvania. Its name is usually traced to "apple snitch": a little tree-dwelling ape-like creature that hides in orchard boughs and tosses cores at people walking below at twilight.',
-    local: 'Raids the heirloom trees in the Apple Grove at dusk and pelts anyone nearby with half-eaten cores. Mabel bakes extra apple tarts just to keep them out of her pantry.',
+    local: 'Raids the heirloom trees in the Apple Grove at dusk and pelts anyone nearby with half-eaten cores. Ida bakes extra apple tarts just to keep them out of her pantry.',
   },
   snarly_yow: {
     legend: 'Told since the 1800s along South Mountain in western Maryland, toward the Potomac and Harpers Ferry: a huge black phantom hound that blocks lonely roads and rail beds and cannot be struck, then vanishes into thin air.',
-    local: 'Paces the overgrown C&O tracks at dusk. Barney believes it\'s an old rail-yard omen that comes before storms, though it has never harmed anyone who stood still.',
+    local: 'Paces the overgrown C&O tracks at dusk. Artie believes it\'s an old rail-yard omen that comes before storms, though it has never harmed anyone who stood still.',
   },
   wampus_cat: {
     legend: 'Often retold as a Cherokee story: in one version a woman who wears the skin or mask of a mountain lion keeps watch over her people at night. Most written versions are modern retellings, so treat the details with care. Timber camps later mixed her with tales of a six-legged panther on the high ridges.',
@@ -42,15 +42,15 @@ export const LORE: Record<string, Lore> = {
   },
   bolter: {
     legend: 'A Colorado mountain legend from the same 1910 book as the Squonk: a whale-sized, flat-headed creature that hooks its tail over a high ridge and waits, then slides down the slope like an avalanche on whatever passes below.',
-    local: 'Anchors its tail hooks in the wet shale above the valley when it rains, waiting to slide down the scree. Gideon warns hikers never to whistle under loose shale.',
+    local: 'Anchors its tail hooks in the wet shale above the valley when it rains, waiting to slide down the scree. Caleb warns hikers never to whistle under loose shale.',
   },
   wampahoofus: {
     legend: 'From Vermont, around Mount Mansfield: one of the sidehill creatures whose legs are shorter on one side so it can walk level around steep peaks, and which is helpless if it ever turns to face the other way.',
-    local: 'Grazes the steep contour lines below Radio Ridge. Agnes has a faded 1920s postcard of one in the Historical Society archive.',
+    local: 'Grazes the steep contour lines below Radio Ridge. Nora has a faded 1920s postcard of one in the Historical Society archive.',
   },
   loveland_frog: {
     legend: 'Reported along the Little Miami River near Loveland, Ohio, in 1955 and again in 1972: upright, frog-like figures about four feet tall, one said to hold a wand that threw sparks, standing by misty riverbanks before slipping back into the reeds.',
-    local: 'Stands on mossy hummocks in the Glades in warm rain, waving a glowing reed like a tiny signalman. Barney swears one once waved him down before a washout on the spur line.',
+    local: 'Stands on mossy hummocks in the Glades in warm rain, waving a glowing reed like a tiny signalman. Artie swears one once waved him down before a washout on the spur line.',
   },
   van_meter_visitor: {
     legend: 'Reported in Van Meter, Iowa, over several nights in late September and early October 1903: a tall, bat-winged creature with a blunt horn on its brow that threw a light bright enough to blind. The first newspaper accounts named a local doctor and a bank cashier among the witnesses. Later retellings added a stupefying odor, three-toed tracks, and two creatures backing into an old coal mine. The record is a handful of newspaper stories, so the details vary.',
@@ -58,15 +58,15 @@ export const LORE: Record<string, Lore> = {
   },
   skunk_ape: {
     legend: 'Famous across Florida\'s cypress swamps and sawgrass marshes for its sulfur-and-wet-dog musk. A solitary wanderer seems to have followed the misty river valleys north into the bog thickets.',
-    local: 'Wanders the alder thickets at the edge of the Glades. You smell it three tiles before you see it. Gideon keeps a jar of cedar salve at the forge for anyone caught downwind.',
+    local: 'Wanders the alder thickets at the edge of the Glades. You smell it three tiles before you see it. Caleb keeps a jar of cedar salve at the forge for anyone caught downwind.',
   },
   altamaha: {
     legend: 'Told for generations along Georgia\'s Altamaha River, near Darien: a ridged, sturgeon-snouted river serpent that surfaces only when heavy mist lies on still water.',
-    local: 'Glides through the deep, tannin-dark water of the Glades lake when fog settles. Barney spots its humps from his rowboat early in the morning.',
+    local: 'Glides through the deep, tannin-dark water of the Glades lake when fog settles. Artie spots its humps from his rowboat early in the morning.',
   },
   wisp: {
     legend: 'Known in old-world peat bogs and Appalachian hollows alike as ignis fatuus, "foolish fire": pale flames over marsh water that drift just out of reach and lure travelers off safe ground after dark.',
-    local: 'Drifts over the peat bogs at night like a blue lantern. Ruth warns never to follow the cold lights off the boardwalk. Elias learned to read their drift like a timetable.',
+    local: 'Drifts over the peat bogs at night like a blue lantern. Esther warns never to follow the cold lights off the boardwalk. Harlan learned to read their drift like a timetable.',
   },
   chessie: {
     legend: 'Chesapeake Bay boaters reported a shy, dark serpent, by some estimates thirty feet long, through the 1970s and 1980s, including a 1982 videotape. It arcs through morning fog and has never capsized a boat.',
@@ -78,7 +78,7 @@ export const LORE: Record<string, Lore> = {
   },
   pukwudgie: {
     legend: 'From the oral traditions of the Wampanoag and neighboring Algonquian peoples of the Northeast. Pukwudgies belong to the wild places: they may help people who treat the land with humility, and lead the arrogant astray. These are living stories; they are told here with respect, not as a monster tale.',
-    local: 'Keeps to the briar hollows between the Pine Trail and the Glades. Agnes\'s notes say to leave a little wild honeycomb, keep your voice down, and never treat the woods as yours.',
+    local: 'Keeps to the briar hollows between the Pine Trail and the Glades. Nora\'s notes say to leave a little wild honeycomb, keep your voice down, and never treat the woods as yours.',
   },
   ozark_howler: {
     legend: 'Reported in the Ozark hills of Arkansas and Missouri as a bear-sized, horned cat whose cry echoes off the hollow walls on still nights. Some folklorists suspect the modern legend began as a 1990s hoax; the hills tell it anyway.',
@@ -94,11 +94,11 @@ export const LORE: Record<string, Lore> = {
   },
   jersey_devil: {
     legend: 'Born of 18th-century New Jersey Pine Barrens folklore (Mother Leeds\'s cursed thirteenth child) and famously "tracked" across rooftops during the January 1909 panic: a horse-headed, bat-winged wanderer of charred pines.',
-    local: 'Roosts in the blackened timber of the old burn scar. Mabel says it flew down from the Pine Barrens just to get away from turnpike traffic.',
+    local: 'Roosts in the blackened timber of the old burn scar. Ida says it flew down from the Pine Barrens just to get away from turnpike traffic.',
   },
   snallygaster: {
     legend: 'From Maryland\'s Frederick County and the South Mountain country, named from the German "schneller Geist," quick ghost. A 1909 newspaper flurry made it a half-reptile, half-bird terror that could be warded off with seven-pointed stars painted on barns.',
-    local: 'Swoops over the sawmill\'s rusted roof at dusk, drawn to fermented berry mash. Gideon painted a seven-pointed star on the forge door years ago, just in case.',
+    local: 'Swoops over the sawmill\'s rusted roof at dusk, drawn to fermented berry mash. Caleb painted a seven-pointed star on the forge door years ago, just in case.',
   },
   dover_demon: {
     legend: 'Seen on two misty April nights in 1977 along the fieldstone walls of Dover, Massachusetts: a fragile, spindly creature with an oversized head and glowing orange eyes that seemed more startled by headlights than threatening.',
@@ -110,11 +110,11 @@ export const LORE: Record<string, Lore> = {
   },
   dwayyo: {
     legend: 'Surfaced in mid-1960s newspaper accounts from Frederick County, Maryland: an upright, bushy-tailed wolf-like beast. Porch stories gave it a long rivalry with the Snallygaster.',
-    local: 'Hunts the deep hemlock ridges at night. Gideon won\'t walk the north timber trail after midnight without a lantern.',
+    local: 'Hunts the deep hemlock ridges at night. Caleb won\'t walk the north timber trail after midnight without a lantern.',
   },
   hodag: {
     legend: 'Rhinelander, Wisconsin, 1893: lumberman Eugene Shepard "captured" a horned, spine-backed reptilian bulldog said to be born from the ashes of cremated oxen. The capture was a famous hoax; the Hodag stayed the town\'s pride.',
-    local: 'Lairs in the fallen timber behind the sawmill, snorting puffs of steam into the cold. Toby carries a lemon because an old almanac said Hodags hate them. Nobody has told him the almanac was a joke.',
+    local: 'Lairs in the fallen timber behind the sawmill, snorting puffs of steam into the cold. Milo carries a lemon because an old almanac said Hodags hate them. Nobody has told him the almanac was a joke.',
   },
   hopkinsville_goblin: {
     legend: 'From the August 1955 farmhouse encounter near Kelly and Hopkinsville, Kentucky: small, silver, big-eared figures that floated near the fence line all night and seemed unbothered by noise or light.',
@@ -130,7 +130,7 @@ export const LORE: Record<string, Lore> = {
   },
   sasquatch: {
     legend: 'The name comes from the Halkomelem word sasq\'ets, from Coast Salish peoples of the Pacific Northwest, whose stories of hairy giants of the forest are their own. Across North America it has become the patient, elusive guardian of the deep woods.',
-    local: 'The ancient steward of Pine Holler\'s deepest hemlocks. When Elias set iron traps three autumns ago, it snapped the first ones clean in half without hurting a soul, then waited for a ranger wise enough to dismantle the rest.',
+    local: 'The ancient steward of Pine Holler\'s deepest hemlocks. When Harlan set iron traps three autumns ago, it snapped the first ones clean in half without hurting a soul, then waited for a ranger wise enough to dismantle the rest.',
   },
   thunderbird: {
     legend: 'A sacred sky-being in the traditions of many Indigenous nations across North America, whose wingbeats bring thunder and whose eyes flash lightning. Its stories belong to those nations; this game shows it with reverence.',
@@ -138,7 +138,7 @@ export const LORE: Record<string, Lore> = {
   },
   indrid_cold: {
     legend: 'From Woodrow Derenberger\'s November 1966 account on a highway near Parkersburg, West Virginia: a smiling stranger in a shiny suit who spoke without moving his lips, forever tangled up with the Mothman year.',
-    local: 'Appears at the Crossroads in the Witching Hour, smiling, saying nothing aloud. He isn\'t a threat so much as an uncanny mirror: he carries your Static Radio\'s voice up the ridge to Elias.',
+    local: 'Appears at the Crossroads in the Witching Hour, smiling, saying nothing aloud. He isn\'t a threat so much as an uncanny mirror: he carries your Static Radio\'s voice up the ridge to Harlan.',
   },
   bray_road: {
     legend: 'Reported along rural roads near Elkhorn, Wisconsin, from the late 1980s into the 1990s: a large, wolf-like creature seen kneeling at the roadside or running on two legs under the moon.',
@@ -158,7 +158,7 @@ export const LORE: Record<string, Lore> = {
   },
   sheepsquatch: {
     legend: 'West Virginia\'s own, from the 1990s in Boone, Kanawha and Mason Counties: a shaggy, white-wooled, ram-horned beast seen near creek beds and hollow edges, smelling of sulfur.',
-    local: 'The heart of Pine Holler\'s story. Three autumns ago, desperate to prove the folklore and save the town, Elias chained this one near the Glades and drove it up the ridge in a storm. The Wardens turned him back, and he let it go and hid in shame. It still comes by his cabin for supper. Its case in the museum waits for the carving he never finished.',
+    local: 'The heart of Pine Holler\'s story. Three autumns ago, desperate to prove the folklore and save the town, Harlan chained this one near the Glades and drove it up the ridge in a storm. The Wardens turned him back, and he let it go and hid in shame. It still comes by his cabin for supper. Its case in the museum waits for the carving he never finished.',
   },
   seam_glimmer: {
     legend: 'No legend outside the Old Works. The miners of No. 3 told of a pale light in the black lake under the hill, and a shape that rose where the light was, but they kept it out of the company reports.',

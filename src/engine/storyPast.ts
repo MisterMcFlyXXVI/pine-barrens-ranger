@@ -1,5 +1,5 @@
 /**
- * What you carry from before: Barney asking again on old saves, the one scene
+ * What you carry from before: Artie asking again on old saves, the one scene
  * or letter your past gets in the middle of the year (with a choice that
  * echoes through the log, the finale and the epilogue), the bonfire toast,
  * and the townsfolk who remember both.
@@ -45,7 +45,7 @@ const ready = (game: Game, day: number) => game.clock.day >= day && !st(game, 'p
 
 export const PAST_BEATS: Beat[] = [
   {
-    // Saves from before the rewrite: Barney never heard the rest.
+    // Saves from before the rewrite: Artie never heard the rest.
     id: 'reask', cast: ['barnaby'], map: ['PINE_HOLLOW_TOWN', 'CABIN_YARD'], urgent: true,
     when: DAY, req: (g) => !past(g) && g.clock.day >= 2,
     run: (g) => askWhy(g, [...REASK], () => undefined),
@@ -82,7 +82,7 @@ export const PAST_LETTERS: StoryLetter[] = [letterFor('sibling', 18), letterFor(
 
 /* ---------------- The bonfire toast ---------------- */
 
-/** At the first festival, before Agnes gives you the map: you're asked to say a few words. */
+/** At the first festival, before Nora gives you the map: you're asked to say a few words. */
 export function bonfireToast(game: Game, then: () => void): void {
   const opts = toastChoices(past(game));
   ask(game, [...TOAST_ASK], opts.map((o) => ({

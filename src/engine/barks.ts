@@ -27,10 +27,10 @@ type Lines = Partial<Record<string, string>> & { _: string };
 
 const MOTHMAN: Lines = {
   _: 'Heard you logged the Mothman. In Point Pleasant they\'d throw you a parade.',
-  agnes: '[surprised] The Mothman! Logged! I had to sit down when Clara told me. Sixty years of reports and you just... asked it nicely.',
+  agnes: '[surprised] The Mothman! Logged! I had to sit down when Amara told me. Sixty years of reports and you just... asked it nicely.',
   clara: '[happy] You got the Mothman on tape. I\'ve listened to your field notes four times. I may cry on air tonight.',
   barnaby: 'Saw your Mothman entry. My cousin saw it in \'66 and never drove that bridge again. You went toward it.',
-  pippa: '[surprised] THE MOTHMAN. Sam fainted. A little.',
+  pippa: '[surprised] THE MOTHMAN. Leo fainted. A little.',
   sam: '[stern] I didn\'t faint. I sat down very fast.',
   mabel: '[happy] Mothman! I\'m naming a pie after you. Red-eye cherry. It\'s going to be terrible and everyone will order it.',
 };
@@ -44,17 +44,17 @@ const RARE: Lines = {
 };
 const WARDEN: Lines = {
   _: 'They\'re saying the {cryptid} let you near it. The woods feel different. Quieter, in a good way.',
-  agnes: '[sad] The {cryptid}. Elias spent years trying to get close to it, and you did it by being kind. I don\'t know whether to laugh or cry, dear.',
+  agnes: '[sad] The {cryptid}. Harlan spent years trying to get close to it, and you did it by being kind. I don\'t know whether to laugh or cry, dear.',
   gideon: '{cryptid}, settled. I can sleep without the forge lit, maybe.',
-  barnaby: 'The {cryptid}, at peace with us. Elias always said they only wanted manners. He\'ll want to hear it from you.',
-  ruth: 'Ruth heard you made peace with the {cryptid}. My Earl always said the old ones just wanted manners.',
+  barnaby: 'The {cryptid}, at peace with us. Harlan always said they only wanted manners. He\'ll want to hear it from you.',
+  ruth: 'Esther heard you made peace with the {cryptid}. My Earl always said the old ones just wanted manners.',
   clara: 'The static on the ridge dropped twelve decibels the night you logged the {cryptid}. I\'m not saying that\'s connected. I\'m saying it\'s data.',
 };
 const COAT: Lines = {
-  _: 'That coat... that\'s Elias\'s, isn\'t it? It suits you.',
+  _: 'That coat... that\'s Harlan\'s, isn\'t it? It suits you.',
   mabel: '[happy] Well, look at you in that coat. I patched those elbows twice. Wear it in good health, hon. He\'d want somebody to.',
-  agnes: '[sad] Oh. Elias\'s coat. For a second, from the back, I... never mind me. It suits you, dear. It always did want a ranger in it.',
-  barnaby: '[surprised] Elias\'s old coat! Thought I saw him coming up the street. Gave me a turn.',
+  agnes: '[sad] Oh. Harlan\'s coat. For a second, from the back, I... never mind me. It suits you, dear. It always did want a ranger in it.',
+  barnaby: '[surprised] Harlan\'s old coat! Thought I saw him coming up the street. Gave me a turn.',
   gideon: 'That coat. Left elbow\'s my patch. The ugly one.',
 };
 /** Fun outfits: one remark each, once. */
@@ -83,7 +83,7 @@ const DRESSED: Record<string, Lines> = {
   },
   white_gown: {
     _: 'A wedding gown! Is there something you\'re not telling us?',
-    mabel: '[surprised] Are you getting married?! Who is it? You tell me first, hon, before Agnes hears.',
+    mabel: '[surprised] Are you getting married?! Who is it? You tell me first, hon, before Nora hears.',
     agnes: 'Oh, how lovely. My mother\'s had a train just that long. It took three bridesmaids to get her up the church steps.',
     liesl: 'Ach, so beautiful. If there is a wedding, I bake the cake. That is not a question.',
     barnaby: 'Well now! If there\'s a wedding, the rail car\'s yours. I\'ll ring the bell all the way to Elkins.',
@@ -119,21 +119,21 @@ const PROJECT: Record<string, Lines> = {
   proj_station: {
     _: 'The station roof\'s patched and the signal lamp\'s burning. Feels like the town remembered something.',
     barnaby: '[happy] Signal lamp\'s lit. Red on the line all night. I stood on that platform till two in the morning, Ranger, and I\'m not ashamed of it.',
-    agnes: 'The station has a roof again. Barney hasn\'t stopped smiling. It\'s unnerving.',
+    agnes: 'The station has a roof again. Artie hasn\'t stopped smiling. It\'s unnerving.',
     gideon: 'Five nails I\'d have put different. Otherwise, sound work.',
   },
   proj_gazebo: {
     _: 'The gazebo! Come Sunday afternoon, the whole town\'s playing. Bring your feet.',
     ruth: 'Sundays we play. I\'ve got my mandolin restrung for the first time in eleven years.',
-    pippa: 'The gazebo is the new Club HQ. Grandma Ruth says no. We\'re appealing.',
-    gideon: 'Ridgepole\'s true to a sixteenth. Toby helped. Don\'t tell him I said so.',
+    pippa: 'The gazebo is the new Club HQ. Grandma Esther says no. We\'re appealing.',
+    gideon: 'Ridgepole\'s true to a sixteenth. Milo helped. Don\'t tell him I said so.',
   },
   proj_chapel: {
     _: 'The bell went out over the town this morning and half the street came onto their porches to listen. Nineteen years.',
     garrett: '"I rang it four times," the reverend says, and he has not stopped being pleased about it. "One for the service, one for the roof, one for the town, and one for the ones who never came home. That is the correct number."',
     ruth: '[sad] That bell. Earl and I were married under it, and I have not heard it since. I had to sit down on the step.',
     barnaby: 'I hauled that tin up on the handcar myself. Reverend rode up front with his boots on the rail like a boy.',
-    toby: 'I dropped one nail. One! Nobody saw. Gideon saw.',
+    toby: 'I dropped one nail. One! Nobody saw. Caleb saw.',
   },
   mine_open: {
     _: 'The lamp house is lit. First time since \'78. People keep walking up the hill just to look at it.',
@@ -141,12 +141,12 @@ const PROJECT: Record<string, Lines> = {
     ruth: 'Walter Meissgeier walked up that hill and took his own check down off the board. First time since \'78. Earl would\'ve been so proud of him.',
     walter: '[sad] They opened the lamp house. I stood at the bottom of the hill and could not climb it. 312 is still up there. Since the morning I walked out and Danny did not. Not yet. Soon, maybe.',
     liesl: 'Walter came home from the lamp house and sat in his chair with the check in his hand till the fire went out. Then he said, "So. Tomorrow is a picking day." Nineteen years I waited to hear him say it like that.',
-    agnes: 'Danny\'s check came down off the lamp-house board. Elias held it all night. Thank you, dear.',
+    agnes: 'Danny\'s check came down off the lamp-house board. Harlan held it all night. Thank you, dear.',
   },
 };
 /** The Deep Seam: when a townsperson's own kin comes OUT on the 1914 board. */
 const KIN: Record<string, [string, string]> = {
-  pippa: ['calloway', 'Dewey Calloway was my great-great-uncle. He was a BRAKEMAN. At seventeen! Grandma Ruth says I have his chin. I\'m going to be a brakeman too. Of a handcar.'],
+  pippa: ['calloway', 'Dewey Calloway was my great-great-uncle. He was a BRAKEMAN. At seventeen! Grandma Esther says I have his chin. I\'m going to be a brakeman too. Of a handcar.'],
   ruth: ['haddix', 'Silas Haddix. Earl\'s granddaddy. Earl used to say his people were "still down there." I never knew he meant it so plain. Thank you, honey.'],
   sam: ['haddix', 'Grandma cried about Silas Haddix. The good kind. I made her tea. I did it wrong. She drank it anyway.'],
   agnes: ['vance', 'Clement Vance. Our great-uncle. Mother kept his chalk in a matchbox. I\'m putting it in the Society\'s case, next to the board. Thank you, dear.'],
@@ -156,7 +156,7 @@ const KIN: Record<string, [string, string]> = {
   liesl: ['kessler', 'Walter cried this morning, for the first time since \'78. For a boy he never met. I made him a stollen. That is what I can do.'],
 };
 const SEALED: Lines = {
-  _: 'Did you feel that, a few days back? Like the whole hill sighed. Gideon says the hum is gone.',
+  _: 'Did you feel that, a few days back? Like the whole hill sighed. Caleb says the hum is gone.',
   gideon: '[happy] The hum\'s gone. Forty years I could feel it through my boots. Now it\'s just a hill. I slept nine hours.',
   walter: 'You closed Josef\'s hand. The mountain has its tithe of quiet now, and it is a good quiet. Come up the bald with me Tuesday.',
   ruth: 'They say you brought every one of them out of that hill. Earl would have shaken your hand till it fell off.',
@@ -176,10 +176,10 @@ const STORM: Lines = {
   _: 'Some storm last night, eh? Thought the roof was coming off.',
   barnaby: 'Storm took a limb off the big oak by the station. Missed the platform by a hair. Old girl\'s lucky.',
   mabel: 'Power flickered three times last night. I baked by lantern. The biscuits came out better, honestly.',
-  gideon: 'Lightning hit the ridge four times. I counted. Clara\'s tower took one of them.',
+  gideon: 'Lightning hit the ridge four times. I counted. Amara\'s tower took one of them.',
   clara: 'Did you hear the ridge last night? The static was singing. I got forty minutes of it on tape.',
   ruth: 'My hens are all accounted for after that storm. I went out in my nightgown to check. Don\'t tell anybody.',
-  pippa: 'The storm was SO loud. Sam slept under the table.', sam: 'It was a strategic location.',
+  pippa: 'The storm was SO loud. Leo slept under the table.', sam: 'It was a strategic location.',
   walter: 'Storm on the bald last night. Tomorrow the bee balm will be flat and the mint will be glad of it.',
   liesl: 'Thunder all night and the dough did not rise. Bread knows when the sky is angry.',
 };
@@ -217,13 +217,13 @@ const BIRTHDAY: Lines = {
   agnes: 'Today\'s my birthday, dear. I don\'t make a fuss. I just mention it, quietly, to everyone.',
   barnaby: 'Birthday today. Buster got me a stick. Best present I\'ve had in years.',
   mabel: 'It\'s my birthday, hon, and I\'m still flipping pancakes. Story of my life.',
-  gideon: 'Birthday. Toby forgot again. I\'m not hurt. I\'m a little hurt.',
+  gideon: 'Birthday. Milo forgot again. I\'m not hurt. I\'m a little hurt.',
   clara: 'Guess whose birthday it is! I\'m playing my own request line all night.',
   pippa: '[happy] IT\'S MY BIRTHDAY. I am nine and three-quarters today. Well, ten. TEN.',
   sam: 'It\'s my birthday. You don\'t have to do anything. But you could.',
   toby: '[sad] It\'s my birthday! Nobody ever remembers. That\'s fine. It\'s fine!',
   ruth: 'Eighty-one years today, honey. Every one of them earned.',
-  vance: 'Birthday. Agnes threatened me with a cake. I\'m hiding out here.',
+  vance: 'Birthday. Nora threatened me with a cake. I\'m hiding out here.',
   liesl: 'It is my birthday, Schatz. I baked my own cake. Of course I did. Who else would do it right?',
   matthias: 'Birthday. Omi made the cake, Opa made the speech, I made the face. You know the face.',
   walter: 'Today I am eighty-seven. I walked up the ridge this morning to prove it to my knees.',
@@ -244,17 +244,17 @@ function latest(game: Game, prefix: string): [string, number] | null {
  */
 /** The morning after they found you knocked flat out in the woods. */
 const RESCUED: Record<string, string> = {
-  gideon: 'GIDEON: "You\'re walking. Good. I\'ll say it once: when the woods go quiet, you turn around. Quiet\'s the only warning you get."',
-  ruth: 'RUTH: "There\'s my patient. You ate? Don\'t lie to me, I can tell."',
-  clara: 'CLARA: "I logged the hum on 66.1 last night. You\'re in my notes now, as \'Ranger, flattened.\' Sorry. Science."',
-  barnaby: 'BARNEY: "Buster\'s been sitting by the door all morning waiting for you to come by. Go on, he wants to check you over."',
+  gideon: 'CALEB: "You\'re walking. Good. I\'ll say it once: when the woods go quiet, you turn around. Quiet\'s the only warning you get."',
+  ruth: 'ESTHER: "There\'s my patient. You ate? Don\'t lie to me, I can tell."',
+  clara: 'AMARA: "I logged the hum on 66.1 last night. You\'re in my notes now, as \'Ranger, flattened.\' Sorry. Science."',
+  barnaby: 'ARTIE: "Buster\'s been sitting by the door all morning waiting for you to come by. Go on, he wants to check you over."',
 };
 /** Everyone else heard about it by breakfast. */
 const HEARD: Lines = {
-  mabel: 'MABEL: "Heard you had a night of it. Sit. The first plate\'s free and the second one\'s mandatory."',
-  agnes: '[sad] AGNES: "Elias came home like that once. Muddy to the knees and not saying what he saw. Please be more careful than he was."',
-  pippa: 'PIPPA: "Is it true something knocked you over?! Was it big? Was it BIGGER than Buster?"',
-  sam: 'SAM: "Grandma says you got knocked down by something in the woods. I made you a get-well rock."',
+  mabel: 'IDA: "Heard you had a night of it. Sit. The first plate\'s free and the second one\'s mandatory."',
+  agnes: '[sad] NORA: "Harlan came home like that once. Muddy to the knees and not saying what he saw. Please be more careful than he was."',
+  pippa: 'WREN: "Is it true something knocked you over?! Was it big? Was it BIGGER than Buster?"',
+  sam: 'LEO: "Grandma says you got knocked down by something in the woods. I made you a get-well rock."',
   _: '"Heard you got knocked flat out there. Glad you\'re in one piece."',
 };
 
@@ -376,21 +376,21 @@ const BIG_FISH: Lines = {
 };
 const ARTIFACT: Some = {
   agnes: '[surprised] Is that a {item}? Oh, dear, it belongs in a case. The case has been waiting.',
-  gideon: '{item}. Old work. Agnes will want that behind glass before you lose it.',
-  clara: 'That {item} has a story in it. Agnes will know which one.',
+  gideon: '{item}. Old work. Nora will want that behind glass before you lose it.',
+  clara: 'That {item} has a story in it. Nora will know which one.',
 };
 const MINERAL: Some = {
   agnes: '{item}! The mineral wing has a space shaped just like that.',
-  gideon: '[happy] {item}. Clean specimen. Don\'t let Toby polish it.',
+  gideon: '[happy] {item}. Clean specimen. Don\'t let Milo polish it.',
 };
 const GEODE: Some = {
   gideon: 'A {item}. Bring it to the forge and I\'ll crack it for you. Twenty-five coin.',
-  agnes: 'An uncracked {item}. Gideon opens those. Bring me whatever\'s inside.',
-  toby: 'Is that a geode? Can I watch when Gideon cracks it? He lets me hold the chisel. Sometimes.',
+  agnes: 'An uncracked {item}. Caleb opens those. Bring me whatever\'s inside.',
+  toby: 'Is that a geode? Can I watch when Caleb cracks it? He lets me hold the chisel. Sometimes.',
 };
 /** A forged tool in your hand: Coke-Fired Steel (tier 2) or Blue-Steel (tier 3). {tool} is its name. */
 const COKE_TOOL: Lines = {
-  _: 'That\'s a fine {tool}. Gideon\'s work, I\'d bet.',
+  _: 'That\'s a fine {tool}. Caleb\'s work, I\'d bet.',
   gideon: '[happy] {tool}. Still holding its temper, I see. Good.',
   toby: 'The {tool}! I pumped the bellows for that one. Well, some of it.',
   ruth: 'Look at that {tool}. Shines like a new nickel.',
@@ -398,7 +398,7 @@ const COKE_TOOL: Lines = {
 const BLUE_TOOL: Lines = {
   _: 'Is that Blue-Steel? Lord, it\'s prettier than my wedding silver.',
   gideon: '[happy] The {tool}. Best thing I ever pulled out of a fire. Don\'t lend it to anybody.',
-  toby: '[surprised] The Blue-Steel! Gideon let me hold it once. For one second.',
+  toby: '[surprised] The Blue-Steel! Caleb let me hold it once. For one second.',
   walter: 'Blue steel. In Sonthofen there was one smith who could make that. Now there is one here.',
 };
 const FORGED: Record<string, 'hoe' | 'can' | 'axe' | 'pick' | 'machete'> = { hoe: 'hoe', can: 'can', axe: 'axe', pick: 'pick', machete: 'machete' };
@@ -449,7 +449,7 @@ const SEASON: Record<string, Lines> = {
     agnes: '[smirk] Summer. The museum\'s the only cool building in town, so suddenly everyone loves history.',
     barnaby: 'Heat shimmer off the rails. Looks like the line runs somewhere new.',
     clara: 'The cicadas hit ninety decibels last night. I\'m writing a paper.',
-    toby: 'Gideon lets me work the bellows in summer. It\'s ninety degrees by the bellows.',
+    toby: 'Caleb lets me work the bellows in summer. It\'s ninety degrees by the bellows.',
     sam: 'The cicadas are saying their names. I\'m almost sure of it.',
     liesl: 'Too hot to bake. I bake anyway. What else would I do?',
   },
@@ -475,7 +475,7 @@ const SEASON: Record<string, Lines> = {
     agnes: 'Winter. Woodsmoke and old ledgers. I don\'t mind the dark.',
     barnaby: 'Snow on the rails. Clean as a fresh sheet. Prettiest the line ever looks.',
     clara: 'Long winter nights mean more hours of static. I\'m thrilled. Honestly.',
-    sam: 'Pippa says snowmen don\'t count as cryptids. I disagree.',
+    sam: 'Wren says snowmen don\'t count as cryptids. I disagree.',
     liesl: 'Winter! Lebkuchen and stollen. Come in, the oven is always on.',
     matthias: 'Good carving weather. Too cold to do anything but sit still.',
   },
@@ -483,9 +483,9 @@ const SEASON: Record<string, Lines> = {
 
 /** The homestead, once each. */
 const HENS: Lines = {
-  _: 'Heard Ruth set you up with hens. Fresh eggs every morning. Lucky.',
+  _: 'Heard Esther set you up with hens. Fresh eggs every morning. Lucky.',
   ruth: '[happy] How are my girls? You talk to them mornings? They lay better when they\'re talked to.',
-  pippa: 'Your hens have names! Grandma Ruth named them. Mine would\'ve been better.',
+  pippa: 'Your hens have names! Grandma Esther named them. Mine would\'ve been better.',
   mabel: 'Bring me your eggs, hon. I pay better than the store.',
 };
 const GOAT: Lines = {
@@ -518,12 +518,12 @@ const ORCHARD: Lines = {
   mabel: 'Fruit off your own trees! I\'ll put a pie on the board with your name on it.',
   walter: 'Trees take patience. You planted for somebody you have not met yet. Good.',
 };
-/** Gideon kept your animals while you rode the Rail Pass (and everyone heard about it). */
+/** Caleb kept your animals while you rode the Rail Pass (and everyone heard about it). */
 const CARETAKER: Lines = {
-  _: 'Gideon says your place ran fine while you were gone. He says it like he\'s surprised.',
-  ruth: '[smirk] Gideon told me he talked to your animals the whole time you were gone. Gideon! Talking!',
-  mabel: 'Gideon came in smelling like your barn every morning you were away. I made him sit by the door.',
-  toby: 'Gideon fed your animals and made me carry the water. I\'m practically a farmer now.',
+  _: 'Caleb says your place ran fine while you were gone. He says it like he\'s surprised.',
+  ruth: '[smirk] Caleb told me he talked to your animals the whole time you were gone. Caleb! Talking!',
+  mabel: 'Caleb came in smelling like your barn every morning you were away. I made him sit by the door.',
+  toby: 'Caleb fed your animals and made me carry the water. I\'m practically a farmer now.',
 };
 
 /** Home from a Rail Pass stop (once each, per stop). */
@@ -586,21 +586,21 @@ const DEX_AT: Array<[number, Lines]> = [
     _: 'Twenty-five of the old ones! You\'re the talk of the county.',
     agnes: '[happy] Twenty-five! I had to order a new ledger. The good kind, with the ribbon.',
     clara: '[surprised] Twenty-five species. My department head called me. Called. Me.',
-    barnaby: 'Twenty-five! Elias would shake your hand till it came off.',
+    barnaby: 'Twenty-five! Harlan would shake your hand till it came off.',
     mabel: 'Twenty-five monsters, and you still come in for pancakes. You\'re good people.',
   }],
   [10, {
     _: 'Heard you\'ve logged ten of the old things. Folks are starting to believe you.',
     agnes: '[happy] Ten species! The Society hasn\'t had ten honest entries since 1952.',
     clara: 'Ten logged. That\'s a sample size. I\'m almost respectable now.',
-    pippa: 'TEN! The Club only has three. One of them is Sam\'s cat.',
+    pippa: 'TEN! The Club only has three. One of them is Leo\'s cat.',
     gideon: 'Ten of them, I hear. And you\'ve still got all your fingers.',
   }],
 ];
 /** The Angler's Catalogue: species caught. */
 const FISH_AT: Array<[number | 'valley', Lines]> = [
   ['valley', {
-    _: 'They say you\'ve caught every fish in the valley. Barney\'s beside himself.',
+    _: 'They say you\'ve caught every fish in the valley. Artie\'s beside himself.',
     barnaby: '[surprised] Every fish in the valley. Every one. I need a new hobby. You finished mine.',
     mabel: 'Every fish in these hills! There\'s a fish fry on the board in your honor.',
   }],
@@ -627,12 +627,12 @@ const PROJECT_AFTER: Record<string, Lines> = {
   proj_neon: {
     _: 'Friday story hour at the diner\'s so full folks stand by the pie case.',
     mabel: '[happy] Folks drive in from Elkins just to see the sign. I put out two more booths.',
-    toby: 'I fixed a flicker in the A. Gideon says that\'s how it starts. I don\'t know what "it" is.',
+    toby: 'I fixed a flicker in the A. Caleb says that\'s how it starts. I don\'t know what "it" is.',
   },
   proj_station: {
     _: 'Folks wave at the handcar now. A month ago nobody\'d have looked up.',
     barnaby: '[happy] I sweep the platform every morning. Nobody asked me to. That\'s how you know it\'s mine.',
-    agnes: '[smirk] Barney\'s wearing the cap again. All day. Even in the diner.',
+    agnes: '[smirk] Artie\'s wearing the cap again. All day. Even in the diner.',
   },
   proj_gazebo: {
     _: 'Sunday music in the gazebo. I don\'t miss a week now.',
@@ -675,9 +675,9 @@ export function busterPages(game: Game, tag?: string): string[] {
   const say = `BUSTER: "${BUSTER_SAYS[(day + game.talkCount('buster')) % BUSTER_SAYS.length]}"`;
   let act: string;
   if (held && (MEATY.has(held) || FISH_BY_ID[held])) act = `Buster's nose finds your ${ITEMS[held].name} before you do. He sits, very politely, and drools on your boot.`;
-  else if (tag === 'waiting') act = 'Buster is parked by the diner\'s back door, where Mabel slips him bacon ends when Barney isn\'t looking. His eyes say: you didn\'t see anything.';
+  else if (tag === 'waiting') act = 'Buster is parked by the diner\'s back door, where Ida slips him bacon ends when Artie isn\'t looking. His eyes say: you didn\'t see anything.';
   else if (tag === 'sunday') act = 'It\'s Sunday, so Buster is allowed inside. He is on his very best behavior. Mostly.';
-  else if (tag === 'fishing') act = 'Buster lies by the water, watching Barney\'s bobber with the patience of a saint.';
+  else if (tag === 'fishing') act = 'Buster lies by the water, watching Artie\'s bobber with the patience of a saint.';
   else if (w === 'RAIN' || w === 'STORM') act = 'Buster shakes himself off right beside you. Thoroughly.';
   else if (w === 'SNOW' || season === 'Winter') act = 'Buster has snow on his nose and is very proud of it.';
   else if (season === 'Summer') act = 'Buster is flat on the cool boards, ears spread out like a rug.';
@@ -695,7 +695,7 @@ function hash01(day: number, id: string): number {
   return ((h >>> 0) % 1000) / 1000;
 }
 
-/** Gideon on keeping your place while you were off on the train, by what he had to keep. */
+/** Caleb on keeping your place while you were off on the train, by what he had to keep. */
 function caretakerLine(game: Game): string {
   const f = game.progress.farm, pet = game.progress.pet;
   if (f.animals.some((a) => a.kind === 'goat')) return '[smirk] Your goat and I came to an understanding while you were away. I won\'t say who won.';

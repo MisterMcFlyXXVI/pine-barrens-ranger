@@ -85,7 +85,7 @@ export const PROFESSIONS: Record<SkillId, { five: [Profession, Profession]; ten:
   folklore: {
     five: [
       { id: 'chronicler', name: 'Town Chronicler', desc: '+20% friendship from gifts and chats.' },
-      { id: 'scholar', name: 'Archive Scholar', desc: 'Agnes pays a research stipend for each donation (more for rarer finds).' },
+      { id: 'scholar', name: 'Archive Scholar', desc: 'Nora pays a research stipend for each donation (more for rarer finds).' },
     ],
     ten: {
       chronicler: [
@@ -140,7 +140,7 @@ export const PERKS: Record<SkillId, Partial<Record<number, string>>> = {
   },
   folklore: {
     2: 'Daily chats give 50% more friendship.',
-    3: 'Agnes pays 10g for each donation, for your trouble.',
+    3: 'Nora pays 10g for each donation, for your trouble.',
     4: 'The Sunday service gives +10 more energy.',
     6: 'Gifts they love give 25% more friendship.',
     7: 'The darkroom reads one extra negative a visit.',

@@ -1,11 +1,11 @@
 /**
  * The big dilemmas of the main story:
- *  - The Iron Offer: a TV producer wants the white one on camera. Elias's shortcut, offered to you.
+ *  - The Iron Offer: a TV producer wants the white one on camera. Harlan's shortcut, offered to you.
  *  - The county board meets on Fall 28: miss it, and the school bus is cut (and can be won back).
  *  - Pruitt comes back once, on his own time, to see something real.
- *  - Clara's broadcast: what goes out over WKPB, and what stays the valley's.
+ *  - Amara's broadcast: what goes out over WKPB, and what stays the valley's.
  *  - The Collector: a fortune for your rare-variant negatives.
- *  - Indrid's bargain (the short way to Elias) and his omens (tomorrow, if you're there).
+ *  - Indrid's bargain (the short way to Harlan) and his omens (tomorrow, if you're there).
  * Plus the small hooks the rest of the game asks: who hides, who's warier, what sells for more.
  */
 import type { Game } from './game';
@@ -25,6 +25,7 @@ import { sfx } from '../audio/sfx';
 import { showIrons } from './storyElias';
 import { giveCheck } from './storyTown';
 import { year2Talk, towerHides } from './storyYear2';
+import { act2Talk, vossWary } from './storyAct2';
 import { buyersBarred, resonanceIndrid } from './resonance';
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
@@ -68,7 +69,7 @@ function carverTalk(g: Game): void {
     { label: 'Film the town instead. The festival. The people.', fn: () => {
       setSt(g, 'iron', 'town'); conduct(g, 'refused');
       g.progress.flags.add('carver_gone'); g.progress.flags.add('carver_film');
-      say(g, ['DEL CARVER: "The... town." He looks down Main Street: Barney sweeping, Mabel shouting at a delivery truck, two kids racing a dog. "No monsters."', 'You tell him about the festival. The bonfire, the fiddles, a museum built by trust. A curator who has waited three years for her brother.', 'DEL CARVER: "...Folksy. Heartwarming. Christmas special, maybe." He sighs. "Fine. Get your festival. I\'ll be there. If it\'s good, it airs."']);
+      say(g, ['DEL CARVER: "The... town." He looks down Main Street: Artie sweeping, Ida shouting at a delivery truck, two kids racing a dog. "No monsters."', 'You tell him about the festival. The bonfire, the fiddles, a museum built by trust. A curator who has waited three years for her brother.', 'DEL CARVER: "...Folksy. Heartwarming. Christmas special, maybe." He sighs. "Fine. Get your festival. I\'ll be there. If it\'s good, it airs."']);
     } },
   ]);
 }
@@ -89,22 +90,22 @@ function ironTook(g: Game): void {
     'The floodlights come on all at once.',
     'It screams, a sound like a train braking, and runs blind. Straight through a stand of red spruce. When it stumbles, you see the old scar on its back leg split open, black in the white light.',
     'DEL CARVER, ecstatic, somewhere behind the glare: "DID WE GET IT? TELL ME WE GOT IT!" They got it.',
-    'Three days later the board votes KEEP. The branch line, the bus, the post office. Everything Elias wanted. On the porch radio that night there is no voice at all. Only static, and under it, something like a man breathing.',
+    'Three days later the board votes KEEP. The branch line, the bus, the post office. Everything Harlan wanted. On the porch radio that night there is no voice at all. Only static, and under it, something like a man breathing.',
     '(The town is funded. The white one has gone deep into the hills, and the Wardens saw the lights.)',
   ]);
 }
 
 remember(
-  { key: 'iron', value: 'took', npc: 'agnes', line: 'I saw the program, dear. At Ruth\'s. I had to leave the room. That poor animal. Elias did the same thing, you know. With iron instead of lights.' },
+  { key: 'iron', value: 'took', npc: 'agnes', line: 'I saw the program, dear. At Esther\'s. I had to leave the room. That poor animal. Harlan did the same thing, you know. With iron instead of lights.' },
   { key: 'iron', value: 'took', npc: 'gideon', line: 'Board voted keep. Good. Town\'s safe.' + ' He doesn\'t look at you. "Hope it was worth it."' },
-  { key: 'iron', value: 'took', npc: 'clara', line: 'I watched the tape frame by frame. That leg. It\'s the same wound in Elias\'s pages. You know that, right?' },
-  { key: 'iron', value: 'took', npc: 'pippa', line: 'Sam cried at the TV show. I didn\'t. I was just very mad at the man with the lights.' },
-  { key: 'iron', value: 'refused', npc: 'barnaby', line: 'Heard you sent that TV fella packing. Elias would\'ve took that deal, back then. You\'re a better ranger than he was. Don\'t tell him I said it.' },
-  { key: 'iron', value: 'refused', npc: 'agnes', line: 'Mabel says the television man left in a huff. Good. Some things don\'t belong on a screen.' },
-  { key: 'iron', value: 'town', npc: 'mabel', line: 'A TV crew! At MY festival! I\'m getting my hair done. Gideon says I\'m vain. Gideon can eat at the gas station.' },
-  { key: 'iron', value: 'took', log: { title: '*Floodlights', text: 'I took the TV crew to the white one. I watched its old wound open in the light. The board voted keep. I keep telling myself that\'s what matters. I keep telling myself a lot of things. Elias wrote that, once. Word for word.' } },
-  { key: 'iron', value: 'refused', log: { title: '*The TV Man', text: 'A producer offered network money for the white one. I said no. It\'s the same offer Elias said yes to, in his way. Now I have to find another way to save the town before Fall 28. Good. Let it be hard.' } },
-  { key: 'iron', value: 'town', log: { title: '*The TV Man', text: 'A producer wanted the white one. I sold him the town instead: the festival, the fiddles, Agnes. He thinks it\'s "folksy." It is. It\'s the best thing I know.' } },
+  { key: 'iron', value: 'took', npc: 'clara', line: 'I watched the tape frame by frame. That leg. It\'s the same wound in Harlan\'s pages. You know that, right?' },
+  { key: 'iron', value: 'took', npc: 'pippa', line: 'Leo cried at the TV show. I didn\'t. I was just very mad at the man with the lights.' },
+  { key: 'iron', value: 'refused', npc: 'barnaby', line: 'Heard you sent that TV fella packing. Harlan would\'ve took that deal, back then. You\'re a better ranger than he was. Don\'t tell him I said it.' },
+  { key: 'iron', value: 'refused', npc: 'agnes', line: 'Ida says the television man left in a huff. Good. Some things don\'t belong on a screen.' },
+  { key: 'iron', value: 'town', npc: 'mabel', line: 'A TV crew! At MY festival! I\'m getting my hair done. Caleb says I\'m vain. Caleb can eat at the gas station.' },
+  { key: 'iron', value: 'took', log: { title: '*Floodlights', text: 'I took the TV crew to the white one. I watched its old wound open in the light. The board voted keep. I keep telling myself that\'s what matters. I keep telling myself a lot of things. Harlan wrote that, once. Word for word.' } },
+  { key: 'iron', value: 'refused', log: { title: '*The TV Man', text: 'A producer offered network money for the white one. I said no. It\'s the same offer Harlan said yes to, in his way. Now I have to find another way to save the town before Fall 28. Good. Let it be hard.' } },
+  { key: 'iron', value: 'town', log: { title: '*The TV Man', text: 'A producer wanted the white one. I sold him the town instead: the festival, the fiddles, Nora. He thinks it\'s "folksy." It is. It\'s the best thing I know.' } },
 );
 
 const CARVER_AIRED: StoryLetter = {
@@ -114,7 +115,7 @@ const CARVER_AIRED: StoryLetter = {
     g.gold += 600;
     say(g, [
       'A fat envelope from MOUNTAIN STATE MONSTERS, and inside it a check and a note in Del Carver\'s scrawl.',
-      '"Christmas special aired. Fiddles, pie, Agnes crying by the fire, two kids explaining the Junior Cryptid Club handbook for nine straight minutes. No monsters. Highest-rated thing we ever made. I don\'t understand it either."',
+      '"Christmas special aired. Fiddles, pie, Nora crying by the fire, two kids explaining the Junior Cryptid Club handbook for nine straight minutes. No monsters. Highest-rated thing we ever made. I don\'t understand it either."',
       '"Location fee enclosed. Board member\'s wife called the network to ask where to buy a pepperoni roll. -D.C." (+600g)',
     ]);
   },
@@ -146,9 +147,9 @@ const BOARD_CUT: StoryLetter = {
   id: 'board_cut',
   ready: (g) => st(g, 'board') === 'cut',
   read: (g) => say(g, [
-    'County letterhead. Harlan Pruitt\'s handwriting, not a typist\'s.',
+    'County letterhead. Lloyd Pruitt\'s handwriting, not a typist\'s.',
     '"Ranger. The board met. I made the case. Without the festival I couldn\'t make it stick. The branch line and the post office stay, barely. The school bus is cut, as of the first of the month."',
-    '"I\'m sorry. I mean that. Throw your festival anyway. I\'ll come. And I\'ll keep fighting for the bus. -H. Pruitt"',
+    '"I\'m sorry. I mean that. Throw your festival anyway. I\'ll come. And I\'ll keep fighting for the bus. -L. Pruitt"',
     '(The Pine Hollow school bus has been cut. The kids will have to get to the consolidated school in Elkins some other way.)',
   ]),
 };
@@ -157,20 +158,20 @@ const BUS_BACK: StoryLetter = {
   id: 'bus_back',
   ready: (g) => st(g, 'bus') === 'restored',
   read: (g) => say(g, [
-    'A postcard: a yellow school bus, and on the back, three words in Harlan Pruitt\'s hand.',
-    '"Bus is back. -H.P."',
-    'Underneath, in a crayon you recognize: "THANK YOU RANGER!!! -Pippa (and Sam)". They must have intercepted the mail at the store.',
+    'A postcard: a yellow school bus, and on the back, three words in Lloyd Pruitt\'s hand.',
+    '"Bus is back. -L.P."',
+    'Underneath, in a crayon you recognize: "THANK YOU RANGER!!! -Wren (and Leo)". They must have intercepted the mail at the store.',
   ]),
 };
 
 remember(
-  { key: 'board', value: 'cut', npc: 'pippa', flag: 'cut_bus', line: 'No more bus. Ruth drives us to Elkins now. She goes twenty miles an hour and sings the WHOLE way.' },
+  { key: 'board', value: 'cut', npc: 'pippa', flag: 'cut_bus', line: 'No more bus. Esther drives us to Elkins now. She goes twenty miles an hour and sings the WHOLE way.' },
   { key: 'board', value: 'cut', npc: 'ruth', flag: 'cut_bus', line: 'I don\'t mind driving the children. I mind the county. I\'ve written them four letters. Earl would have written forty.' },
   { key: 'board', value: 'cut', npc: 'agnes', line: 'The bus. Well. We\'ll fight it. This town is very good at fighting things slowly.' },
   { key: 'board', value: 'kept', npc: 'barnaby', line: 'Board voted KEEP. First time since \'79 the county\'s done right by us. You did that. Don\'t argue.' },
-  { key: 'bus', value: 'restored', npc: 'sam', line: 'The bus came back! I\'m going to sit in the very back seat. That\'s the cool seat. Ruth says I can\'t but she doesn\'t drive it anymore.' },
-  { key: 'board', value: 'cut', log: { title: '*Fall 28', text: 'The board met before we were ready. They cut the school bus. Ruth drives the kids to Elkins now, singing. Pruitt says he\'ll keep fighting. So will I.' } },
-  { key: 'board', value: 'kept', log: { title: '*Fall 28', text: 'The board met and voted KEEP. Everything. The festival did it, and Agnes, and every single person in this town. Pruitt shook my hand like he meant it.' } },
+  { key: 'bus', value: 'restored', npc: 'sam', line: 'The bus came back! I\'m going to sit in the very back seat. That\'s the cool seat. Esther says I can\'t but she doesn\'t drive it anymore.' },
+  { key: 'board', value: 'cut', log: { title: '*Fall 28', text: 'The board met before we were ready. They cut the school bus. Esther drives the kids to Elkins now, singing. Pruitt says he\'ll keep fighting. So will I.' } },
+  { key: 'board', value: 'kept', log: { title: '*Fall 28', text: 'The board met and voted KEEP. Everything. The festival did it, and Nora, and every single person in this town. Pruitt shook my hand like he meant it.' } },
 );
 
 /* ================================================================== */
@@ -187,7 +188,7 @@ const PRUITT_LETTER: StoryLetter = {
     g.progress.days.pruitt2 = d;
     say(g, [
       'A plain envelope, no county seal. Inside, a note on a page torn from a pocket notebook.',
-      '"Ranger. I\'m coming up Saturday. Not on county business. I\'ve spent a year writing about your town and I\'ve never actually seen it. Show me something real. I\'ll be on the platform at nine. -Harlan"',
+      '"Ranger. I\'m coming up Saturday. Not on county business. I\'ve spent a year writing about your town and I\'ve never actually seen it. Show me something real. I\'ll be on the platform at nine. -Lloyd"',
     ]);
   },
 };
@@ -196,8 +197,8 @@ function pruittTalk(g: Game): boolean {
   if (g.progress.days.pruitt2 !== g.clock.day || st(g, 'pruitt')) return false;
   const warden = WARDENS.find((w) => g.dex[w].logged);
   ask(g, [
-    'Harlan Pruitt is on the platform in a flannel shirt instead of the county windbreaker. He looks ten years younger and very nervous.',
-    'PRUITT: "I\'ve read every report you\'ve filed with Agnes. Every one. I don\'t believe half of them, and I don\'t disbelieve the other half." He takes a breath. "Show me something real, ranger. Whatever you think is real."',
+    'Lloyd Pruitt is on the platform in a flannel shirt instead of the county windbreaker. He looks ten years younger and very nervous.',
+    'PRUITT: "I\'ve read every report you\'ve filed with Nora. Every one. I don\'t believe half of them, and I don\'t disbelieve the other half." He takes a breath. "Show me something real, ranger. Whatever you think is real."',
   ], [
     { label: 'Take him to see a Warden, at dusk.', locked: warden ? undefined : 'you haven\'t met a Warden yet', fn: () => {
       setSt(g, 'pruitt', 'warden'); conduct(g, 'exposed');
@@ -216,11 +217,11 @@ function pruittTalk(g: Game): boolean {
       g.progress.days.pruitt_memorial = g.clock.day;
       say(g, [
         'You walk him to the memorial and let him read the names. All of them, 1914 and 1978. Somebody has left ramps again. You tell him about Danny Vance, and Walter\'s check, and Earl Haddix digging with his hands.',
-        'Then you take him to the diner. Mabel feeds him until he begs for mercy. Barney beats him at checkers. Ruth tells him about Earl. Pippa interviews him for the Club newsletter.',
+        'Then you take him to the diner. Ida feeds him until he begs for mercy. Artie beats him at checkers. Esther tells him about Earl. Wren interviews him for the Club newsletter.',
         'PRUITT, at the station, when the sun\'s going down: "That\'s the realest thing I\'ve seen in twenty years." He shakes your hand. "Next session I\'m going to fight for this town like it\'s mine. Give me a month."',
       ]);
     } },
-    { label: '"There\'s nothing to show you, Harlan. Go home."', fn: () => {
+    { label: '"There\'s nothing to show you, Lloyd. Go home."', fn: () => {
       setSt(g, 'pruitt', 'none');
       say(g, ['PRUITT: "...Right." He looks at the hills for a long time. "Right. Sorry to bother you, ranger."', 'He catches a ride back down with the mail truck. You watch it all the way to the bend.']);
     } },
@@ -233,11 +234,11 @@ remember(
   { key: 'pruitt', value: 'memorial', npc: 'mabel', line: 'That county man ate three pieces of pie and asked for the recipe for his mother. I gave it to him. Don\'t tell anybody.' },
   { key: 'pruitt', value: 'memorial', npc: 'ruth', line: 'That Mr. Pruitt sent me a card. About Earl. A real card, handwritten. Imagine.' },
   { key: 'pruitt', value: 'warden', log: { title: 'Something Real', text: 'I showed Pruitt a Warden. He cried on a log in the Old Growth. He\'ll fight for the town now, I know he will. But the woods watched me lead a stranger in. I can feel them keeping their distance.' } },
-  { key: 'pruitt', value: 'memorial', log: { title: 'Something Real', text: 'Showed Pruitt the memorial and the diner. The names, the ramps, Mabel\'s pie, Barney\'s checkers. He said it was the realest thing he\'d seen in twenty years. He\'s right. Monsters are the least of what\'s real up here.' } },
+  { key: 'pruitt', value: 'memorial', log: { title: 'Something Real', text: 'Showed Pruitt the memorial and the diner. The names, the ramps, Ida\'s pie, Artie\'s checkers. He said it was the realest thing he\'d seen in twenty years. He\'s right. Monsters are the least of what\'s real up here.' } },
 );
 
 /* ================================================================== */
-/* Clara's broadcast                                                   */
+/* Amara's broadcast                                                   */
 /* ================================================================== */
 
 const CLARA_BROADCAST: Beat = {
@@ -247,24 +248,24 @@ const CLARA_BROADCAST: Beat = {
   run: (g) => {
     const big = g.dex.sheepsquatch.logged ? 'the white one, the Sheepsquatch' : wardensLogged(g) ? CRYPTID_BY_ID[WARDENS.find((w) => g.dex[w].logged)!].name : null;
     ask(g, [
-      'Clara slides into your booth with a stack of reel boxes and two cups of coffee, and doesn\'t touch either.',
-      'CLARA: "The network affiliate in Charleston called. They want to syndicate WKPB\'s cryptid hour. Real money. The station could stay on the air another ten years. They want your footage. The best of it."',
-      'CLARA: "Here\'s my problem. The best of it tells people where to go. And some of the people who\'d go wouldn\'t bring bait. They\'d bring rifles." She finally drinks the coffee. "You decide. They\'re your tapes. And they\'re your woods."',
+      'Amara slides into your booth with a stack of reel boxes and two cups of coffee, and doesn\'t touch either.',
+      'AMARA: "The network affiliate in Charleston called. They want to syndicate WKPB\'s cryptid hour. Real money. The station could stay on the air another ten years. They want your footage. The best of it."',
+      'AMARA: "Here\'s my problem. The best of it tells people where to go. And some of the people who\'d go wouldn\'t bring bait. They\'d bring rifles." She finally drinks the coffee. "You decide. They\'re your tapes. And they\'re your woods."',
     ], [
       { label: 'Air the gentle ones: wisps, Jackalopes, the bog.', fn: () => {
         setSt(g, 'broadcast', 'safe'); g.progress.days.tourists = g.clock.day;
         befriend(g, 'clara', 30);
-        say(g, ['CLARA: "Wisps, Jackalopes and the Van Meter Visitor\'s glowing horn. Nothing anybody can shoot. Nothing anybody can find without a map I won\'t draw them."', 'A week later, cars with out-of-state plates start pulling in at the diner. Families. Birdwatchers. A busload of retirees who want pepperoni rolls and a look at the museum.', '(Visitors are buying local: what you ship sells for more for a few weeks.)']);
+        say(g, ['AMARA: "Wisps, Jackalopes and the Van Meter Visitor\'s glowing horn. Nothing anybody can shoot. Nothing anybody can find without a map I won\'t draw them."', 'A week later, cars with out-of-state plates start pulling in at the diner. Families. Birdwatchers. A busload of retirees who want pepperoni rolls and a look at the museum.', '(Visitors are buying local: what you ship sells for more for a few weeks.)']);
       } },
       { label: big ? `Air everything. Even ${big}.` : 'Air everything.', fn: () => {
         setSt(g, 'broadcast', 'all'); g.progress.days.poachers = g.clock.day;
         conduct(g, 'exposed'); g.gold += 1500;
-        say(g, ['CLARA, quietly: "...Okay. It\'s your call." She stacks the reels. "Charleston will pay well."', 'They do: a check for 1,500g, your share. The cryptid hour goes out in four states.', 'Two weeks later, Gideon comes into the diner with a coil of wire snares he cut out of the Old Growth. He drops it on the counter. He doesn\'t say anything. He doesn\'t have to.', '(+1,500g. Poachers are in the Old Growth, and the Wardens will be warier for a while.)']);
+        say(g, ['AMARA, quietly: "...Okay. It\'s your call." She stacks the reels. "Charleston will pay well."', 'They do: a check for 1,500g, your share. The cryptid hour goes out in four states.', 'Two weeks later, Caleb comes into the diner with a coil of wire snares he cut out of the Old Growth. He drops it on the counter. He doesn\'t say anything. He doesn\'t have to.', '(+1,500g. Poachers are in the Old Growth, and the Wardens will be warier for a while.)']);
       } },
       { label: 'Keep it all off the air.', fn: () => {
         setSt(g, 'broadcast', 'none');
         befriend(g, 'clara', 60);
-        say(g, ['Clara lets out a long breath, like she\'d been holding it since Charleston called. CLARA: "Thank you. I didn\'t want to be the one to say it."', 'CLARA: "The station will manage. We always do. Bake sale. Gideon will grumble and then bring a pie." She smiles. "Some stories come here to sleep. Let them."']);
+        say(g, ['Amara lets out a long breath, like she\'d been holding it since Charleston called. AMARA: "Thank you. I didn\'t want to be the one to say it."', 'AMARA: "The station will manage. We always do. Bake sale. Caleb will grumble and then bring a pie." She smiles. "Some stories come here to sleep. Let them."']);
       } },
     ]);
   },
@@ -281,20 +282,20 @@ const POACHERS: Beat = {
   ], [
     { label: 'Cut it free, then pull every snare on the line.', fn: () => {
       conduct(g, 'freed', 2); setSt(g, 'poachers', 'cleared');
-      say(g, ['You kneel and work the wire loose, slowly, talking low. The second it\'s free, it\'s gone, a brown blur in the ferns. Then you walk the line and pull every stake. Eleven of them.', 'Your hands are cut up by the end. You carry the wire to Gideon, who melts it down without a word and then makes you a cup of coffee, which is a lot of words, for Gideon.']);
+      say(g, ['You kneel and work the wire loose, slowly, talking low. The second it\'s free, it\'s gone, a brown blur in the ferns. Then you walk the line and pull every stake. Eleven of them.', 'Your hands are cut up by the end. You carry the wire to Caleb, who melts it down without a word and then makes you a cup of coffee, which is a lot of words, for Caleb.']);
     } },
-    { label: 'Free it, then go get Gideon and Toby.', fn: () => {
+    { label: 'Free it, then go get Caleb and Milo.', fn: () => {
       conduct(g, 'freed'); setSt(g, 'poachers', 'gideon');
-      say(g, ['You cut the Jackalope loose and run for town. By dark, Gideon, Toby and Barney have walked the whole Old Growth with lanterns.', 'They find the camp. Gideon has a quiet word with three men from out of state. They leave that night. Nobody in town will say exactly what the quiet word was.']);
+      say(g, ['You cut the Jackalope loose and run for town. By dark, Caleb, Milo and Artie have walked the whole Old Growth with lanterns.', 'They find the camp. Caleb has a quiet word with three men from out of state. They leave that night. Nobody in town will say exactly what the quiet word was.']);
     } },
   ]),
 };
 
 remember(
   { key: 'broadcast', value: 'all', npc: 'gideon', line: 'Pulled another snare line out of the hemlocks this morning. Charleston money. Hope it keeps the station warm.' },
-  { key: 'broadcast', value: 'safe', npc: 'mabel', line: 'Busload of retirees from Ohio! They ate every pepperoni roll in the building. I love the radio. I love Clara. I love you.' },
-  { key: 'broadcast', value: 'none', npc: 'clara', line: 'We raised three hundred dollars at the bake sale. Gideon made a pie. It was terrible. We sold it for forty dollars.' },
-  { key: 'poachers', value: 'cleared', npc: 'toby', line: 'Gideon says you pulled eleven snares by yourself. ELEVEN. Can you teach me that? Not the bleeding part.' },
+  { key: 'broadcast', value: 'safe', npc: 'mabel', line: 'Busload of retirees from Ohio! They ate every pepperoni roll in the building. I love the radio. I love Amara. I love you.' },
+  { key: 'broadcast', value: 'none', npc: 'clara', line: 'We raised three hundred dollars at the bake sale. Caleb made a pie. It was terrible. We sold it for forty dollars.' },
+  { key: 'poachers', value: 'cleared', npc: 'toby', line: 'Caleb says you pulled eleven snares by yourself. ELEVEN. Can you teach me that? Not the bleeding part.' },
 );
 
 /* ================================================================== */
@@ -307,7 +308,7 @@ const VOSS_LETTER: StoryLetter = {
   ready: (g) => !!anyRare(g) && g.progress.act >= 2 && !buyersBarred(g),
   read: (g) => {
     g.progress.days.voss = g.clock.day + 1;
-    say(g, ['Heavy cream card stock, a monogram pressed into it: A.V.', '"Ranger. I understand you have photographed a true variant. I should very much like to discuss an acquisition. I will be at your station platform from tomorrow, for three days, from ten. Discretion assured. -Anton Voss"']);
+    say(g, ['Heavy cream card stock, a monogram pressed into it: V.V.', '"Ranger. I understand you have photographed a true variant. I should very much like to discuss an acquisition. I will be at your station platform from tomorrow, for three days, from ten. Discretion assured. -Victor Voss"']);
   },
 };
 
@@ -331,17 +332,17 @@ function vossTalk(g: Game): void {
       setSt(g, 'voss', 'refused'); conduct(g, 'refused'); g.progress.flags.add('voss_gone');
       say(g, ['VOSS: "Everything is for sale, ranger. Only the price is a secret." He stands, finally. "But I have been told no before. It is good for me." He leaves a card on the bench, in case you change your mind. You put it in the stove that night.']);
     } },
-    { label: 'Give the print to Agnes for the museum instead.', fn: () => {
+    { label: 'Give the print to Nora for the museum instead.', fn: () => {
       setSt(g, 'voss', 'museum'); conduct(g, 'refused'); g.progress.flags.add('voss_gone');
       befriend(g, 'agnes', 60);
-      say(g, ['You walk straight past Voss to the Historical Society and put the print in Agnes\'s hands.', 'AGNES: "Oh." She holds it the way you\'d hold a baby bird. "Oh, my." She hangs it behind the front desk, where anybody can see it and nobody can buy it. The placard reads: "TAKEN WITH PATIENCE. NOT FOR SALE. -A.V."', 'Voss reads the placard on his way out of town. He almost smiles.']);
+      say(g, ['You walk straight past Voss to the Historical Society and put the print in Nora\'s hands.', 'NORA: "Oh." She holds it the way you\'d hold a baby bird. "Oh, my." She hangs it behind the front desk, where anybody can see it and nobody can buy it. The placard reads: "TAKEN WITH PATIENCE. NOT FOR SALE. -N.V."', 'Voss reads the placard on his way out of town. He almost smiles.']);
     } },
   ]);
 }
 
 remember(
-  { key: 'voss', value: 'sold', npc: 'agnes', line: 'There\'s a man selling prints of your rare one in a gallery in Pittsburgh. Clara saw the listing. I suppose that\'s your business, dear.' },
-  { key: 'voss', value: 'museum', npc: 'clara', line: 'I stood in front of that print at the Society for twenty minutes yesterday. "Not for sale." Best placard Agnes ever wrote.' },
+  { key: 'voss', value: 'sold', npc: 'agnes', line: 'There\'s a man selling prints of your rare one in a gallery in Pittsburgh. Amara saw the listing. I suppose that\'s your business, dear.' },
+  { key: 'voss', value: 'museum', npc: 'clara', line: 'I stood in front of that print at the Society for twenty minutes yesterday. "Not for sale." Best placard Nora ever wrote.' },
   { key: 'voss', value: 'refused', npc: 'barnaby', line: 'That collector fella tipped me five dollars to carry his bag. I gave it to the church plate. Felt cleaner.' },
 );
 
@@ -378,7 +379,7 @@ const INDRID_BARGAIN: Beat = {
 };
 
 remember(
-  { key: 'indrid', value: 'bargain', log: { title: 'The Short Way', text: 'The man in green offered me the short way to Elias, and I took it. Sooner is kinder, he said. I don\'t know. Somewhere in the hemlocks something turned its back on me. I felt it.' } },
+  { key: 'indrid', value: 'bargain', log: { title: 'The Short Way', text: 'The man in green offered me the short way to Harlan, and I took it. Sooner is kinder, he said. I don\'t know. Somewhere in the hemlocks something turned its back on me. I felt it.' } },
   { key: 'indrid', value: 'refused', log: { title: 'The Slow Way', text: 'Indrid Cold offered to skip me past the last Wardens. I said no. "Good," he said. I think he meant it. I think it was a test, and I think I passed, and I think I\'ll never be sure.' } },
 );
 
@@ -437,7 +438,7 @@ const OMEN_BUSTER: Beat = {
     omenMet(g, 'buster', [
       'A long, baying howl. Buster comes crashing out of the orchard, nose down, ears flying, after something only he can smell.',
       'You catch him by the collar three rows from the ridge trail. He licks your face, delighted, and tries to keep going. You walk him all the way back to the station.',
-      'BARNEY, on the platform, white as a sheet: "I\'ve been calling him since dawn." He hugs the dog. Then, after a second, he hugs you. "How\'d you know where he\'d be?" You tell him a man in a green suit told you. Barney doesn\'t laugh.',
+      'ARTIE, on the platform, white as a sheet: "I\'ve been calling him since dawn." He hugs the dog. Then, after a second, he hugs you. "How\'d you know where he\'d be?" You tell him a man in a green suit told you. Artie doesn\'t laugh.',
     ]);
   },
 };
@@ -449,9 +450,9 @@ const OMEN_KIDS: Beat = {
   run: (g) => {
     befriend(g, 'pippa', 30); befriend(g, 'sam', 30);
     omenMet(g, 'kids', [
-      'Two small figures on the boardwalk, heading for the springs, one with a flashlight and one with a net. PIPPA: "We\'re TRACKING. It\'s science."',
+      'Two small figures on the boardwalk, heading for the springs, one with a flashlight and one with a net. WREN: "We\'re TRACKING. It\'s science."',
       'You walk out to them, slowly. Three planks past where they\'re standing, the boardwalk is rotten straight through, black water underneath.',
-      'You show them. Sam goes quiet. Pippa puts it in her notebook: "RULE FIVE: ASK THE RANGER ABOUT THE BOARDWALK." You walk them home, one hand each.',
+      'You show them. Leo goes quiet. Wren puts it in her notebook: "RULE FIVE: ASK THE RANGER ABOUT THE BOARDWALK." You walk them home, one hand each.',
     ]);
   },
 };
@@ -463,8 +464,8 @@ export function omenOvernight(g: Game): string | null {
   setSt(g, `omen_${o}`, 'missed');
   delete g.progress.story.omen;
   if (o === 'fire') { g.progress.days.bald_burned = g.clock.day; return 'Word came down the ridge: a grass fire burned half the High Bald yesterday. Opa Walter\'s herb days are off for a week.'; }
-  if (o === 'buster') return 'Barney spent all of yesterday hunting the hills for Buster. The dog came home at midnight, muddy and proud of himself.';
-  return 'Pippa and Sam went through the rotten boardwalk in the Glades last night, up to their chests. Ruth pulled them out. Everybody is fine. Everybody is grounded.';
+  if (o === 'buster') return 'Artie spent all of yesterday hunting the hills for Buster. The dog came home at midnight, muddy and proud of himself.';
+  return 'Wren and Leo went through the rotten boardwalk in the Glades last night, up to their chests. Esther pulled them out. Everybody is fine. Everybody is grounded.';
 }
 
 remember(
@@ -515,6 +516,7 @@ export function storyTalk(g: Game, id: string): boolean {
   if (g.selected?.id === 'rusted_irons' && showIrons(g, id)) return true;
   if (g.selected?.id === 'check_312' && giveCheck(g, id)) return true;
   if (year2Talk(g, id)) return true;
+  if (act2Talk(g, id)) return true;
   if (id === 'carver') { carverTalk(g); return true; }
   if (id === 'voss') { vossTalk(g); return true; }
   if (id === 'inspector') return pruittTalk(g);
@@ -551,6 +553,9 @@ export function storyEncounter(g: Game, cid: string): { startle: number; trust: 
   if (cid === 'sasquatch' && ew >= 0 && ew < 28) { startle += 15; lines.push('It remembers the stranger you brought to the hemlocks.'); }
   if (warden && st(g, 'indrid') === 'bargain' && !g.dex[cid].logged) { startle += 20; lines.push('It knows you came the short way.'); }
   if (st(g, 'indrid') === 'refused' && warden) { trust += 5; }
+  // Strangers Voss's buyers sent into the woods after the Act II sale.
+  const vw = vossWary(g);
+  if (vw) { startle += vw; lines.push('Strangers have walked these woods lately. It is watching the edges of the path.'); }
   return { startle, trust, lines };
 }
 

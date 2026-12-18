@@ -4,8 +4,11 @@
  * Flow: "!" alert → the camcorder powers on → you watch the cryptid through the
  * ranger's viewfinder (REC dot, tape counter, battery, focus reticle, and
  * region-matched foreground framing) → 4-slot Field Kit turns → Trust 100% logs
- * the cryptid (specimen + Dex) / Startle 100% ends it → the camcorder powers off.
- * The rules are unchanged from the GBC split-screen original; only the framing is new.
+ * the cryptid (specimen + Dex) / Startle 100% ends it → a short wrap-up (a capture confirmation, or the
+ * creature slipping away into the region's cover) → the camcorder powers off.
+ * Every turn the creature telegraphs what it is about to do (an OPENING, a STEADY beat or a GUARDED one),
+ * ZOOM trades readable tells against a little Startle on sudden moves, and each turn ends with a plain
+ * Trust / Startle tally that says why.
  */
 import { skillLevel, prof, calmActive } from './skills';
 import { afterEncounter, charges, noteStolen, shaken } from './risk';
@@ -33,6 +36,7 @@ import { clamp } from '../util';
 import { O } from '../data/tiles';
 import { exposeFilm } from './film';
 import { drawClipped, More, tapMore } from '../ui/readMore';
+import { drawBackdrop, drawAtmosphere, drawVignette, lookOf } from '../graphics/encounterScene';
 
 export interface EncounterSetup {
   def: CryptidDef;
@@ -44,17 +48,22 @@ export interface EncounterSetup {
   approach?: 'quiet' | 'bumped';
 }
 
-type Phase = 'alert' | 'wipeIn' | 'msg' | 'menu' | 'kitCat' | 'kitPick' | 'focus' | 'wipeOut';
+type Phase = 'alert' | 'wipeIn' | 'msg' | 'menu' | 'kitCat' | 'kitPick' | 'focus' | 'wrap' | 'wipeOut';
 /** Shots before it loses interest (so dithering costs you). */
 const SHOT_LIMIT = 12;
 type Category = keyof Kit;
 type Outcome = 'logged' | 'bolted' | 'retreat' | 'fled' | 'forced';
+
+/** One change to a meter this turn, and why: the turn's tally is a list of these. */
+interface Delta { k: 'T' | 'S'; n: number; why: string }
 
 interface Msg {
   text: string;
   trust: number;
   startle: number;
   fx?: () => void;
+  /** A turn tally (drawn as +/- chips with their reasons instead of typed text). */
+  delta?: Delta[];
 }
 
 const CATS: Category[] = ['bait', 'signal', 'document', 'stealth'];
@@ -63,7 +72,7 @@ const LOUD = new Set(['brass_bell', 'silver_bell', 'static_radio', 'mimic_call']
 const PASSIVE: Record<string, number> = { skittish: 5, neutral: 2, predator: 4, territorial: 3, spectral: 2 };
 
 /** What the creature is about to do: telegraphed in the viewfinder before your move. */
-type Intent = 'approach' | 'display' | 'feint' | 'watch' | 'forage' | 'withdraw' | 'charge';
+type Intent = 'approach' | 'display' | 'feint' | 'watch' | 'forage' | 'withdraw' | 'charge' | 'settle';
 const INTENT_LABEL: Record<Intent, string> = {
   approach: 'IT EDGES CLOSER',
   display: 'IT DRAWS ITSELF UP',
@@ -72,6 +81,7 @@ const INTENT_LABEL: Record<Intent, string> = {
   forage: 'IT NOSES AT THE GROUND',
   withdraw: 'IT TURNS AWAY',
   charge: 'IT COILS TO CHARGE',
+  settle: 'IT PAUSES TO SETTLE',
 };
 
 /** The tell, as the timing line names it ("right for its display"). */
@@ -83,7 +93,33 @@ const INTENT_NOUN: Record<Intent, string> = {
   forage: 'its foraging',
   withdraw: 'it turning away',
   charge: 'its charge',
+  settle: 'its pause',
 };
+
+/** The rhythm of a turn: a calm OPENING (it sniffs or settles), a STEADY beat, or a GUARDED, tense one. */
+type Beat = 'open' | 'steady' | 'guarded';
+const BEAT_OF: Record<Intent, Beat> = {
+  settle: 'open', forage: 'open', watch: 'steady', approach: 'steady', display: 'steady', feint: 'guarded', charge: 'guarded', withdraw: 'guarded',
+};
+const BEAT_LABEL: Record<Beat, string> = { open: 'OPENING', steady: 'STEADY', guarded: 'GUARDED' };
+const BEAT_COL: Record<Beat, number> = { open: P.FERN, steady: P.MIST, guarded: P.AMBER };
+const STANCE_COL: Record<Stance, number> = { AGITATED: P.RED, CURIOUS: P.FERN, SPECTRAL: P.VIOLET, PRIDEFUL: P.AMBER, SHY: P.MIST };
+
+/** The plain-English telegraph: what it is about to do (wide view), and the finer read the 2.0x zoom resolves. */
+const TELL: Record<Intent, [string, string]> = {
+  approach: ['Edging closer, curious about you.', 'Leaning in, unhurried. Food or a slow step suits it.'],
+  display: ['Drawing itself up to show off.', 'Holding the pose, waiting on you. A bold sound or a photo fits.'],
+  feint: ['Tensing up. Something sudden may come.', 'Tension with no commitment behind it. Stay still and it eases.'],
+  charge: ['Tensing up. Something sudden may come.', 'Fully committed, eyes locked on you. Freeze, or ring something bold.'],
+  watch: ['Watching you, not moving.', 'Still and steady, nothing building. Stay quiet or sketch.'],
+  forage: ['Distracted, its attention off you.', 'Calm and busy: an opening. Food or a sketch lands well.'],
+  withdraw: ['Turning away. About to lose interest.', 'Edging off, losing interest. Food, a call or a slow step holds it.'],
+  settle: ['Pausing to settle. A quiet moment.', 'Breathing slows and its guard drops: an opening. Anything gentle lands.'],
+};
+
+type Tone = 'safe' | 'unknown' | 'caution' | 'risk';
+interface Risk { tag: string; tone: Tone; note: string; tell: boolean }
+const TONE_COL: Record<Tone, number> = { safe: P.FERN, unknown: P.MIST, caution: P.AMBER, risk: P.RED };
 
 /** Tier 4 encounters get their own recurring tell, keyed to how deep into the encounter you are. */
 interface Signature {
@@ -308,6 +344,29 @@ export class Encounter implements Overlay {
   /** How the move itself went over this turn (bait, signal), so the timing line can say "but" or "and". */
   private verdict: 'good' | 'bad' | null = null;
   private intentSig = false;
+  /** Camcorder zoom: 1.0x wide or 2.0x tight, and the tween between them (0..1). */
+  private zoomOn = false;
+  private shownZoom = 0;
+  /** Why the meters are moving right now, and the turn's running tally of changes. */
+  private why = '';
+  private ledger: Delta[] = [];
+  /** Rhythm: the beats you have faced, the last intent, and whether one has been rolled yet. */
+  private beatHist: Beat[] = [];
+  private lastIntent: Intent | null = null;
+  private rolled = false;
+  /** The same move three turns running dulls it. */
+  private lastMove = '';
+  private repeats = 0;
+  private habit = false;
+  /** What it made of each bait this encounter, so the kit can warn you off a bad one. */
+  private baitSeen: Record<string, 'love' | 'dislike' | 'meh'> = {};
+  /** Floating +/- numbers by the meters. */
+  private pops: Array<{ k: 'T' | 'S'; n: number; t: number }> = [];
+  private snapT = 0;
+  private snapS = 0;
+  /** Wrap-up: how long it runs, and where the tape stopped. */
+  private wrapDur = 1.6;
+  private tapeStop: number | null = null;
   /** Turns left in which a Flash Photo is a guaranteed gold shot. */
   private window = 0;
   /** The one bold Push In each encounter. */
@@ -346,6 +405,7 @@ export class Encounter implements Overlay {
     this.wary = game.progress.waryUntil(this.def.id) > game.clock.day;
     if (this.wary) this.startle = Math.min(70, this.startle + 15);
     this.shownStartle = this.startle;
+    this.snapS = this.startle;
     this.startT = game.time;
     this.tapeBase = 600 + (game.stats.daysPlayed * 137 + Object.values(game.dex).reduce((a, e) => a + e.encounters, 0) * 211) % 9000;
     this.stance = this.def.stances[Math.floor(this.rnd() * this.def.stances.length)];
@@ -367,12 +427,54 @@ export class Encounter implements Overlay {
   private nextMsg(): void {
     this.cur = this.queue.shift() ?? null;
     this.shown = 0;
-    if (this.cur) { this.phase = 'msg'; this.cur.fx?.(); return; }
-    if (this.outcome) { this.phase = 'wipeOut'; this.t = 0; this.finish(); }
+    if (this.cur) {
+      // Numbers float up by the meters as each line lands.
+      if (this.turn > 0 && !this.cur.delta) {
+        if (this.cur.trust !== this.snapT) this.pops.push({ k: 'T', n: this.cur.trust - this.snapT, t: 1.5 });
+        if (this.cur.startle !== this.snapS) this.pops.push({ k: 'S', n: this.cur.startle - this.snapS, t: 1.5 });
+      }
+      this.snapT = this.cur.trust; this.snapS = this.cur.startle;
+      this.phase = 'msg'; this.cur.fx?.(); return;
+    }
+    if (this.outcome) { this.phase = 'wrap'; this.t = 0; this.finish(); this.wrapStart(); }
     else this.phase = 'menu';
   }
 
+  /** The exit beat: a capture confirmation when logged, the creature slipping off when it is not. */
+  private wrapStart(): void {
+    this.tapeStop = this.game.time;
+    this.pops = [];
+    this.wrapDur = this.outcome === 'logged' ? 2.7 : this.outcome === 'fled' ? 2.0 : this.outcome === 'retreat' ? 1.8 : this.outcome === 'forced' ? 1.5 : 1.6;
+    if (this.outcome === 'logged') { this.flash = 0.9; sfx.shutter(); }
+    else if (this.outcome === 'forced') this.shake = 1.2;
+    else this.zoomOn = false;
+  }
+
+  /** Name why the next change happens (shown in the turn tally). */
+  private because(why: string): void { this.why = why; }
+
+  /** Record what a change really did (after clamps and modifiers), under the current reason. */
+  private note(k: 'T' | 'S', before: number, after: number): void {
+    const n = Math.round(after - before);
+    if (!n) return;
+    const hit = this.ledger.find((d) => d.k === k && d.why === this.why && Math.sign(d.n) === Math.sign(n));
+    if (hit) hit.n += n; else this.ledger.push({ k, n, why: this.why || 'THIS TURN' });
+  }
+
   private addTrust(n: number): void {
+    const before = this.trust;
+    this.addTrustRaw(n);
+    this.note('T', before, this.trust);
+  }
+
+  private addStartle(n: number): void {
+    const before = this.startle;
+    this.addStartleRaw(n);
+    this.note('S', before, this.startle);
+  }
+
+  private addTrustRaw(n: number): void {
+    if (n > 0 && this.habit) n = Math.round(n * 0.6);
     if (n > 0) {
       if (calmActive(this.game)) n = Math.round(n * (skillLevel(this.game, 'folklore') >= 8 ? 1.3 : 1.2));
       if ((this.curCat === 'document' || this.curCat === 'stealth') && prof(this.game, 'patient')) n = Math.round(n * 1.2);
@@ -385,7 +487,8 @@ export class Encounter implements Overlay {
     this.trust = clamp(this.trust + n, 0, 100);
   }
 
-  private addStartle(n: number): void {
+  private addStartleRaw(n: number): void {
+    if (n < 0 && this.habit) n = Math.round(n * 0.6);
     if (n > 0) {
       if (this.has('fastStartle')) n *= 1.5;
       if (this.has('slowStartle')) n *= 0.5;
@@ -459,7 +562,8 @@ export class Encounter implements Overlay {
       this.game.progress.flags.add('tut_enc');
       this.say('FIELD GUIDE: Fill TRUST to 100% to log it. Don\'t let STARTLE hit 100% or it bolts. Every turn it gets a little jumpier, and you only have ' + SHOT_LIMIT + ' shots.');
       this.say('FIELD GUIDE: BAIT is food it may love. SIGNAL calms its mood (see STANCE). DOC records it. STEALTH steadies it.');
-      this.say('FIELD GUIDE: Watch the INTENT at the top of the viewfinder. Answer it: freeze for a feint or a charge, offer food when it forages, stand your ground when it displays.');
+      this.say('FIELD GUIDE: Watch the INTENT at the top of the viewfinder and the line under it. Answer it: freeze for a feint or a charge, offer food when it forages, stand your ground when it displays. Each turn is an OPENING (calm), a STEADY beat or a GUARDED one; the same trick three times running stops working.');
+      this.say('FIELD GUIDE: ZOOM (TAB, the DEX pill, or tap ZOOM) closes to 2.0x. Tight, you read its tells in detail and see which moves answer them, but a sudden lunge or shift startles you more. Dots by each move: green safe, grey untried, amber off-mood, red risky. After every turn, TURN RESULT says what moved and why.');
       this.say('FIELD GUIDE: PUSH IN is a gamble: +20 Trust, +18 Startle, once. A Flash Photo needs film; catch the PHOTO WINDOW for a free gold shot. Every turn spends daylight.');
       this.say('FIELD GUIDE: Spent rolls come home with exposed frames. Dr. Okafor develops them in the darkroom over the diner, and the negatives name what else was standing there.');
     }
@@ -472,6 +576,13 @@ export class Encounter implements Overlay {
     this.gainThisTurn = 0;
     this.curCat = cat;
     this.verdict = null;
+    this.ledger = [];
+    // The same move three turns running dulls it (bait runs out and the camera has its own beat, so they are exempt).
+    const key = `${cat}:${id}`, prevMove = this.lastMove, prevRepeats = this.repeats;
+    this.repeats = key === this.lastMove ? this.repeats + 1 : 0;
+    this.lastMove = key;
+    this.habit = this.repeats >= 2 && cat !== 'bait' && id !== 'flash_photo';
+    this.because(cat === 'bait' ? 'THE BAIT' : cat === 'signal' ? 'THE SIGNAL' : cat === 'document' ? 'THE SHOT' : 'YOUR POSTURE');
     const breathPrev = this.breathLast;
     this.breathLast = false;
     let used = true;
@@ -480,16 +591,30 @@ export class Encounter implements Overlay {
     else if (cat === 'signal') this.doSignal(id, breathPrev);
     else if (cat === 'document') this.doDocument(id);
     else this.doStealth(id);
-    if (!used) { this.turn--; this.nextMsg(); return; }
+    if (!used) { this.turn--; this.lastMove = prevMove; this.repeats = prevRepeats; this.habit = false; this.ledger = []; this.nextMsg(); return; }
+    if (this.habit) { this.because('USED TO IT'); this.say('It has seen that trick before and barely reacts.'); }
     this.resolveIntent(cat, id);
+    this.habit = false;
     this.window = 0;
     this.game.spendMinutes(3);
     this.advancePhase();
+    const mark = this.queue.length;
     if (!this.checkEnd()) {
       this.react();
       if (!this.checkEnd()) this.goldNudge();
     }
+    this.closeTurn(mark);
     this.nextMsg();
+  }
+
+  /** Queue the turn's tally (before any ending lines, so you see what tipped it). */
+  private closeTurn(mark: number): void {
+    const list = this.ledger.filter((d) => d.n);
+    this.ledger = [];
+    if (!list.length) return;
+    list.sort((a, b) => Math.abs(b.n) - Math.abs(a.n));
+    const m: Msg = { text: '', trust: this.trust, startle: this.startle, delta: list.slice(0, 4) };
+    if (this.outcome) this.queue.splice(mark, 0, m); else this.queue.push(m);
   }
 
   /** Trust a Gold Flash Photo needs with this camera (lower with better lenses, Naturalist, the Archivist's Lens). */
@@ -520,6 +645,7 @@ export class Encounter implements Overlay {
       this.attuneMissed = this.attuneTurn === this.turn - 1;
       if (this.attuneMissed) { this.addStartle(6); this.say('You reach for the hum again, but the note slips away. It flinches at the silence.'); return true; }
       this.attuneTurn = this.turn;
+      this.because('ATTUNED');
       this.say('You hum, low, the way the Choir does at the fountain.');
       this.addTrust(8);
       this.obs.behavior = true;
@@ -528,6 +654,7 @@ export class Encounter implements Overlay {
     }
     if (id === 'steward_focus') {
       this.stewarded = true;
+      this.because('STEWARD FOCUS');
       this.addStartle(-12);
       this.say('You set down everything you carry and simply keep watch, the way a steward does.');
       if (this.startle <= 0) { this.addTrust(10); sfx.trustChime(); this.say(`The quiet holds. The ${n} steps closer. (+10 Trust)`); }
@@ -539,6 +666,7 @@ export class Encounter implements Overlay {
     this.game.inv.remove('film_roll', 1);
     this.exposeFrame();
     this.rigged = true;
+    this.because('FLASH-RIG');
     this.say('You fire the Flash-Rig: three bulbs at once.', () => { this.flash = 1; sfx.shutter(); this.shake = 0.4; });
     this.addTrust(6); this.addStartle(25);
     const left = this.game.inv.add('tabloid_print', 1);
@@ -555,6 +683,7 @@ export class Encounter implements Overlay {
     if (prof(this.game, 'outfitter') && this.rnd() < 0.5) this.say(`You toss the ${it.name}, and get it back after. (Master Outfitter)`);
     else { takeBait(this.game, id); this.say(`You toss the ${it.name}.`); }
     if (id === 'brimstone_incense') {
+      this.because('INCENSE');
       this.incenseTurns = 5;
       this.say('Cedar smoke curls around you. Predator Startle spikes are halved for 5 turns.');
       if (this.has('beast')) { this.addTrust(25); this.addStartle(-20); this.obs.behavior = true; this.say(`The ${n} breathes the smoke and calms!`); }
@@ -562,12 +691,13 @@ export class Encounter implements Overlay {
     }
     if (id === 'wisp_oil') this.game.wispNight = this.game.clock.day;
     if (id === 'lunar_dew') this.game.lunarNight = this.game.clock.day;
-    if (this.has('foodImmune') && id !== 'wisp_oil' && id !== 'lunar_dew') { this.addStartle(3); this.verdict = 'bad'; this.say(`The ${n} ignores physical food.`); return true; }
-    if (this.has('dodgeBait') && !this.mimicUsed) { this.addStartle(6); this.verdict = 'bad'; this.say(`The ${n} bats the ${it.name} away! (Try Mimic Call first.)`); return true; }
-    if (this.has('wendigo') && this.eyesRed) { this.addStartle(20); this.say('Its eyes blaze -- it lunges at the movement!'); return true; }
+    if (this.has('foodImmune') && id !== 'wisp_oil' && id !== 'lunar_dew') { this.because('IGNORES FOOD'); this.addStartle(3); this.verdict = 'bad'; this.say(`The ${n} ignores physical food.`); return true; }
+    if (this.has('dodgeBait') && !this.mimicUsed) { this.because('DODGED BAIT'); this.addStartle(6); this.verdict = 'bad'; this.say(`The ${n} bats the ${it.name} away! (Try Mimic Call first.)`); return true; }
+    if (this.has('wendigo') && this.eyesRed) { this.because('EYES FLARED'); this.addStartle(20); this.say('Its eyes blaze -- it lunges at the movement!'); return true; }
     if (this.has('pukwudgie') && this.turn === 1 && id === 'wild_honeycomb') this.honeyFed = true;
     const lunar = id === 'lunar_dew' && this.def.tier >= 3;
     if (this.def.lures.includes(id) || lunar) {
+      this.because('LOVED BAIT'); this.baitSeen[id] = 'love';
       this.addTrust(lunar ? 45 : 30);
       this.fedBait = true;
       this.obs.behavior = true;
@@ -575,9 +705,11 @@ export class Encounter implements Overlay {
       this.verdict = 'good';
       this.say(`The ${n} LOVES the ${it.name}! Trust soars.`);
     } else if (this.def.dislikes?.includes(id)) {
+      this.because('DISLIKED BAIT'); this.baitSeen[id] = 'dislike';
       this.addStartle(15); this.verdict = 'bad';
       this.say(`The ${n} recoils from the ${it.name}!`);
     } else {
+      this.because('WARY OF BAIT'); this.baitSeen[id] = 'meh';
       this.addTrust(6);
       this.addStartle(2);
       this.fedBait = true;
@@ -592,13 +724,14 @@ export class Encounter implements Overlay {
     if (id === 'mimic_call') this.mimicUsed = true;
     if (id === 'parabolic_dish') this.stanceKnown = true;
     const win = (trust: number, msg: string, calm = 0) => {
+      this.because('MOVE SUITED IT');
       this.addTrust(trust); if (calm) this.addStartle(-calm);
       this.obs.behavior = true; sfx.trustChime(); this.say(msg); this.verdict = 'good';
     };
     if (this.def.id === 'mothman' && id === 'dim_lantern' && this.game.progress.tools.lantern >= 2) return win(30, 'The High-Beam Lantern blazes -- the Mothman glides toward the light, transfixed!');
-    if (this.has('loudSpook') && LOUD.has(id)) { this.addStartle(30); this.verdict = 'bad'; this.say(`The noise shrieks through the rafters! The ${n} recoils.`); return; }
+    if (this.has('loudSpook') && LOUD.has(id)) { this.because('TOO LOUD'); this.addStartle(30); this.verdict = 'bad'; this.say(`The noise shrieks through the rafters! The ${n} recoils.`); return; }
     if (this.has('lanternMesmer') && id === 'dim_lantern') return win(35, `Mesmerized, the ${n} sways toward the lantern light.`);
-    // Clara calibrated it on the ridge: it finds a calm voice between stations for anyone.
+    // Amara calibrated it on the ridge: it finds a calm voice between stations for anyone.
     if (id === 'static_radio' && this.game.progress.flags.has('radio_calibrated') && !this.has('loudSpook')) {
       this.addTrust(this.has('radioCalm') || this.has('radioTune') ? 10 : 8); this.addStartle(-6);
     }
@@ -617,20 +750,22 @@ export class Encounter implements Overlay {
     if (this.has('vocal') && id === 'parabolic_dish') return win(30, `The dish catches its calls perfectly. The ${n} seems flattered.`);
     if (id === 'foghorn_call') {
       if (this.has('coastal')) return win(30, `The foghorn moans out over the water, and far off a bell buoy answers. The ${n} turns toward the sound, settled, as if it knows the call.`, 10);
-      this.addStartle(15); this.verdict = 'bad'; this.say(`The foghorn blares across the water. The ${n} doesn't care for it at all.`); return;
+      this.because('WRONG CALL'); this.addStartle(15); this.verdict = 'bad'; this.say(`The foghorn blares across the water. The ${n} doesn't care for it at all.`); return;
     }
     if (id === 'alphorn_call') {
       if (this.has('alpine')) return win(30, `The long, low note rolls out over the mountain. The ${n} lifts its head as if it has heard it all its life.`, 10);
-      this.addStartle(15); this.verdict = 'bad'; this.say(`The alphorn's blare bounces off the rock. The ${n} does not care for it at all.`); return;
+      this.because('WRONG CALL'); this.addStartle(15); this.verdict = 'bad'; this.say(`The alphorn's blare bounces off the rock. The ${n} does not care for it at all.`); return;
     }
     if (id === 'signal_lantern') {
       if (this.has('gorge')) return win(30, `You slide the signal lantern's shutter open. The pale beam crosses the ${n}, and it turns toward the light as if remembering an old road.`, 10);
       this.addStartle(15); this.verdict = 'bad'; this.say(`The signal lantern's beam swings over the ${n}. Something about the place is wrong, and it flinches away.`); return;
     }
     if (STANCE_COUNTERS[this.stance].includes(id)) {
+      this.because('MATCHED ITS MOOD');
       this.addTrust(20); this.addStartle(-10); this.obs.behavior = true; sfx.trustChime(); this.verdict = 'good';
       this.say(`It works! The ${this.stance} ${n} settles down.`);
     } else {
+      this.because('WRONG FOR ITS MOOD');
       this.addTrust(3); this.addStartle(6); this.verdict = 'bad';
       this.say(`The ${moveName(id)} isn't what the ${this.stance} ${n} wants.`);
     }
@@ -640,21 +775,24 @@ export class Encounter implements Overlay {
     const n = this.def.name;
     if (id === 'quick_sketch') {
       if (this.trust >= 15 || this.has('squonk')) {
+        this.because('FIELD SKETCH');
         this.obs.sketch = true; this.addTrust(4); this.addStartle(this.has('squonk') ? 0 : 4);
         this.say(`You sketch the ${n} quickly. Field notes recorded!`);
-      } else { this.addStartle(3); this.say(`It's too skittish to sketch yet. Build some Trust first.`); }
+      } else { this.because('TOO EARLY'); this.addStartle(3); this.say(`It's too skittish to sketch yet. Build some Trust first.`); }
       return;
     }
     if (id === 'plaster_cast') {
       if (this.trust >= 40) {
+        this.because('TRACK CAST');
         this.obs.cast = true; this.addStartle(8);
         this.say('You press plaster into a fresh track. Physical evidence collected!');
-      } else { this.addStartle(12); this.say(`You kneel to cast a track and the ${n} backs away.`); }
+      } else { this.because('TOO EARLY'); this.addStartle(12); this.say(`You kneel to cast a track and the ${n} backs away.`); }
       return;
     }
     // A flash is useless on the flash-immune ones: they need a steady Long Exposure instead.
     if (this.has('flashImmune')) { this.longExposure(); return; }
     // Flash Photo
+    this.because('FLASH PHOTO');
     this.say('You raise the camera...', () => { this.flash = 1; sfx.shutter(); });
     const chronos = this.gear('chronos_shutter');
     if (this.has('surfacing') && !this.surfaced) { this.addStartle(4); this.say('Only bubbles on the film. Wait for it to surface!'); return; }
@@ -671,12 +809,13 @@ export class Encounter implements Overlay {
     this.game.inv.remove('film_roll', 1);
     this.exposeFrame();
     if (this.has('flashLove')) { this.addTrust(25); this.obs.photo = true; this.say(`The ${n} basks in the flash! GOLD PHOTO captured!`); return; }
-    if (!this.focusSharp) { this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
+    if (!this.focusSharp) { this.because('BLURRED SHOT'); this.addStartle(6); this.say('Out of focus: the shot smears. (Press A when the marker is in the green.)'); return; }
     const camLv = this.game.progress.tools.camera;
     if (chronos || this.trust >= this.goldNeed()) {
       this.obs.photo = true; this.addStartle(chronos ? 0 : 5);
       this.say('Click! A crisp, perfectly lit GOLD PHOTO!');
     } else {
+      this.because('FLASH TOO EARLY');
       this.addStartle(Math.round((this.has('flashSpook') ? 60 : 35) * (camLv >= 2 ? 0.5 : 1)));
       this.say(this.has('flashSpook') ? `The flash terrifies the ${n}!` : 'Too early -- the flash startles it. Blurry shot.');
     }
@@ -707,7 +846,8 @@ export class Encounter implements Overlay {
     const n = this.def.name;
     if (id === 'hold_breath') {
       this.breathLast = true;
-      if (this.has('proud')) { this.addTrust(-15); this.say(`You cower... the ${n} sneers at your weakness. Trust drops!`); return; }
+      this.because('HELD STILL');
+      if (this.has('proud')) { this.because('COWERED'); this.addTrust(-15); this.say(`You cower... the ${n} sneers at your weakness. Trust drops!`); return; }
       if (this.has('wendigo') && this.eyesRed) {
         this.addTrust(25); this.addStartle(-10); this.obs.behavior = true; sfx.trustChime();
         this.say('You freeze as its eyes blaze. It loses its hunger... and grows curious.');
@@ -718,8 +858,9 @@ export class Encounter implements Overlay {
       return;
     }
     this.crouchCount++;
-    if (this.has('stillness')) { this.addTrust(-10); this.addStartle(8); this.say(`The ${n} tracks your movement and tenses. Trust drops.`); return; }
-    if (this.has('crouchHate')) { this.addStartle(15); this.say(`Creeping closer only provokes the ${n}!`); return; }
+    this.because('CREPT CLOSER');
+    if (this.has('stillness')) { this.because('MOVED TOO MUCH'); this.addTrust(-10); this.addStartle(8); this.say(`The ${n} tracks your movement and tenses. Trust drops.`); return; }
+    if (this.has('crouchHate')) { this.because('PROVOKED IT'); this.addStartle(15); this.say(`Creeping closer only provokes the ${n}!`); return; }
     if (this.has('feedFirst') && !this.fedBait) { this.addStartle(30); this.say('It squeals in alarm at your approach! Feed it first.'); return; }
     let gain = 8;
     let msg = 'You crouch-step closer, low and quiet.';
@@ -751,12 +892,17 @@ export class Encounter implements Overlay {
     if (shaken(this.game)) passive += 2;
     // The closer you get, the more it notices: the last stretch is the dangerous one.
     if (this.trust >= 50) passive += Math.max(0, Math.floor(this.trust / 25) - 1);
+    // The rhythm of the turn it just had: an opening lets it breathe, a guarded beat keeps it on edge.
+    const beat = BEAT_OF[this.intent];
+    if (beat === 'open') passive = Math.round(passive * 0.5);
+    else if (beat === 'guarded') passive += 1;
+    this.because(beat === 'open' ? 'QUIET MOMENT' : this.trust >= 50 ? 'CLOSE QUARTERS' : 'GROWS WARIER');
     this.addStartle(passive);
     if (this.has('squonk')) this.say('The Squonk weeps louder.');
-    if (this.has('aggressive') && !this.breathLast) { this.addStartle(8); this.say(`The ${n} hisses and rolls closer! (Hold Breath to calm it.)`); }
-    if (this.has('odor') && !this.gear('scent_mask')) { this.addStartle(12); this.say('The stench is overwhelming! (A Scent Mask would help.)'); }
-    if (this.has('sulfur') && !this.gear('scent_mask')) { this.addStartle(12); this.say('Sulfur fumes make you cough! (A Scent Mask would help.)'); }
-    if (this.has('howl') && !this.howlSuppressed) { this.addStartle(20); this.say('HOOOOWL! The roar rattles your nerves.'); }
+    if (this.has('aggressive') && !this.breathLast) { this.because('IT ROLLS CLOSER'); this.addStartle(8); this.say(`The ${n} hisses and rolls closer! (Hold Breath to calm it.)`); }
+    if (this.has('odor') && !this.gear('scent_mask')) { this.because('THE STENCH'); this.addStartle(12); this.say('The stench is overwhelming! (A Scent Mask would help.)'); }
+    if (this.has('sulfur') && !this.gear('scent_mask')) { this.because('SULFUR FUMES'); this.addStartle(12); this.say('Sulfur fumes make you cough! (A Scent Mask would help.)'); }
+    if (this.has('howl') && !this.howlSuppressed) { this.because('ITS HOWL'); this.addStartle(20); this.say('HOOOOWL! The roar rattles your nerves.'); }
     if (this.has('surfacing')) { this.surfaced = !this.surfaced; this.say(this.surfaced ? `${n} surfaces! Now's your photo.` : `${n} slips beneath the water.`); }
     if (this.has('wendigo')) { this.eyesRed = !this.eyesRed; this.say(this.eyesRed ? 'Its eyes flare RED!' : 'Its eyes dim to embers.'); }
     if (this.incenseTurns > 0) this.incenseTurns--;
@@ -779,6 +925,8 @@ export class Encounter implements Overlay {
       const next = d.stances.filter((s) => s !== this.stance);
       this.stance = next[Math.floor(this.rnd() * next.length)];
       if (this.stanceKnown || this.turn > 1) this.say(`It shifts its stance: now ${this.stance}.`);
+      // Zoomed tight, a sudden shift fills the frame and rattles you both.
+      if (this.zoomOn) { this.because('TIGHT ZOOM'); this.addStartle(3); this.say('Zoomed in tight, the sudden shift startles you both.'); }
     }
     if (!this.stanceKnown) { this.stanceKnown = true; this.say(`You read its body language: ${this.stance}.`); }
     this.rollIntent();
@@ -904,28 +1052,42 @@ export class Encounter implements Overlay {
     this.say('Frame exposed. Dr. Okafor develops film in the darkroom over the diner.');
   }
 
-  /** Roll the creature's next move: a signature tell every third turn for mythics, else a temperament-weighted intent. */
+  /** Roll the creature's next move: a signature tell every third turn for mythics, else a temperament-weighted intent.
+   *  A rhythm governor keeps the beats varied: no third guarded turn in a row, no third opening, and a fresh read most turns. */
   private rollIntent(): void {
+    if (this.rolled) { this.beatHist.push(BEAT_OF[this.intent]); if (this.beatHist.length > 6) this.beatHist.shift(); }
+    this.rolled = true;
     this.window = 0;
     this.intentSig = false;
     const sig = SIGNATURES[this.def.id];
     if (sig && this.turn > 0 && this.turn % 3 === 0) {
       this.intent = 'display';
+      this.lastIntent = 'display';
       this.intentSig = true;
       this.intentTag = sig.tells[Math.min(this.sigPhase, sig.tells.length - 1)] ?? 'IT WATCHES';
       this.window = 1;
       return;
     }
     const t = this.def.temperament;
-    const pool: Intent[] = t === 'predator' ? ['charge', 'charge', 'feint', 'watch', 'approach']
-      : t === 'territorial' ? ['display', 'display', 'charge', 'watch', 'approach']
-        : t === 'spectral' ? ['watch', 'watch', 'feint', 'withdraw', 'display']
-          : t === 'skittish' ? ['withdraw', 'withdraw', 'forage', 'watch', 'feint']
-            : ['forage', 'forage', 'approach', 'watch', 'display'];
+    const pool: Intent[] = t === 'predator' ? ['charge', 'charge', 'feint', 'watch', 'approach', 'settle']
+      : t === 'territorial' ? ['display', 'display', 'charge', 'watch', 'approach', 'settle']
+        : t === 'spectral' ? ['watch', 'watch', 'feint', 'withdraw', 'display', 'settle']
+          : t === 'skittish' ? ['withdraw', 'withdraw', 'forage', 'watch', 'feint', 'settle']
+            : ['forage', 'forage', 'approach', 'watch', 'display', 'settle'];
     if (this.wary) pool.push('charge', 'watch');
-    this.intent = pool[Math.floor(this.rnd() * pool.length)];
-    this.intentTag = INTENT_LABEL[this.intent];
-    if (this.intent === 'display' || this.intent === 'forage') this.window = 1;
+    const n = this.beatHist.length, b1 = this.beatHist[n - 1], b2 = this.beatHist[n - 2];
+    const calm: Intent[] = ['settle', 'forage'];
+    const tense = pool.filter((i) => BEAT_OF[i] !== 'open');
+    let pick = pool[Math.floor(this.rnd() * pool.length)];
+    if (b1 === 'guarded' && b2 === 'guarded') pick = calm[Math.floor(this.rnd() * calm.length)];
+    else if (b1 === 'open' && b2 === 'open') pick = tense[Math.floor(this.rnd() * tense.length)];
+    else if (pick === this.lastIntent && this.rnd() < 0.7) pick = pool[Math.floor(this.rnd() * pool.length)];
+    // The first turn is never an ambush: give a read first.
+    if (this.turn === 0 && BEAT_OF[pick] === 'guarded' && pick !== 'withdraw') pick = 'watch';
+    this.intent = pick;
+    this.lastIntent = pick;
+    this.intentTag = INTENT_LABEL[pick];
+    if (pick === 'display' || pick === 'forage' || pick === 'settle') this.window = 1;
   }
 
   private answers(intent: Intent, cat: Category, id: string): boolean {
@@ -938,29 +1100,42 @@ export class Encounter implements Overlay {
       case 'display': return bell || id === 'flash_photo' || id === 'dim_lantern';
       case 'watch': return id === 'hold_breath' || id === 'quick_sketch' || id === 'plaster_cast';
       case 'withdraw': return cat === 'bait' || id === 'mimic_call' || id === 'crouch_step';
+      case 'settle': return !LOUD.has(id) && id !== 'flash_photo' && id !== 'plaster_cast' && id !== 'parabolic_dish';
     }
     return false;
   }
 
-  /** Resolve the read: answering the tell earns Trust; ignoring a charge costs dearly. */
+  /** Resolve the read: answering the tell earns Trust; ignoring a charge costs dearly. An opening pays extra to those who use it. */
   private resolveIntent(cat: Category, id: string): void {
     const sig = this.intentSig ? SIGNATURES[this.def.id] : undefined;
     const answered = (id === 'attune' && !this.attuneMissed) || (sig ? sig.answer.includes(id) : this.answers(this.intent, cat, id));
+    const beat = BEAT_OF[this.intent];
+    const sudden = this.intent === 'charge' || this.intent === 'feint';
     if (this.intent === 'charge' && !answered) {
+      this.because('IT CHARGED');
       this.addStartle(20);
       this.shake = 1;
       this.say('It charges! You reel back and barely keep your feet.');
+      if (this.zoomOn) { this.because('TIGHT ZOOM'); this.addStartle(4); this.say('Zoomed in tight, the lunge fills the frame.'); }
       return;
     }
     if (answered) {
+      this.because(sig ? 'READ ITS SIGNAL' : this.intent === 'charge' ? 'HELD YOUR GROUND' : 'READ ITS TELL');
       const trust = sig ? 14 : this.intent === 'charge' ? 10 : 7;
       const calm = sig ? 8 : this.intent === 'charge' ? 12 : 4;
       this.addTrust(trust); this.addStartle(-calm); this.obs.behavior = true;
       sfx.trustChime();
       this.say(sig ? sig.good : this.intent === 'charge' ? 'You hold your ground, and it pulls up short.' : this.timingLine(true));
+      if (beat === 'open' && !sig) {
+        this.because('THE OPENING');
+        this.addTrust(3);
+        this.say('You used the quiet moment. (Opening: +3 Trust)');
+      }
     } else {
-      this.addStartle(sig ? 12 : 6);
+      this.because(sig ? 'MISREAD ITS SIGNAL' : 'MISSED ITS TELL');
+      this.addStartle(sig ? 12 : beat === 'open' ? 3 : 6);
       this.say(sig ? sig.bad : this.timingLine(false));
+      if (this.zoomOn && sudden) { this.because('TIGHT ZOOM'); this.addStartle(4); this.say('Zoomed in tight, its feint fills the frame and startles you both.'); }
     }
   }
 
@@ -995,6 +1170,9 @@ export class Encounter implements Overlay {
     this.gainThisTurn = 0;
     this.breathLast = false;
     this.pushed = true;
+    this.ledger = [];
+    this.habit = false;
+    this.because('PUSHED IN');
     this.say('You commit and step into its space.');
     this.addTrust(20);
     if (this.has('proud')) {
@@ -1006,23 +1184,86 @@ export class Encounter implements Overlay {
     this.window = 0;
     this.game.spendMinutes(3);
     this.advancePhase();
+    const mark = this.queue.length;
     if (!this.checkEnd()) { this.react(); this.checkEnd(); }
+    this.closeTurn(mark);
     this.nextMsg();
   }
 
+  /** Wide view merges look-alike tells (a feint and a charge both just "stiffen"); 2.0x resolves them. */
+  private shownTag(): string {
+    if (!this.zoomOn && !this.intentSig && (this.intent === 'charge' || this.intent === 'feint')) return 'IT STIFFENS';
+    return this.intentTag;
+  }
+
+  /** The plain-English telegraph (always) and the finer read that only the tight zoom resolves. */
+  private telegraph(): { plain: string; fine: string } {
+    if (this.intentSig) return { plain: `${this.intentTag.charAt(0)}${this.intentTag.slice(1).toLowerCase()}. A signature tell.`, fine: 'It will do this every few turns. Answer it with what its legend suggests.' };
+    const [plain, fine] = TELL[this.intent];
+    const widePlain = !this.zoomOn && (this.intent === 'charge' || this.intent === 'feint') ? TELL.charge[0] : plain;
+    return { plain: widePlain, fine };
+  }
+
+  /** Does this move answer what it is doing right now? (The 2.0x view confirms it on the move.) */
+  private fitsTell(cat: Category, id: string): boolean {
+    const sig = this.intentSig ? SIGNATURES[this.def.id] : undefined;
+    return id === 'attune' ? this.attuneTurn !== this.turn : sig ? sig.answer.includes(id) : this.answers(this.intent, cat, id);
+  }
+
+  /** What you can tell, from what you already know, about how a move will go: a tag, a tone and one line. */
+  private inspect(cat: Category, id: string): Risk {
+    const e = dexEntry(this.game, this.def.id);
+    const lore = !!e.behavior;
+    const R = (tag: string, tone: Tone, note: string): Risk => ({ tag, tone, note, tell: this.zoomOn && this.fitsTell(cat, id) });
+    if (cat === 'bait') {
+      if (!id || baitCount(this.game, id) <= 0) return R('NONE LEFT', 'risk', 'Out of this bait. Swap it in KIT.');
+      const seen = this.baitSeen[id];
+      if (seen === 'love' || (lore && this.def.lures.includes(id))) return R('FAVORITE', 'safe', 'It loves this: a big Trust boost.');
+      if (seen === 'dislike') return R('DISLIKED', 'risk', 'It recoiled from this before: Startle.');
+      if (seen === 'meh') return R('MILD', 'unknown', 'It only sniffed this: a little Trust.');
+      return R('UNTRIED', 'unknown', 'Unknown taste. A good one lands big; a bad one startles.');
+    }
+    if (id === 'attune') { const held = this.attuneTurn === this.turn && this.turn > 0; return R(held ? 'NOTE FADES' : 'CALMING', held ? 'caution' : 'safe', 'Hum with it: Trust, no passive Startle. Not twice running.'); }
+    if (id === 'steward_focus') return R('CALMING', 'safe', 'Sets Startle down and watches quietly.');
+    if (id === 'flash_rig') return R('RISKY', 'risk', 'Big Startle for a lurid print.');
+    if (cat === 'signal') {
+      if (lore && this.has('loudSpook') && LOUD.has(id)) return R('TOO LOUD', 'risk', 'Loud sounds make it bolt.');
+      if (id === 'foghorn_call') return R(lore ? (this.has('coastal') ? 'SUITS IT' : 'WRONG CALL') : 'UNTRIED', lore ? (this.has('coastal') ? 'safe' : 'risk') : 'unknown', 'A call from the coast: it answers or it startles.');
+      if (id === 'alphorn_call') return R(lore ? (this.has('alpine') ? 'SUITS IT' : 'WRONG CALL') : 'UNTRIED', lore ? (this.has('alpine') ? 'safe' : 'risk') : 'unknown', 'A call from the mountain: it answers or it startles.');
+      if (!this.stanceKnown) return R('READ ITS MOOD', 'unknown', 'Its stance is not read yet. Zoom in, or wait a turn.');
+      if (STANCE_COUNTERS[this.stance].includes(id)) return R('SUITS MOOD', 'safe', `Counters a ${this.stance} mood.`);
+      return R('OFF MOOD', 'caution', `Not what a ${this.stance} mood wants.`);
+    }
+    if (cat === 'document') {
+      if (id === 'quick_sketch') return this.trust >= 15 || this.has('squonk') ? R('SAFE', 'safe', 'Quiet notes. Small Startle.') : R('TOO EARLY', 'caution', 'Needs 15% Trust first.');
+      if (id === 'plaster_cast') return this.trust >= 40 ? R('EVIDENCE', 'caution', 'Collects a cast. Some Startle.') : R('TOO EARLY', 'risk', 'Needs 40% Trust. Kneeling now startles it.');
+      if (!this.hasFilm()) return R('NO FILM', 'risk', 'Out of film.');
+      if (lore && this.has('flashImmune')) return R('NO EFFECT', 'caution', 'The flash passes right through it.');
+      if (lore && this.has('flashLove')) return R('IT LOVES IT', 'safe', 'It basks in the flash.');
+      if (this.window > 0) return R('PHOTO WINDOW', 'safe', 'Catch this display: a free gold shot.');
+      if (this.gear('chronos_shutter') || this.trust >= this.goldNeed()) return R('GOLD READY', 'safe', 'Trust is high enough for a Gold Photo.');
+      return R('RISKY', 'risk', `Too early: a big Startle. Gold at ${this.goldNeed()}% Trust (now ${Math.round(this.trust)}%).`);
+    }
+    if (id === 'hold_breath') return lore && this.has('proud') ? R('LOSES TRUST', 'risk', 'A proud one sneers at cowering.') : R('CALMS', 'safe', 'Freeze: a big drop in Startle.');
+    if (lore && (this.has('crouchHate') || this.has('stillness'))) return R('PROVOKES', 'risk', 'Creeping closer sets it off.');
+    return R('CLOSES IN', 'unknown', 'Creep closer for Trust, with a little Startle.');
+  }
+
   private drawIntent(g: CanvasRenderingContext2D, W: number): void {
-    if (!this.intentTag) return;
-    const tw = textWidth(this.intentTag);
+    const tag = this.shownTag();
+    if (!tag) return;
+    const tw = textWidth(tag);
     const x = Math.round((W - tw) / 2), y = 10;
     g.globalAlpha = 0.7; g.fillStyle = hex(P.VOID); g.fillRect(x - 4, y - 2, tw + 8, 9); g.globalAlpha = 1;
-    const col = this.intent === 'charge' ? P.RED : this.intent === 'display' ? P.AMBER : this.intent === 'forage' ? P.FERN : P.MIST;
-    drawText(g, this.intentTag, x, y, col);
+    const col = this.intent === 'charge' || this.intent === 'feint' ? (this.zoomOn ? (this.intent === 'charge' ? P.RED : P.AMBER) : P.AMBER)
+      : this.intent === 'display' ? P.AMBER : BEAT_OF[this.intent] === 'open' ? P.FERN : P.MIST;
+    drawText(g, tag, x, y, col);
     if (this.window > 0) drawTextCentered(g, 'PHOTO WINDOW', W / 2, y + 9, P.LANTERN);
   }
 
   private layout(): { boxY: number; boxH: number; arenaH: number; s: number; cells: Rect[] } {
     const W = this.game.w, H = this.game.h;
-    const boxH = 50, boxY = H - boxH;
+    const boxH = 54, boxY = H - boxH;
     const arenaH = boxY;
     const s = arenaH >= 190 ? 4 : arenaH >= 125 ? 3 : 2;
     const cw = Math.floor((W - 12) / 2);
@@ -1046,6 +1287,10 @@ export class Encounter implements Overlay {
     if (tgtS > this.shownStartle + 0.5 && this.shake <= 0) this.shake = 0.5;
     this.shownTrust += (tgtT - this.shownTrust) * k;
     this.shownStartle += (tgtS - this.shownStartle) * k;
+    this.shownZoom += ((this.zoomOn ? 1 : 0) - this.shownZoom) * Math.min(1, dt * 8);
+    if (Math.abs((this.zoomOn ? 1 : 0) - this.shownZoom) < 0.01) this.shownZoom = this.zoomOn ? 1 : 0;
+    for (const p of this.pops) p.t -= dt;
+    this.pops = this.pops.filter((p) => p.t > 0);
     const inp = game.input;
 
     switch (this.phase) {
@@ -1054,6 +1299,10 @@ export class Encounter implements Overlay {
         return;
       case 'wipeIn':
         if (this.t > 0.75) { this.t = 0; this.intro(); }
+        return;
+      case 'wrap':
+        // The exit beat plays on its own; A (after a moment) moves on.
+        if (this.t > this.wrapDur || (this.t > 0.8 && (inp.pressed('a') || inp.pressed('b') || inp.taps.length))) { this.phase = 'wipeOut'; this.t = 0; }
         return;
       case 'wipeOut':
         if (this.t > 0.9) this.closed = true;
@@ -1077,7 +1326,13 @@ export class Encounter implements Overlay {
         if (inp.repeat('down')) this.menuIdx = this.menuIdx === 6 ? 0 : this.menuIdx >= 4 ? 6 : this.menuIdx + 2;
         if (prev !== this.menuIdx) sfx.blip();
         let pick = inp.pressed('a') ? this.menuIdx : -1;
-        for (const t of inp.taps) { const hit = L.cells.findIndex((r) => inRect(r, t.x, t.y)); if (hit >= 0) { this.menuIdx = hit; pick = hit; } }
+        let zoomHit = inp.pressed('dex');
+        for (const t of inp.taps) {
+          if (inRect(this.zoomRect(), t.x, t.y)) { zoomHit = true; continue; }
+          const hit = L.cells.findIndex((r) => inRect(r, t.x, t.y));
+          if (hit >= 0) { this.menuIdx = hit; pick = hit; }
+        }
+        if (zoomHit) { this.toggleZoom(); return; }
         if (pick < 0) return;
         sfx.confirm();
         if (pick < 4) {
@@ -1093,7 +1348,7 @@ export class Encounter implements Overlay {
           if (cat === 'document' && !options(this.game, 'document').includes(this.game.kit.document)) this.game.kit.document = 'quick_sketch';
           if (cat === 'stealth' && !options(this.game, 'stealth').includes(this.game.kit.stealth)) this.game.kit.stealth = 'hold_breath';
           if (cat === 'document' && this.game.kit.document === 'flash_photo' && !this.hasFilm()) {
-            this.say('Your camera is out of film. Gideon sells rolls at the General Store (and Dr. Okafor develops them over the diner).');
+            this.say('Your camera is out of film. Caleb sells rolls at the General Store (and Dr. Okafor develops them over the diner).');
             this.nextMsg();
             return;
           }
@@ -1166,6 +1421,20 @@ export class Encounter implements Overlay {
     }
   }
 
+  /** The ZOOM button (bottom-left of the frame): a big tap target well clear of the text box. */
+  private zoomRect(): Rect {
+    const L = this.layout();
+    return { x: 18, y: L.arenaH - 23, w: 50, h: 18 };
+  }
+
+  /** 1.0x wide <-> 2.0x tight. Free to flip; tight resolves fine tells, but a sudden lunge or shift rattles you more. */
+  private toggleZoom(): void {
+    this.zoomOn = !this.zoomOn;
+    sfx.blip();
+    // Close in and the body language reads at once.
+    if (this.zoomOn && !this.stanceKnown) this.stanceKnown = true;
+  }
+
   private kitRects(): Rect[] {
     const L = this.layout();
     return CATS.map((_, i) => ({ x: 6, y: L.boxY - 52 + i * 11, w: this.game.w - 12, h: 10 }));
@@ -1232,6 +1501,25 @@ export class Encounter implements Overlay {
     this.drawBattle(game, g);
   }
 
+  /** 0..1 through the exit beat (1 once it is over, 0 before it starts). */
+  private wrapP(): number {
+    if (this.phase === 'wipeOut') return 1;
+    return this.phase === 'wrap' ? clamp(this.t / this.wrapDur, 0, 1) : 0;
+  }
+
+  /** The line under the picture as it ends: how it left, in the region's own cover. */
+  private slipLine(game: Game): string {
+    const look = lookOf(game.cur.id), fog = game.weatherNow() === 'FOG' || game.clock.minutes >= 1200;
+    const out = this.outcome;
+    if (out === 'retreat') return 'You ease back, one slow step at a time. It never saw you go.';
+    if (out === 'forced') return 'The picture tears into static.';
+    const into = look === 'woods' ? 'between the hemlocks' : look === 'bog' ? 'through the reeds'
+      : look === 'ridge' ? 'over the rocks' : look === 'heath' ? 'across the heath' : look === 'crags' ? 'up the fins'
+        : look === 'coast' || look === 'bay' ? 'into the water' : look === 'mine' ? 'into the dark' : 'into the brush';
+    if (out === 'fled') return fog && look !== 'mine' ? 'It wanders off and the mist closes behind it.' : `It loses interest and wanders off ${into}.`;
+    return fog && look !== 'mine' && look !== 'bog' ? `It dissolves into the mist ${look === 'woods' ? 'between the trees' : ''}`.trim() + '.' : `It bolts ${into} and is gone.`;
+  }
+
   private drawBattle(game: Game, g: CanvasRenderingContext2D): void {
     const W = game.w;
     const L = this.layout();
@@ -1241,67 +1529,64 @@ export class Encounter implements Overlay {
     const [skyDay, groundC] = game.cur.def.battleColors;
     const sky = minutes < 1080 ? skyDay : minutes < 1200 ? P.VIOLET : minutes < 1440 ? P.SHADOW : P.VOID;
     const horizon = Math.floor(arenaH * 0.48);
-    g.fillStyle = hex(sky); g.fillRect(0, 0, W, horizon);
-    g.fillStyle = hex(minutes >= 1200 ? P.PINE : groundC); g.fillRect(0, horizon, W, arenaH - horizon);
-    g.fillStyle = hex(P.VOID); g.globalAlpha = 0.15;
-    for (let y = horizon; y < arenaH; y += 4) g.fillRect(0, y, W, 1);
-    g.globalAlpha = 1;
-    if (minutes >= 1200) { g.fillStyle = hex(P.MOON); for (let i = 0; i < 20; i++) g.fillRect((i * 53) % W, (i * 29) % horizon, 1, 1); }
-
-    // Weather in the arena
     const wthr = game.weatherNow();
-    if (wthr === 'RAIN' || wthr === 'STORM') {
-      g.fillStyle = hex(P.MIST); g.globalAlpha = 0.6;
-      for (let i = 0; i < 40; i++) { const x = (i * 37 + time * 140) % W, y = (i * 23 + time * 260) % arenaH; g.fillRect(Math.floor(x), Math.floor(y), 1, 3); }
-      g.globalAlpha = 1;
-    } else if (wthr === 'SNOW') {
-      g.fillStyle = hex(P.FOG);
-      for (let i = 0; i < 30; i++) { const x = (i * 41 + Math.sin(time + i) * 6) % W, y = (i * 17 + time * 20) % arenaH; g.fillRect(Math.floor(x), Math.floor(y), 1, 1); }
-    }
+    const out = this.outcome, wp = this.wrapP(), wrapping = this.phase === 'wrap' || this.phase === 'wipeOut';
+    const dir = this.def.num % 2 ? 1 : -1;
+    const zt = this.shownZoom;
 
     // Slide-in
     const intro = Math.min(1, this.t / 0.5);
-    const slideC = this.turn === 0 ? Math.round((1 - intro) * W * 0.6) : 0;
+    const slideC = this.turn === 0 && this.phase !== 'wrap' && this.phase !== 'wipeOut' ? Math.round((1 - intro) * W * 0.6) : 0;
+
+    // 1.0x draws at the base scale, 2.0x one step up (a whole pixel multiple at rest).
+    const sc = s + zt;
+    const cx = Math.round(W * (0.58 - 0.06 * zt)) + slideC;
+    const cy = Math.min(arenaH - 8, Math.max(Math.round(arenaH * (0.58 + 0.12 * zt)), Math.round(16 + 22 * sc)));
+
+    // The way it leaves: a bolt dashes off, a wander fades into mist, a retreat shrinks back, a charge looms.
+    let ox = 0, oy = 0, grow = 1, alpha = 1, mist = 0, ghosts = 0;
+    if (out === 'bolted' && wrapping) { const e = clamp((wp - 0.12) / 0.88, 0, 1); ox = dir * e * e * W * 1.1; oy = -Math.sin(Math.min(1, e * 1.4) * Math.PI) * 3 * s; ghosts = e > 0 && e < 1 ? 2 : 0; mist = wp * 0.25; }
+    else if (out === 'fled' && wrapping) { ox = dir * wp * W * 0.22; alpha = 1 - wp * 0.96; mist = wp * 0.9; }
+    else if (out === 'retreat' && wrapping) { grow = 1 - 0.3 * wp; oy = -wp * 5 * s; alpha = 1 - wp * 0.75; mist = wp * 0.9; }
+    else if (out === 'forced' && wrapping) grow = 1 + 0.4 * Math.min(1, wp * 3);
+
+    const scene = { map: game.cur.id as string, W, H: arenaH, horizon, minutes, weather: wthr, time, sky, ground: groundC, zoom: zt, cx, mist };
+    drawBackdrop(g, scene);
 
     // The cryptid, framed in the viewfinder (we're looking through the camcorder now, so no ranger in shot).
-    const cx = Math.round(W * 0.58) + slideC, cy = Math.round(arenaH * 0.58);
-    g.fillStyle = hex(P.VOID); g.globalAlpha = 0.3;
-    g.beginPath(); g.ellipse(cx, cy + 2, 14 * s, 3.5 * s, 0, 0, Math.PI * 2); g.fill();
+    const dw = 24 * sc * grow, dh = dw, bottom = cy + 2 * sc + oy;
+    g.fillStyle = hex(P.VOID); g.globalAlpha = 0.3 * alpha;
+    g.beginPath(); g.ellipse(cx + ox, cy + 2 + oy * 0.2, 14 * sc * grow, 3.5 * sc * grow, 0, 0, Math.PI * 2); g.fill();
     g.globalAlpha = 1;
     const frame = Math.floor(time * 2.6);
     const spr = cryptidFrame(this.def.id, this.setup.variant, frame);
-    const sh = this.shake > 0 && settings().shake ? Math.round(Math.sin(time * 70) * 2 * s * this.shake) : 0;
-    const fade = this.outcome === 'bolted' || this.outcome === 'fled' || this.outcome === 'retreat';
-    if (fade && !this.queue.length) g.globalAlpha = 0.35;
-    g.drawImage(spr, cx - 12 * s + sh, cy - 22 * s, 24 * s, 24 * s);
-    drawCryptidFx(g, this.setup.variant, {
-      x: cx - 12 * s + sh, y: cy - 22 * s, w: 24 * s, h: 24 * s, scale: s, time, seed: this.def.num,
-    });
+    const sh = this.shake > 0 && settings().shake ? Math.round(Math.sin(time * 70) * 2 * sc * this.shake) : 0;
+    const x0 = Math.round(cx + ox - dw / 2 + sh), y0 = Math.round(bottom - dh);
+    for (let k = ghosts; k >= 1; k--) { g.globalAlpha = 0.22 / k; g.drawImage(spr, Math.round(x0 - dir * k * 16 * s), y0, dw, dh); }
+    g.globalAlpha = alpha;
+    g.drawImage(spr, x0, y0, dw, dh);
+    drawCryptidFx(g, this.setup.variant, { x: x0, y: y0, w: dw, h: dh, scale: sc * grow, time, seed: this.def.num });
     g.globalAlpha = 1;
     // Trust sparkles
-    if (this.shownTrust < (this.cur?.trust ?? this.trust) - 1) {
+    if (!wrapping && this.shownTrust < (this.cur?.trust ?? this.trust) - 1) {
       g.fillStyle = hex(P.LANTERN);
-      for (let i = 0; i < 6; i++) g.fillRect(cx - 10 * s + ((i * 37 + Math.floor(time * 20)) % (20 * s)), cy - 22 * s + ((i * 23 + Math.floor(time * 30)) % (20 * s)), 1 + (i % 2), 1 + (i % 2));
+      for (let i = 0; i < 6; i++) g.fillRect(cx - 10 * sc + ((i * 37 + Math.floor(time * 20)) % (20 * sc)), cy - 22 * sc + ((i * 23 + Math.floor(time * 30)) % (20 * sc)), 1 + (i % 2), 1 + (i % 2));
     }
 
-    // Fog over the arena
-    if (wthr === 'FOG') {
-      g.fillStyle = hex(P.FOG);
-      for (let i = 0; i < 4; i++) { g.globalAlpha = 0.12; g.fillRect(0, horizon - 10 + i * 9 + Math.round(Math.sin(time + i) * 3), W, 6); }
-      g.globalAlpha = 1;
-    }
-
-    // Region-matched foreground (pine boughs, cattails, rocks), weather on the lens, and the camcorder's OSD.
+    // Nearer weather and mist, then the region-matched foreground, the lens, and the camcorder's OSD.
+    drawAtmosphere(g, scene);
     this.drawForeground(game, g, W, arenaH, time);
     this.drawGrain(game, g, W, arenaH, time);
-    this.drawOsd(game, g, W, arenaH, cx, cy, s, time);
-    this.drawIntent(g, W);
+    this.drawOsd(game, g, W, arenaH, cx, cy, sc, time, wp);
+    if (this.phase === 'menu' || this.phase === 'focus' || (this.phase === 'msg' && this.turn === 0)) this.drawIntent(g, W);
+    if (this.phase === 'menu' || this.phase === 'focus') this.drawTell(g, W);
+    if (out === 'forced' && wrapping) this.drawStatic(g, W, arenaH, time, wp);
 
     // Cryptid status box (top-left)
     // Starts below the DOM corner toggles (SND/PAD) on desktop & landscape.
     const bw = Math.min(124, Math.floor(W * 0.5)), bx = 4, by = this.window > 0 ? 27 : 18;
-    g.globalAlpha = 0.62; g.fillStyle = hex(P.VOID); g.fillRect(bx, by, bw, 40); g.globalAlpha = 1;
-    g.fillStyle = hex(P.FOG); g.fillRect(bx, by, 4, 1); g.fillRect(bx, by, 1, 4); g.fillRect(bx + bw - 4, by + 39, 4, 1); g.fillRect(bx + bw - 1, by + 36, 1, 4);
+    g.globalAlpha = 0.62; g.fillStyle = hex(P.VOID); g.fillRect(bx, by, bw, 48); g.globalAlpha = 1;
+    g.fillStyle = hex(P.FOG); g.fillRect(bx, by, 4, 1); g.fillRect(bx, by, 1, 4); g.fillRect(bx + bw - 4, by + 47, 4, 1); g.fillRect(bx + bw - 1, by + 44, 1, 4);
     const label = this.name.length * 4 > bw - 24 ? this.def.name : this.name;
     drawText(g, label.slice(0, Math.floor((bw - 24) / 4)), bx + 5, by + 5, this.setup.variant === 'normal' ? P.LANTERN : this.setup.variant === 'albino' ? P.FOG : P.MIST);
     drawTextRight(g, `T${this.def.tier}`, bx + bw - 5, by + 5, P.VIOLET);
@@ -1311,13 +1596,40 @@ export class Encounter implements Overlay {
     drawText(g, 'STARTLE', bx + 5, by + 21, P.RED);
     bar(g, bx + 36, by + 21, bw - 60, 5, this.shownStartle / 100, P.RED);
     drawTextRight(g, `${Math.round(this.shownStartle)}%`, bx + bw - 5, by + 21, P.RED);
-    drawText(g, `STANCE: ${this.stanceKnown ? this.stance : '???'}`, bx + 5, by + 30, P.MIST);
-    const st = stars(dexEntry(game, this.def.id));
-    for (let i = 0; i < 3; i++) drawStar(g, bx + bw - 24 + i * 7, by + 30, i < st);
+    // Stance badge and the beat it is in right now.
+    let bxx = bx + 5;
+    if (this.stanceKnown) {
+      const sw = textWidth(this.stance) + 4;
+      g.fillStyle = hex(STANCE_COL[this.stance]); g.fillRect(bxx, by + 28, sw, 7);
+      drawText(g, this.stance, bxx + 2, by + 29, P.VOID);
+      bxx += sw + 4;
+    } else {
+      drawText(g, 'STANCE ???', bxx, by + 29, P.MIST);
+      bxx += textWidth('STANCE ???') + 4;
+    }
+    const curBeat = BEAT_OF[this.intent];
+    if (!wrapping && (this.phase === 'menu' || this.phase === 'focus' || this.phase === 'kitCat' || this.phase === 'kitPick')) {
+      const bcol = this.intent === 'charge' && this.zoomOn ? P.RED : BEAT_COL[curBeat];
+      drawText(g, BEAT_LABEL[curBeat], bxx, by + 29, bcol);
+    }
+    if (bw >= 100) { const st = stars(dexEntry(game, this.def.id)); for (let i = 0; i < 3; i++) drawStar(g, bx + bw - 24 + i * 7, by + 38, i < st); }
+    // Rhythm strip: the last beats you faced, oldest to newest, then the one in front of you.
+    drawText(g, 'RHYTHM', bx + 5, by + 39, P.MIST);
+    const hist = this.beatHist.slice(-5);
+    hist.forEach((b, i) => { g.fillStyle = hex(BEAT_COL[b]); g.globalAlpha = 0.65; g.fillRect(bx + 33 + i * 5, by + 40, 3, 3); });
+    g.globalAlpha = 1;
+    if (!wrapping && this.phase !== 'msg') { g.fillStyle = hex(BEAT_COL[curBeat]); g.fillRect(bx + 33 + hist.length * 5, by + 39, 3, 5); }
+    // Numbers that float up by the meters as each line lands.
+    for (const p of this.pops) {
+      const up = Math.round((1.5 - p.t) * 5), good = p.k === 'T' ? p.n > 0 : p.n < 0;
+      drawText(g, `${p.n > 0 ? '+' : ''}${p.n}`, bx + bw + 3, by + (p.k === 'T' ? 13 : 21) - up, good ? P.FERN : P.RED, P.VOID);
+    }
 
     // Text box / menu
     panel(g, 0, boxY, W, L.boxH);
-    if (this.phase === 'msg' && this.cur) {
+    if (wrapping) this.drawWrapBox(game, g, W, boxY, L.boxH, time);
+    else if (this.phase === 'msg' && this.cur?.delta) this.drawDelta(g, W, boxY, this.cur.delta, time, L.boxH);
+    else if (this.phase === 'msg' && this.cur) {
       const lines = wrapText(this.cur.text, W - 14);
       let left = Math.floor(this.shown);
       lines.slice(0, 5).forEach((line, k) => {
@@ -1325,10 +1637,7 @@ export class Encounter implements Overlay {
         drawText(g, line.slice(0, left), 7, boxY + 6 + k * 8, P.FOG);
         left -= line.length + 1;
       });
-      if (this.shown >= this.cur.text.length && Math.floor(time * 3) % 2 === 0) {
-        g.fillStyle = hex(P.LANTERN);
-        g.fillRect(W - 12, boxY + L.boxH - 8, 5, 1); g.fillRect(W - 11, boxY + L.boxH - 7, 3, 1); g.fillRect(W - 10, boxY + L.boxH - 6, 1, 1);
-      }
+      if (this.shown >= this.cur.text.length && Math.floor(time * 3) % 2 === 0) this.drawMore(g, W, boxY, L.boxH);
     } else if (this.phase === 'focus') {
       const bw = W - 40, bx = 20, byF = boxY + Math.floor(L.boxH / 2) - 2;
       drawTextCentered(g, 'HOLD FOCUS: PRESS A IN THE GREEN   (B: BACK)', W / 2, boxY + 6, P.LANTERN);
@@ -1347,9 +1656,28 @@ export class Encounter implements Overlay {
         let x = r.x + 7;
         if (sel) drawText(g, '>', r.x + 2, r.y + 3, P.LANTERN);
         if (cat) { drawText(g, cat, x, r.y + 3, P.MIST); x += textWidth(cat) + 4; }
-        const maxC = Math.floor((r.x + r.w - x - 2) / 4);
+        // Risk / fit pip for the four field-kit moves (green safe or fitting, grey untried, amber off, red risky),
+        // and a lantern pip when the tight zoom shows it answers what the creature is doing.
+        const risk = i < 4 ? this.inspect(CATS[i], this.game.kit[CATS[i]]) : null;
+        const maxC = Math.floor((r.x + r.w - x - 2 - (risk ? (risk.tell ? 12 : 7) : 0)) / 4);
         drawText(g, val.slice(0, maxC), x, r.y + 3, sel ? P.LANTERN : P.FOG);
+        if (risk) {
+          g.fillStyle = hex(P.VOID); g.fillRect(r.x + r.w - 7, r.y + 2, 5, 5);
+          g.fillStyle = hex(TONE_COL[risk.tone]); g.fillRect(r.x + r.w - 6, r.y + 3, 3, 3);
+          if (risk.tell) { g.fillStyle = hex(P.VOID); g.fillRect(r.x + r.w - 13, r.y + 2, 5, 5); g.fillStyle = hex(P.LANTERN); g.fillRect(r.x + r.w - 12, r.y + 3, 3, 3); }
+        }
       });
+      if (this.phase === 'menu') {
+        const i = this.menuIdx;
+        let cap: string, col: number = P.MIST;
+        if (i < 4) {
+          const rk = this.inspect(CATS[i], this.game.kit[CATS[i]]);
+          cap = `${rk.tell ? 'FITS ITS TELL. ' : ''}${rk.tag}: ${rk.note}`; col = TONE_COL[rk.tone];
+        } else if (i === 4) cap = 'Swap bait, signal, document or stealth move.';
+        else if (i === 5) cap = 'Back away. It stays calm, but the encounter ends.';
+        else cap = this.pushed ? 'Already used this encounter.' : 'One bold step: +20 Trust, +18 Startle.';
+        drawText(g, cap.slice(0, Math.floor((W - 14) / 4)), 7, boxY + 45, col);
+      }
     }
     if (this.phase === 'kitCat' || this.phase === 'kitPick') this.drawKit(game, g);
 
@@ -1359,24 +1687,109 @@ export class Encounter implements Overlay {
       g.fillStyle = hex(P.FOG); g.fillRect(0, 0, W, arenaH);
       g.globalAlpha = 1;
       g.fillStyle = hex(P.VOID);
-      const fx = cx - 14 * s, fy = cy - 24 * s, fw = 28 * s, fh = 28 * s;
+      const fx = cx - 14 * sc, fy = cy - 24 * sc, fw = 28 * sc, fh = 28 * sc;
       for (const [x, y, w, h] of [[fx, fy, 8, 2], [fx, fy, 2, 8], [fx + fw - 8, fy, 8, 2], [fx + fw - 2, fy, 2, 8], [fx, fy + fh - 2, 8, 2], [fx, fy + fh - 8, 2, 8], [fx + fw - 8, fy + fh - 2, 8, 2], [fx + fw - 2, fy + fh - 8, 2, 8]]) g.fillRect(x, y, w, h);
     }
   }
 
-  /** The focus beat's green zone (half-width, 0..1): wider with Trust and with the Telephoto Lens. */
-  private focusHalf(): number { return 0.07 + this.trust * 0.0016 + (this.game.progress.tools.camera >= 1 ? 0.025 : 0); }
+  /** The blinking "more" arrow in the text box corner. */
+  private drawMore(g: CanvasRenderingContext2D, W: number, boxY: number, boxH: number): void {
+    g.fillStyle = hex(P.LANTERN);
+    g.fillRect(W - 12, boxY + boxH - 8, 5, 1); g.fillRect(W - 11, boxY + boxH - 7, 3, 1); g.fillRect(W - 10, boxY + boxH - 6, 1, 1);
+  }
 
-  /** Low light: the camcorder's sensor grain at dusk and night, until the Low-Light Night Lens. */
+  /** The turn's tally: each meter change with a one-line reason (green helps you, red hurts). */
+  private drawDelta(g: CanvasRenderingContext2D, W: number, boxY: number, list: Delta[], time: number, boxH: number): void {
+    drawText(g, 'TURN RESULT', 7, boxY + 4, P.MIST);
+    list.forEach((d, i) => {
+      const y = boxY + 12 + i * 9;
+      const good = d.k === 'T' ? d.n > 0 : d.n < 0;
+      const col = good ? P.FERN : P.RED;
+      g.fillStyle = hex(col);
+      // An arrow: up for more, down for less.
+      if (d.n > 0) { g.fillRect(9, y, 1, 1); g.fillRect(8, y + 1, 3, 1); g.fillRect(7, y + 2, 5, 1); }
+      else { g.fillRect(7, y, 5, 1); g.fillRect(8, y + 1, 3, 1); g.fillRect(9, y + 2, 1, 1); }
+      drawText(g, `${d.n > 0 ? '+' : ''}${d.n} ${d.k === 'T' ? 'TRUST' : 'STARTLE'}`, 16, y - 1, col);
+      const wx = 16 + 12 * 4 + 6;
+      drawText(g, d.why.slice(0, Math.max(4, Math.floor((W - wx - 8) / 4))), wx, y - 1, P.FOG);
+    });
+    if (Math.floor(time * 3) % 2 === 0) this.drawMore(g, W, boxY, boxH);
+  }
+
+  /** The exit beat's text: capture confirmation, or how it left. */
+  private drawWrapBox(game: Game, g: CanvasRenderingContext2D, W: number, boxY: number, boxH: number, time: number): void {
+    const fade = clamp((this.t - 0.25) / 0.4, 0, 1);
+    g.globalAlpha = fade;
+    if (this.outcome === 'logged') {
+      const d = this.def, e = dexEntry(game, d.id);
+      drawTextCentered(g, 'ENTRY SAVED', W / 2, boxY + 6, P.LANTERN);
+      drawTextCentered(g, `No.${String(d.num).padStart(2, '0')} ${this.name}`.slice(0, Math.floor((W - 12) / 4)), W / 2, boxY + 16, P.FOG);
+      const st = stars(e);
+      for (let i = 0; i < 3; i++) drawStar(g, Math.round(W / 2) - 11 + i * 8, boxY + 26, i < st);
+      const secs = Math.floor((this.tapeStop ?? time) - this.startT) + this.tapeBase;
+      drawTextCentered(g, `TAPE SAVED  ${String(Math.floor(secs / 60) % 60).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`, W / 2, boxY + 37, P.MIST);
+    } else {
+      const lines = wrapText(this.slipLine(game), W - 14);
+      lines.slice(0, 2).forEach((line, k) => drawText(g, line, 7, boxY + 8 + k * 9, P.FOG));
+      const wary = this.outcome === 'bolted' || this.outcome === 'forced';
+      drawText(g, (wary ? 'It will be wary of you for a few days.' : this.outcome === 'retreat' ? 'No harm done.' : 'Maybe it will come back.').slice(0, Math.floor((W - 14) / 4)), 7, boxY + 30, P.MIST);
+    }
+    g.globalAlpha = 1;
+    if (this.t > 0.8 && Math.floor(time * 3) % 2 === 0) this.drawMore(g, W, boxY, boxH);
+  }
+
+  /** A charge or a knock-out: the picture tears into static. */
+  private drawStatic(g: CanvasRenderingContext2D, W: number, arenaH: number, time: number, wp: number): void {
+    const a = Math.min(1, wp * 2.2);
+    const seed = Math.floor(time * 24);
+    for (let i = 0; i < 160 * a; i++) {
+      const h = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453, r = h - Math.floor(h);
+      const h2 = Math.sin((i + 1) * 93.989 + seed * 17.13) * 24634.6345, r2 = h2 - Math.floor(h2);
+      g.fillStyle = hex(i % 3 ? P.SHADOW : P.MIST); g.globalAlpha = 0.6;
+      g.fillRect(Math.floor(r * W), Math.floor(r2 * arenaH), 2 + (i % 3), 1);
+    }
+    for (let i = 0; i < 3; i++) {
+      const y = Math.floor((((seed * 7 + i * 41) % 100) / 100) * arenaH);
+      g.fillStyle = hex(P.FOG); g.globalAlpha = 0.25 * a; g.fillRect(0, y, W, 2);
+    }
+    g.fillStyle = hex(P.RED); g.globalAlpha = 0.18 * a; g.fillRect(0, 0, W, arenaH);
+    g.globalAlpha = 1;
+  }
+
+  /** The tell strip: what it is about to do in plain English (and, zoomed in, the finer read). */
+  private drawTell(g: CanvasRenderingContext2D, W: number): void {
+    const tg = this.telegraph();
+    const maxW = W - 28;
+    const plain = wrapText(tg.plain, maxW - 8).slice(0, 2);
+    const fine = this.zoomOn ? wrapText(tg.fine, maxW - 8).slice(0, plain.length > 1 ? 1 : 2) : [];
+    const n = plain.length + fine.length, h = 4 + n * 8;
+    const bottom = this.zoomRect().y - 3, top = bottom - h, x = 8;
+    g.globalAlpha = 0.6; g.fillStyle = hex(P.VOID); g.fillRect(x, top, maxW + 8, h); g.globalAlpha = 1;
+    const beat = BEAT_OF[this.intent];
+    g.fillStyle = hex(this.intent === 'charge' && this.zoomOn ? P.RED : BEAT_COL[beat]); g.fillRect(x, top, 2, h);
+    plain.forEach((l, i) => drawText(g, l, x + 6, top + 3 + i * 8, P.FOG));
+    fine.forEach((l, i) => drawText(g, l, x + 6, top + 3 + (plain.length + i) * 8, P.LANTERN));
+  }
+
+  /** The focus beat's green zone (half-width, 0..1): wider with Trust and with the Telephoto Lens. */
+  private focusHalf(): number { return 0.07 + this.trust * 0.0016 + (this.game.progress.tools.camera >= 1 ? 0.025 : 0) + (this.zoomOn ? 0.03 : 0); }
+
+  /** Sensor grain along the frame's edges: a little by day, more at dusk and night (less with the Low-Light Night Lens), and a haze in fog. */
   private drawGrain(game: Game, g: CanvasRenderingContext2D, W: number, arenaH: number, time: number): void {
-    if (game.progress.tools.camera >= 2 || game.clock.phase() === 'day') return;
-    const n = game.clock.phase() === 'dusk' ? 60 : 140, seed = Math.floor(time * 12);
+    const ph = game.clock.phase();
+    let n = ph === 'day' ? 8 : ph === 'dusk' ? 60 : 140;
+    if (game.progress.tools.camera >= 2) n = Math.round(n * 0.2);
+    if (game.weatherNow() === 'FOG') n += 24;
+    const seed = Math.floor(time * 12);
     for (let k = 0; k < n; k++) {
       const h = Math.sin((k + 1) * 12.9898 + seed * 78.233) * 43758.5453, r = h - Math.floor(h);
       const h2 = Math.sin((k + 1) * 93.989 + seed * 17.13) * 24634.6345, r2 = h2 - Math.floor(h2);
+      // Half of the specks gather toward the edges.
+      let x = r * W;
+      if (k % 2 === 0) x = x < W / 2 ? x * 0.4 : W - (W - x) * 0.4;
       g.fillStyle = hex(k % 3 ? P.SHADOW : P.MIST);
       g.globalAlpha = 0.45;
-      g.fillRect(Math.floor(r * W), Math.floor(r2 * arenaH), 1, 1);
+      g.fillRect(Math.floor(x), Math.floor(r2 * arenaH), 1, 1);
     }
     g.globalAlpha = 1;
   }
@@ -1438,11 +1851,16 @@ export class Encounter implements Overlay {
     }
   }
 
-  /** The camcorder's on-screen display. */
-  private drawOsd(game: Game, g: CanvasRenderingContext2D, W: number, arenaH: number, cx: number, cy: number, s: number, time: number): void {
-    // Scanlines and a soft vignette.
+  /** The camcorder's on-screen display. `s` is the sprite scale in use (the reticle follows it); `wp` the exit beat's progress. */
+  private drawOsd(game: Game, g: CanvasRenderingContext2D, W: number, arenaH: number, cx: number, cy: number, s: number, time: number, wp: number): void {
+    const wrapping = this.phase === 'wrap' || this.phase === 'wipeOut';
+    const out = this.outcome;
+    // Scanlines, a soft vignette that deepens after dark, and a thin frame.
     g.fillStyle = hex(P.VOID);
     g.globalAlpha = 0.07; for (let y = 0; y < arenaH; y += 2) g.fillRect(0, y, W, 1);
+    g.globalAlpha = 1;
+    drawVignette(g, W, arenaH, game.clock.minutes, game.weatherNow(), out === 'forced' ? 0.2 * wp : out === 'bolted' ? 0.08 * wp : 0);
+    g.fillStyle = hex(P.VOID);
     g.globalAlpha = 0.25; g.fillRect(0, 0, W, 2); g.fillRect(0, arenaH - 2, W, 2); g.fillRect(0, 0, 2, arenaH); g.fillRect(W - 2, 0, 2, arenaH);
     g.globalAlpha = 1;
     // Viewfinder corner brackets.
@@ -1453,12 +1871,25 @@ export class Encounter implements Overlay {
         g.fillRect(Math.min(x, x + dx * len) + o, y + o, len, 1); g.fillRect(x + o, Math.min(y, y + dy * len) + o, 1, len);
       }
     };
-    for (const [x, y, dx, dy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, arenaH - m, 1, -1], [W - m, arenaH - m, -1, -1]] as Array<[number, number, number, number]>) bracket(x, y, dx, dy, L, P.FOG);
-    // REC, tape counter, battery (your stamina).
-    const rx = W - 52;
-    if (Math.floor(time * 2) % 2 === 0) { g.fillStyle = hex(P.RED); g.beginPath(); g.arc(rx + 3, 15, 2.5, 0, Math.PI * 2); g.fill(); }
-    drawText(g, 'REC', rx + 8, 12, P.FOG, P.VOID);
-    const secs = Math.floor(time - this.startT) + this.tapeBase;
+    const frameCol = out === 'logged' && wrapping ? P.FERN : P.FOG;
+    for (const [x, y, dx, dy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, arenaH - m, 1, -1], [W - m, arenaH - m, -1, -1]] as Array<[number, number, number, number]>) bracket(x, y, dx, dy, L, frameCol);
+    // Film-strip sprocket marks down both edges once a frame is captured.
+    if (out === 'logged' && wrapping) {
+      g.fillStyle = hex(P.VOID); g.globalAlpha = 0.5 * Math.min(1, wp * 4);
+      for (let y = 14; y < arenaH - 14; y += 8) { g.fillRect(3, y, 3, 4); g.fillRect(W - 6, y, 3, 4); }
+      g.globalAlpha = 1;
+    }
+    // REC, tape counter, battery (your stamina), shot ticks.
+    const rx = W - 52, blink = Math.floor(time * 2) % 2 === 0;
+    let recLabel = 'REC', dotCol: number = P.RED, showDot = blink;
+    if (wrapping) {
+      if (out === 'logged') { recLabel = 'SAVED'; dotCol = P.FERN; showDot = true; }
+      else if (out === 'fled' || out === 'retreat') { recLabel = 'STBY'; dotCol = P.AMBER; showDot = blink; }
+      else { recLabel = 'LOST'; showDot = Math.floor(time * 6) % 2 === 0; }
+    }
+    if (showDot) { g.fillStyle = hex(dotCol); g.beginPath(); g.arc(rx + 3, 15, 2.5, 0, Math.PI * 2); g.fill(); }
+    drawText(g, recLabel, rx + 8, 12, P.FOG, P.VOID);
+    const secs = Math.floor((this.tapeStop ?? time) - this.startT) + this.tapeBase;
     const tape = `${String(Math.floor(secs / 3600)).padStart(2, '0')}:${String(Math.floor(secs / 60) % 60).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
     drawTextRight(g, tape, W - 8, 21, P.FOG, P.VOID);
     const bxB = W - 26, byB = 30, frac = game.stamina / game.maxStamina;
@@ -1468,20 +1899,36 @@ export class Encounter implements Overlay {
     g.fillStyle = hex(frac < 0.25 ? P.RED : P.FOG);
     for (let i = 0; i < bars; i++) g.fillRect(bxB + 2 + i * 3.5, byB + 2, 2, 3);
     drawTextRight(g, `SHOT ${Math.min(SHOT_LIMIT, this.turn + 1)}/${SHOT_LIMIT}`, bxB - 3, byB + 1, P.FOG, P.VOID);
-    // Focus reticle on the subject; it tightens (zooms) as Trust grows.
-    const zoom = 1 + this.shownTrust / 100;
+    // Tape ticks: one per shot, so the limit is always in view.
+    const tx0 = W - 8 - (SHOT_LIMIT * 3 - 1);
+    for (let i = 0; i < SHOT_LIMIT; i++) { g.fillStyle = hex(i < Math.min(SHOT_LIMIT, this.turn) ? P.FOG : P.SHADOW); g.fillRect(tx0 + i * 3, byB + 10, 2, 3); }
+    // Focus reticle on the subject; it tightens as Trust grows. Once it is over it locks (saved) or hunts (lost).
+    const tight = 1 + this.shownTrust / 100;
     // The cryptid is drawn 24*s square from (cx - 12s, cy - 22s): centre the reticle on it.
-    const half = Math.round((14 * s * (game.progress.tools.camera >= 1 ? 1.25 : 1)) / zoom);
+    const half = Math.round((14 * s * (game.progress.tools.camera >= 1 ? 1.25 : 1)) / tight);
     const fx = cx, fy = cy - 10 * s;
-    const lock = this.shownTrust >= this.goldNeed();
-    for (const [x, y, dx, dy] of [[fx - half, fy - half, 1, 1], [fx + half, fy - half, -1, 1], [fx - half, fy + half, 1, -1], [fx + half, fy + half, -1, -1]] as Array<[number, number, number, number]>) bracket(x, y, dx, dy, 5, lock ? P.FERN : P.FOG);
-    drawText(g, lock ? 'AF LOCK' : 'AF', fx - half, fy + half + 3, lock ? P.FERN : P.FOG, P.VOID);
-    // Zoom bar.
-    const zy = arenaH - 12, zx = Math.round(W / 2) - 24;
-    drawText(g, 'W', zx - 6, zy - 2, P.FOG, P.VOID); drawText(g, 'T', zx + 50, zy - 2, P.FOG, P.VOID);
-    g.fillStyle = hex(P.VOID); g.fillRect(zx + 1, zy + 1, 48, 1);
-    g.fillStyle = hex(P.FOG); g.fillRect(zx, zy, 48, 1);
-    g.fillRect(zx + Math.round((zoom - 1) * 46), zy - 2, 2, 5);
+    const lostNow = wrapping && out !== 'logged';
+    const lock = out === 'logged' && wrapping ? true : !lostNow && this.shownTrust >= this.goldNeed();
+    const rcol = lock ? P.FERN : lostNow && Math.floor(time * 4) % 2 === 0 ? P.RED : P.FOG;
+    const drift = lostNow ? Math.round(Math.sin(time * 9) * 2) : 0;
+    for (const [x, y, dx, dy] of [[fx - half + drift, fy - half, 1, 1], [fx + half + drift, fy - half, -1, 1], [fx - half - drift, fy + half, 1, -1], [fx + half - drift, fy + half, -1, -1]] as Array<[number, number, number, number]>) bracket(x, y, dx, dy, 5, rcol);
+    drawText(g, out === 'logged' && wrapping ? 'LOGGED' : lostNow ? 'AF LOST' : lock ? 'AF LOCK' : 'AF', fx - half, fy + half + 3, rcol, P.VOID);
+    // Zoom: a real button (tap it, or press TAB / the DEX pill) and the W..T slider that shows where you are.
+    if (!wrapping) {
+      const z = this.zoomRect(), live = this.phase === 'menu';
+      g.globalAlpha = live ? 0.7 : 0.4; g.fillStyle = hex(P.VOID); g.fillRect(z.x, z.y, z.w, z.h);
+      g.globalAlpha = live ? 1 : 0.5; g.fillStyle = hex(this.zoomOn ? P.LANTERN : P.FOG);
+      g.fillRect(z.x, z.y, z.w, 1); g.fillRect(z.x, z.y + z.h - 1, z.w, 1); g.fillRect(z.x, z.y, 1, z.h); g.fillRect(z.x + z.w - 1, z.y, 1, z.h);
+      drawText(g, 'ZOOM', z.x + 4, z.y + 3, P.MIST);
+      drawText(g, 'TAB', z.x + z.w - 16, z.y + 3, P.SHADOW);
+      drawText(g, `${(1 + this.shownZoom).toFixed(1)}x`, z.x + 4, z.y + 10, this.zoomOn ? P.LANTERN : P.FOG);
+      const sx = z.x + z.w + 12;
+      drawText(g, 'W', sx - 8, z.y + 6, P.FOG, P.VOID); drawText(g, 'T', sx + 38, z.y + 6, P.FOG, P.VOID);
+      g.fillStyle = hex(P.VOID); g.fillRect(sx + 1, z.y + 9, 34, 1);
+      g.fillStyle = hex(P.FOG); g.fillRect(sx, z.y + 8, 34, 1);
+      g.fillRect(sx + Math.round(this.shownZoom * 32), z.y + 6, 2, 5);
+      g.globalAlpha = 1;
+    }
     // Date stamp.
     const c = game.clock;
     const hh = Math.floor(c.minutes / 60) % 24, mm = c.minutes % 60;
@@ -1509,12 +1956,15 @@ export class Encounter implements Overlay {
       const [cat, val] = this.cellLabel(CATS[i]);
       drawText(g, `${i + 1}. ${cat}`, r.x + 3, r.y + 2, P.MIST);
       drawText(g, val, r.x + 52, r.y + 2, sel ? P.LANTERN : P.FOG);
+      const rk = this.inspect(CATS[i], this.game.kit[CATS[i]]);
+      if (r.x + r.w - 3 - textWidth(rk.tag) > r.x + 52 + textWidth(val) + 6) drawTextRight(g, rk.tag, r.x + r.w - 3, r.y + 2, TONE_COL[rk.tone]);
     });
     if (this.phase !== 'kitPick') {
       const id = game.kit[CATS[this.kitCat]];
       const desc = MOVE_DESC[id] ?? ITEMS[id]?.desc ?? '';
       panel(g, 0, L.boxY, W, L.boxH); // clear the action menu underneath
       this.mores = [drawClipped(g, desc, 7, L.boxY + 6, W - 14, 4, 8, P.MIST, moveName(id), [P.FOREST, P.LANTERN])];
+      this.drawRiskLine(g, W, L.boxY, CATS[this.kitCat], id);
       return;
     }
     const cat = CATS[this.kitCat];
@@ -1534,12 +1984,21 @@ export class Encounter implements Overlay {
       if (icon) g.drawImage(icon, 4, 4, 8, 8, r.x + 1, r.y + 1, 8, 8);
       const cnt = cat === 'bait' ? ` x${baitCount(game, id)}` : '';
       drawText(g, `${moveName(id)}${cnt}`, r.x + 12, r.y + 2, sel ? P.LANTERN : P.FOG);
-      if (cat === 'bait' && dexEntry(this.game, this.def.id).behavior && this.def.lures.includes(id)) drawTextRight(g, 'FAVORITE', r.x + r.w - 3, r.y + 2, P.FERN);
+      const rk = this.inspect(cat, id);
+      drawTextRight(g, rk.tag, r.x + r.w - 3 - (rk.tell ? 7 : 0), r.y + 2, TONE_COL[rk.tone]);
+      if (rk.tell) { g.fillStyle = hex(P.LANTERN); g.fillRect(r.x + r.w - 6, r.y + 3, 3, 3); }
     });
     const id = opts[this.kitIdx];
     const desc = MOVE_DESC[id] ?? ITEMS[id]?.desc ?? '';
     panel(g, 0, L.boxY, W, L.boxH);
     this.mores = [drawClipped(g, desc, 7, L.boxY + 6, W - 14, 4, 8, P.MIST, moveName(id), [P.FOREST, P.LANTERN])];
+    this.drawRiskLine(g, W, L.boxY, cat, id);
+  }
+
+  /** One line under a move's description: how it is likely to go, from what you know of this creature. */
+  private drawRiskLine(g: CanvasRenderingContext2D, W: number, boxY: number, cat: Category, id: string): void {
+    const rk = this.inspect(cat, id);
+    drawText(g, `${rk.tell ? 'FITS ITS TELL. ' : ''}${rk.tag}: ${rk.note}`.slice(0, Math.floor((W - 14) / 4)), 7, boxY + 45, TONE_COL[rk.tone]);
   }
 }
 

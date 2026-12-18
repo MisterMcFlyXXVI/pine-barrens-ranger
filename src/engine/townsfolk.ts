@@ -415,7 +415,7 @@ export class Townsfolk {
     if (seen && Math.abs(game.player.tx - npc.tx) + Math.abs(game.player.ty - npc.ty) < 14) sfx.door();
   }
 
-  /** Little signs of work: sparks off Gideon's anvil, feed scattered for Ruth's hens. */
+  /** Little signs of work: sparks off Caleb's anvil, feed scattered for Esther's hens. */
   private effects(game: Game, npc: NpcRT, stop: Stop, dt: number): void {
     if (!stop.tag || npc.moving) return;
     npc.fxT -= dt;

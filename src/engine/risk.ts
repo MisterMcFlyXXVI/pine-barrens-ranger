@@ -73,15 +73,15 @@ function rescuerFor(game: Game, map: MapId, night: boolean): Rescue {
   const handcar = game.progress.flags.has('handcar') || game.progress.done('telegraph');
   switch (map) {
     case 'OLD_GROWTH_AND_SAWMILL':
-      return { npc: 'gideon', lines: ['GIDEON: "Easy. Easy. You\'re at your own cabin. I found you face-down by the sawmill road with your lantern still lit."', 'GIDEON: "Whatever it was, it didn\'t want you dead. It wanted you gone. Next time, you go."'] };
+      return { npc: 'gideon', lines: ['CALEB: "Easy. Easy. You\'re at your own cabin. I found you face-down by the sawmill road with your lantern still lit."', 'CALEB: "Whatever it was, it didn\'t want you dead. It wanted you gone. Next time, you go."'] };
     case 'CRANBERRY_BOG_AND_SPRINGS':
-      return { npc: 'ruth', lines: ['RUTH: "There you are. Sit up slow. Earl used to come home from that bog looking just like you, smelling worse."', 'RUTH: "I put the kettle on. Drink the whole cup before you argue with me."'] };
+      return { npc: 'ruth', lines: ['ESTHER: "There you are. Sit up slow. Earl used to come home from that bog looking just like you, smelling worse."', 'ESTHER: "I put the kettle on. Drink the whole cup before you argue with me."'] };
     case 'RADIO_RIDGE_AND_CROSSROADS':
-      return { npc: 'clara', lines: ['CLARA: "You were on my scanner. Well. Something was. A big low hum on 66.1, and then you, flat on the switchback."', 'CLARA: "I drove you down with the dome light on the whole way. You kept asking me to turn it off. I didn\'t."'] };
+      return { npc: 'clara', lines: ['AMARA: "You were on my scanner. Well. Something was. A big low hum on 66.1, and then you, flat on the switchback."', 'AMARA: "I drove you down with the dome light on the whole way. You kept asking me to turn it off. I didn\'t."'] };
     default:
       return night && handcar
-        ? { npc: 'barnaby', lines: ['BARNEY: "Saw your lantern go down off the handcar and thought, well, that\'s not a firefly."', 'BARNEY: "Buster found you. Buster finds everybody. You owe him a biscuit and you owe me nothing."'] }
-        : { npc: 'barnaby', lines: ['BARNEY: "Buster went off baying and wouldn\'t quit till I followed. There you were, in the ferns."', 'BARNEY: "I\'ve been walking that trail fifty years. You learn when to turn around. You\'ll learn too."'] };
+        ? { npc: 'barnaby', lines: ['ARTIE: "Saw your lantern go down off the handcar and thought, well, that\'s not a firefly."', 'ARTIE: "Buster found you. Buster finds everybody. You owe him a biscuit and you owe me nothing."'] }
+        : { npc: 'barnaby', lines: ['ARTIE: "Buster went off baying and wouldn\'t quit till I followed. There you were, in the ferns."', 'ARTIE: "I\'ve been walking that trail fifty years. You learn when to turn around. You\'ll learn too."'] };
   }
 }
 

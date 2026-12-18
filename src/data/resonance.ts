@@ -4,7 +4,7 @@
  * tiers and what each convert wears, the path-exclusive gear, the epilogues for the
  * two new endings, and the town's remarks. Rules live in src/engine/resonance.ts.
  *
- * The core game never depends on any of this: the campaign, Elias, the Rail Pass,
+ * The core game never depends on any of this: the campaign, Harlan, the Rail Pass,
  * the Deep Seam, tools, donations, the Ledger and every festival work on all three
  * paths.
  */
@@ -31,42 +31,42 @@ export const TRACKER_ACT = 3;
 export type ChoirId = 'pippa' | 'sam' | 'clara' | 'toby' | 'barnaby' | 'walter' | 'liesl' | 'matthias' | 'ruth' | 'rowan' | 'mabel' | 'gideon' | 'agnes' | 'garrett' | 'vance';
 export interface ChoirMember { id: ChoirId; tier: 1 | 2 | 3 | 4; name: string; mask?: MaskFace }
 
-/** 14 townsfolk in three tiers, and Elias last (tier 4: only the Unburdened Lantern brings him). */
+/** 14 townsfolk in three tiers, and Harlan last (tier 4: only the Unburdened Lantern brings him). */
 export const CHOIR: readonly ChoirMember[] = [
-  { id: 'pippa', tier: 1, name: 'Pippa' }, { id: 'sam', tier: 1, name: 'Sam' }, { id: 'clara', tier: 1, name: 'Dr. Okafor' },
-  { id: 'toby', tier: 1, name: 'Toby' }, { id: 'barnaby', tier: 1, name: 'Barney' },
+  { id: 'pippa', tier: 1, name: 'Wren' }, { id: 'sam', tier: 1, name: 'Leo' }, { id: 'clara', tier: 1, name: 'Dr. Okafor' },
+  { id: 'toby', tier: 1, name: 'Milo' }, { id: 'barnaby', tier: 1, name: 'Artie' },
   { id: 'walter', tier: 2, name: 'Opa Walter', mask: 'stag' }, { id: 'liesl', tier: 2, name: 'Omi Liesl', mask: 'owl' },
-  { id: 'matthias', tier: 2, name: 'Matthias', mask: 'bear' }, { id: 'ruth', tier: 2, name: 'Ruth', mask: 'goat' },
-  { id: 'rowan', tier: 2, name: 'Rowan', mask: 'moth' },
-  { id: 'mabel', tier: 3, name: 'Mabel' }, { id: 'gideon', tier: 3, name: 'Gideon' }, { id: 'agnes', tier: 3, name: 'Agnes' },
+  { id: 'matthias', tier: 2, name: 'Matthias', mask: 'bear' }, { id: 'ruth', tier: 2, name: 'Esther', mask: 'goat' },
+  { id: 'rowan', tier: 2, name: 'Reid', mask: 'moth' },
+  { id: 'mabel', tier: 3, name: 'Ida' }, { id: 'gideon', tier: 3, name: 'Caleb' }, { id: 'agnes', tier: 3, name: 'Nora' },
   { id: 'garrett', tier: 3, name: 'Reverend Garrett' },
-  { id: 'vance', tier: 4, name: 'Elias' },
+  { id: 'vance', tier: 4, name: 'Harlan' },
 ];
 export const CHOIR_BY_ID: Readonly<Record<string, ChoirMember>> = Object.fromEntries(CHOIR.map((m) => [m.id, m]));
 /** Everyone the Choir can hold (the percentages are of this). */
 export const CHOIR_SIZE = CHOIR.length;
 /** Tier 3 needs half the valley already humming. */
 export const TIER3_NEEDS = Math.ceil(CHOIR_SIZE / 2);
-/** Elias needs three quarters of the town (11 of the 14 townsfolk) humming first. */
+/** Harlan needs three quarters of the town (11 of the 14 townsfolk) humming first. */
 export const ELIAS_NEEDS = 11;
 /** What a Tier 2 keeper takes alongside the Sigil. */
 export const TIER2_OFFERINGS: readonly string[] = ['wild_honeycomb', 'apple_butter', 'silver_silk'];
 
 /** What a convert says when they take the Sigil (by tier, then a personal line). */
 export const CONVERT_LINES: Record<ChoirId, string[]> = {
-  pippa: ['PIPPA: "[happy] It HUMS. Sam, it hums! Rule six: the ranger is allowed to say the secret word."', 'She pins a red glass bead to her jacket, right over her heart. "Like Mothman\'s eyes. So he knows we\'re on his side."'],
-  sam: ['SAM: "I knew it. I knew it the whole time. I said it and nobody wrote it down."', 'He holds the Sigil up to his ear. "...It\'s like the springs. Like the springs are inside it."'],
-  clara: ['CLARA: "[surprised] There\'s a carrier under the static. There always was. I just never had the... key."', 'She turns the Sigil over and over. "I\'m a folklorist. I\'m supposed to write these down, not sing them." A long pause. "Ask me again at dusk."'],
-  toby: ['TOBY: "The light in the bog. The one I followed. It was this colour." He swallows. "It wasn\'t trying to drown me. It was trying to show me something."'],
-  barnaby: ['BARNEY: "[sad] Junie used to say the ridge sang on clear nights. I told her it was the wires." He closes his fist around the Sigil. "I\'d like to hear it with her ears, just once."'],
+  pippa: ['WREN: "[happy] It HUMS. Leo, it hums! Rule six: the ranger is allowed to say the secret word."', 'She pins a red glass bead to her jacket, right over her heart. "Like Mothman\'s eyes. So he knows we\'re on his side."'],
+  sam: ['LEO: "I knew it. I knew it the whole time. I said it and nobody wrote it down."', 'He holds the Sigil up to his ear. "...It\'s like the springs. Like the springs are inside it."'],
+  clara: ['AMARA: "[surprised] There\'s a carrier under the static. There always was. I just never had the... key."', 'She turns the Sigil over and over. "I\'m a folklorist. I\'m supposed to write these down, not sing them." A long pause. "Ask me again at dusk."'],
+  toby: ['MILO: "The light in the bog. The one I followed. It was this colour." He swallows. "It wasn\'t trying to drown me. It was trying to show me something."'],
+  barnaby: ['ARTIE: "[sad] Junie used to say the ridge sang on clear nights. I told her it was the wires." He closes his fist around the Sigil. "I\'d like to hear it with her ears, just once."'],
   walter: ['OPA WALTER: "In the Allgaeu we carved faces for the winter to look at, so it would look away from us." He weighs the Sigil, and the offering. "Here, I think, we carve them so the ridge can see us. Ja. I will carve one."'],
   liesl: ['OMI LIESL: "[smirk] Mein Gott, Walter, you old goat, you knew." She pins the Sigil to her shawl. "I will bake for them. Things that hum like that are always hungry."'],
-  matthias: ['MATTHIAS: "Elias taught me to carve, you know. He said every piece of wood already has a face in it." He looks at the Sigil a long time. "He never said whose."'],
-  ruth: ['RUTH: "Earl dug Walter out of that mine with his bare hands and never once said a word about what he heard down there." She sets the offering down. "I think I\'m about to hear it."'],
-  rowan: ['ROWAN: "[surprised] I came up here for a fire-watch job and a quiet year." A crooked smile. "Okay. Okay. Show me the words."'],
-  mabel: ['MABEL: "[stern] I have served pancakes to everybody in this valley for thirty-one years and I am NOT about to be the last one who doesn\'t know the song." She takes the Sigil. "Show me the print again. Slower."'],
-  gideon: ['GIDEON: "I spent eleven years in No. 3. I know what the mountain sounds like when it\'s deciding." He looks at the Gold print a long while. "...That\'s what this is. It decided."'],
-  agnes: ['AGNES: "[sad] I catalogued every one of them. Behind glass." She touches the print\'s edge. "I thought keeping them was the same as knowing them, dear. It isn\'t, is it."'],
+  matthias: ['MATTHIAS: "Harlan taught me to carve, you know. He said every piece of wood already has a face in it." He looks at the Sigil a long time. "He never said whose."'],
+  ruth: ['ESTHER: "Earl dug Walter out of that mine with his bare hands and never once said a word about what he heard down there." She sets the offering down. "I think I\'m about to hear it."'],
+  rowan: ['REID: "[surprised] I came up here for a fire-watch job and a quiet year." A crooked smile. "Okay. Okay. Show me the words."'],
+  mabel: ['IDA: "[stern] I have served pancakes to everybody in this valley for thirty-one years and I am NOT about to be the last one who doesn\'t know the song." She takes the Sigil. "Show me the print again. Slower."'],
+  gideon: ['CALEB: "I spent eleven years in No. 3. I know what the mountain sounds like when it\'s deciding." He looks at the Gold print a long while. "...That\'s what this is. It decided."'],
+  agnes: ['NORA: "[sad] I catalogued every one of them. Behind glass." She touches the print\'s edge. "I thought keeping them was the same as knowing them, dear. It isn\'t, is it."'],
   garrett: ['REVEREND GARRETT: "Every hymn I know is about a light in the dark that does not leave." He turns the Sigil in his big hands. "I will not call it God. I will call it neighbour. The rest is between me and the Lord."'],
   vance: [],
 };
@@ -131,11 +131,11 @@ export const BOON_DESC: Record<BoonId, string> = {
 
 export interface PathGear { id: string; path: ResPath; name: string; kind: 'outfit' | 'hat' | 'gear'; perk: string; from: string }
 export const PATH_GEAR: readonly PathGear[] = [
-  { id: 'steward_mantle', path: 'preservation', name: "Ranger Steward's Mantle", kind: 'outfit', perk: 'Encounters start 10 Startle calmer.', from: 'Agnes, once the wild trusts you (Act III, Keep the Quiet).' },
-  { id: 'archivist_lens', path: 'preservation', name: "Agnes's Archivist Lens", kind: 'hat', perk: 'A Gold photo needs 10 less Trust.', from: 'Agnes, after fifteen gentle logs (Keep the Quiet).' },
+  { id: 'steward_mantle', path: 'preservation', name: "Ranger Steward's Mantle", kind: 'outfit', perk: 'Encounters start 10 Startle calmer.', from: 'Nora, once the wild trusts you (Act III, Keep the Quiet).' },
+  { id: 'archivist_lens', path: 'preservation', name: "Nora's Archivist Lens", kind: 'hat', perk: 'A Gold photo needs 10 less Trust.', from: 'Nora, after fifteen gentle logs (Keep the Quiet).' },
   { id: 'moth_cloak', path: 'worship', name: 'Moth-Wing Cloak', kind: 'outfit', perk: 'Night encounters start at +10 Trust.', from: 'Left on your porch the morning after the Choir is founded.' },
   { id: 'lantern_hood', path: 'worship', name: 'Red-Eyed Lantern Hood', kind: 'hat', perk: 'Rare variants a quarter likelier after dark.', from: 'The Choir, when your path locks.' },
-  { id: 'collector_case', path: 'exploitation', name: "Voss's Collector Case", kind: 'gear', perk: 'Tabloid prints sell for double.', from: 'A courier from A. Voss Fine Prints (Strip the Ridge, 25%).' },
+  { id: 'collector_case', path: 'exploitation', name: "Voss's Collector Case", kind: 'gear', perk: 'Tabloid prints sell for double.', from: 'A courier from V. Voss Fine Prints (Strip the Ridge, 25%).' },
   { id: 'signal_booster', path: 'exploitation', name: 'Allegheny Signal Booster', kind: 'gear', perk: 'Shipments and prints pay 50% more.', from: 'Allegheny Wireless, when you sign the exclusivity ledger.' },
 ];
 export const PATH_GEAR_BY_ID: Readonly<Record<string, PathGear>> = Object.fromEntries(PATH_GEAR.map((g) => [g.id, g]));
@@ -153,12 +153,12 @@ export const GUARDRAIL_TEXT: Record<'worship' | 'exploitation', string[]> = {
   worship: [
     'THE VALLEY IS LISTENING.',
     'Pine Holler is at a turning point. If you do this, the town and the ridge will be bound to each other for good: the Choir will hum in every home, and no outside buyer will cross the county line again.',
-    'Crossing this line LOCKS THE HOLLOW CHOIR. The other paths\' exclusive gear and endings will be closed to you. Everything else (the campaign, Elias, the Rail Pass, the Deep Seam, the museum, the Ledger, every festival) stays open.',
+    'Crossing this line LOCKS THE HOLLOW CHOIR. The other paths\' exclusive gear and endings will be closed to you. Everything else (the campaign, Harlan, the Rail Pass, the Deep Seam, the museum, the Ledger, every festival) stays open.',
   ],
   exploitation: [
     'THE VALLEY IS LISTENING.',
     'Pine Holler is at a turning point. If you sign, the ridge\'s secrets go out over the wire: buyers, crews and signal will come up the Elkins road, and the Quiet Zone will begin to fade.',
-    'Crossing this line LOCKS STRIP THE RIDGE. The other paths\' exclusive gear and endings will be closed to you. Everything else (the campaign, Elias, the Rail Pass, the Deep Seam, the museum, the Ledger, every festival) stays open.',
+    'Crossing this line LOCKS STRIP THE RIDGE. The other paths\' exclusive gear and endings will be closed to you. Everything else (the campaign, Harlan, the Rail Pass, the Deep Seam, the museum, the Ledger, every festival) stays open.',
   ],
 };
 
@@ -166,14 +166,14 @@ export const EPILOGUE_CHOIR: readonly string[] = [
   'At dawn the fog does not lift from Pine Holler. It settles, the way a dog settles at the foot of a bed.',
   'The county letters stop coming. Nobody answers the ones that do. The Elkins road grows over at the bend, and the town lets it.',
   'In the Town Square the old fountain is a shrine now: a moth carved in white oak, a black hound carved in dark oak at its foot, candles hung from every lamp. Jackalopes doze on the bench. Something tall and pale folds itself under the gazebo every evening, like a guest who knows where the coats go.',
-  'Up on the ridge, Elias sits by the warden cabin\'s window and listens. He can hear the town humming. He is not ready to come down to it. Not yet. Not without a light to carry.',
+  'Up on the ridge, Harlan sits by the warden cabin\'s window and listens. He can hear the town humming. He is not ready to come down to it. Not yet. Not without a light to carry.',
   'Pine Holler is not a town that has cryptids any more. It is a place where people and the wild keep the same hours.',
 ];
 
 export const EPILOGUE_COMMERCIAL: readonly string[] = [
   'By the time the sun is up there are three news vans on Main Street, and a line outside the Whistle-Stop that goes round the block.',
   'Allegheny Wireless runs fibre up the old C&O grade. The porch radio still works, mostly. Some nights it only plays the weather from Elkins.',
-  'Elias comes down to the platform at dawn, the way he promised. He has to push through a tour group to reach Agnes. He holds on to her anyway.',
+  'Harlan comes down to the platform at dawn, the way he promised. He has to push through a tour group to reach Nora. He holds on to her anyway.',
   'Pine Holler is solvent for the first time since 1978. The museum has a gift shop with a gift shop. The ridge is quieter than it has ever been: not hushed, but empty, like a house after the movers.',
   'Some of them still come down to the creek at night. Fewer every year. You know the ones that do by name, and you never write those names down.',
 ];
@@ -181,14 +181,14 @@ export const EPILOGUE_COMMERCIAL: readonly string[] = [
 /** Morning-after cards for the two new endings (epilogueCards adds these). */
 export const PATH_EPILOGUE_CARD: Record<'choir' | 'commercial', string> = {
   choir: 'THE HOLLOW CHOIR: every lamp in the square burns violet-green after dusk now. The Choir gathers at the fountain shrine at eleven and hums until one, and the woods hum back.',
-  commercial: 'STRIP THE RIDGE: Pine Hollow made the evening news in four states. Mabel bought a second griddle. Gideon sold the slag heap to a man from Ohio. The Quiet Zone sign by the station has a sticker over it now.',
+  commercial: 'STRIP THE RIDGE: Pine Hollow made the evening news in four states. Ida bought a second griddle. Caleb sold the slag heap to a man from Ohio. The Quiet Zone sign by the station has a sticker over it now.',
 };
 
 /** The town's remarks, said once each (barks.ts). */
 export const RES_BARKS: Record<string, string[]> = {
   worship_drift: [
     'Funny thing. I keep dreaming about the ridge. Not bad dreams. Just... the ridge, waiting.',
-    'Somebody left a little paper lantern on the bench outside the Society last night. Didn\'t blow out all night, Agnes says.',
+    'Somebody left a little paper lantern on the bench outside the Society last night. Didn\'t blow out all night, Nora says.',
     'You hear the hum, on clear nights? Up past the Crossroads? I used to think it was the tower.',
   ],
   worship_locked: [
@@ -224,10 +224,10 @@ export const FESTIVAL_RES: Record<'worship' | 'exploitation' | 'preservation', s
 
 export const RES_ITEMS: readonly ItemDef[] = [
   { id: 'lantern_sigil', name: 'Lantern Sigil', kind: 'material', price: 0, stack: 20, desc: 'A copper ring wound round a sliver of quartz and a glowing cap. It hums when you hold it near your ear. Given to a townsperson, it asks them to join the Hollow Choir.' },
-  { id: 'unburdened_lantern', name: 'Unburdened Lantern', kind: 'keepsake', price: 0, stack: 1, desc: 'Elias\'s radio key, wound into a lantern with silk and a Sigil. Carry it up Radio Ridge to the warden cabin, and give it to him.' },
-  { id: 'exclusivity_ledger', name: 'Exclusivity Ledger', kind: 'keepsake', price: 0, stack: 1, desc: 'Allegheny Wireless & A. Voss Fine Prints: exclusive rights to the ridge, its signal and its pictures. Use it from the hotbar to sign it, or to tear it up.' },
+  { id: 'unburdened_lantern', name: 'Unburdened Lantern', kind: 'keepsake', price: 0, stack: 1, desc: 'Harlan\'s radio key, wound into a lantern with silk and a Sigil. Carry it up Radio Ridge to the warden cabin, and give it to him.' },
+  { id: 'exclusivity_ledger', name: 'Exclusivity Ledger', kind: 'keepsake', price: 0, stack: 1, desc: 'Allegheny Wireless & V. Voss Fine Prints: exclusive rights to the ridge, its signal and its pictures. Use it from the hotbar to sign it, or to tear it up.' },
   { id: 'tabloid_print', name: 'Tabloid Print', kind: 'material', price: 90, stack: 99, desc: 'A Flash-Rig shot, glossy and lurid. Buyers on the Elkins road pay well for them. Ship it.' },
-  { id: 'collector_case', name: "Voss's Collector Case", kind: 'keepsake', price: 0, stack: 1, desc: 'Plum leather, a monogram: A.V. Tabloid prints sell for double while you walk the Strip the Ridge path.' },
+  { id: 'collector_case', name: "Voss's Collector Case", kind: 'keepsake', price: 0, stack: 1, desc: 'Plum leather, a monogram: V.V. Tabloid prints sell for double while you walk the Strip the Ridge path.' },
   { id: 'signal_booster', name: 'Allegheny Signal Booster', kind: 'keepsake', price: 0, stack: 1, desc: 'A company-issue repeater in a weatherproof box. Shipments and prints pay 50% more while you walk the Strip the Ridge path.' },
   { id: 'quiet_stone', name: 'The Quiet Stone', kind: 'keepsake', price: 0, stack: 1, desc: 'A smooth fieldstone from the Wayside Altar, warm in your pocket. The valley knows your promise: encounters start 5 Startle calmer while you keep the quiet.' },
 ];

@@ -61,7 +61,7 @@ export function churchService(game: Game): void {
   if (p.days.service === day) {
     game.openOverlay(new Dialog([
       'REVEREND GARRETT: "You already sat through my sermon once today, Ranger. Once is the Methodist allowance."',
-      'He grins into his beard. "Go and eat. Mabel saves the corner booth for the righteous and the hungry, and I notice you qualify on both counts."',
+      'He grins into his beard. "Go and eat. Ida saves the corner booth for the righteous and the hungry, and I notice you qualify on both counts."',
     ]));
     return;
   }

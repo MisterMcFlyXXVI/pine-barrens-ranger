@@ -21,7 +21,7 @@ export interface FriendDef {
   loves: string[];
   likes: string[];
   dislikes: string[];
-  /** Agnes treasures every cryptid specimen. */
+  /** Nora treasures every cryptid specimen. */
   lovesSpecimens?: boolean;
   rewards: HeartReward[];
 }
@@ -35,9 +35,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     likes: ['wild_onion', 'foraged_egg', 'wild_honeycomb', 'catfish_hushpuppies', 'venison_stew', 'moonberry'],
     dislikes: ['visitor_scale', 'sulfur_crust', 'sulfur_egg', 'creek_chub'],
     rewards: [
-      { hearts: 2, flag: 'skillet', note: "Mabel's skillet: stove meals make double.", lines: ['Mabel presses a heavy cast-iron skillet into your hands.', 'Mabel: "My mama\'s. Seasoned forty years. You cook for one up there? Not anymore -- that thing makes enough for two."', '(Stove meals now make two servings.)'] },
-      { hearts: 4, flag: 'diner_discount', note: 'Diner meals 25% off.', lines: ['Mabel: "You\'re family now, hon. Family eats at family prices."', '(25% off everything on the Diner menu.)'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Mabel slides a slice of cranberry pie across the counter, then a second one. "One for you. One for whatever\'s out there keeping you company."'] },
+      { hearts: 2, flag: 'skillet', note: "Ida's skillet: stove meals make double.", lines: ['Ida presses a heavy cast-iron skillet into your hands.', 'Ida: "My mama\'s. Seasoned forty years. You cook for one up there? Not anymore -- that thing makes enough for two."', '(Stove meals now make two servings.)'] },
+      { hearts: 4, flag: 'diner_discount', note: 'Diner meals 25% off.', lines: ['Ida: "You\'re family now, hon. Family eats at family prices."', '(25% off everything on the Diner menu.)'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Ida slides a slice of cranberry pie across the counter, then a second one. "One for you. One for whatever\'s out there keeping you company."'] },
     ],
   },
   gideon: {
@@ -45,9 +45,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     likes: ['iron_nail', 'raw_venison', 'deer_hide', 'black_coffee', 'pepperoni_roll', 'venison_stew'],
     dislikes: ['wild_clover', 'cranberries', 'moonberry'],
     rewards: [
-      { hearts: 2, give: [['arrow', 10], ['rifle_cartridge', 10]], note: '10 arrows & 10 cartridges.', lines: ['Gideon drops a canvas sack on the counter. It clanks.', 'Gideon: "Arrows I fletched, and a box of shells. Don\'t waste \'em on shadows."'] },
-      { hearts: 4, flag: 'gideon_discount', note: 'Outfitter upgrades 25% off.', lines: ['Gideon: "Twenty years down the mine, you learn who to trust. You\'re on the list."', '(Outfitter upgrades now cost 25% less.)'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Gideon shows you a miner\'s brass check tag, worn smooth. "My granddad\'s. Mine\'s next to it now -- and a blank one. For you, if you\'ll have it."'] },
+      { hearts: 2, give: [['arrow', 10], ['rifle_cartridge', 10]], note: '10 arrows & 10 cartridges.', lines: ['Caleb drops a canvas sack on the counter. It clanks.', 'Caleb: "Arrows I fletched, and a box of shells. Don\'t waste \'em on shadows."'] },
+      { hearts: 4, flag: 'gideon_discount', note: 'Outfitter upgrades 25% off.', lines: ['Caleb: "Twenty years down the mine, you learn who to trust. You\'re on the list."', '(Outfitter upgrades now cost 25% less.)'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Caleb shows you a miner\'s brass check tag, worn smooth. "My granddad\'s. Mine\'s next to it now -- and a blank one. For you, if you\'ll have it."'] },
     ],
   },
   agnes: {
@@ -56,9 +56,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     dislikes: ['creek_chub', 'visitor_scale', 'squirrel'],
     lovesSpecimens: true,
     rewards: [
-      { hearts: 2, give: [['lunar_dew', 1]], note: 'A vial of Lunar Dew Distillate.', lines: ['Agnes unlocks a drawer and lifts out a little blue vial.', 'Agnes: "Elias left this with me years ago. He\'d want it used, not catalogued."'] },
-      { hearts: 4, flag: 'agnes_brooch', note: 'Lucky brooch: +50% rare variant odds.', lines: ['Agnes pins a moth-shaped silver brooch to your collar.', 'Agnes: "Odd things are drawn to it. Odder things than usual, I mean."', '(Rare Variants appear 50% more often.)'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Agnes: "My brother came home because of you. I don\'t say it enough, dear. Thank you."'] },
+      { hearts: 2, give: [['lunar_dew', 1]], note: 'A vial of Lunar Dew Distillate.', lines: ['Nora unlocks a drawer and lifts out a little blue vial.', 'Nora: "Harlan left this with me years ago. He\'d want it used, not catalogued."'] },
+      { hearts: 4, flag: 'agnes_brooch', note: 'Lucky brooch: +50% rare variant odds.', lines: ['Nora pins a moth-shaped silver brooch to your collar.', 'Nora: "Odd things are drawn to it. Odder things than usual, I mean."', '(Rare Variants appear 50% more often.)'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Nora: "My brother came home because of you. I don\'t say it enough, dear. Thank you."'] },
     ],
   },
   barnaby: {
@@ -66,9 +66,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     likes: ['brook_trout', 'pancakes', 'pepperoni_roll', 'iron_nail', 'smallmouth_bass'],
     dislikes: ['ghost_pepper', 'ghost_chili'],
     rewards: [
-      { hearts: 2, flag: 'handcar', note: 'Handcar service at repaired stops.', lines: ['Barney: "Got the old C&O handcar greased up. There\'s a little stop on the spur in every part of the valley."', 'Barney: "Most of \'em are falling apart. Patch one up and I\'ll be waiting there whenever you come through."', '(Handcar service started: repair a region\'s stop, then ride from stop to stop.)'] },
-      { hearts: 4, flag: 'barney_fishing', note: 'Fish bite twice as fast.', lines: ['Barney: "Secret to catfish? Patience and a little cornmeal. Trout? Shade. Stand where your shadow won\'t touch the water."', '(Fish now bite about twice as fast.)'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Barney blows the station whistle once, just for you. Buster howls along.'] },
+      { hearts: 2, flag: 'handcar', note: 'Handcar service at repaired stops.', lines: ['Artie: "Got the old C&O handcar greased up. There\'s a little stop on the spur in every part of the valley."', 'Artie: "Most of \'em are falling apart. Patch one up and I\'ll be waiting there whenever you come through."', '(Handcar service started: repair a region\'s stop, then ride from stop to stop.)'] },
+      { hearts: 4, flag: 'barney_fishing', note: 'Fish bite twice as fast.', lines: ['Artie: "Secret to catfish? Patience and a little cornmeal. Trout? Shade. Stand where your shadow won\'t touch the water."', '(Fish now bite about twice as fast.)'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Artie blows the station whistle once, just for you. Buster howls along.'] },
     ],
   },
   clara: {
@@ -86,9 +86,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     likes: ['wild_clover', 'wild_apple', 'pawpaw', 'cranberry_pie'],
     dislikes: ['raw_venison', 'squirrel', 'sulfur_egg', 'visitor_scale'],
     rewards: [
-      { hearts: 2, give: [['seed_moonberry', 3]], note: '3 Moonberry seeds.', lines: ['Pippa: "Official Junior Cryptid Club supplies! Nightcrawlers LOVE these. Plant them!"'] },
-      { hearts: 4, give: [['lure_totem', 1]], note: 'A hand-carved Lure Totem.', lines: ['Pippa: "I carved you a totem! Sam helped. Mostly with the bandages."'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Pippa: "You\'re an honorary Club member. Forever. It\'s in the bylaws now."'] },
+      { hearts: 2, give: [['seed_moonberry', 3]], note: '3 Moonberry seeds.', lines: ['Wren: "Official Junior Cryptid Club supplies! Nightcrawlers LOVE these. Plant them!"'] },
+      { hearts: 4, give: [['lure_totem', 1]], note: 'A hand-carved Lure Totem.', lines: ['Wren: "I carved you a totem! Leo helped. Mostly with the bandages."'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Wren: "You\'re an honorary Club member. Forever. It\'s in the bylaws now."'] },
     ],
   },
   sam: {
@@ -96,9 +96,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     likes: ['wild_apple', 'pawpaw', 'foraged_egg', 'pepperoni_roll'],
     dislikes: ['ghost_pepper', 'sulfur_crust'],
     rewards: [
-      { hearts: 2, give: [['seed_shroom', 3]], note: '3 Glow-Shroom seeds.', lines: ['Sam: "I grew these in a shoebox under my bed. Mom doesn\'t know. They glow!"'] },
-      { hearts: 4, give: [['pawpaw_bread', 2]], note: '2 Pawpaw Bread.', lines: ['Sam: "Grandma baked these. I told her you\'re the bravest person in Pine Holler."'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Sam shows you his sketchbook: page after page of you, mid-encounter, drawn with great care.'] },
+      { hearts: 2, give: [['seed_shroom', 3]], note: '3 Glow-Shroom seeds.', lines: ['Leo: "I grew these in a shoebox under my bed. Mom doesn\'t know. They glow!"'] },
+      { hearts: 4, give: [['pawpaw_bread', 2]], note: '2 Pawpaw Bread.', lines: ['Leo: "Grandma baked these. I told her you\'re the bravest person in Pine Holler."'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Leo shows you his sketchbook: page after page of you, mid-encounter, drawn with great care.'] },
     ],
   },
   ruth: {
@@ -106,9 +106,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     likes: ['wild_onion', 'cranberries', 'wild_apple', 'black_coffee', 'soup_beans'],
     dislikes: ['visitor_scale', 'sulfur_egg', 'ghost_pepper'],
     rewards: [
-      { hearts: 2, give: [['foraged_egg', 6]], note: 'Half a dozen eggs from Pip and the girls.', lines: ['Ruth presses a basket into your hands. "From the girls. Pip laid the little one. She tries her best."'] },
-      { hearts: 4, give: [['pawpaw_bread', 3]], note: '3 loaves of Pawpaw Bread.', lines: ['Ruth: "Pawpaw bread, honey. Earl\'s mother\'s recipe. You\'re family now, so you get the good pan."'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Ruth: "Earl would\'ve put you to work and fed you twice. I\'m doing my best to keep up the tradition."'] },
+      { hearts: 2, give: [['foraged_egg', 6]], note: 'Half a dozen eggs from Pip and the girls.', lines: ['Esther presses a basket into your hands. "From the girls. Pip laid the little one. She tries her best."'] },
+      { hearts: 4, give: [['pawpaw_bread', 3]], note: '3 loaves of Pawpaw Bread.', lines: ['Esther: "Pawpaw bread, honey. Earl\'s mother\'s recipe. You\'re family now, so you get the good pan."'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Esther: "Earl would\'ve put you to work and fed you twice. I\'m doing my best to keep up the tradition."'] },
     ],
   },
   liesl: {
@@ -127,8 +127,8 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     dislikes: ['visitor_scale', 'swamp_moss', 'sulfur_egg'],
     rewards: [
       { hearts: 2, give: [['timber', 10]], note: '10 Timber, seasoned linden and cherry.', lines: ['Matthias: "Offcuts. Linden, cherry, a bit of walnut. Too good to burn, too small for me. Make something."'] },
-      { hearts: 4, give: [['lure_totem', 1]], note: 'A Wooden Lure Totem, carved properly.', lines: ['Matthias sets down a totem, the face so finely cut it seems to watch you. "Elias showed me how these go. I just made it better looking. Don\'t tell him that."'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Matthias: "My hands know wood. They didn\'t know people, till Elias. Then you. That\'s two. Omi says that\'s a good start."'] },
+      { hearts: 4, give: [['lure_totem', 1]], note: 'A Wooden Lure Totem, carved properly.', lines: ['Matthias sets down a totem, the face so finely cut it seems to watch you. "Harlan showed me how these go. I just made it better looking. Don\'t tell him that."'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Matthias: "My hands know wood. They didn\'t know people, till Harlan. Then you. That\'s two. Omi says that\'s a good start."'] },
     ],
   },
   walter: {
@@ -146,9 +146,9 @@ export const FRIENDS: Record<FriendId, FriendDef> = {
     likes: ['scrap_copper', 'black_coffee', 'soup_beans'],
     dislikes: ['visitor_scale', 'swamp_moss'],
     rewards: [
-      { hearts: 2, give: [['iron_nail', 10]], note: '10 Iron Nails.', lines: ['Toby: "Gideon says I made too many. I say there\'s no such thing. Here!"'] },
-      { hearts: 4, give: [['snare', 4]], note: '4 Snare Traps.', lines: ['Toby: "Made these myself. Uh, maybe check them before you trust them."'] },
-      { hearts: 5, note: 'Best friends.', lines: ['Toby: "When I\'m a real smith, the first thing I forge is for you."'] },
+      { hearts: 2, give: [['iron_nail', 10]], note: '10 Iron Nails.', lines: ['Milo: "Caleb says I made too many. I say there\'s no such thing. Here!"'] },
+      { hearts: 4, give: [['snare', 4]], note: '4 Snare Traps.', lines: ['Milo: "Made these myself. Uh, maybe check them before you trust them."'] },
+      { hearts: 5, note: 'Best friends.', lines: ['Milo: "When I\'m a real smith, the first thing I forge is for you."'] },
     ],
   },
 };

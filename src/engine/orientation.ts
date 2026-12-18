@@ -5,7 +5,7 @@ import type { OriStep } from '../data/orientation';
 import { ITEMS } from '../data/items';
 import { sfx } from '../audio/sfx';
 
-const NAME: Record<string, string> = { barnaby: 'Barney', gideon: 'Gideon', mabel: 'Mabel', agnes: 'Agnes' };
+const NAME: Record<string, string> = { barnaby: 'Artie', gideon: 'Caleb', mabel: 'Ida', agnes: 'Nora' };
 
 export function oriStep(game: Game): OriStep | null {
   const f = game.progress.flags;

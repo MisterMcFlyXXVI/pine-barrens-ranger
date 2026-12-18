@@ -57,7 +57,7 @@ export function regard(game: Game): Regard {
 
 /* ---------------- Why you came ---------------- */
 
-/** Barney's question and its follow-up; `then` runs as soon as you've answered both (his reply is still on screen). */
+/** Artie's question and its follow-up; `then` runs as soon as you've answered both (his reply is still on screen). */
 export function askWhy(game: Game, opening: string[], then: () => void): void {
   const pickReason = (r: Reason) => () => {
     game.progress.reason = r;

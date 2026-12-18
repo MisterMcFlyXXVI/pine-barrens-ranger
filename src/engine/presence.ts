@@ -1,6 +1,6 @@
 /**
  * Cryptids between encounters (data in presence.ts): night sounds at the
- * cabin, porch evidence in the morning, listener calls on Clara's show, and a
+ * cabin, porch evidence in the morning, listener calls on Amara's show, and a
  * line in the Dex for the ones you've only heard about.
  */
 import type { Game } from './game';
@@ -78,10 +78,10 @@ export function unexplained(game: Game): string[] {
   return Object.keys(game.progress.days).filter((k) => k.startsWith('ev_')).map((k) => PRESENCE[k.slice(3)]?.porch).filter((s): s is string => !!s);
 }
 
-/** A listener call for Clara's show (an unlogged species). */
+/** A listener call for Amara's show (an unlogged species). */
 export function listenerCall(game: Game): string | null {
   const sp = pickOne(candidates(game), game.clock.day * 13 + 5);
-  return sp ? `CLARA (WKPB): "Phones are lit up tonight. ${PRESENCE[sp].call} Keep 'em coming, Pine Hollow."` : null;
+  return sp ? `AMARA (WKPB): "Phones are lit up tonight. ${PRESENCE[sp].call} Keep 'em coming, Pine Hollow."` : null;
 }
 
 /** A rumor line for a species you've never seen. */

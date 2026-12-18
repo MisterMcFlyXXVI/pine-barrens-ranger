@@ -463,7 +463,7 @@ export function mineTick(game: Game, dt: number): void {
       if (s.kettles.includes(k) || rt.warned.has(k) || Math.abs(kx - p.tx) + Math.abs(ky - p.ty) > 2) continue;
       rt.warned.add(k);
       sfx.tapThud();
-      game.toast('Gideon\'s tempered bar hums in your hand: a kettle-bottom, close. Tap it down.');
+      game.toast('Caleb\'s tempered bar hums in your hand: a kettle-bottom, close. Tap it down.');
     }
   }
   // A carried tag pulls the Foreman up to Level 2.
@@ -518,7 +518,7 @@ function uneaseTick(game: Game, dt: number): void {
   }
 }
 
-/** The Lamp House: Walter on your first visit and when the board is full; Barney's Sunday tours after. */
+/** The Lamp House: Walter on your first visit and when the board is full; Artie's Sunday tours after. */
 function lampHouseTick(game: Game): void {
   const s = game.progress.mine, f = game.progress.flags;
   const here = (id: string) => game.townsfolk.npcs.find((n) => n.def.id === id && n.map === 'LAMP_HOUSE');
@@ -845,7 +845,7 @@ export function mineInteract(game: Game, tx: number, ty: number): boolean {
       give(game, 'miner_biscuit', 3); sfx.harvest(); game.toast("Took 3 Miner's Biscuits, still warm. (Omi Liesl's, by the look of them.)"); return true;
     case O.TIMBER_RACK:
       if (id === 'LAMP_HOUSE') {
-        if (game.inv.count('timber') < 1) { say('The timber rack: fresh hemlock, cut to roof height. Gideon will saw you a prop for every 1 Timber you bring. (You have none.)'); return true; }
+        if (game.inv.count('timber') < 1) { say('The timber rack: fresh hemlock, cut to roof height. Caleb will saw you a prop for every 1 Timber you bring. (You have none.)'); return true; }
         game.openOverlay(new Dialog(['The timber rack: fresh hemlock, cut to roof height. Trade Timber for Hemlock Props?'], [
           { label: 'Cut 1 prop (1 Timber)', fn: () => { game.inv.remove('timber', 1); give(game, 'hemlock_prop', 1); sfx.chop(); game.toast('1 Fresh Hemlock Prop.'); } },
           ...(game.inv.count('timber') >= 3 ? [{ label: 'Cut 3 props (3 Timber)', fn: () => { game.inv.remove('timber', 3); give(game, 'hemlock_prop', 3); sfx.chop(); game.toast('3 Fresh Hemlock Props.'); } }] : []),
@@ -952,7 +952,7 @@ function enterLampHouse(game: Game, tx: number, ty: number): boolean {
       game.openOverlay(new Dialog([
         'Inside, the warm town falls away behind you. Bare boards, lamp hooks, the smell of carbide and cold stone. The light in here is the colour of an old photograph.',
         'Opa Walter is sitting on the bench, his walking stick across his knees. He doesn\'t usually come up this hill.',
-        'OPA WALTER: "When Gideon opened the lamp house, he found a second board behind the panel. Older. 1914. Twelve checks still on IN. Nobody ever brought them out."',
+        'OPA WALTER: "When Caleb opened the lamp house, he found a second board behind the panel. Older. 1914. Twelve checks still on IN. Nobody ever brought them out."',
         'OPA WALTER: "My great-uncle Josef built the cribs down there. He left warnings in the company ledger, in the old script. I have heard that mountain humming for forty years. I think it is waiting for somebody to finish the shift."',
         ...(s.kit ? [] : ['OPA WALTER: "The locker, there. Everything a man needed in 1914. Take it all. And Ranger: take only your share. Bring every man out."']),
       ]));
@@ -977,7 +977,7 @@ function locker(game: Game): void {
       'A DAVY SAFETY LAMP for your belt. (It burns blue-green near firedamp: shutter your carbide there or it ignites. It picks out the calcified props that are holding up the roof.)',
       'Also: Canvas Miner\'s Coveralls and a Hard-Boiled Leather Cap (wardrobe), carbide, water, biscuits, the BLACK-EDGED MINE LEDGER for any pages you find, and three PITCH TORCHES. (Set them down to light a big circle for good. More at the Porch Workbench: 1 Timber, 1 Pine Resin, 2 Plant Fiber. In torchlight, things down there can see you.)',
       'The lift cage is in the corner. Twelve checks on the board say IN. Bring them OUT.',
-      'Gideon, from the doorway: "That canary\'s yours now. Feed it every day (seed\'s in your pack; the Outfitter sells more). And give it a name. A bird you\'ve named, you listen to."',
+      'Caleb, from the doorway: "That canary\'s yours now. Feed it every day (seed\'s in your pack; the Outfitter sells more). And give it a name. A bird you\'ve named, you listen to."',
     ]));
     game.afterOverlays(() => game.openOverlay(new NamePrompt('NAME YOUR CANARY', ['JOSIE', 'BUTTONS', 'PIP', 'CLEMENTINE'], (n) => { s.canary.name = n.charAt(0) + n.slice(1).toLowerCase(); s.canary.fed = game.clock.day; game.toast(`${s.canary.name} chirps from the cage.`); })));
     return;
@@ -988,7 +988,7 @@ function locker(game: Game): void {
     game.inv.add('blasting_box', 1); game.inv.add('black_powder', 4);
     sfx.fanfare();
     game.openOverlay(new Dialog([
-      'At the back of the locker, where there was nothing yesterday: a HAND-CRANK BLASTING BOX, a coil of copper wire, and four BLACK POWDER CHARGES wrapped in oilcloth. A note in Gideon\'s block capitals: "FOR THE CRIBS. ALL FOUR. THEN CRANK IT AT THE LIFT AND DON\'T LOOK BACK."',
+      'At the back of the locker, where there was nothing yesterday: a HAND-CRANK BLASTING BOX, a coil of copper wire, and four BLACK POWDER CHARGES wrapped in oilcloth. A note in Caleb\'s block capitals: "FOR THE CRIBS. ALL FOUR. THEN CRANK IT AT THE LIFT AND DON\'T LOOK BACK."',
       'Under it, in Walter\'s shaky hand, one line of German and its English: "Und wenn die Schuld bezahlt ist, schliess die Hand." And when the debt is paid, close the hand.',
     ]));
     return;
@@ -1018,7 +1018,7 @@ function board(game: Game): void {
   const before = n - mine.length;
   if (Math.floor(n / 3) > Math.floor(before / 3)) notes.push(n === 12 ? 'Far below, the haze is gone. For the first time in eighty years the Deep Seam is just dark, not angry.' : `Below, the Foreman's coal-dust storm weakens (${hazeLevel(game)}/4). The mountain breathes a little easier.`);
   if (before < 6 && n >= 6) { game.wardrobe.add('fireboss_slicker'); notes.push('A peg by the board holds a FIRE-BOSS HEAVY OILSKIN SLICKER that wasn\'t there before, C.V. inked inside the collar. (Wardrobe.)'); }
-  if (n === 12) notes.push('All twelve. The board is quiet. There is one more thing in the locker now: Gideon left it.');
+  if (n === 12) notes.push('All twelve. The board is quiet. There is one more thing in the locker now: Caleb left it.');
   markMilestone(game, 'mine_tags');
   // The ceremony: each check slides across to OUT, one at a time, and his memory plays.
   game.openOverlay(new BankingScene(mine, notes));
@@ -1037,7 +1037,7 @@ function lift(game: Game, plain = false): void {
   };
   // The finale: everything wired, crank it here.
   if (!plain && here === 'MINE_L3' && banked(game) === 12 && s.wired.length < 4 && !s.sealed) {
-    game.openOverlay(new Dialog(['The C&O ore-cart lift. All twelve checks hang OUT on the board above you. Down here, the Foreman still walks his rounds. Gideon\'s blasting box is in your pack for Josef\'s four cribs. Or you could just... wait for him.'], [
+    game.openOverlay(new Dialog(['The C&O ore-cart lift. All twelve checks hang OUT on the board above you. Down here, the Foreman still walks his rounds. Caleb\'s blasting box is in your pack for Josef\'s four cribs. Or you could just... wait for him.'], [
       { label: 'Put out every light and wait for him (until dawn)', fn: () => finale(game, 'rest') },
       { label: 'Ride the lift', fn: () => game.afterOverlays(() => lift(game, true)) },
     ]));
@@ -1116,7 +1116,7 @@ function spiritBucket(game: Game, c: Crosscut): void {
   }
   const lines: Record<string, string> = {
     kessler: 'Inside the bucket: a carpenter\'s pencil, a folded drawing of a dovetail joint, and brass check 90. The figure beside it looks up, a skinny boy in a canvas apron. He says something in German, softly. Then he isn\'t there.',
-    vance: 'Inside the bucket: a fire boss\'s chalk, a slate marked "C.V. -- 3-12-14 -- NOT CLEAR," and brass check 97. The figure is a broad man with Agnes\'s eyes. He nods to you, the way you nod to the relief shift. Then he\'s gone.',
+    vance: 'Inside the bucket: a fire boss\'s chalk, a slate marked "C.V. -- 3-12-14 -- NOT CLEAR," and brass check 97. The figure is a broad man with Nora\'s eyes. He nods to you, the way you nod to the relief shift. Then he\'s gone.',
     lusk: 'Inside the bucket: half a biscuit, a marble, a trapper boy\'s little brass bell, and check 103. The figure is very small. He was holding the door, the way he was told. You tell him he can stop now. He does.',
   };
   takeTag(game, c.tag, [lines[c.tag] ?? `Inside the bucket: brass check ${m.check}.`]);
@@ -1206,13 +1206,13 @@ function finale(game: Game, how: 'blast' | 'rest' = 'blast'): void {
     sfx.fanfare();
     game.openOverlay(new Dialog([
       ...(how === 'rest' ? REST_AFTER : [
-        'Dust is still sifting from the lamp-house rafters. Opa Walter is there, and Gideon with his hand on the lift rope, and behind them, in the doorway, Elias Vance with his hat in his hands.',
+        'Dust is still sifting from the lamp-house rafters. Opa Walter is there, and Caleb with his hand on the lift rope, and behind them, in the doorway, Harlan Vance with his hat in his hands.',
         'OPA WALTER: "Gut. Gut gemacht. Josef wrote it, the last page: when the debt is paid, close the hand. You closed it."',
-        'GIDEON: "The hum\'s stopped. I put my hand on the boards out there. Nothing. Just a hill."',
-        'ELIAS: "Clement Vance was my great-uncle. My mother used to say he went back in for his men. Thank you for bringing him out."',
+        'CALEB: "The hum\'s stopped. I put my hand on the boards out there. Nothing. Just a hill."',
+        'HARLAN: "Clement Vance was my great-uncle. My mother used to say he went back in for his men. Thank you for bringing him out."',
       ]),
       'Opa Walter pins something to your collar: his own brass check, 312, polished bright and soldered onto a lapel pin. "I turned this in a long time ago. Now I give it to somebody who came out. Wear it. Breathe slow."',
-      `GIDEON: "And that bird of yours has earned its rest. I'll hang ${canaryName(game) === 'The canary' ? 'it' : canaryName(game)} in your cabin window. It can sing at the jays."`,
+      `CALEB: "And that bird of yours has earned its rest. I'll hang ${canaryName(game) === 'The canary' ? 'it' : canaryName(game)} in your cabin window. It can sing at the jays."`,
       'OPA WALTER: "Tomorrow night, the town walks up with lanterns. Twelve of them. Come."',
       '(Walter\'s Restored Brass Lapel Tag is in your wardrobe. The Deep Seam is sealed. Levels 1 and 2 stay open, quiet now, and the lift goes somewhere new: the Old Works.)',
     ]));

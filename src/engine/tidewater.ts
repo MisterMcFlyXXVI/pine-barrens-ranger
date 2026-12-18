@@ -7,7 +7,7 @@
  *  - sea fog: a white wall a few tiles out on foggy days and fog-bound mornings (`tideFog`);
  *    the foghorn (kit tray) pushes it back for two hours and calls a coastal creature in;
  *  - oyster tonging at low and mid tide; the bell buoys; the chandlery; Friday shanty night;
- *  - Barney's manifest (the unlock), and Captain Maeve Callahan's three-part mystery of the
+ *  - Artie's manifest (the unlock), and Captain Maeve Callahan's three-part mystery of the
  *    collier Hinton, lost in fog in 1927 with Pine Hollow coal in her holds.
  */
 import type { Game } from './game';
@@ -150,7 +150,7 @@ const TIDE_TEXT: Readonly<Record<string, string[]>> = {
   'TIDEWATER_LIGHT:maptable': ['A chart of the lower bay under glass. Somebody has drawn a pencil X on the outer bar off Cedar Island and written beside it: "H."'],
   'TIDEWATER_LIGHT:stove': ['A cast-iron stove with a kettle that is never empty. Maeve takes her coffee black, "like the bay at four in the morning."'],
   'TIDEWATER_LIGHT:shelf': ['A tin of the C&O\'s 1934 calendar, the kitten Chessie asleep under a blanket: "Sleep like a kitten." Somebody framed the page for November.'],
-  'TIDEWATER_VILLAGE:signal': ['The end-of-line signal at the terminus. Barney would like it: polished, wired, and very proud of itself.'],
+  'TIDEWATER_VILLAGE:signal': ['The end-of-line signal at the terminus. Artie would like it: polished, wired, and very proud of itself.'],
   'TIDEWATER_LIGHT:fresnel': ['The Fresnel lens: a beehive of hand-ground prisms in a brass frame, taller than you and heavy as a stove. A single lamp in its heart becomes a fixed white beam out over the bay. Every pane is dusted and bright: somebody still climbs up here to keep it.'],
   'TIDEWATER_GAUGE:table': ['A brass float well runs down through the floor to the bay. A float on a wire rises and falls with the tide, and the wire turns the drum on the chart table.'],
   'TIDEWATER_GAUGE:maptable': ['The clockwork drum: a pen on a pivoted arm has drawn sixty years of tides in ink, two high and two low strokes a day. The last line is dated 1971, and stops in the middle of a rising tide.'],
@@ -290,7 +290,7 @@ export function tidewaterTick(game: Game): void {
 }
 
 /* ------------------------------------------------------------------ */
-/* Beats: Barney's manifest, and Captain Maeve Callahan                */
+/* Beats: Artie's manifest, and Captain Maeve Callahan                */
 /* ------------------------------------------------------------------ */
 
 const MANIFEST: Beat = {
@@ -301,10 +301,10 @@ const MANIFEST: Beat = {
     g.progress.flags.add('tide_invited');
     if (!g.rail.pass.stops.includes('tidewater')) g.rail.pass.stops.push('tidewater');
     say(g, [
-      'Barney waves you over to the ticket booth with a sheet of yellowed paper held flat under both hands, like it might blow away.',
-      'BARNEY: "Found this behind the booth\'s back wall when Toby took the old panelling off. A pier manifest. C&O Pier No. 9, Newport News, November 1927. Collier Hinton, 9,400 tons of Pine Hollow No. 3 coal, out for Boston."',
-      'BARNEY: "She never got there. Fog off the Capes, they said, and never a stick of her found. My granddad loaded that coal. Look at the bottom: somebody\'s written in pencil, \'Ask the keeper at Tidewater Point. -- M.C.\'"',
-      'BARNEY: "The line runs east again, all the way to the water: Tidewater, the end of the C&O. Two hundred and fifty the first time, a hundred and fifty after, and Mrs. Pearce\'s boarding house is in the fare. You\'ve got the legs for it. I\'d go myself if the salt air didn\'t make my knees sing."',
+      'Artie waves you over to the ticket booth with a sheet of yellowed paper held flat under both hands, like it might blow away.',
+      'ARTIE: "Found this behind the booth\'s back wall when Milo took the old panelling off. A pier manifest. C&O Pier No. 9, Newport News, November 1927. Collier Hinton, 9,400 tons of Pine Hollow No. 3 coal, out for Boston."',
+      'ARTIE: "She never got there. Fog off the Capes, they said, and never a stick of her found. My granddad loaded that coal. Look at the bottom: somebody\'s written in pencil, \'Ask the keeper at Tidewater Point. -- M.C.\'"',
+      'ARTIE: "The line runs east again, all the way to the water: Tidewater, the end of the C&O. Two hundred and fifty the first time, a hundred and fifty after, and Mrs. Pearce\'s boarding house is in the fare. You\'ve got the legs for it. I\'d go myself if the salt air didn\'t make my knees sing."',
       '(RAIL PASS: Stop 2, Tidewater, is open. Buy a ticket at the depot\'s ticket booth.)',
     ]);
   },
@@ -323,7 +323,7 @@ const PART1: Beat = {
     g.rail.trip?.earned.push('Crab-Style Corn Cakes (stove recipe)');
     say(g, [
       'A tall woman in a cable-knit sweater and a captain\'s cap turns from the stove with a coffee pot in one hand. Seventy if she\'s a day, and she\'d out-row you.',
-      'MAEVE: "Maeve Callahan. Captain, once: oyster boats, then the light. You\'re the mountain ranger Barney Finch wrote me about. He sent the manifest? Good. I\'ve been waiting sixty years for somebody to ask about it."',
+      'MAEVE: "Maeve Callahan. Captain, once: oyster boats, then the light. You\'re the mountain ranger Artie Finch wrote me about. He sent the manifest? Good. I\'ve been waiting sixty years for somebody to ask about it."',
       'MAEVE: "My grandfather, Tom Callahan, was mate on the Hinton. November 1927. Fog came in off the ocean like a wall, the way it does, and she never made the Capes. The C&O wrote her off: \'Lost with all hands, location unknown.\' Grandda came home three weeks later and never said one word about it. Not one, his whole life."',
       'She sets a chart on the table and puts her finger on the outer bar off Cedar Island. "There\'s iron out there at dead low water. Ribs. The tongers have seen them all my life, and nobody would say whose. You\'ve got the skiff and the tide table. Go and look, at low water. Bring me whatever she\'s keeping."',
       'MAEVE: "And eat something before you go. Corn cakes, the way my mother made them when there wasn\'t a crab in the house: all the seasoning, none of the crab. You can make them up your mountain." (New stove recipe: Tidewater Crab-Style Corn Cakes.)',
@@ -348,7 +348,7 @@ const PART3: Beat = {
       'She laughs, wet-eyed, and points at the framed calendar page over the stove: the C&O\'s kitten Chessie, asleep under a blanket. "The railroad put that kitten on its calendars in 1934. \'Sleep like a kitten.\' Great-grandmother hung one up the year it came out and kept it till she died. I thought she just liked cats. She hadn\'t slept right since 1927."',
       'MAEVE: "Here." A bottle from the shelf: a little collier in thread and paper, every hatch and stay. "Grandda built that, the winter after. The Hinton. I want it up your mountain, where her coal came from." (Ship-in-a-Bottle: a keepsake for your study shelf.)',
       'MAEVE: "Hang her bell on your porch, too. A bell should be rung, not buried. And take this sweater: my sister knits one for every fool who goes out on that bar at low water. You\'ve earned the cables." (The Brass Tide-Bell for your porch, and the Cable-Knit Fisherman\'s Sweater, in your wardrobe.)',
-      'She writes something on a card and stamps it with the old C&O stamp from the keeper\'s desk. "And Barney\'s getting a letter. The railroad owes this family a good deal more than a ticket. Until he finds it, here: an honorary pass, from the last keeper of the C&O\'s last light. Half fare, every stop." (Honorary C&O Rail Pass: repeat tickets cost half.)',
+      'She writes something on a card and stamps it with the old C&O stamp from the keeper\'s desk. "And Artie\'s getting a letter. The railroad owes this family a good deal more than a ticket. Until he finds it, here: an honorary pass, from the last keeper of the C&O\'s last light. Half fare, every stop." (Honorary C&O Rail Pass: repeat tickets cost half.)',
     ]);
     g.afterOverlays(() => { giveItem(g, 'ship_bottle'); giveItem(g, 'honorary_pass'); giveItem(g, 'deco_tide_bell'); g.inv.remove('hinton_bell', 1); g.storage.remove('hinton_bell', 1); });
   },

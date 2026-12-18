@@ -96,8 +96,8 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'c_tea', out: 'alpine_tea', qty: 2, station: 'stove', inputs: [['mountain_mint', 1], ['bee_balm', 1]], taught: { flag: 'taught_tea', by: 'OPA WALTER' } },
   // ---- Valley Resonance: the Hollow Choir's crafts (engine/resonance.ts) ----
   { id: 'r_sigil', out: 'lantern_sigil', qty: 1, inputs: [['scrap_copper', 1], ['glow_shroom', 1], ['crushed_quartz', 1]], taught: { flag: 'choir_sigil', by: 'THE CROSSROADS' } },
-  { id: 'r_unburdened_m', out: 'unburdened_lantern', qty: 1, inputs: [['radio_key', 1], ['moth_scale', 1], ['lantern_sigil', 1]], taught: { flag: 'elias_lantern_rite', by: 'AGNES' } },
-  { id: 'r_unburdened_s', out: 'unburdened_lantern', qty: 1, inputs: [['radio_key', 1], ['silver_silk', 1], ['lantern_sigil', 1]], taught: { flag: 'elias_lantern_rite', by: 'AGNES' } },
+  { id: 'r_unburdened_m', out: 'unburdened_lantern', qty: 1, inputs: [['radio_key', 1], ['moth_scale', 1], ['lantern_sigil', 1]], taught: { flag: 'elias_lantern_rite', by: 'NORA' } },
+  { id: 'r_unburdened_s', out: 'unburdened_lantern', qty: 1, inputs: [['radio_key', 1], ['silver_silk', 1], ['lantern_sigil', 1]], taught: { flag: 'elias_lantern_rite', by: 'NORA' } },
   // ---- Rail Pass: taught up on the High Barrens, cooked at home from Holler ingredients ----
   { id: 'c_rosti', out: 'rosti_egg', qty: 1, station: 'stove', inputs: [['field_potato', 2], ['foraged_egg', 1], ['wild_onion', 1]], taught: { flag: 'taught_rosti', by: 'OPA WALTER' } },
   { id: 'c_corncakes', out: 'corn_cakes', qty: 2, station: 'stove', inputs: [['sweet_corn', 2], ['foraged_egg', 1], ['wild_onion', 1]], taught: { flag: 'taught_corncakes', by: 'CAPT. CALLAHAN' } },
@@ -135,7 +135,7 @@ export const MERCHANT_GOODS: Readonly<Record<'ezri' | 'pike', ReadonlyArray<{ id
   pike: [{ id: 'scrap_copper', cost: 55 }, { id: 'crushed_quartz', cost: 70 }, { id: 'battery_pack', cost: 190 }],
 };
 
-/** Gear sold over a counter (Outfitter, Clara, Barney). */
+/** Gear sold over a counter (Outfitter, Amara, Artie). */
 export type ShopLine = 'waders' | 'lantern' | 'camera' | 'pack' | 'pockets' | 'boots' | 'rod';
 /** Every upgrade line kept in progress.tools: counter gear plus the five forge tools (data/gear.ts). */
 export type ToolLine = ShopLine | ForgeLine;
@@ -147,7 +147,7 @@ export interface UpgradeTier {
   desc: string;
   /** Bag slots this tier gives (pack and pockets lines; they add together). */
   slots?: number;
-  /** Who sells this tier (default: Gideon's Outfitter counter). */
+  /** Who sells this tier (default: Caleb's Outfitter counter). */
   by?: 'clara' | 'barney';
 }
 
@@ -163,7 +163,7 @@ export const UPGRADES: Readonly<Record<ShopLine, UpgradeTier[]>> = {
     { name: 'Bright Lantern', cost: 600, mats: [['pine_resin', 3]], desc: 'Wider night light radius.' },
     { name: 'High-Beam Lantern', cost: 1500, mats: [['glow_shroom', 2], ['scrap_copper', 1]], desc: 'Widest beam. Mothman is drawn to it.' },
   ],
-  // Dr. Okafor's camcorder rig (sold by Clara).
+  // Dr. Okafor's camcorder rig (sold by Amara).
   camera: [
     { name: 'Field Camcorder', cost: 0, mats: [], desc: 'Gold photos need 75% Trust.' },
     { name: 'Telephoto Lens', cost: 900, mats: [['crushed_quartz', 2]], by: 'clara', desc: 'A wider zoom reticle (an easier focus beat), +15% Trust from quiet observation, Gold photos at 65%.' },
@@ -173,7 +173,7 @@ export const UPGRADES: Readonly<Record<ShopLine, UpgradeTier[]>> = {
   boots: [
     { name: 'Worn Leather Boots', cost: 0, mats: [], desc: 'They got you here.' },
     { name: 'Hobnailed Trail Boots', cost: 600, mats: [['iron_nail', 4], ['deer_hide', 1]], desc: 'Iron hobnails: a little faster on every trail, sure-footed on the ridge slopes, and quieter near wild clues.' },
-    { name: 'C&O Track-Walker Boots', cost: 1600, mats: [['deer_hide', 1], ['scrap_copper', 2]], by: 'barney', desc: 'Barney\'s old pattern, made for walking ties all night: faster still, barely slowed by slopes and rock, and quiet enough to creep right up on a clue.' },
+    { name: 'C&O Track-Walker Boots', cost: 1600, mats: [['deer_hide', 1], ['scrap_copper', 2]], by: 'barney', desc: 'Artie\'s old pattern, made for walking ties all night: faster still, barely slowed by slopes and rock, and quiet enough to creep right up on a clue.' },
   ],
   rod: [
     { name: 'Bamboo Rod', cost: 0, mats: [], desc: 'A cane pole and a hope.' },
@@ -208,7 +208,7 @@ export interface ShopEntry {
   qty?: number;
 }
 
-/** General Store counter (Gideon). */
+/** General Store counter (Caleb). */
 export const STORE_STOCK: readonly ShopEntry[] = [
   { id: 'seed_clover', cost: 15 }, { id: 'seed_catnip', cost: 25 }, { id: 'seed_moss', cost: 30 }, { id: 'seed_corn', cost: 35 },
   { id: 'seed_pepper', cost: 55 }, { id: 'seed_cranberry', cost: 40 }, { id: 'seed_sorghum', cost: 40 }, { id: 'seed_tobacco', cost: 40 }, { id: 'seed_squash', cost: 30 }, { id: 'darkroom_chems', cost: 12 }, { id: 'tree_tap', cost: 60 },
@@ -225,7 +225,7 @@ export const GIFT_STOCK: readonly ShopEntry[] = [
   { id: 'seed_shroom', cost: 45 }, { id: 'seed_moonberry', cost: 80 }, { id: 'display_pedestal', cost: 500 },
 ];
 
-/** Whistle-Stop Diner menu (Mabel). Food buffs last the rest of the day. */
+/** Whistle-Stop Diner menu (Ida). Food buffs last the rest of the day. */
 /** Omi Liesl's bakery (Saturday stall in the square, weekday mornings at the diner, or at home). */
 export const BAKERY_STOCK: readonly ShopEntry[] = [
   { id: 'fastnacht_donut', cost: 45 }, { id: 'springerle', cost: 55 }, { id: 'lebkuchen', cost: 65 }, { id: 'stollen', cost: 100 },
@@ -269,7 +269,7 @@ export interface Milestone {
 
 export const MILESTONES: readonly Milestone[] = [
   { count: 5, title: 'Jackalope Antler Cap', desc: '+15% trail speed; skittish meadow Startle lowered.', wear: ['jackalope_cap'] },
-  { count: 6, title: 'Archive Basement', desc: 'Old county survey maps (and Elias\'s notes) revealing the exact Mythic summoning rules.', flag: 'archive' },
+  { count: 6, title: 'Archive Basement', desc: 'Old county survey maps (and Harlan\'s notes) revealing the exact Mythic summoning rules.', flag: 'archive' },
   { count: 10, title: 'Loveland Frog Slicker', desc: 'Immune to rain/bog slowdowns; +20% water cryptid spawns.', wear: ['frog_slicker'] },
   { count: 15, title: 'Snarly Yow Shadow Cloak', desc: 'Cuts initial Night/Witching Hour Startle by 50%.', wear: ['yow_cloak'] },
   { count: 16, title: 'Museum Gift Shop', desc: 'Moonberry & Glow-Shroom seeds and Cabin Display Pedestals.', flag: 'giftshop' },

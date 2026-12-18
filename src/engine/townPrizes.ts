@@ -1,7 +1,7 @@
 /**
  * The three keepsakes the town hands out at its gatherings, earned by what
- * you've done rather than a contest: Ruth's Golden Ramp Trowel (Ramp Feed, five
- * Gold ramps), Mabel's Copper Ladle (Apple Butter Stir-Off, a jar of Gold apple
+ * you've done rather than a contest: Esther's Golden Ramp Trowel (Ramp Feed, five
+ * Gold ramps), Ida's Copper Ladle (Apple Butter Stir-Off, a jar of Gold apple
  * butter), Reverend Garrett's Pewter Hand Bell (Old Christmas, eight Sundays).
  * Offered as extra choices at the event stall (calendar.ts `eventStallAt`).
  */
@@ -37,39 +37,39 @@ export function prizeChoices(game: Game, eventId: string): Choice[] {
   const out: Choice[] = [];
   if (eventId === 'ramp_feed' && !game.keepsake('golden_trowel')) {
     const have = goldCount(game, 'wild_onion');
-    out.push({ label: 'Show Ruth your ramps', fn: () => {
+    out.push({ label: 'Show Esther your ramps', fn: () => {
       if (have < TROWEL_RAMPS) {
         sfx.blip();
         game.openOverlay(new Dialog([
-          'RUTH: "Every spring I give the Golden Trowel to whoever brings me the best ramps of the year. Not the most. The best."',
-          `RUTH: "Bring me ${TROWEL_RAMPS} Gold ones, firm and purple at the neck, and it's yours. ${have ? `You've got ${have} on you. Getting there.` : 'Look on the shady north slopes, early in the morning.'}"`,
+          'ESTHER: "Every spring I give the Golden Trowel to whoever brings me the best ramps of the year. Not the most. The best."',
+          `ESTHER: "Bring me ${TROWEL_RAMPS} Gold ones, firm and purple at the neck, and it's yours. ${have ? `You've got ${have} on you. Getting there.` : 'Look on the shady north slopes, early in the morning.'}"`,
         ]));
         return;
       }
       takeGold(game, 'wild_onion', TROWEL_RAMPS);
       award(game, 'golden_trowel', [
-        `Ruth turns your ${TROWEL_RAMPS} ramps over one at a time, sniffs one, and nods at the skillet crew.`,
-        'RUTH: "Now that\'s a ramp. Earl would have wanted to know where you found them, and you\'d have been right not to tell him." She presses a brass trowel into your hand.',
+        `Esther turns your ${TROWEL_RAMPS} ramps over one at a time, sniffs one, and nods at the skillet crew.`,
+        'ESTHER: "Now that\'s a ramp. Earl would have wanted to know where you found them, and you\'d have been right not to tell him." She presses a brass trowel into your hand.',
         '(GOLDEN RAMP TROWEL: wild ramps you forage now come up two at a time. Your ramps go in the skillet for the feed.)',
       ]);
     } });
   }
   if (eventId === 'apple_butter' && !game.keepsake('copper_ladle')) {
     const have = goldCount(game, 'apple_butter');
-    out.push({ label: 'Let Mabel taste yours', fn: () => {
+    out.push({ label: 'Let Ida taste yours', fn: () => {
       if (!have) {
         sfx.blip();
         game.openOverlay(new Dialog([
-          'MABEL: "The Copper Ladle goes to whoever brings me a jar that\'s better than mine. Nobody has, the last few years."',
-          'MABEL: "Make it in your own kettle. Bring me a Gold jar: dark all the way through, not a speck scorched. A good cellar helps."',
+          'IDA: "The Copper Ladle goes to whoever brings me a jar that\'s better than mine. Nobody has, the last few years."',
+          'IDA: "Make it in your own kettle. Bring me a Gold jar: dark all the way through, not a speck scorched. A good cellar helps."',
         ]));
         return;
       }
       takeGold(game, 'apple_butter', 1);
       award(game, 'copper_ladle', [
-        'Mabel opens your jar, takes a spoonful, and closes her eyes. Ruth takes a spoonful. Nobody says anything for a while.',
-        'MABEL: "...It\'s better than mine. Don\'t you tell a soul." She takes the long copper ladle down off the kettle and scratches your name on the handle with a nail.',
-        '(COPPER LADLE: your apple butter kettle makes one more jar a batch. Mabel keeps your jar for the diner.)',
+        'Ida opens your jar, takes a spoonful, and closes her eyes. Esther takes a spoonful. Nobody says anything for a while.',
+        'IDA: "...It\'s better than mine. Don\'t you tell a soul." She takes the long copper ladle down off the kettle and scratches your name on the handle with a nail.',
+        '(COPPER LADLE: your apple butter kettle makes one more jar a batch. Ida keeps your jar for the diner.)',
       ]);
     } });
   }

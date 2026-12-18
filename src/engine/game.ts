@@ -115,6 +115,7 @@ import { digBed, canTill, inSeason, growPlots, fertQuality, farmOvernight, farmU
 import { areaTiles, chargedHoe, choppableTree, treeHp, tierShort, swingDamage, fellTree, pickBonus, hayFor, scytheReach, scytheHarvest, canCap, maxCharge, toolVerb, tier, forgeOvernight, ensureTools } from './forge';
 import { CHARGE_STEP } from '../data/gear';
 import { placeDeco, decoInteract, canPlaceDeco, homesteadOvernight, homesteadTick, fireSmoke, decoItemFor, recordTrack } from './homestead';
+import { dropInReach, pickUp } from './drops';
 import { WALL_DECOS, DECO_BY_OBJ } from '../data/homestead';
 import type { Ending } from './storyFinale';
 import { altarInteract, altarPrompt, applyAltars, boonWeather, drawResonanceBanner, festivalRareFactor, resonanceOvernight, resonanceRareMult, resonanceTick, resonanceUse } from './resonance';
@@ -189,7 +190,7 @@ export class Game {
   mode: 'title' | 'play' = 'title';
   time = 0;
   shipped: Stack[] = [];
-  /** Stacks sold to Gideon today, for buyback (not saved: the day turns over at bedtime). */
+  /** Stacks sold to Caleb today, for buyback (not saved: the day turns over at bedtime). */
   sales: { day: number; items: Sale[] } = { day: 0, items: [] };
   stats: Stats = freshStats();
   mailRead = 0;
@@ -325,7 +326,7 @@ export class Game {
       this.openOverlay(new Dialog([
         'The cabin porch creaks under your boots. Somewhere out in the pines, something answers the creak.',
         `Ranger Vance's half-burned Field Journal waits on the table inside. Clear the garden, grow lure crops, and sleep in the bed to end each day and save. ` + (touchOn() ? 'Tap DEX twice' : 'Press Tab twice') + ' to open your Campaign journal.',
-        'Tucked in the door frame, a note in careful block capitals: "RANGER. GARDEN FIRST: TILL WITH THE HOE, PLANT A SEED, WATER IT. THEN GO SEE GIDEON AT THE STORE IN TOWN. HE\'LL SET YOU UP. -B. FINCH" (Your Orientation errands are in the Journal\'s QUEST LOG.)',
+        'Tucked in the door frame, a note in careful block capitals: "RANGER. GARDEN FIRST: TILL WITH THE HOE, PLANT A SEED, WATER IT. THEN GO SEE CALEB AT THE STORE IN TOWN. HE\'LL SET YOU UP. -B. FINCH" (Your Orientation errands are in the Journal\'s QUEST LOG.)',
       ]));
       setAct(this, 1);
     })));
@@ -634,13 +635,13 @@ export class Game {
   }
 
   isFestival(): boolean {
-    // Sunday nights once the museum holds 24 specimens, plus the very first festival (the night Agnes's letter arrives).
+    // Sunday nights once the museum holds 24 specimens, plus the very first festival (the night Nora's letter arrives).
     // Sundays (unless another gathering has the park that evening), and always the very first one.
     const first = this.clock.day === this.progress.firstFest;
     return this.progress.has('festival') && (first || (this.clock.weekday === 'Sun' && !eveningEventToday(this))) && this.clock.minutes >= 1080;
   }
 
-  /** Outfitter upgrade price (Gideon's 4-heart discount stacks with the Shimmer Suit). */
+  /** Outfitter upgrade price (Caleb's 4-heart discount stacks with the Shimmer Suit). */
   upgradePrice(cost: number): number {
     const c = this.priceOf(cost);
     return this.progress.flags.has('gideon_discount') ? Math.round(c * 0.75) : c;
@@ -693,7 +694,7 @@ export class Game {
     }
     if (saved) this.toast(`Tinker & Trapper: you saved ${saved} material${saved > 1 ? 's' : ''}.`);
     gainXp(this, r.station === 'stove' ? 'homestead' : 'fieldcraft', r.station === 'stove' ? 3 : 5);
-    // Mabel's skillet (2 hearts): stove meals make two servings.
+    // Ida's skillet (2 hearts): stove meals make two servings.
     const qty = r.station === 'stove' && out.kind === 'food' && this.progress.flags.has('skillet') ? r.qty * 2 : r.qty;
     if (wear) this.wardrobe.add(r.out);
     else { const over = this.inv.add(r.out, qty); if (over) this.storage.add(r.out, over); }
@@ -727,7 +728,7 @@ export class Game {
     if (!next) return;
     const cost = this.upgradePrice(next.cost);
     if (this.gold < cost) { sfx.error(); this.toast(voice('gold')); return; }
-    if (!next.mats.every(([id, n]) => this.inv.count(id) >= n)) { sfx.error(); this.toast('Gideon: "Bring me the materials first."'); return; }
+    if (!next.mats.every(([id, n]) => this.inv.count(id) >= n)) { sfx.error(); this.toast('Caleb: "Bring me the materials first."'); return; }
     this.gold -= cost;
     for (const [id, n] of next.mats) this.inv.remove(id, n);
     this.progress.tools[line] = lv + 1;
@@ -745,7 +746,7 @@ export class Game {
     this.toast(`Donated ${c.drop.name}! (${this.progress.donations}/${HOLLER_CRYPTIDS.length})`);
     gainXp(this, 'folklore', 20 + c.tier * 5);
     const stipend = (skillLevel(this, 'folklore') >= 3 ? 10 : 0) + (prof(this, 'scholar') ? 25 * c.tier : 0);
-    if (stipend) { this.gold += stipend; this.toast(`Agnes presses an envelope on you: a research stipend. +${stipend}g`); }
+    if (stipend) { this.gold += stipend; this.toast(`Nora presses an envelope on you: a research stipend. +${stipend}g`); }
     this.queueLetters();
     const d = this.progress.digs;
     const pages = agnesReaction(c.drop.id, 'specimen', totalDonations(this.progress.donations, d.artifacts.length, d.minerals.length));
@@ -753,7 +754,7 @@ export class Game {
     if (!reached.length) { this.openOverlay(new Dialog(pages)); return; }
     for (const m of reached) {
       for (const w of m.wear ?? []) this.wardrobe.add(w);
-      pages.push(`AGNES: "[happy] ${m.count} specimens! The Society awards you: ${m.title}."`, `${m.desc}${m.wear ? ' (Wear it from your cabin Wardrobe.)' : ''}`);
+      pages.push(`NORA: "[happy] ${m.count} specimens! The Society awards you: ${m.title}."`, `${m.desc}${m.wear ? ' (Wear it from your cabin Wardrobe.)' : ''}`);
       if (m.flag === 'grant') pages.push('The County Restoration Grant is approved! From now on the County matches every coin the town puts in: Restoration Ledger projects cost half. Work crews start on the old rail car.');
     }
     sfx.fanfare();
@@ -773,7 +774,7 @@ export class Game {
 
   hasMail(): boolean { return this.mailRead < 2 || this.unreadLetters().length > 0 || !!storyMail(this); }
 
-  /** Festival prep after Mabel's letter: 0 posts, 1 frames, 2 finished stalls (-1 = not started). */
+  /** Festival prep after Ida's letter: 0 posts, 1 frames, 2 finished stalls (-1 = not started). */
   prepStage(): number {
     const p = this.progress;
     if (!p.flags.has('read_mabel18') && !p.has('festival')) return -1;
@@ -792,24 +793,24 @@ export class Game {
   private stallNote(x: number, y: number): string {
     const kind = FESTIVAL_STALLS.find(([sx, sy]) => sx === x && sy === y)?.[2] ?? 'pie';
     const st = this.prepStage();
-    if (st < 2) return ['Four posts and a pile of lumber. Gideon\'s chalked "PIE" on one of them.', 'The frame\'s up. Toby is hammering with great enthusiasm and moderate accuracy.'][st];
+    if (st < 2) return ['Four posts and a pile of lumber. Caleb\'s chalked "PIE" on one of them.', 'The frame\'s up. Milo is hammering with great enthusiasm and moderate accuracy.'][st];
     return {
-      pie: 'Mabel\'s pie stand: cranberry, apple, buckwheat-honey. A sign says "NO CRYPTIDS (PIPPA THIS MEANS YOU)."',
-      lantern: 'Paper lanterns and hand-painted signs: the Junior Cryptid Club\'s booth. Sam drew every lantern a different cryptid.',
-      cider: 'Barney\'s cider stand, built from old C&O ties. The cider is cold, the price is "whatever you got."',
-      crafts: 'Ruth\'s quilt stall. A Bear\'s Paw quilt hangs in front, and a jar labeled "CHICKEN MONEY."',
+      pie: 'Ida\'s pie stand: cranberry, apple, buckwheat-honey. A sign says "NO CRYPTIDS (WREN THIS MEANS YOU)."',
+      lantern: 'Paper lanterns and hand-painted signs: the Junior Cryptid Club\'s booth. Leo drew every lantern a different cryptid.',
+      cider: 'Artie\'s cider stand, built from old C&O ties. The cider is cold, the price is "whatever you got."',
+      crafts: 'Esther\'s quilt stall. A Bear\'s Paw quilt hangs in front, and a jar labeled "CHICKEN MONEY."',
     }[kind] ?? '';
   }
 
-  /** Festival night: Gideon toasts pepperoni rolls on green sticks over the bonfire. */
+  /** Festival night: Caleb toasts pepperoni rolls on green sticks over the bonfire. */
   private bonfireRoll(): void {
     const p = this.progress;
-    if (p.festRollDay === this.clock.day) { sfx.blip(); this.openOverlay(new Dialog(['Gideon: "One per customer. Mabel\'s counting."'])); return; }
+    if (p.festRollDay === this.clock.day) { sfx.blip(); this.openOverlay(new Dialog(['Caleb: "One per customer. Ida\'s counting."'])); return; }
     if (!this.inv.canFit('pepperoni_roll')) { sfx.error(); this.notice('Your bag is full. Make room for a pepperoni roll.'); return; }
     p.festRollDay = this.clock.day;
     this.inv.add('pepperoni_roll', 1);
     sfx.eat();
-    this.openOverlay(new Dialog(['Gideon hands you a pepperoni roll toasted on a green stick over the bonfire. The cheese has gone crisp at the edges. It is, objectively, the best food in West Virginia.', '(You got a Pepperoni Roll.)']));
+    this.openOverlay(new Dialog(['Caleb hands you a pepperoni roll toasted on a green stick over the bonfire. The cheese has gone crisp at the edges. It is, objectively, the best food in West Virginia.', '(You got a Pepperoni Roll.)']));
   }
 
   /** The field radio on the cabin porch: neighbours check in at dusk, and later, a faint voice from the ridge. */
@@ -817,17 +818,17 @@ export class Game {
     const p = this.progress;
     const ph = this.clock.phase();
     sfx.blip();
-    if (ph === 'day') { this.openOverlay(new Dialog(['Elias\'s old field radio, rigged to a car battery. Neighbors check in on it most evenings, from dusk on.'])); return; }
+    if (ph === 'day') { this.openOverlay(new Dialog(['Harlan\'s old field radio, rigged to a car battery. Neighbors check in on it most evenings, from dusk on.'])); return; }
     if (p.radioDay === this.clock.day) { this.openOverlay(new Dialog(['Just static now, soft as rain. Time to bank the stove and get some sleep.'])); return; }
     p.radioDay = this.clock.day;
     const d = this.clock.day;
     let pages: string[];
-    // Clara reads the names of the miners you've brought out, a few each night.
+    // Amara reads the names of the miners you've brought out, a few each night.
     const unaired = MINERS.filter((m) => p.mine.tags[m.id] === 'out' && !p.mine.aired.includes(m.id));
     if (unaired.length) {
       for (const m of unaired) p.mine.aired.push(m.id);
       const names = unaired.map((m) => `${m.name}, ${m.age}, ${m.job.split(',')[0]}`).join('. ');
-      pages = [`CLARA (WKPB): "...and before the music tonight, the names. ${names}. Brought out of No. 3 this week, after eighty-three years. Welcome home, gentlemen."`, 'Then four seconds of nothing at all, on purpose. In the Quiet Zone you can hear exactly how long four seconds is.'];
+      pages = [`AMARA (WKPB): "...and before the music tonight, the names. ${names}. Brought out of No. 3 this week, after eighty-three years. Welcome home, gentlemen."`, 'Then four seconds of nothing at all, on purpose. In the Quiet Zone you can hear exactly how long four seconds is.'];
     } else if (p.flags.has('finale')) pages = RADIO_HOME[d % RADIO_HOME.length];
     else if (p.act >= 3) pages = d % 2 ? [`The faint voice again, clearer: "${pastLine(this, (x) => PASTS[x].radio, '...whoever you are down there... they\'ve taken to you. I can tell by how many porch lights stay on. Don\'t waste it. Goodnight, fire-watch.')}"`] : RADIO_STATIC[d % RADIO_STATIC.length];
     else if (p.donations >= 12) pages = d % 3 === 0 ? RADIO_STATIC[d % RADIO_STATIC.length] : RADIO_EARLY[d % RADIO_EARLY.length];
@@ -837,13 +838,13 @@ export class Game {
     const call = !unaired.length && d % 3 === 1 ? listenerCall(this) : null;
     if (call) pages = [call, ...pages];
     else if (!unaired.length) {
-      if (this.clock.weekday === 'Sat') pages = ['CLARA (WKPB): "Saturday night on the Quiet Zone\'s only station. Requests go through the diner, the Whistle-Stop jukebox has the playlist, and nobody is allowed to ask for anything with a synthesizer in it."', ...pages];
-      else if (this.clock.weekday === 'Sun') pages = ['CLARA (WKPB): "Sunday evening. Reverend Garrett says the hymn singing carried clear down the hollow this morning. Hum along if you know it."', ...pages];
+      if (this.clock.weekday === 'Sat') pages = ['AMARA (WKPB): "Saturday night on the Quiet Zone\'s only station. Requests go through the diner, the Whistle-Stop jukebox has the playlist, and nobody is allowed to ask for anything with a synthesizer in it."', ...pages];
+      else if (this.clock.weekday === 'Sun') pages = ['AMARA (WKPB): "Sunday evening. Reverend Garrett says the hymn singing carried clear down the hollow this morning. Hum along if you know it."', ...pages];
     }
     sfx.radioStatic();
-    // With Elias's brass key you can answer him in Morse, the way he and Agnes used to.
+    // With Harlan's brass key you can answer him in Morse, the way he and Nora used to.
     const key = this.keepsake('radio_key') && !p.flags.has('finale')
-      ? ['You clip Elias\'s brass key onto the set and tap out a slow GOOD NIGHT. A pause. Then, faint and steady from up the ridge: GN ... 73.']
+      ? ['You clip Harlan\'s brass key onto the set and tap out a slow GOOD NIGHT. A pause. Then, faint and steady from up the ridge: GN ... 73.']
       : [];
     this.openOverlay(new Dialog(['You key the porch radio. The dial glows amber.', ...pages, ...key]));
   }
@@ -889,8 +890,8 @@ export class Game {
     const out: Array<{ title: string; sub: string; text: string }> = [];
     for (const q of QUESTS) if (q.notice && !this.progress.done(q.id)) out.push({ title: q.title.toUpperCase(), sub: this.progress.active(q.id) ? 'IN PROGRESS' : 'NOTICE', text: q.notice });
     if (this.progress.has('festival')) out.push({ title: 'FOLKLORE FESTIVAL: SUNDAYS!', sub: 'TOWN SQUARE, 6 PM', text: 'The Pine Hollow Folklore Festival lights up the Town Square every Sunday night. Bonfire, pie, Traveling Merchants, and rare cryptids abroad!' });
-    else out.push({ title: 'FESTIVAL FUND', sub: `${this.progress.donations}/24 SPECIMENS`, text: 'The Historical Society will revive the Folklore Festival once the museum holds 24 specimens. -A.V.' });
-    out.push({ title: 'MERCHANT NOTICE', sub: 'FOGGY NIGHTS', text: 'Traveling Merchants Old Ezri Vance-Kerr and Prof. Sterling Pike set up in the Square on foggy nights after 6 PM.' });
+    else out.push({ title: 'FESTIVAL FUND', sub: `${this.progress.donations}/24 SPECIMENS`, text: 'The Historical Society will revive the Folklore Festival once the museum holds 24 specimens. -N.V.' });
+    out.push({ title: 'MERCHANT NOTICE', sub: 'FOGGY NIGHTS', text: 'Traveling Merchants Old Ezri Vance-Kerr and Prof. Everett Pike set up in the Square on foggy nights after 6 PM.' });
     const nextM = MILESTONES.find((m) => this.progress.donations < m.count);
     if (nextM) out.push({ title: 'SOCIETY GOAL', sub: `${nextM.count} DONATIONS`, text: `Next Historical Society milestone at ${nextM.count} specimens: ${nextM.title}.` });
     return out;
@@ -915,13 +916,13 @@ export class Game {
     // The Midnight Broadcast belongs to the Holler. While you are away on a Rail Pass trip the
     // finale cannot start (and departureBlock already keeps tickets from being sold on finale day).
     if (this.rail.trip) return false;
-    // Anywhere Elias wrote about, the radio can be listened to: the needle settles on a number.
+    // Anywhere Harlan wrote about, the radio can be listened to: the needle settles on a number.
     if (listen(this)) return true;
     if (p.act !== 4) return false;
     const atCrossroads = this.cur.id === 'RADIO_RIDGE_AND_CROSSROADS' && this.cur.zonesAt(this.player.tx, this.player.ty).includes('crossroads');
     if (!atCrossroads || this.clock.phase() !== 'witching') {
       sfx.error();
-      this.notice(atCrossroads ? 'Only static. Clara said the Witching Hour: midnight to 2 AM.' : 'Static... Clara said to tune it at the Radio Ridge Crossroads, in the Witching Hour.');
+      this.notice(atCrossroads ? 'Only static. Amara said the Witching Hour: midnight to 2 AM.' : 'Static... Amara said to tune it at the Radio Ridge Crossroads, in the Witching Hour.');
       return true;
     }
     sfx.alert();
@@ -948,14 +949,14 @@ export class Game {
       e.behavior = true;
       if (!e.logged) { e.logged = true; const c = CRYPTIDS.find((x) => x.id === id)!; this.inv.add(c.drop.id, 1); }
     }
-    // Elias carves a Sheepsquatch for the museum's centerpiece and signs the cabin over to you.
+    // Harlan carves a Sheepsquatch for the museum's centerpiece and signs the cabin over to you.
     p.flags.add('carving');
     p.flags.add('cabin_deed');
     if (ending === 'ridge') p.days.elias_ridge = this.clock.day;
-    // The Hollow Choir's dawn: Elias stays up on the ridge until you bring him a light.
+    // The Hollow Choir's dawn: Harlan stays up on the ridge until you bring him a light.
     if (ending === 'choir') p.flags.add('elias_hum');
     // The night passes (crops grow, the journal saves), and you wake at dawn: on the station
-    // platform, or on the ridge beside Agnes, if he couldn't come down and she went up.
+    // platform, or on the ridge beside Nora, if he couldn't come down and she went up.
     sfx.sleep();
     this.transition(() => {
       this.overnight(false);
@@ -970,23 +971,23 @@ export class Game {
         this.openOverlay(new Dialog(['PINE HOLLOW, AFTERWARD.', ...epilogueCards(this, pastEpilogue(this))]));
         if (ending === 'choir' || ending === 'commercial') {
           this.openOverlay(new Dialog(ending === 'choir' ? [
-            'Agnes, at your elbow in the fog, her lantern violet-green: "He\'s listening, dear. I can feel him listening." She squeezes your hand. "We\'ll bring him down. With a light."',
-            '(The Sheepsquatch carving stands in the museum\'s centerpiece case, and the fire-watch cabin is yours for good. Elias waits on the ridge for the Unburdened Lantern.)',
+            'Nora, at your elbow in the fog, her lantern violet-green: "He\'s listening, dear. I can feel him listening." She squeezes your hand. "We\'ll bring him down. With a light."',
+            '(The Sheepsquatch carving stands in the museum\'s centerpiece case, and the fire-watch cabin is yours for good. Harlan waits on the ridge for the Unburdened Lantern.)',
           ] : [
-            'Elias Vance, squinting at a news van: "Agnes says I\'m sleeping in my old room. If I can get to it past the tour group." He looks at the ridge for a long time. "It\'s quiet up there now. Too quiet."',
+            'Harlan Vance, squinting at a news van: "Nora says I\'m sleeping in my old room. If I can get to it past the tour group." He looks at the ridge for a long time. "It\'s quiet up there now. Too quiet."',
             '(The Sheepsquatch carving stands in the museum\'s centerpiece case, and the fire-watch cabin is yours for good.)',
           ]));
           this.toast(ending === 'choir' ? 'CAMPAIGN COMPLETE! The Hollow Choir holds the valley.' : 'CAMPAIGN COMPLETE! Pine Hollow is on the map.');
           return;
         }
         this.openOverlay(new Dialog(ending === 'ridge' ? [
-          'Elias Vance: "One month, Aggie. I gave you my word." He looks at you. "Thursdays I\'ll still bring the white one its supper. Come sit with me, if you like."',
-          '(The fire-watch cabin is yours for good. Elias comes down from the ridge in a month, with the carving for the museum.)',
+          'Harlan Vance: "One month, Nori. I gave you my word." He looks at you. "Thursdays I\'ll still bring the white one its supper. Come sit with me, if you like."',
+          '(The fire-watch cabin is yours for good. Harlan comes down from the ridge in a month, with the carving for the museum.)',
         ] : [
-          'Elias Vance: "Agnes says I\'m sleeping in my old room and I\'m not to argue. Sundays I\'m at the diner with her and Barney. Come find us."',
+          'Harlan Vance: "Nora says I\'m sleeping in my old room and I\'m not to argue. Sundays I\'m at the diner with her and Artie. Come find us."',
           '(The hand-carved Sheepsquatch now stands in the Historical Society\'s centerpiece case, and the fire-watch cabin is yours for good.)',
         ]));
-        this.toast(ending === 'ridge' ? 'CAMPAIGN COMPLETE! Agnes climbed the mountain. Elias will come down.' : 'CAMPAIGN COMPLETE! The valley stays open. Elias Vance has come home.');
+        this.toast(ending === 'ridge' ? 'CAMPAIGN COMPLETE! Nora climbed the mountain. Harlan will come down.' : 'CAMPAIGN COMPLETE! The valley stays open. Harlan Vance has come home.');
       });
     });
   }
@@ -1048,7 +1049,7 @@ export class Game {
   afterOverlays(fn: () => void): void { this.afterQ.push(fn); }
   private afterQ: Array<() => void> = [];
 
-  /** Holding one of Elias's keepsakes (bag or crate). */
+  /** Holding one of Harlan's keepsakes (bag or crate). */
   keepsake(id: string): boolean { return haveCount(this, id) > 0; }
   /** Keepsakes that make forage groups richer. */
   forageBoosts(): Set<string> {
@@ -1307,7 +1308,7 @@ export class Game {
     // Each region keeps its own theme by night (the music slows and thins: see music.ts `timed`).
     if (m.id === 'PINE_HOLLOW_TOWN') {
       if (this.isFestival() || porchMusic(this) || eventNow(this)) return 'festival';
-      // By the depot: Barney's harmonica.
+      // By the depot: Artie's harmonica.
       const px = (this.player.x + 8) / 16, py = (this.player.y + 8) / 16;
       return Math.hypot(px - 62, py - 31) < 9 ? 'station' : 'town';
     }
@@ -1487,7 +1488,7 @@ export class Game {
       return;
     }
     if (portal && (!BUILT_MAPS.has(portal.to) || locked)) {
-      this.notice(locked ? 'The basement door is locked. Agnes: "The Archive opens for researchers with 6 donations, dear."'
+      this.notice(locked ? 'The basement door is locked. Nora: "The Archive opens for researchers with 6 donations, dear."'
         : (portal.to === 'COAL_MINE' ? funded(this, 'mine') : this.progress.has('grant')) && portal.grantMsg ? portal.grantMsg : portal.closedMsg);
       if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.4; }
       p.chain = false;
@@ -1500,7 +1501,7 @@ export class Game {
     // Tidewater: with the skiff, open water and flooded flats are rowable.
     if (this.cur.blocked(nx, ny, this.hasWaders()) && !rowable(this, nx, ny)) {
       if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.45; }
-      if (WADE_GROUND.has(this.cur.ground(nx, ny))) this.notice('The water is deep, cold muck. You need Bog Waders to wade through (Gideon\'s Outfitter in town).');
+      if (WADE_GROUND.has(this.cur.ground(nx, ny))) this.notice('The water is deep, cold muck. You need Bog Waders to wade through (Caleb\'s Outfitter in town).');
       else if (this.cur.ground(nx, ny) === T.CLIFF) this.notice((this.cur.def.climbs ?? []).some((c) => c.x === nx && ny < c.bottom && ny > c.top) ? 'A sheer rock face with an old rope pitch. Face it and press A.' : 'A sheer rock face. Look for stone steps or a switchback trail.');
       p.chain = false;
       return;
@@ -1739,7 +1740,7 @@ export class Game {
     return id === 'PINE_HOLLOW_TOWN' ? STOPS.has(id) : this.progress.flags.has(stopFlag(id));
   }
 
-  /** Repaired and Barney is running the handcar: he waits here for you. */
+  /** Repaired and Artie is running the handcar: he waits here for you. */
   stopActive(id: MapId): boolean { return STOPS.has(id) && this.stopRepaired(id) && handcarUnlocked(this); }
 
   /** A repaired stop's line is cleared of trees and growth so you can walk it (trestles stay off-limits). */
@@ -1772,7 +1773,7 @@ export class Game {
           this.progress.flags.add(stopFlag(id));
           this.clearLine(this.cur);
           sfx.rockHit(); sfx.fanfare();
-          this.toast(handcarUnlocked(this) ? `${name} stop repaired! Barney can pick you up here now.` : `${name} stop repaired! Now Barney just needs his handcar running.`);
+          this.toast(handcarUnlocked(this) ? `${name} stop repaired! Artie can pick you up here now.` : `${name} stop repaired! Now Artie just needs his handcar running.`);
         } },
         { label: 'Not now', fn: () => undefined },
       ] : undefined));
@@ -1781,9 +1782,9 @@ export class Game {
     if (!handcarUnlocked(this)) {
       sfx.blip();
       this.openOverlay(new Dialog([id === 'PINE_HOLLOW_TOWN'
-        ? "Barney's old handcar sits on the station siding under a tarp. He'd need a working telegraph to run the line safely."
+        ? "Artie's old handcar sits on the station siding under a tarp. He'd need a working telegraph to run the line safely."
         : 'The stop is ready, but the handcar is still parked at the station in town.',
-        '(Fast travel: finish Barney\'s Telegraph Repair quest, or become friends with him.)']));
+        '(Fast travel: finish Artie\'s Telegraph Repair quest, or become friends with him.)']));
       return;
     }
     const shut = handcarClosed(this);
@@ -1793,15 +1794,15 @@ export class Game {
       sfx.open();
       const crank = this.keepsake('handcar_crank');
       this.openOverlay(new Dialog([crank
-        ? 'You fit Elias\'s spare crank to the handcar and pump it yourself. The rails sing in the dark.'
-        : 'You blow Barney\'s whistle. Three long notes down the line. Before long a lantern bobs out of the dark: "Somebody rang?" He\'s in his slippers.'], [
+        ? 'You fit Harlan\'s spare crank to the handcar and pump it yourself. The rails sing in the dark.'
+        : 'You blow Artie\'s whistle. Three long notes down the line. Before long a lantern bobs out of the dark: "Somebody rang?" He\'s in his slippers.'], [
         { label: 'Pick a stop', fn: () => this.openOverlay(new WorldMap(this, id)) },
         { label: 'Not now', fn: () => undefined },
       ]));
       return;
     }
     sfx.open();
-    this.openOverlay(new Dialog([id === 'PINE_HOLLOW_TOWN' ? 'Barney: "Hop on, Ranger! Where to?"' : 'Barney leans on the pump handle. "Figured you\'d turn up here. Where to?"'], [
+    this.openOverlay(new Dialog([id === 'PINE_HOLLOW_TOWN' ? 'Artie: "Hop on, Ranger! Where to?"' : 'Artie leans on the pump handle. "Figured you\'d turn up here. Where to?"'], [
       { label: 'Pick a stop', fn: () => this.openOverlay(new WorldMap(this, id)) },
       { label: 'Not now', fn: () => undefined },
     ]));
@@ -1983,7 +1984,7 @@ export class Game {
       if (short || m.def.sealed?.has(i) || ((o === O.BOULDER || o === O.OUTCROP) && isMineMap(m.id))) {
         m.shake.set(i, this.time + 0.2);
         if (tool === 'pick') { sfx.rockHit(); this.particles.chips(cx, cy); } else { sfx.chop(); this.particles.wood(cx, cy); }
-        this.notice(short ? `It barely marks the ${props.name.toLowerCase()}. Gideon could rework your tool into a ${short}.` : m.def.sealed?.has(i) ? 'This one has stood here longer than the town. Leave it be.' : 'That rock is holding the roof up. Leave it be.');
+        this.notice(short ? `It barely marks the ${props.name.toLowerCase()}. Caleb could rework your tool into a ${short}.` : m.def.sealed?.has(i) ? 'This one has stood here longer than the town. Leave it be.' : 'That rock is holding the roof up. Leave it be.');
         return;
       }
       this.hitObject(i, tx, ty, o, tool);
@@ -2201,6 +2202,8 @@ export class Game {
   }
 
   private tryInteract(tx: number, ty: number): boolean {
+    const pile = dropInReach(this, tx, ty);
+    if (pile) { pickUp(this, pile); return true; }
     const page = this.journalPagesOn(this.cur.id).find((p) => p.x === tx && p.y === ty);
     if (page) {
       this.progress.pages.add(page.id);
@@ -2425,7 +2428,7 @@ export class Game {
       case 'crate':
         if (m.id === 'CABIN_INTERIOR') { sfx.open(); this.openOverlay(new StorageMenu()); return true; }
         sfx.blip();
-        this.openOverlay(new Dialog(['A crate of old ranger gear: frayed rope, a couple of dead flares, and an empty film box. Taped inside the lid, in the last ranger\'s hand: "FILM: Gideon\'s counter, 6 for 40. Clara develops it free, over the diner."']));
+        this.openOverlay(new Dialog(['A crate of old ranger gear: frayed rope, a couple of dead flares, and an empty film box. Taped inside the lid, in the last ranger\'s hand: "FILM: Caleb\'s counter, 6 for 40. Amara develops it free, over the diner."']));
         return true;
       case 'lamp':
         sfx.blip();
@@ -2507,7 +2510,7 @@ export class Game {
           ]));
           return true;
         }
-        this.openOverlay(new Dialog([m.id === 'STORE_INT' ? 'A sign: "OPEN 8 TO 5. LUNCH 12 TO 1. SUNDAYS CLOSED AFTER 1. Afternoons I\'m at the anvil out back. FILM: Clara develops it over the diner; I just sell the rolls. -- G.T."' : 'The front desk. Agnes keeps hours 8 AM to 5 PM.']));
+        this.openOverlay(new Dialog([m.id === 'STORE_INT' ? 'A sign: "OPEN 8 TO 5. LUNCH 12 TO 1. SUNDAYS CLOSED AFTER 1. Afternoons I\'m at the anvil out back. FILM: Amara develops it over the diner; I just sell the rolls. -- C.T."' : 'The front desk. Nora keeps hours 8 AM to 5 PM.']));
         return true;
       case 'case': {
         const cid = m.def.meta?.get(m.anchorIdx(i)) ?? '';
@@ -2518,14 +2521,14 @@ export class Game {
         const lore = LORE[c.id];
         this.openOverlay(new Dialog(this.progress.donated.has(c.id) ? [
           `${num} ${c.name}. Specimen: ${c.drop.name}. "Donated by {name}, Fire-Watch Ranger."`,
-          ...(lore ? [`Agnes's placard, in her careful copperplate: "${lore.legend}"`] : [c.look]),
+          ...(lore ? [`Nora's placard, in her careful copperplate: "${lore.legend}"`] : [c.look]),
         ] : [
-          `An empty case labeled ${num} ${this.dex[c.id].seen ? c.name : '?????'}. Agnes is waiting for a specimen.`]));
+          `An empty case labeled ${num} ${this.dex[c.id].seen ? c.name : '?????'}. Nora is waiting for a specimen.`]));
         return true;
       }
       case 'kiosk':
         if (this.progress.has('giftshop')) { sfx.open(); this.openOverlay(new ShopMenu('MUSEUM GIFT SHOP', () => GIFT_STOCK)); }
-        else { sfx.blip(); this.openOverlay(new Dialog(['GIFT SHOP -- COMING SOON. "Opens when the collection reaches 16 specimens." -A.V.'])); }
+        else { sfx.blip(); this.openOverlay(new Dialog(['GIFT SHOP -- COMING SOON. "Opens when the collection reaches 16 specimens." -N.V.'])); }
         return true;
       case 'maptable':
         this.readSurvey(m.def.meta?.get(m.anchorIdx(i)) ?? '');
@@ -2550,7 +2553,7 @@ export class Game {
         return true;
       case 'grill':
         sfx.blip();
-        this.openOverlay(new Dialog(['The griddle sizzles. Pancake batter, onions, and something Mabel calls "Squonk-style hash" (it is just potatoes).']));
+        this.openOverlay(new Dialog(['The griddle sizzles. Pancake batter, onions, and something Ida calls "Squonk-style hash" (it is just potatoes).']));
         return true;
       case 'shelf':
         sfx.blip();
@@ -2558,7 +2561,7 @@ export class Game {
         return true;
       case 'anvil':
         sfx.rockHit();
-        this.openOverlay(new Dialog(["Gideon's anvil and forge. Talk to Gideon during shop hours for tool & gear upgrades."]));
+        this.openOverlay(new Dialog(["Caleb's anvil and forge. Talk to Caleb during shop hours for tool & gear upgrades."]));
         return true;
       case 'fountain':
         wishFountain(this);
@@ -2585,7 +2588,7 @@ export class Game {
       const pages = q.found.length;
       if (pages >= t.total) {
         this.progress.setStage('sketchbook', 2);
-        this.openOverlay(new Dialog(['You found the red sketchbook and all its loose pages! Drawings of Jackalopes, a Hoop Snake... and a very tall pair of legs.', 'Quest updated: return it to Pippa & Sam.']));
+        this.openOverlay(new Dialog(['You found the red sketchbook and all its loose pages! Drawings of Jackalopes, a Hoop Snake... and a very tall pair of legs.', 'Quest updated: return it to Wren & Leo.']));
       } else this.toast(t.kind === 'book' ? `Found the sketchbook! (${pages}/${t.total}) Some pages are still missing.` : `Found a sketch page! (${pages}/${t.total})`);
       return;
     }
@@ -2676,9 +2679,9 @@ export class Game {
       this.mailRead = 1;
       sfx.confirm();
       this.openOverlay(new Dialog([
-        'A letter from Agnes Vance, Pine Hollow Historical Society:',
+        'A letter from Nora Vance, Pine Hollow Historical Society:',
         '"Dear Ranger, welcome! The previous ranger left seeds in your bag and a Mail-Order Catalog at the Porch Workbench. Grow lures, sell extras in the Shipping Bin, and keep notes on anything... unusual."',
-        '"P.S. Clear those overgrown garden plots. Your predecessor let the brush swallow two thirds of them. -A.V."',
+        '"P.S. Clear those overgrown garden plots. Your predecessor let the brush swallow two thirds of them. -N.V."',
       ]));
       return;
     }
@@ -2687,8 +2690,8 @@ export class Game {
       sfx.confirm();
       this.openOverlay(new Dialog([
         'A second letter, on Historical Society stationery:',
-        '"Ranger -- do visit Pine Hollow! Take the east road past your bridge, or the south-east road off Pine Trail. Mabel will feed you, Gideon will outfit you, and I will gladly accept any specimen you bring."',
-        '"Workbench crafting recipes are enclosed. And should you see two odd merchants in the Square on a foggy night... buy the blueprints. Trust me. -A.V."',
+        '"Ranger -- do visit Pine Hollow! Take the east road past your bridge, or the south-east road off Pine Trail. Ida will feed you, Caleb will outfit you, and I will gladly accept any specimen you bring."',
+        '"Workbench crafting recipes are enclosed. And should you see two odd merchants in the Square on a foggy night... buy the blueprints. Trust me. -N.V."',
       ]));
       return;
     }
@@ -2716,6 +2719,7 @@ export class Game {
       bookshelf: 'READ', structure: 'LOOK', apple: 'SHAKE', hollow: 'SEARCH', sawblade: 'LOOK', rodbase: 'LOOK', shoot: 'PHOTOGRAPH',
       board: 'READ BOARD', case: 'LOOK', kiosk: 'GIFT SHOP', maptable: 'STUDY', railcar: 'LOOK', pedestal: 'DISPLAY', spill: 'PICK UP', dig: 'DIG', artcase: 'LOOK', mineralcase: 'LOOK', machine: 'USE', rack: 'AGING RACK', darkroom: 'DARKROOM', pantry: 'PANTRY', keepsakes: 'LOOK', pew: 'SIT', bellrope: 'RING THE BELL', hymnboard: 'READ', plaque: 'READ', memorial: 'READ', lectern: 'LOOK',
     };
+    if (dropInReach(this, tx, ty)) return 'PICK UP';
     if (this.journalPagesOn(this.cur.id).some((pg) => pg.x === tx && pg.y === ty)) return 'PICK UP PAGE';
     const climbLabel = climbPrompt(this, tx, ty) ?? altarPrompt(this, tx, ty) ?? secretPrompt(this, tx, ty) ?? visitorPrompt(this, tx, ty);
     if (climbLabel) return climbLabel;
@@ -2982,7 +2986,7 @@ export class Game {
 
 /** How the game refers to each friend in hints. */
 const FRIEND_SHORT: Record<string, string> = {
-  agnes: 'Agnes', barnaby: 'Barney', mabel: 'Mabel', gideon: 'Gideon', clara: 'Dr. Okafor', pippa: 'Pippa', sam: 'Sam', toby: 'Toby', ruth: 'Ruth',
+  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Dr. Okafor', pippa: 'Wren', sam: 'Leo', toby: 'Milo', ruth: 'Esther',
   liesl: 'Omi Liesl', matthias: 'Matthias', walter: 'Opa Walter',
 };
 

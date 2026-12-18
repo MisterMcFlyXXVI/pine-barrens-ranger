@@ -21,6 +21,7 @@ import { freshMine, loadMine } from '../data/mine';
 import type { MineSave } from '../data/mine';
 import { FilmState, freshFilm, loadFilm } from '../data/film';
 import { freshResonance, loadResonance, type ResonanceSave } from '../data/resonance';
+import { loadDrops, type GroundDrop } from './drops';
 
 /** One species in the Angler's Catalogue. */
 export interface AnglerRec { n: number; rec: number; q: number; perfect?: number }
@@ -81,6 +82,8 @@ export interface ProgressSave extends Partial<ResonanceSave> {
   wary?: Record<string, number>;
   /** Exposed frames, the darkroom drop-off, and developed negatives (src/engine/film.ts). */
   film?: FilmState;
+  /** Items set down on the ground (src/engine/drops.ts). */
+  drops?: GroundDrop[];
 }
 
 export interface Track {
@@ -156,7 +159,7 @@ export class Progress {
   claimed = new Set<number>();
   blueprints = new Set<string>();
   tools: Record<ToolLine, number> = { machete: 0, waders: 0, lantern: 0, camera: 0, pack: 0, pockets: 0, boots: 0, rod: 0, hoe: 0, can: 0, axe: 0, pick: 0 };
-  /** A tool at Gideon's forge: which line, and the morning it's ready. */
+  /** A tool at Caleb's forge: which line, and the morning it's ready. */
   forge: { line: ForgeLine; ready: number } | null = null;
   buffs = { stealth: 0, calm: 0, haul: 0, lucky: 0 };
   boardDay = 0;
@@ -178,7 +181,7 @@ export class Progress {
   reason: Reason | null = null;
   /** Story choices and their dates: key -> value (engine/story.ts). 'past' = what you lost or left. */
   story: Record<string, string> = {};
-  /** Mail-order seeds: ordered today, waiting on the porch, or for Gideon to hand over (engine/mailOrder.ts). */
+  /** Mail-order seeds: ordered today, waiting on the porch, or for Caleb to hand over (engine/mailOrder.ts). */
   orders: Orders = { pending: [], porch: [], hand: [], standing: [] };
   /** How you have treated the wild, counted quietly (engine/story.ts regard()). */
   conduct: Record<string, number> = {};
@@ -209,7 +212,7 @@ export class Progress {
   skills: Record<string, number> = {};
   /** Machines running, taps in trees, jars on the cellar racks (engine/artisan.ts). */
   artisan: ArtisanSave = freshArtisan();
-  /** Dig spots, the museum's new wings, completion tallies and Gideon's year-end stars (engine/digs.ts). */
+  /** Dig spots, the museum's new wings, completion tallies and Caleb's year-end stars (engine/digs.ts). */
   digs: DigSave = freshDigs();
   /** Fruit trees, berry canes, the barn's loft and animals (engine/farm.ts). */
   farm: FarmSave = freshFarm();
@@ -223,10 +226,12 @@ export class Progress {
   mine: MineSave = freshMine();
   /** Cryptid id -> last day it keeps its distance after you spooked it. */
   wary: Record<string, number> = {};
-  /** Film: exposed frames, Clara's darkroom, and the negatives waiting at the diner. */
+  /** Film: exposed frames, Amara's darkroom, and the negatives waiting at the diner. */
   film: FilmState = freshFilm();
   /** Valley Resonance: the three paths, the Choir, the altars (engine/resonance.ts). */
   resonance: ResonanceSave = freshResonance();
+  /** Items set down from the bag, lying where you left them (engine/drops.ts). */
+  drops: GroundDrop[] = [];
   private trailCache = new Map<string, Track[]>();
 
   constructor() {
@@ -244,6 +249,7 @@ export class Progress {
       album: this.album.map((p) => ({ ...p })), sermons: [...this.sermons], angler: JSON.parse(JSON.stringify(this.angler)) as Record<string, AnglerRec>, spill: this.spill ? { ...this.spill, items: this.spill.items.map((i) => [...i] as [string, number]) } : null, stolen: this.stolen.map((s) => ({ ...s })), skills: { ...this.skills }, artisan: JSON.parse(JSON.stringify(this.artisan)) as ArtisanSave, digs: JSON.parse(JSON.stringify(this.digs)) as DigSave, forge: this.forge ? { ...this.forge } : null, farm: JSON.parse(JSON.stringify(this.farm)) as FarmSave, profs: { ...this.profs }, barks: { ...this.barks }, pet: this.pet ? { ...this.pet } : null,
       mine: JSON.parse(JSON.stringify(this.mine)), wary: { ...this.wary },
       film: { ...this.film, frames: this.film.frames.map((f) => ({ ...f })), hunches: this.film.hunches.map((h) => ({ ...h })), stakeouts: this.film.stakeouts.map((s) => ({ ...s })) },
+      drops: this.drops.map((d) => ({ ...d })),
       ...this.resonance, convertedNpcs: [...this.resonance.convertedNpcs], altarBoons: { ...this.resonance.altarBoons }, altarsAwake: [...this.resonance.altarsAwake],
     };
   }
@@ -294,6 +300,7 @@ export class Progress {
     p.mine = loadMine(d.mine);
     p.wary = { ...(d.wary ?? {}) };
     p.film = loadFilm(d.film);
+    p.drops = loadDrops(d.drops);
     p.resonance = loadResonance(d);
     // The Archive Basement now opens at 6 donations (was 8): don't announce it twice to older saves.
     if (p.claimed.has(8)) p.claimed.add(6);

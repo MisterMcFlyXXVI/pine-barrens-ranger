@@ -52,7 +52,7 @@ export const MINERS: readonly Miner[] = [
   ] },
   { id: 'calloway', check: 63, name: 'Dewey Calloway', age: 17, job: 'brakeman', puzzle: 'chewer', level: 'MINE_L1', memory: [
     'Check 63 goes on the OUT peg. A boy\'s whistle, two notes, the brakeman\'s all-clear.',
-    'Dewey riding the back of a coal trip out of the drift mouth into sunlight, cap pushed back, grinning like it\'s the best job in the world. He looks a lot like Pippa. He has her chin.',
+    'Dewey riding the back of a coal trip out of the drift mouth into sunlight, cap pushed back, grinning like it\'s the best job in the world. He looks a lot like Wren. He has her chin.',
   ] },
   { id: 'pritchard', check: 71, name: 'Owen Pritchard', age: 46, job: 'motorman, from Wales', puzzle: 'chewer', level: 'MINE_L1', memory: [
     'Check 71 goes on the OUT peg. Four voices in harmony, a Welsh hymn, gently.',
@@ -72,7 +72,7 @@ export const MINERS: readonly Miner[] = [
   ] },
   { id: 'vance', check: 97, name: 'Clement Vance', age: 44, job: 'fire boss', puzzle: 'crosscut', level: 'MINE_L3', memory: [
     'Check 97 goes on the OUT peg. A safety lamp flame steadies, blue at the root.',
-    'Clement at the kitchen table with his niece on his lap, letting her chalk his initials and the date on a slate the way a fire boss chalks the face each morning. "C.V. -- all clear." She will grow up to be Agnes and Elias\'s mother. He told Garrity no. He went back in for his men anyway.',
+    'Clement at the kitchen table with his niece on his lap, letting her chalk his initials and the date on a slate the way a fire boss chalks the face each morning. "C.V. -- all clear." She will grow up to be Nora and Harlan\'s mother. He told Garrity no. He went back in for his men anyway.',
   ] },
   { id: 'lusk', check: 103, name: 'Benjy Lusk', age: 11, job: 'trapper boy', puzzle: 'crosscut', level: 'MINE_L3', memory: [
     'Check 103 goes on the OUT peg, the last one. It is very quiet in the lamp house.',
@@ -315,7 +315,7 @@ export function buildMineL1(): MapDef {
   // The old back drift: west off the first north room, up the 1914 manway to the Old Growth gate.
   // One way: the fall at the top lets a person squeeze up and out, not back down with a kit.
   carve(b, 1, 4, 7, 2);
-  put(b, 3, 3, O.CHALK, 'Chalked on the rib, an arrow pointing west and the words "BACK DRIFT -- MANWAY TO DAYLIGHT -- NO LOADS." Under it, newer: "Fell in \'78. You can climb out. You can\'t climb in. -- G.T."');
+  put(b, 3, 3, O.CHALK, 'Chalked on the rib, an arrow pointing west and the words "BACK DRIFT -- MANWAY TO DAYLIGHT -- NO LOADS." Under it, newer: "Fell in \'78. You can climb out. You can\'t climb in. -- C.T."');
   put(b, 9, 3, O.TIMBER_RACK);
   put(b, 18, 3, O.CHALK, 'CHALK ON THE RIB, a fire boss\'s morning mark: "C.V. 3-12-14 -- GAS IN 20 -- ALL CLEAR HERE." Under it, tally marks: one crew\'s cars, shift by shift. The last row of strokes trails off.');
   put(b, 33, 3, O.SEEP); put(b, 34, 3, O.CARBIDE);
@@ -453,7 +453,7 @@ export interface MineSave {
   canary: { name: string; fed: number };
   /** Miner's Almanac entries you've come across. */
   seen: string[];
-  /** Miners Clara has read out on the radio. */
+  /** Miners Amara has read out on the radio. */
   aired: MinerId[];
 }
 

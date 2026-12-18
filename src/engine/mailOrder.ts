@@ -2,7 +2,7 @@
  * Mail-order seeds from the Porch Workbench catalog. Orders are paid when
  * placed and come on the morning mail truck: a parcel on the cabin porch
  * (O.SCENERY, meta 'parcel'), or, if you never made it to bed (passed out
- * or knocked out on the trail), Gideon brings it to you in person.
+ * or knocked out on the trail), Caleb brings it to you in person.
  */
 import type { Game } from './game';
 import { ITEMS } from '../data/items';
@@ -84,14 +84,14 @@ export function onOrder(game: Game, id: string): number {
 
 /**
  * The mail truck comes in the night. Asleep in your own bed: it goes on the
- * porch. Not (collapsed on the trail, knocked out): Gideon keeps it to hand
+ * porch. Not (collapsed on the trail, knocked out): Caleb keeps it to hand
  * over himself. Away on the Rail Pass: it waits at the post office.
  * Daily standing orders are packed and paid for first, then ride the same truck.
  */
 export function ordersOvernight(game: Game, passOut: boolean, inBed: boolean): string[] {
   const o = game.progress.orders;
   const out: string[] = [];
-  // Anything Gideon couldn't hand over yesterday, he left on the porch.
+  // Anything Caleb couldn't hand over yesterday, he left on the porch.
   if (o.hand.length) { for (const [id, n] of o.hand) add(o.porch, id, n); o.hand = []; }
   if (!game.progress.flags.has('rail_away')) {
     for (const id of o.standing) {
@@ -105,7 +105,7 @@ export function ordersOvernight(game: Game, passOut: boolean, inBed: boolean): s
   if (!o.pending.length || game.progress.flags.has('rail_away')) return out;
   if (passOut || !inBed) {
     for (const [id, n] of o.pending) add(o.hand, id, n);
-    out.push('The mail truck came while you were out. Gideon signed for your parcel; he will bring it by.');
+    out.push('The mail truck came while you were out. Caleb signed for your parcel; he will bring it by.');
   } else {
     for (const [id, n] of o.pending) add(o.porch, id, n);
     out.push(`The mail truck came in the night: a parcel is on the porch (${describe(o.pending)}).`);
@@ -147,7 +147,7 @@ export function parcelInteract(game: Game, tx: number, ty: number): boolean {
 
 let summoning = false;
 
-/** Gideon brings a parcel he signed for, wherever you are in the yard or town, 7 AM to 6 PM. */
+/** Caleb brings a parcel he signed for, wherever you are in the yard or town, 7 AM to 6 PM. */
 export function deliveryTick(game: Game): void {
   const o = game.progress.orders, c = game.clock;
   if (!o.hand.length || summoning || game.overlays.length) return;
@@ -161,7 +161,7 @@ export function deliveryTick(game: Game): void {
     o.hand = [];
     sfx.harvest();
     game.openOverlay(new Dialog([
-      `GIDEON: "Mail truck couldn't raise you last night, so I signed for this." He hands over a parcel tied with twine.`,
+      `CALEB: "Mail truck couldn't raise you last night, so I signed for this." He hands over a parcel tied with twine.`,
       `Inside: ${got}. (Anything your bag can't hold goes in the Storage Crate.)`,
     ]));
   });

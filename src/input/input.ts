@@ -5,7 +5,7 @@
 import type { Dir } from '../util';
 
 export type Action = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'dex' | 'bag' | 'map' | 'mute' | 'shutter' | 'tap' | 'refill'
-  | 'campaign' | 'journal' | 'quests' | 'materials' | 'manual' | 'split' | 'search' | 'newer';
+  | 'campaign' | 'journal' | 'quests' | 'materials' | 'manual' | 'split' | 'search' | 'newer' | 'drop';
 
 const DIR_ACTIONS: readonly Action[] = ['up', 'down', 'left', 'right'];
 const REPEAT_DELAY = 0.32;

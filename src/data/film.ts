@@ -48,7 +48,7 @@ export interface FilmState {
   exposed: number;
   /** Where the recent frames were taken, newest last (a short ring, for the negatives). */
   frames: FilmFrame[];
-  /** Rolls dropped with Clara and not yet developed. */
+  /** Rolls dropped with Amara and not yet developed. */
   dropRolls: number;
   /** The day they were dropped off. */
   dropDay: number;
@@ -77,7 +77,7 @@ export const WILD_HINT = 'Tracks, a rubbed tree or a flattened nest at the edge 
 
 /** How many recent frames the negatives remember (a short strip, not a ledger). */
 export const FRAME_MEMORY = 24;
-/** Most negatives Clara will read out in one sitting; the rest are marked in the Dex. */
+/** Most negatives Amara will read out in one sitting; the rest are marked in the Dex. */
 export const READS_PER_BATCH = 3;
 
 export const STAKE_HINT = 'Leave a film roll at a wild spot (tracks, a rubbed tree, a flattened nest) and the trail camera keeps watch: whatever passes in the night leaves a hunch by morning.';

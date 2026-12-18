@@ -35,7 +35,7 @@ export const WEEK_STEPS: readonly WeekStep[] = [
   },
   {
     id: 'talk', title: 'MEET SOMEONE IN TOWN',
-    hint: 'Mabel keeps the Whistle-Stop, Gideon the Outfitter, Agnes the museum.',
+    hint: 'Ida keeps the Whistle-Stop, Caleb the Outfitter, Nora the museum.',
     done: (g) => Object.values(g.progress.friends).some((f) => f.talk > 0),
   },
   {
@@ -45,16 +45,16 @@ export const WEEK_STEPS: readonly WeekStep[] = [
   },
   {
     id: 'donate', title: 'DONATE A SPECIMEN',
-    hint: 'Agnes fills a glass case at the Historical Society for every specimen.',
+    hint: 'Nora fills a glass case at the Historical Society for every specimen.',
     done: (g) => g.progress.donated.size > 0,
   },
   {
     id: 'film', title: 'GET A ROLL DEVELOPED',
-    hint: 'Clara develops exposed film overnight in the darkroom over the diner.',
+    hint: 'Amara develops exposed film overnight in the darkroom over the diner.',
     done: (g) => g.progress.film.developed > 0,
   },
   {
-    id: 'forge', title: 'HAVE GIDEON REWORK A TOOL',
+    id: 'forge', title: 'HAVE CALEB REWORK A TOOL',
     hint: 'Hand him a tool at the forge and pick it up the next morning. Tools do not hurry.',
     done: (g) => (['hoe', 'can', 'axe', 'pick', 'machete'] as const).some((line) => (g.progress.tools[line] ?? 0) >= 1),
   },

@@ -61,7 +61,7 @@ export const OUTFITS: readonly OutfitDef[] = [
   { id: 'oilskins', name: 'Bog-Wader Oilskins', style: 'slicker', main: 8, shade: 9, trim: 1, accent: 7, starter: false, source: 'Found on a lonely hummock in the Glades\' southeast marsh.', legs: { kind: 'pants', main: 3, shade: 2, boot: 2 } },
   { id: 'loden_coat', name: 'Allgaeu Loden Coat', style: 'slicker', main: 3, shade: 2, trim: 9, accent: 6, starter: false, source: 'Rail Pass, the High Barrens: from Omi Liesl, by way of Opa Walter\'s hut.', legs: { kind: 'pants', main: 1, shade: 0, boot: 9 } },
   { id: 'fisherman_sweater', name: "Cable-Knit Fisherman's Sweater", style: 'jacket', main: 6, shade: 13, trim: 15, accent: 12, starter: false, source: 'Rail Pass, Tidewater: from Captain Maeve Callahan, for the Hinton.', legs: { kind: 'pants', main: 12, shade: 1, boot: 9 } },
-  { id: 'elias_coat', name: "Elias's Wool Coat", style: 'jacket', main: 9, shade: 10, trim: 6, accent: 8, starter: false, source: 'From Mabel, at 4 hearts. Patched at both elbows.' },
+  { id: 'elias_coat', name: "Harlan's Wool Coat", style: 'jacket', main: 9, shade: 10, trim: 6, accent: 8, starter: false, source: 'From Ida, at 4 hearts. Patched at both elbows.' },
   { id: 'frog_slicker', name: 'Loveland Frog Slicker', style: 'slicker', main: 4, shade: 3, trim: 8, accent: 7, starter: false, source: 'Historical Society: 10 donations.' },
   { id: 'yow_cloak', name: 'Snarly Yow Shadow Cloak', style: 'cloak', main: 0, shade: 1, trim: 12, accent: 11, starter: false, source: 'Historical Society: 15 donations.' },
   { id: 'wendigo_mantle', name: 'Wendigo Antler Mantle', style: 'mantle', main: 1, shade: 2, trim: 6, accent: 7, starter: false, source: 'Historical Society: 28 donations.' },
@@ -70,7 +70,7 @@ export const OUTFITS: readonly OutfitDef[] = [
   { id: 'fireboss_slicker', name: 'Fire-Boss Oilskin Slicker', style: 'slicker', main: 1, shade: 0, trim: 8, accent: 7, starter: false, source: 'The Deep Seam: 6 tags banked.' },
   { id: 'lapel_tag', name: "Walter's Brass Lapel Tag", style: 'jacket', main: 2, shade: 1, trim: 8, accent: 7, starter: false, source: 'From Opa Walter, after the Deep Seam is sealed.' },
   // Valley Resonance: path-exclusive (perks only while you walk that path).
-  { id: 'steward_mantle', name: "Ranger Steward's Mantle", style: 'mantle', main: 3, shade: 2, trim: 8, accent: 6, starter: false, source: 'From Agnes, for keeping the quiet (Act III+).' },
+  { id: 'steward_mantle', name: "Ranger Steward's Mantle", style: 'mantle', main: 3, shade: 2, trim: 8, accent: 6, starter: false, source: 'From Nora, for keeping the quiet (Act III+).' },
   { id: 'moth_cloak', name: 'Moth-Wing Cloak', style: 'cloak', main: 0, shade: 12, trim: 14, accent: 11, starter: false, source: 'Left on your porch the morning after the Hollow Choir was founded.' },
 ];
 
@@ -158,7 +158,7 @@ export const HATS: readonly HatDef[] = [
   { id: 'tyrolean_hat', name: 'Tyrolean Felt Hat', style: 'alpine', main: 2, shade: 1, accent: 8, starter: false, source: 'Rail Pass, the High Barrens: from the depot agent, for logging all six.' },
   { id: 'ranger_mask', name: "Ranger's Mask", style: 'mask', mask: 'stag', main: 3, shade: 2, accent: 7, starter: false, source: 'Carved for you by Matthias, at 4 hearts.' },
   // Valley Resonance: path-exclusive (perks only while you walk that path).
-  { id: 'archivist_lens', name: "Agnes's Archivist Lens", style: 'goggles', main: 8, shade: 9, accent: 13, starter: false, source: 'From Agnes, after fifteen gentle logs (Keep the Quiet).' },
+  { id: 'archivist_lens', name: "Nora's Archivist Lens", style: 'goggles', main: 8, shade: 9, accent: 13, starter: false, source: 'From Nora, after fifteen gentle logs (Keep the Quiet).' },
   { id: 'lantern_hood', name: 'Red-Eyed Lantern Hood', style: 'hood', main: 0, shade: 1, accent: 11, starter: false, source: 'From the Hollow Choir, when your path locked.' },
 ];
 
@@ -186,10 +186,10 @@ export const OUTFIT_PERKS: Readonly<Record<string, string>> = {
   miner_cap: 'A hard-boiled leather cap with a lamp bracket.',
   brattice_respirator: 'Breath lasts far longer in chokedamp and haze; lets you reach the crosscut buckets.',
   fireboss_slicker: 'Underground: seep drips roll off; tools cost less energy below.',
-  lapel_tag: 'Calm breathing: slowly restores energy while worn. Walter, Gideon, Ruth and Elias notice it.',
-  brakeman_cap: '+10% walking speed along railroad ties. Barney approves.',
+  lapel_tag: 'Calm breathing: slowly restores energy while worn. Walter, Caleb, Esther and Harlan notice it.',
+  brakeman_cap: '+10% walking speed along railroad ties. Artie approves.',
   tinfoil_hat: 'Cleaner Static Radio tuning (+Trust in encounters, one more turn of the dial at the Crossroads).',
-  mothman_mask: 'Pippa and Sam\'s papier-mache Mothman. Townsfolk will do a double take.',
+  mothman_mask: 'Wren and Leo\'s papier-mache Mothman. Townsfolk will do a double take.',
   oilskins: 'Waxed canvas and waders: no extra energy drain for working in the rain.',
   cruiser_flannel: 'Heavy 1920s plaid: axe swings land 10% faster.',
   ranger_mask: 'Carved by Matthias. Shy cryptids find a still, masked face less alarming (-5 starting Startle).',

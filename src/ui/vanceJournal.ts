@@ -1,4 +1,4 @@
-/** Ranger Elias Vance's half-burned Field Journal: readable lore that fills in as torn pages are found. */
+/** Ranger Harlan Vance's half-burned Field Journal: readable lore that fills in as torn pages are found. */
 import type { Game } from '../engine/game';
 import type { Overlay } from './overlay';
 import { JOURNAL_PAGES, rangerLog } from '../data/campaign';
@@ -24,7 +24,7 @@ function logFor(game: Game): LogEntry[] {
           : k === 'finale' ? p.flags.has('finale') : false, [...pastLog(game), ...storyLog(game)]);
 }
 
-/** The cabin journal: your ranger's log first, then Elias Vance's half-burned field journal. */
+/** The cabin journal: your ranger's log first, then Harlan Vance's half-burned field journal. */
 export class VanceJournal implements Overlay {
   closed = false;
   private page = 0;

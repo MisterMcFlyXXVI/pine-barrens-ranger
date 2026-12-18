@@ -1,13 +1,13 @@
 /**
- * The film loop: shoot → drop the roll off with Clara → collect the negatives.
+ * The film loop: shoot → drop the roll off with Amara → collect the negatives.
  *
  * A Flash Photo is an exposure, and an undeveloped exposure is only a picture of
- * what you already saw. The darkroom is where film earns its keep: Clara reads
+ * what you already saw. The darkroom is where film earns its keep: Amara reads
  * the background of your frames and tells you what else was standing there --
  * a cryptid you haven't logged, its hours, its ground, and the bait it wants.
  *
  * The loop is meant to be found, not guessed at: the General Store and Diner
- * signs both mention the darkroom, Clara always has a FILM line, and the first
+ * signs both mention the darkroom, Amara always has a FILM line, and the first
  * frame you ever expose says so in the viewfinder.
  */
 import { skillLevel, prof, gainXp } from './skills';
@@ -51,7 +51,7 @@ function darkroomFor(game: Game, stop?: DarkStop): Darkroom {
   if (s === 'barrens') return { reader: 'THE KAESEREI', place: 'the Kaeserei back room', agent: 'The depot agent', idle: 'The Kaeserei\'s darkroom: a red lamp, three tanks and a line for drying. Expose a frame, or leave a trail camera at a wild spot, and bring the film back.', holler: false };
   if (s === 'tidewater') return { reader: 'THE CHANDLERY', place: 'the chandlery back room', agent: 'The chandler', idle: 'The chandlery\'s darkroom: salts, a red lamp and a line over a basin. Expose a frame, or leave a trail camera at a wild spot, and bring the film back.', holler: false };
   if (s === 'ghost') return { reader: 'THE COMPANY STORE', place: 'the company store back room', agent: 'Ada', idle: 'The company store\'s darkroom: a red safelight, a deep sink and a line strung across the back room. Expose a frame, or leave a trail camera at a wild spot, and bring the film back.', holler: false };
-  return { reader: 'DR. OKAFOR', place: 'the diner darkroom', agent: 'Clara', idle: DARKROOM_HINT, holler: true };
+  return { reader: 'DR. OKAFOR', place: 'the diner darkroom', agent: 'Amara', idle: DARKROOM_HINT, holler: true };
 }
 const darkHint = (game: Game): string => darkroomFor(game).holler ? DARKROOM_HINT : 'Drop the roll off at the stop\'s darkroom; the negatives are ready the next morning.';
 
@@ -151,7 +151,7 @@ export function wildShot(game: Game, x: number, y: number): void {
     sfx.error();
     game.openOverlay(new Dialog([
       'Your camera is loaded and empty. Something has been through here, but you have no film to keep it.',
-      'Gideon sells film at the General Store counter, six rolls for 40g.',
+      'Caleb sells film at the General Store counter, six rolls for 40g.',
       darkHint(game),
     ]));
     return;
@@ -165,7 +165,7 @@ export function wildShot(game: Game, x: number, y: number): void {
     `You crouch over ${subject}. Whatever made it is not here now, but the shape of it is.`,
     staked
       ? 'A trail camera is already watching this spot. Come back tomorrow, or frame it now.'
-      : `Frame it? (One roll. ${dk.agent === 'Clara' ? 'Dr. Okafor' : 'The darkroom'} develops film overnight.) Or leave a trail camera: one roll for a whole night's watch.`,
+      : `Frame it? (One roll. ${dk.agent === 'Amara' ? 'Dr. Okafor' : 'The darkroom'} develops film overnight.) Or leave a trail camera: one roll for a whole night's watch.`,
   ], [
     { label: 'Shoot the frame', fn: () => {
       game.progress.days[key] = game.clock.day; exposeWild(game, subject, variant); sfx.shutter(); gainXp(game, 'tracking', 8);
@@ -189,7 +189,7 @@ export function wildShot(game: Game, x: number, y: number): void {
   ]));
 }
 
-/** Hand the exposed rolls to Clara. Returns how many. */
+/** Hand the exposed rolls to Amara. Returns how many. */
 export function dropFilm(game: Game): number {
   const f = game.progress.film;
   const n = f.exposed;
@@ -259,8 +259,8 @@ function vagueHour(c: CryptidDef): string {
 /** Three ways a wild negative can read, so a roll of them is not one sentence repeated. */
 const WILD_OPENERS: readonly string[] = [
   'NEGATIVE: tracks, and the back half of something that did not stay. Dr. Okafor holds it up to the window a long time. "That is not a picture of it. That is a picture of where it was."',
-  'NEGATIVE: a print in soft ground and four inches of shape at the edge of the frame. "Not enough animal to name," Clara says. "Plenty enough to follow."',
-  'NEGATIVE: a rubbed tree, a bent stem, one clear print. Clara turns it sideways and frowns. "I would not put a name in a ledger on this. I would put boots on."',
+  'NEGATIVE: a print in soft ground and four inches of shape at the edge of the frame. "Not enough animal to name," Amara says. "Plenty enough to follow."',
+  'NEGATIVE: a rubbed tree, a bent stem, one clear print. Amara turns it sideways and frowns. "I would not put a name in a ledger on this. I would put boots on."',
 ];
 const WILD_OPENERS_RAIL: readonly string[] = [
   'NEGATIVE: tracks, and the back half of something that did not stay. The shopkeeper holds it up to the lamp a long time. "That is not a picture of it. That is a picture of where it was."',
@@ -315,7 +315,7 @@ export function collectFilm(game: Game, stop?: DarkStop): string[] {
   const taken = new Set<string>();
   const pages: string[] = [
     dk.holler
-      ? `Clara clips ${strips === 1 ? 'a strip' : `${strips} strips`} of negatives to a wire over the counter. They are still faintly cool.`
+      ? `Amara clips ${strips === 1 ? 'a strip' : `${strips} strips`} of negatives to a wire over the counter. They are still faintly cool.`
       : `In ${dk.place}, ${dk.agent} clips ${strips === 1 ? 'a strip' : `${strips} strips`} of negatives to a line over the tank. They are still faintly cool.`,
   ];
   const reads = Math.min(strips, READS_PER_BATCH + (skillLevel(game, 'folklore') >= 7 ? 1 : 0));
@@ -389,7 +389,7 @@ export function resolveHunches(game: Game, def: CryptidDef): string | null {
   const h = open[0];
   const left = game.inv.add('film_roll', 1);
   if (left > 0) game.storage.add('film_roll', 1);
-  const who = game.rail.trip ? 'The darkroom' : 'Clara';
+  const who = game.rail.trip ? 'The darkroom' : 'Amara';
   return `The ${WILD_NAMES[h.variant]} you framed on ${PLACE[h.map] ?? 'the trail'} was a ${def.name} after all. ${who} sends a roll of film for the good guess.`;
 }
 

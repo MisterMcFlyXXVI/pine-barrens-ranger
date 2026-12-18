@@ -48,16 +48,16 @@ const GATHER: ReadonlyArray<[string, number, number]> = [
   ['liesl', 2, 0], ['walter', -2, 0], ['matthias', 3, 2],
 ];
 
-/** Townsfolk come to the gathering (Elias too, once he's home). */
+/** Townsfolk come to the gathering (Harlan too, once he's home). */
 export function eventStop(game: Game, id: string): Stop | null {
   const e = eventNow(game);
   if (!e) return null;
   const g = GATHER.find(([n]) => n === id);
   if (!g) return null;
   if (id === 'vance' && !game.progress.flags.has('finale')) return null;
-  // Toby only joins town life once he's home from the bog.
+  // Milo only joins town life once he's home from the bog.
   if (id === 'toby' && !(game.progress.done('toby') || game.progress.stage('toby') === 2)) return null;
-  // Gideon minds the Outfitter till noon on Stir-Off day, so you can still shop.
+  // Caleb minds the Outfitter till noon on Stir-Off day, so you can still shop.
   if (id === 'gideon' && e.id === 'apple_butter' && game.clock.minutes < 12 * 60) return null;
   // Egg-hunt day: the kids are out in the orchard, not standing by the basket.
   if ((id === 'pippa' || id === 'sam') && e.id === 'osterhase') return null;
@@ -173,10 +173,10 @@ export function sundayBreakfastTick(game: Game): void {
 /** Memorial Night's lantern: who hangs which, and the quiet after. */
 const MEMORIAL_LINES: readonly string[] = [
   'A rope runs across the park between two posts, and on it, one by one, the town hangs twelve paper lanterns. Each has a name on it in Matthias\'s neat carving.',
-  'Pippa hangs Dewey Calloway\'s, very carefully. Ruth and Sam hang Silas Haddix\'s. Agnes and Elias hang Clement Vance\'s together, and Elias has to stop for a second before he lets go.',
+  'Wren hangs Dewey Calloway\'s, very carefully. Esther and Leo hang Silas Haddix\'s. Nora and Harlan hang Clement Vance\'s together, and Harlan has to stop for a second before he lets go.',
   'Opa Walter hangs Anselm Kessler\'s, for Josef. Then he hangs a thirteenth one with no name on it, and nobody asks.',
   'They hand you the last lantern: Benjy Lusk, 11, trapper boy. You hang it. Somewhere up the hill, the station bell rings twelve times, slow.',
-  'Nobody says anything for a long while. Then Ruth starts a hymn, and everybody who knows it joins in, and everybody who doesn\'t hums. (Everyone here likes you a little more.)',
+  'Nobody says anything for a long while. Then Esther starts a hymn, and everybody who knows it joins in, and everybody who doesn\'t hums. (Everyone here likes you a little more.)',
 ];
 
 /** Old Man Winter burned this winter: the rest of it is mild (spring weather). */
@@ -204,7 +204,7 @@ function turnInEggs(game: Game): void {
     p.days.event_osterhase = game.clock.day;
     const left = game.inv.add('lucky_clover', 1);
     if (left) game.storage.add('lucky_clover', left);
-    pages.push(`That makes ${total} today, the most anybody's found. Pippa, outraged, has to admit it. Omi presses something into your palm: a four-leaf clover, pressed in wax paper. "From the Osterhase. Or a Jackalope. Who can say."`);
+    pages.push(`That makes ${total} today, the most anybody's found. Wren, outraged, has to admit it. Omi presses something into your palm: a four-leaf clover, pressed in wax paper. "From the Osterhase. Or a Jackalope. Who can say."`);
   } else if (total < 6) pages.push(`(${total} so far today. Find 6 for the hunter's prize.)`);
   sfx.harvest();
   game.openOverlay(new Dialog(pages));
@@ -229,7 +229,7 @@ export function morningNews(day: number, finale: boolean): string[] {
 }
 
 const NAMES: Record<string, string> = {
-  agnes: 'Agnes', barnaby: 'Barney', mabel: 'Mabel', gideon: 'Gideon', clara: 'Dr. Okafor', pippa: 'Pippa', sam: 'Sam', toby: 'Toby', ruth: 'Ruth', vance: 'Elias',
+  agnes: 'Nora', barnaby: 'Artie', mabel: 'Ida', gideon: 'Caleb', clara: 'Dr. Okafor', pippa: 'Wren', sam: 'Leo', toby: 'Milo', ruth: 'Esther', vance: 'Harlan',
   liesl: 'Omi Liesl', matthias: 'Matthias', walter: 'Opa Walter',
 };
 export function friendName(id: string): string { return NAMES[id] ?? id; }

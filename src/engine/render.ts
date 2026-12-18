@@ -18,6 +18,7 @@ import { eventNow, eventSpot, eventLook } from './calendar';
 import { CANDLE_TREES, candleSeason } from '../data/calendar';
 import { MG, MO } from '../graphics/mineSprites';
 import { isMineMap } from '../data/mine';
+import { dropsOn } from './drops';
 import { mineDrawables, drawMineOverlay, drawMineHud, drawLampHouseTint, cribWired } from './mineRender';
 import { petFrame, heartIcon } from '../graphics/petSprites';
 import { settings } from './settings';
@@ -921,6 +922,23 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
     const sway = stage === 3 && Math.floor(time * 1.5 + pd.x) % 4 === 0 ? 1 : 0;
     list.push({ y: (pd.y + 1) * 16 - 1, fn: () => g.drawImage(img, pd.x * 16 - cx + sway, pd.y * 16 - 3 - cy) });
   });
+  // Items set down from the bag, lying on the ground until you pick them up.
+  for (const d of dropsOn(game, m.id)) {
+    if (d.x < x0 || d.x > x1 || d.y < y0 || d.y > y1) continue;
+    const icon = ICON[d.id];
+    if (!icon) continue;
+    const bob = Math.round(Math.sin(time * 2.5 + d.x * 1.3 + d.y) * 1);
+    list.push({
+      y: (d.y + 1) * 16 - 1,
+      fn: () => {
+        g.globalAlpha = 0.4; g.fillStyle = hex(P.SHADOW);
+        g.fillRect(d.x * 16 + 4 - cx, d.y * 16 + 13 - cy, 8, 2); g.globalAlpha = 1;
+        g.drawImage(icon, d.x * 16 - cx, d.y * 16 - 1 + bob - cy);
+        // A slow twinkle, so a pile does not vanish into a busy tile.
+        if (Math.floor(time * 1.5 + d.x + d.y) % 4 === 0) { g.fillStyle = hex(P.LANTERN); g.fillRect(d.x * 16 + 12 - cx, d.y * 16 + 1 + bob - cy, 1, 1); }
+      },
+    });
+  }
   // Structures
   for (const s of m.def.structures) {
     const artKey = s.kind === 'house' ? `house${s.variant ?? (s.x + s.y) % 3}`
@@ -1044,7 +1062,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       },
     });
   }
-  // Festival stalls in the park (going up over three days after Mabel's letter), lit with lanterns on festival nights.
+  // Festival stalls in the park (going up over three days after Ida's letter), lit with lanterns on festival nights.
   const prep = m.id === 'PINE_HOLLOW_TOWN' ? game.prepStage() : -1;
   if (prep >= 0) {
     for (const [sx, sy, kind] of FESTIVAL_STALLS) {
@@ -1075,7 +1093,7 @@ export function renderWorld(game: Game, g: CanvasRenderingContext2D): void {
       lights.push({ x: wx * 16 + 8 - cx, y: (wy - 1) * 16 - cy, r: 30, flicker: true });
     }
   }
-  // Barney waits on his handcar at any working stop (in town he's at the station himself).
+  // Artie waits on his handcar at any working stop (in town he's at the station himself).
   const stop = STOPS.get(m.id);
   if (stop && m.id !== 'PINE_HOLLOW_TOWN' && game.stopActive(m.id)) {
     const bdef = NPCS_BY_ID.barnaby;

@@ -17,10 +17,10 @@ const CLASSIFIEDS: readonly string[] = [
   'LOST: one orange cat, answers to "Biscuit," does not answer to anything else. Last seen judging the Haddix chickens.',
   'FOUND: one tractor tire, very large, in the creek behind the store. Owner please claim. It is in the way.',
   'FOR SALE: banjo, 4 strings, slightly haunted. 15 dollars or a good pie.',
-  'WANTED: someone to explain to Barney Finch\'s dog that the mail carrier is a friend.',
+  'WANTED: someone to explain to Artie Finch\'s dog that the mail carrier is a friend.',
   'FREE: zucchini. So much zucchini. Please. Leave your porch light on and we will find you.',
-  'LOST: reading glasses, probably on my head. If you see me, tell me. -- A. Vance',
-  'TRADE: one good rock for one pepperoni roll. See Sam. Rock is very good.',
+  'LOST: reading glasses, probably on my head. If you see me, tell me. -- N. Vance',
+  'TRADE: one good rock for one pepperoni roll. See Leo. Rock is very good.',
   'WANTED: anyone who knows how to tune a church piano that has been outside since 1978.',
   'NOTICE: the Whistle-Stop will be out of cranberry pie until further notice, because the Ranger keeps buying it.',
   'FOR SALE: 1974 pickup, runs on hope and starting fluid. Ask at the Outfitter.',
@@ -83,7 +83,7 @@ export function gazettePages(game: Game): string[] {
   const unlogged = Object.keys(PRESENCE).filter((id) => !game.dex[id]?.logged);
   const logged = HOLLER_CRYPTIDS.filter((c) => game.dex[c.id]?.logged).length;
   const rumor = p.spill ? 'Word is the new ranger took a tumble in the woods this week and lived to tell it. The editor wishes to remind everyone that the woods are not a petting zoo.'
-    : logged >= 30 ? `The new ranger has now logged ${logged} creatures. Agnes Vance has had to order more glass.`
+    : logged >= 30 ? `The new ranger has now logged ${logged} creatures. Nora Vance has had to order more glass.`
     : unlogged.length && hash2(day, 9, 3) < 0.6 ? `HEARD AROUND TOWN: ${PRESENCE[pick(unlogged, 4)].call}`
     : pick(RUMORS_GENERIC, 5);
   out.push(`RUMOR & HEARSAY. ${rumor}`);
@@ -95,10 +95,10 @@ export function gazettePages(game: Game): string[] {
 
 /** A handwritten note on the Bulletin Board (different every few days). */
 const NOTES: readonly [string, string][] = [
-  ['CRAYON NOTE', 'TRADE: 1 PEPPERONI ROL FOR 1 GOOD ROCK. ROCK IS VERY GOOD. ASK SAM. (Pippa has added: "it is a normal rock")'],
+  ['CRAYON NOTE', 'TRADE: 1 PEPPERONI ROL FOR 1 GOOD ROCK. ROCK IS VERY GOOD. ASK LEO. (Wren has added: "it is a normal rock")'],
   ['NOTE IN PENCIL', 'Whoever keeps leaving ramps on the Miners\' Memorial: thank you. -- R.H.'],
   ['TYPED CARD', 'PIANO LESSONS. Patient teacher. Will not tell your mother. Inquire at the Meissgeier house, ask for Liesl.'],
-  ['NOTE ON A NAPKIN', 'Lost: one glove, left, brown. If found please return to the diner. It has been with me for 30 years. -- B.F.'],
+  ['NOTE ON A NAPKIN', 'Lost: one glove, left, brown. If found please return to the diner. It has been with me for 30 years. -- A.F.'],
   ['INDEX CARD', 'Junior Cryptid Club meets Saturdays. New members welcome. You do NOT have to be a kid. (Please do not bring the Ranger\'s camera without asking.)'],
   ['SCRAP OF GRAPH PAPER', 'Has anyone else heard the humming down by the springs, on the old dial, after midnight? Asking for a research grant. -- C.O.'],
 ];

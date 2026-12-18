@@ -47,9 +47,11 @@ export interface ScheduleCtx {
   mailDay: (id: string) => number;
   questStage: (id: string) => number;
   questDone: (id: string) => boolean;
-  /** Campaign finale complete (Elias Vance has come home). */
+  /** Campaign finale complete (Harlan Vance has come home). */
   campaignDone: boolean;
 }
+
+const arrivesForFestival = (c: ScheduleCtx): boolean => { const l = c.mailDay('mabel18'); return !!l && c.day >= l + 2 && !c.flag('festival') && c.flag('read_mabel18') && c.minutes >= H(11) && c.minutes < H(17); };
 
 export interface NpcDef {
   id: NpcId;
@@ -85,7 +87,7 @@ const town = (x: number, y: number, dir: Dir, wander = 0, tag?: string) => at('P
 const diner = (x: number, y: number, dir: Dir, tag = 'diner') => at('DINER_INT', x, y, dir, 0, tag);
 /** Sunday breakfast at the Whistle-Stop, 8 to 11: most of the town turns up. */
 const sundayBreakfast = (c: ScheduleCtx) => c.weekday === 'Sun' && between(c.minutes, H(8), H(11));
-/** Once Elias is home: Sunday evenings he sits out on Agnes's porch with her and Barney. */
+/** Once Harlan is home: Sunday evenings he sits out on Nora's porch with her and Artie. */
 const sundayPorch = (c: ScheduleCtx) => c.campaignDone && c.weekday === 'Sun' && between(c.minutes, H(17), H(19, 30)) && !c.wet;
 
 /** Festival-night gathering spots in the Town Square. */
@@ -147,7 +149,7 @@ function kidDay(c: ScheduleCtx, id: 'pippa' | 'sam', k: number): Stop {
 
 export const NPCS: readonly NpcDef[] = [
   {
-    id: 'agnes', name: 'Agnes Vance', title: 'Curator', kind: 'person',
+    id: 'agnes', name: 'Nora Vance', title: 'Curator', kind: 'person',
     body: body('agnes', P.LANTERN, P.AMBER, P.FOG, P.MOON, P.CRAN, 'bun'),
     look: { outfit: 'npc_cardigan', hat: 'none' },
     where: (c) => {
@@ -167,7 +169,7 @@ export const NPCS: readonly NpcDef[] = [
     lines: {
       home: ['Make yourself at home, dear. Percival will make himself at home on you.', 'I do my best thinking in this chair. My best napping, too.'],
       bench: ['Lunch in the square. Pimento cheese, and the best people-watching in the county.', 'Sit, dear. The pigeons here are the only creatures in town who don\'t want me to catalogue them.'],
-      sunday: ['Sunday breakfast is sacred. So is Mabel\'s sausage gravy.', 'I open late on Sundays. Even history needs a lie-in.'],
+      sunday: ['Sunday breakfast is sacred. So is Ida\'s sausage gravy.', 'I open late on Sundays. Even history needs a lie-in.'],
       rain: ['Rain\'s good for the museum. Nobody minds old bones when it\'s pouring.', 'Wipe your feet, dear. The marble remembers everything.'],
     },
     greet: ['Ah, our Ranger! Mind the glass.', 'Good day. Any specimens for the collection?', 'History is just folklore with paperwork, dear.'],
@@ -176,12 +178,12 @@ export const NPCS: readonly NpcDef[] = [
       'Every specimen you donate fills a case. Fill enough of them and the town council finally listens to me.',
       'My grandmother swore the Fresno Nightcrawlers walked right past her porch. Two legs, no arms, all elegance.',
       'The Archive Basement holds survey maps older than the railroad. I only open it for proven researchers.',
-      'Mabel thinks I spend too much time with dead things. I think the dead things are better listeners.',
+      'Ida thinks I spend too much time with dead things. I think the dead things are better listeners.',
     ],
-    rumor: 'Agnes taps an old ledger: "{C} was recorded {time} near {place}. Records say it favored {lure}."',
+    rumor: 'Nora taps an old ledger: "{C} was recorded {time} near {place}. Records say it favored {lure}."',
   },
   {
-    id: 'barnaby', name: 'Barnaby "Barney" Finch', title: 'Retired Stationmaster', kind: 'person',
+    id: 'barnaby', name: 'Arthur "Artie" Finch', title: 'Retired Stationmaster', kind: 'person',
     body: body('barnaby', P.LANTERN, P.AMBER, P.FOG, P.MOON, P.TWILIGHT, 'bald'),
     look: { outfit: 'npc_conductor', hat: 'npc_conductor_cap' },
     where: (c) => {
@@ -192,7 +194,7 @@ export const NPCS: readonly NpcDef[] = [
       if (sundayBreakfast(c)) return c.campaignDone ? diner(13, 8, 'right', 'sunday') : diner(5, 8, 'up', 'sunday');
       if (m < H(7)) return homeAm('barnaby');
       if (sundayPorch(c)) return town(16, 48, 'left', 0, 'porch');
-      // Sunday afternoons he fishes your pond (with Gideon), weather permitting.
+      // Sunday afternoons he fishes your pond (with Caleb), weather permitting.
       if (c.weekday === 'Sun' && between(m, H(13), H(17)) && !c.wet) return at('CABIN_YARD', 34, 43, 'down', 0, 'fishing');
       if (m < H(18)) return c.wet && between(m, H(9), H(17)) ? diner(5, 8, 'up', 'rain') : town(67, 35, 'down', 1, 'station');
       if (m < H(21)) return diner(5, 8, 'up');
@@ -201,8 +203,8 @@ export const NPCS: readonly NpcDef[] = [
     },
     lines: {
       home: ['Sit anywhere but Buster\'s chair. He\'ll know.', 'The 4:15 is running late tonight. It\'s always running late. It\'s a model.'],
-      fishing: ['Hope you don\'t mind, Ranger. Best bluegill in the county\'s in your pond.', 'Shh. They can hear you thinking.', 'Gideon\'s caught two. I\'ve caught a cold.'],
-      sunday: ['Sunday\'s the only day Mabel lets Buster in. He knows it, too.'],
+      fishing: ['Hope you don\'t mind, Ranger. Best bluegill in the county\'s in your pond.', 'Shh. They can hear you thinking.', 'Caleb\'s caught two. I\'ve caught a cold.'],
+      sunday: ['Sunday\'s the only day Ida lets Buster in. He knows it, too.'],
       rain: ['Station roof leaks like a sieve. I\'ll read the paper here till it lets up.', 'Rain on the rails. Sounds like a train coming, if you close your eyes.'],
       station: ['Mornin\'. Track\'s still rusty, sky\'s still blue.'],
     },
@@ -214,10 +216,10 @@ export const NPCS: readonly NpcDef[] = [
       'Buster\'s a good boy. Nose like a bloodhound, which, well, he is.',
       'The signal lantern still flickers some nights. Nobody\'s wired it in decades.',
     ],
-    rumor: 'Barnaby lowers his voice: "Fellow on the last train saw {c} {time}, out by {place}. Swore by {lure}."',
+    rumor: 'Arthur lowers his voice: "Fellow on the last train saw {c} {time}, out by {place}. Swore by {lure}."',
   },
   {
-    id: 'mabel', name: 'Mabel Miller', title: 'Diner Cook', kind: 'person',
+    id: 'mabel', name: 'Ida Miller', title: 'Diner Cook', kind: 'person',
     body: body('mabel', P.AMBER, P.RUST, P.RUST, P.CRAN, P.TWILIGHT, 'bun'),
     look: { outfit: 'npc_diner_apron', hat: 'none' },
     where: (c) => {
@@ -230,23 +232,23 @@ export const NPCS: readonly NpcDef[] = [
       return asleep('mabel');
     },
     lines: {
-      home: ['You\'re in my house now, hon, so you\'re eating. That\'s the rule.', 'Gideon fixed that hinge four times. It still squeaks. I think he likes the excuse.'],
+      home: ['You\'re in my house now, hon, so you\'re eating. That\'s the rule.', 'Caleb fixed that hinge four times. It still squeaks. I think he likes the excuse.'],
       break: ['Five minutes off my feet and a sweet tea. Don\'t tell anybody you saw me sit down.', 'Best part of the day: the lunch rush is over and the supper rush ain\'t started.'],
-      sunday: ['Sunday breakfast! Whole town in one room. Somebody\'s always crying, usually over the biscuits.', 'Grab a plate. Agnes took the last of the gravy, but I\'ve got more hid.'],
+      sunday: ['Sunday breakfast! Whole town in one room. Somebody\'s always crying, usually over the biscuits.', 'Grab a plate. Nora took the last of the gravy, but I\'ve got more hid.'],
       rain: ['Rainy days bring \'em in for soup. Soup beans and cornbread, hon?'],
     },
     greet: ['Sit anywhere, hon. Coffee\'s hot.', 'Pepperoni rolls are fresh out the oven, y\'all.', 'You look starved. What\'ll it be?', 'Wipe your boots! ...Oh, it\'s you. Come in, come in.'],
     chat: [
       'My cranberry pie wins the Folklore Festival bake-off every year. Every. Year.',
-      'Something keeps stealing apples from the grove at dusk. Little hairy thing. Agnes calls it an Albatwitch.',
-      'Gideon and I have shared that house since the flood. He hammers, I bake. It works.',
+      'Something keeps stealing apples from the grove at dusk. Little hairy thing. Nora calls it an Albatwitch.',
+      'Caleb and I have shared that house since the flood. He hammers, I bake. It works.',
       'Truckers used to stop here before the highway moved. Now it\'s just us, and whatever howls on the ridge.',
       'Eat something before you go chasing monsters. Nobody earns Trust on an empty stomach.',
     ],
-    rumor: 'Mabel refills your mug: "Trucker swore he saw {c} {time} near {place}. I told him, try {lure}."',
+    rumor: 'Ida refills your mug: "Trucker swore he saw {c} {time} near {place}. I told him, try {lure}."',
   },
   {
-    id: 'gideon', name: 'Gideon Thorne', title: 'Blacksmith & Outfitter', kind: 'person',
+    id: 'gideon', name: 'Caleb Thorne', title: 'Blacksmith & Outfitter', kind: 'person',
     body: body('gideon', P.AMBER, P.RUST, P.SHADOW, P.VOID, P.SHADOW, 'beard'),
     look: { outfit: 'npc_smith_apron', hat: 'none' },
     where: (c) => {
@@ -266,27 +268,27 @@ export const NPCS: readonly NpcDef[] = [
       return asleep('gideon');
     },
     lines: {
-      home: ['House rules: shoes off, no talking about the mine, and Mabel\'s right about everything.', 'Sit. The chair\'s rated for a mule.'],
+      home: ['House rules: shoes off, no talking about the mine, and Ida\'s right about everything.', 'Sit. The chair\'s rated for a mule.'],
       anvil: ['Mind the sparks.', 'Store\'s stuffy. Steel likes fresh air. So do I.', 'Bring that blade here. ...Hm. You\'ve been using it. Good.'],
       mine: ['Come up here most evenings. Somebody ought to.', 'Nineteen years. You don\'t just walk away from a hole like that. It walks with you.'],
-      fishing: ['Barney talks to the fish. I just catch them.', 'Store\'s closed Sunday afternoons. Even steel needs a day off.'],
+      fishing: ['Artie talks to the fish. I just catch them.', 'Store\'s closed Sunday afternoons. Even steel needs a day off.'],
       lunch: ['Lunch. Back at one. Store\'s not going anywhere.'],
-      sunday: ['Mabel\'s biscuits. Only reason I come to church -- I mean breakfast.'],
+      sunday: ['Ida\'s biscuits. Only reason I come to church -- I mean breakfast.'],
     },
     greet: ['Steel\'s hot. What do you need?', 'Twenty years down the mine on pepperoni rolls. Best lunch there is.', 'Bring me nails and I\'ll bring you an edge.', 'Ranger.'],
     chat: [
       'I worked that coal mine nineteen years. Sealed it myself after the cave-in. Something down there hums.',
       'A scythe\'s only as good as its steel. Bring me Bog Iron and charred wood and I\'ll make it sing.',
       'Charcoal won\'t get steel hot enough for the good work. You want coke. Build yourself a little beehive oven, feed it coal, and bring me what comes out. My granddad tended a row of sixty of them down in McDowell County.',
-      'Bog Waders. Don\'t go into that marsh without them. Ask Toby.',
+      'Bog Waders. Don\'t go into that marsh without them. Ask Milo.',
       'The Hopkinsville Goblins came up out of the mine the year it closed. Silver, like they were made of it.',
-      'Clara develops film over the diner. Chemicals smell like a struck match. She will not let me within ten feet of them, which is fair.',
-      'Mabel says I talk to the anvil more than people. The anvil doesn\'t argue.',
+      'Amara develops film over the diner. Chemicals smell like a struck match. She will not let me within ten feet of them, which is fair.',
+      'Ida says I talk to the anvil more than people. The anvil doesn\'t argue.',
     ],
-    rumor: 'Gideon wipes his hands: "Miners used to see {c} {time}, round {place}. Old-timers left {lure} out for it."',
+    rumor: 'Caleb wipes his hands: "Miners used to see {c} {time}, round {place}. Old-timers left {lure} out for it."',
   },
   {
-    id: 'clara', name: 'Dr. Clara Okafor', title: 'Folklorist & Radio Host', kind: 'person',
+    id: 'clara', name: 'Dr. Amara Okafor', title: 'Folklorist & Radio Host', kind: 'person',
     body: body('clara', P.RUST, P.CRAN, P.VOID, P.SHADOW, P.TWILIGHT, 'long'),
     look: { outfit: 'npc_labcoat', hat: 'npc_headphones' },
     where: (c) => {
@@ -305,7 +307,7 @@ export const NPCS: readonly NpcDef[] = [
     },
     lines: {
       home: ['You\'re on the air! ...Kidding. Mostly. Sit, sit.', 'Storm knocked the tower link out, so tonight\'s show is coming to you live from above the pie case.'],
-      research: ['Monday mornings, Agnes lets me into the ledgers. 1889 to now. The patterns are... unsettling.', 'Shh. Agnes is a librarian at heart.'],
+      research: ['Monday mornings, Nora lets me into the ledgers. 1889 to now. The patterns are... unsettling.', 'Shh. Nora is a librarian at heart.'],
       tower: ['WKPB, broadcasting from the edge of the Quiet Zone. Which is to say: from the edge.'],
       rain: ['Rain\'s great for static. Not for my hair.'],
     },
@@ -319,10 +321,10 @@ export const NPCS: readonly NpcDef[] = [
       'I keep a darkroom over the diner. A negative holds more than its subject -- look at the background of a good frame and the woods look back.',
       'My doctorate is in ethnography. My hobby is getting chased by things with too many teeth.',
     ],
-    rumor: 'Clara checks her call log: "A listener reported {c} {time} near {place}. Bait of choice: {lure}."',
+    rumor: 'Amara checks her call log: "A listener reported {c} {time} near {place}. Bait of choice: {lure}."',
   },
   {
-    id: 'pippa', name: 'Pippa', title: 'Junior Cryptid Club', kind: 'person',
+    id: 'pippa', name: 'Wren', title: 'Junior Cryptid Club', kind: 'person',
     body: body('pippa', P.LANTERN, P.AMBER, P.AMBER, P.RUST, P.TWILIGHT, 'pigtails'),
     look: { outfit: 'npc_kid_green', hat: 'npc_red_cap' },
     where: (c) => kidDay(c, 'pippa', 0),
@@ -333,36 +335,36 @@ export const NPCS: readonly NpcDef[] = [
       sunday: ['Pancakes! The Club runs on pancakes.'],
       rain: ['Rain means the Squonk is out crying somewhere. Poor Squonk.'],
     },
-    greet: ['Junior Cryptid Club, Field Agent Pippa reporting!', 'Did you see one?! Did you?!', 'Sam says Bigfoot is real. I KNOW Bigfoot is real.'],
+    greet: ['Junior Cryptid Club, Field Agent Wren reporting!', 'Did you see one?! Did you?!', 'Leo says Bigfoot is real. I KNOW Bigfoot is real.'],
     chat: [
       'Our club has two members, a sketchbook, and a secret handshake. Want to learn it? ...It\'s secret.',
       'I drew the Hoop Snake once! It rolled right past me. Mom says it was a bike tire.',
       'When I grow up I\'m going to be a Ranger. Or a Mothman. Whichever has better hours.',
       'Mrs. Vance lets us look at the cases if we don\'t breathe on the glass.',
     ],
-    rumor: 'Pippa whispers: "Club intel! {C} comes out {time} near {place}. You need {lure}!"',
+    rumor: 'Wren whispers: "Club intel! {C} comes out {time} near {place}. You need {lure}!"',
   },
   {
-    id: 'sam', name: 'Sam', title: 'Junior Cryptid Club', kind: 'person',
+    id: 'sam', name: 'Leo', title: 'Junior Cryptid Club', kind: 'person',
     body: body('sam', P.RUST, P.CRAN, P.VOID, P.SHADOW, P.FOREST, 'short'),
     look: { outfit: 'npc_kid_amber', hat: 'npc_explorer' },
     where: (c) => kidDay(c, 'sam', 1),
     lines: {
       home: ['This is my room. That\'s my bed. The glowing box under it is... nothing. It\'s nothing.', 'Grandma says you can stay for supper. It\'s soup beans. It\'s always soup beans.'],
-      visit: ['We\'re documenting your garden. For science. Pippa\'s idea. My notebook.'],
+      visit: ['We\'re documenting your garden. For science. Wren\'s idea. My notebook.'],
       museum: ['I\'m drawing every case. I\'m on case nine. It\'s going to take till I\'m old.'],
       sunday: ['Grandma lets me have coffee on Sundays. Half a cup. It\'s mostly milk.'],
     },
-    greet: ['I\'m the club\'s official photographer. I don\'t have a camera yet.', 'Pippa\'s in charge. Technically.', 'Shh! I\'m listening for the Jackalope.'],
+    greet: ['I\'m the club\'s official photographer. I don\'t have a camera yet.', 'Wren\'s in charge. Technically.', 'Shh! I\'m listening for the Jackalope.'],
     chat: [
-      'If we get a gold photo of a Nightcrawler, the club gets famous. Pippa says.',
+      'If we get a gold photo of a Nightcrawler, the club gets famous. Wren says.',
       'My uncle saw the Wampus Cat. It had six legs! He had five drinks.',
       'Dr. Okafor read my letter on the radio once. Best day ever.',
     ],
-    rumor: 'Sam flips through a notebook: "Field note: {c}, {time}, at {place}. Likes {lure}."',
+    rumor: 'Leo flips through a notebook: "Field note: {c}, {time}, at {place}. Likes {lure}."',
   },
   {
-    id: 'toby', name: 'Toby', title: "Gideon's Apprentice", kind: 'person',
+    id: 'toby', name: 'Milo', title: "Caleb's Apprentice", kind: 'person',
     body: body('toby', P.LANTERN, P.AMBER, P.RUST, P.CRAN, P.SHADOW, 'short'),
     look: { outfit: 'npc_apprentice', hat: 'none' },
     where: (c) => {
@@ -384,18 +386,18 @@ export const NPCS: readonly NpcDef[] = [
       return asleep('toby');
     },
     lines: {
-      home: ['It\'s small, but it\'s mine. Well, it\'s Gideon\'s. But he says it\'s mine.', 'You can see the whole street from the little window. I count the lamplights.'],
-      errand: ['Hinges for Mrs. Vance\'s new cases! Gideon says if I drop them I\'m sleeping in the bog.', 'Heavy crate. Good for the arms. Gideon says.'],
+      home: ['It\'s small, but it\'s mine. Well, it\'s Caleb\'s. But he says it\'s mine.', 'You can see the whole street from the little window. I count the lamplights.'],
+      errand: ['Hinges for Mrs. Vance\'s new cases! Caleb says if I drop them I\'m sleeping in the bog.', 'Heavy crate. Good for the arms. Caleb says.'],
       bench: ['I whittle out here after work. This one\'s a jackalope. Or a dog. It\'s going great.'],
-      sunday: ['Mabel\'s pancakes are the size of hubcaps. I can eat four.'],
+      sunday: ['Ida\'s pancakes are the size of hubcaps. I can eat four.'],
     },
-    greet: ['Thanks again for pulling me out of that bog.', 'Gideon\'s got me sweeping. Again.'],
+    greet: ['Thanks again for pulling me out of that bog.', 'Caleb\'s got me sweeping. Again.'],
     chat: [
       'I was chasing a light over the marsh. It kept moving away. Then my boots kept sinking.',
       'Something big and pink swam under me in the shallows. I think it just wanted to look.',
-      'Gideon pretends he wasn\'t worried. He was worried.',
+      'Caleb pretends he wasn\'t worried. He was worried.',
     ],
-    rumor: 'Toby shudders: "Out in the bog I heard about {c}: {time}, near {place}. Bring {lure}."',
+    rumor: 'Milo shudders: "Out in the bog I heard about {c}: {time}, near {place}. Bring {lure}."',
   },
   {
     id: 'buster', name: 'Buster', title: 'Bloodhound', kind: 'dog',
@@ -408,7 +410,7 @@ export const NPCS: readonly NpcDef[] = [
         const b = NPCS_BY_ID.barnaby.where(c);
         if (!b) return town(68, 36, 'left', 2);
         if (b.sleep) return asleep('buster');
-        // Mabel only lets him in on Sundays; otherwise he waits outside the door.
+        // Ida only lets him in on Sundays; otherwise he waits outside the door.
         if (b.map === 'DINER_INT' && b.tag !== 'sunday') return town(18, 36, 'up', 1, 'waiting');
         if (b.map === 'DINER_INT') return diner(b.x - 1, b.y, 'right', 'sunday');
         if (b.map === 'HOUSE_FINCH') return { ...homeSit('buster'), wander: 2 };
@@ -421,7 +423,7 @@ export const NPCS: readonly NpcDef[] = [
     rumor: 'Buster sniffs the air toward {place}...',
   },
   {
-    id: 'ruth', name: 'Ruth Haddix', title: "Sam's Grandma", kind: 'person',
+    id: 'ruth', name: 'Esther Haddix', title: "Leo's Grandma", kind: 'person',
     body: body('ruth', P.LANTERN, P.AMBER, P.FOG, P.MOON, P.CRAN, 'bun'),
     look: { outfit: 'npc_housecoat', hat: 'none' },
     where: (c) => {
@@ -447,7 +449,7 @@ export const NPCS: readonly NpcDef[] = [
       'Back in my day we called it "the thing on the ridge" and we didn\'t go up there. Now there\'s a radio show. Times change.',
       'You eat enough? You don\'t look like you eat enough.',
     ],
-    rumor: 'Ruth leans in: "My Earl saw {c} once, {time}, out by {place}. He swore it came for {lure}."',
+    rumor: 'Esther leans in: "My Earl saw {c} once, {time}, out by {place}. He swore it came for {lure}."',
     lines: {
       home: ['Sit by the fire, honey. Soup beans are on.', 'That quilt\'s older than me. Don\'t tell it I said so.'],
       porch: ['Best seat in Pine Hollow is a porch rocker and a cup of coffee.', 'I count the trucks go by. Used to be forty a day. Now I count chickens.'],
@@ -467,7 +469,7 @@ export const NPCS: readonly NpcDef[] = [
       if (sundayBreakfast(c)) return diner(13, 9, 'right', 'sunday');
       if (m < H(9) || (c.weekday === 'Sun' && m < H(12))) return homeAm('liesl');
       if (bakeryStall(c)) return town(42, 31, 'down', 0, 'bakery');
-      // Weekday mornings she brings the bread round to Mabel's.
+      // Weekday mornings she brings the bread round to Ida's.
       if (m < H(11) && c.weekday !== 'Sat' && c.weekday !== 'Sun') return diner(11, 8, 'up', 'bakery');
       if (m < H(14)) return homeSit('liesl');
       if (m < H(16) && !c.wet) return town(57, 55, 'down', 1, 'garden');
@@ -491,7 +493,7 @@ export const NPCS: readonly NpcDef[] = [
       bakery: ['Fresh this morning! The stollen is for Christmas but I make it all year. Who is going to stop me?', 'Springerle, lebkuchen, a loaf for your table. Look, look.'],
       garden: ['My cabbages. In the fall they become sauerkraut, and in January they become good luck.', 'Dill, savory, caraway. A German garden is mostly things to put on cabbage.'],
       baking: ['Dough for tomorrow. Shh. It is resting. Like me, it needs its nap.'],
-      sunday: ['Mabel\'s pancakes on Sunday. I don\'t bake on Sunday. I eat.'],
+      sunday: ['Ida\'s pancakes on Sunday. I don\'t bake on Sunday. I eat.'],
       rain: ['Rain is good bread weather. The dough likes the damp. So do my knees, not.'],
     },
   },
@@ -508,7 +510,7 @@ export const NPCS: readonly NpcDef[] = [
       if (m < H(8)) return homeAm('matthias');
       if (m < H(12)) return c.wet ? { ...homeAm('matthias'), tag: 'carving' } : town(61, 55, 'left', 0, 'carving');
       if (m < H(13)) return diner(9, 9, 'up', 'lunch');
-      // Tuesdays and Thursdays he helps Gideon at the forge (handles, stocks, the odd hinge).
+      // Tuesdays and Thursdays he helps Caleb at the forge (handles, stocks, the odd hinge).
       if ((c.weekday === 'Tue' || c.weekday === 'Thu') && m < H(17)) return at('STORE_INT', 14, 7, 'up', 0, 'forge');
       if (m < H(17)) return c.wet ? { ...homeAm('matthias'), tag: 'carving' } : town(61, 55, 'left', 0, 'carving');
       if (c.weekday === 'Fri' && m < H(21)) return diner(9, 9, 'up');
@@ -518,19 +520,19 @@ export const NPCS: readonly NpcDef[] = [
     greet: ['Hey.', 'Careful, there are shavings everywhere. There are always shavings everywhere.', 'Oh, hey, Ranger. Hold this. ...Thanks. You can let go now.'],
     chat: [
       'Linden wood for masks. It\'s soft, it doesn\'t split, and it smells like honey when you cut it. In the old country they call it the carver\'s tree.',
-      'Elias Vance taught me to carve, when I was twelve and nobody could get a word out of me. He just handed me a knife and a block and sat there whittling till I started too.',
+      'Harlan Vance taught me to carve, when I was twelve and nobody could get a word out of me. He just handed me a knife and a block and sat there whittling till I started too.',
       'Every Fasnacht mask is a little bit of a lie and a little bit of the truth. You put on the goat, you get to be the goat for a night. Everybody needs that.',
       'Omi says I\'m the last one in the family who\'ll keep the masks going. No pressure. None. Ha.',
-      'I\'m carving a little one of every cryptid you log. Thirty-something now. Don\'t tell Agnes or she\'ll want them for the museum.',
-      'Gideon says my hinges are "artistic." That is not a compliment, from Gideon.',
+      'I\'m carving a little one of every cryptid you log. Thirty-something now. Don\'t tell Nora or she\'ll want them for the museum.',
+      'Caleb says my hinges are "artistic." That is not a compliment, from Caleb.',
     ],
-    rumor: 'Matthias turns a half-carved figure in his hands: "Carving {c} right now. Elias said they turn up {time} near {place}. Something about {lure}."',
+    rumor: 'Matthias turns a half-carved figure in his hands: "Carving {c} right now. Harlan said they turn up {time} near {place}. Something about {lure}."',
     lines: {
       carving: ['Mind the chips. This one\'s an owl. Or it will be, once I find it in there.', 'You don\'t make the face. You find it. The wood knows.'],
-      forge: ['Gideon\'s teaching me to forge my own chisels. I\'m teaching him that a hinge can have a curl on the end. We\'re both losing.'],
-      lunch: ['Lunch. The only hour Omi doesn\'t feed me, so I come here and Mabel feeds me.'],
+      forge: ['Caleb\'s teaching me to forge my own chisels. I\'m teaching him that a hinge can have a curl on the end. We\'re both losing.'],
+      lunch: ['Lunch. The only hour Omi doesn\'t feed me, so I come here and Ida feeds me.'],
       home: ['Pull up a stool. Just not that one, it\'s still drying.'],
-      sunday: ['Sunday breakfast. I\'m carving a sugar spoon for Mabel. Don\'t tell her.'],
+      sunday: ['Sunday breakfast. I\'m carving a sugar spoon for Ida. Don\'t tell her.'],
     },
   },
   {
@@ -550,7 +552,7 @@ export const NPCS: readonly NpcDef[] = [
       if (herbDay(c) && m < H(15, 30) && !burned(c)) return at('RADIO_RIDGE_AND_CROSSROADS', 31, 17, 'down', 3, 'herbs');
       if (m < H(9)) return homeAm('walter');
       if (m < H(12) && !c.wet) return town(58, 55, 'down', 0, 'drying');
-      // Noon at the station with Barney, arguing about railroads.
+      // Noon at the station with Artie, arguing about railroads.
       if (m < H(14) && !c.wet && c.weekday !== 'Sun') return town(65, 36, 'right', 0, 'station');
       if (m < H(17)) return c.wet ? homeSit('walter') : town(58, 55, 'down', 0, 'drying');
       if (m < H(19)) return diner(13, 8, 'right');
@@ -562,10 +564,10 @@ export const NPCS: readonly NpcDef[] = [
       'I am from the Allgaeu, in the Alps. Cows with bells, a church on every hill, and mountains you climb all summer for the gentian and the arnica. After the war my father died, and I came over in \'48. Fourteen years in Pennsylvania, in the mills, and I met Liesl. Then in 1962 Great-Uncle Josef\'s old place up here came to us, and No. 3 was hiring. When I saw these mountains I thought: here, I can breathe.',
       'I worked No. 3 sixteen years. March of \'78, Danny Vance traded me his place at the face because my knee was bad. When the roof came in I was by the portal. Earl Haddix carried me out. Nobody could get to Danny.',
       'I hung my check on the lamp-house board that morning, and I never took it back. That man stayed down there. This one goes up the mountains instead.',
-      'Elias never once said a hard word to me. Not once, in all those years. He taught my grandson to carve instead. That is the kind of man he is.',
+      'Harlan never once said a hard word to me. Not once, in all those years. He taught my grandson to carve instead. That is the kind of man he is.',
       'Up on the bald the herbs grow small and strong, like the people. Mountain mint, bee balm, Turk\'s-cap lily. You have to climb for anything worth having.',
-      'Ginseng. "Sang," Ruth calls it. You only dig a plant with three prongs or more, and you plant its red berries right there in the hole. Leave the mountain richer than you found it.',
-      'The old line goes on past the bald, you know. The Spruce Knob branch. Shay engines climbed up into the red spruce where it is cold even in July. The best herbs on God\'s earth are up there. If Barney ever fixes that railroad, I am on the first car.',
+      'Ginseng. "Sang," Esther calls it. You only dig a plant with three prongs or more, and you plant its red berries right there in the hole. Leave the mountain richer than you found it.',
+      'The old line goes on past the bald, you know. The Spruce Knob branch. Shay engines climbed up into the red spruce where it is cold even in July. The best herbs on God\'s earth are up there. If Artie ever fixes that railroad, I am on the first car.',
       'In my village the Belsnickel came in furs with a switch and a sack. Good children got nuts and apples. The bad ones got a look. I have perfected the look.',
     ],
     rumor: 'Opa Walter taps his pipe out: "Up on the ridge, {time}, I saw {c}. By {place}. It wanted {lure}, I think. Or my lunch."',
@@ -573,9 +575,9 @@ export const NPCS: readonly NpcDef[] = [
       herbs: ['Pick only one in five. That is the rule. The mountain keeps four, you take one, and next year there are more.', 'Bee balm! The hummingbirds and I are fighting over this patch. They are winning.', 'You climbed all the way up here? Good legs. Here, chew this. Mountain mint. Now you can climb back down.'],
       hut: ['Up here I am twenty years younger. My knees do not agree.', 'Gentian for the stomach, edelweiss for the heart. That second one, my mother said. I have no evidence.', 'Listen. No cars, no radio, no mine. Only the wind and the brook. Josef wrote: the quiet up here has a sound. He was right.', 'When you go down, say hello to Liesl. Tell her I am eating. Tell her I am wearing the scarf.'],
       drying: ['Hang them upside down, in the shade, never the sun. The sun steals the oil.', 'Smell. ...Ja. That is what July smells like, in February.'],
-      station: ['Barney says the Shay engines were ugly. I say they were beautiful. We have been having this fight since 1963.', 'If the old line ever runs to the high country again, Barney drives and I pick. We have it all planned. We have had it planned for thirty years.'],
+      station: ['Artie says the Shay engines were ugly. I say they were beautiful. We have been having this fight since 1963.', 'If the old line ever runs to the high country again, Artie drives and I pick. We have it all planned. We have had it planned for thirty years.'],
       home: ['Liesl\'s chair is the comfortable one. Mine is the one with the view. A good marriage is knowing which chair.'],
-      sunday: ['Sunday. No picking, no carving, no baking. Only eating. God made the Sabbath for Mabel\'s gravy.'],
+      sunday: ['Sunday. No picking, no carving, no baking. Only eating. God made the Sabbath for Ida\'s gravy.'],
       rain: ['No picking today. The herbs drink, the old man rests.'],
     },
   },
@@ -599,7 +601,7 @@ export const NPCS: readonly NpcDef[] = [
     lines: {
       arrive: ['I am early. I am always early. The Lord and I have an understanding about it.', 'Mind the chairs. Two of them are buckets and one of them is not a chair at all.'],
       service: ['Sit anywhere that isn\'t a headstone. The back row is for backsliders, and it is plenty full.', 'We are short a hymnbook. You will have to sing from memory, and the good Lord will have to cope.'],
-      sunday: ['Mabel\'s biscuits are the closest thing to a sacrament in this county. I have looked into it.', 'I take dinner here after the service. It is the only hour of the week I am not on the road, and I intend to spend it eating.'],
+      sunday: ['Ida\'s biscuits are the closest thing to a sacrament in this county. I have looked into it.', 'I take dinner here after the service. It is the only hour of the week I am not on the road, and I intend to spend it eating.'],
       rain: ['No service in the rain. The hymnals are older than I am, and I am not carrying them back to the Ford wet.', 'Rain is good for the hay and hard on the righteous. Sit, and tell me what you have been finding in the woods.'],
     },
     greet: ['Ranger. Come and sit. The grass is dry enough.', 'Ah. The one who talks to the creatures. I have been wanting to meet you.', 'No collection plate. I know what a ranger makes.'],
@@ -614,7 +616,7 @@ export const NPCS: readonly NpcDef[] = [
     rumor: 'Reverend Garrett folds his hands: "I buried a man who swore he saw {c} {time}, out by {place}. He was not a liar. His people left {lure} out, and it never came to the house."',
   },
   {
-    id: 'inspector', name: 'Harlan Pruitt', title: 'County Inspector', kind: 'person',
+    id: 'inspector', name: 'Lloyd Pruitt', title: 'County Inspector', kind: 'person',
     body: body('inspector', P.LANTERN, P.AMBER, P.SHADOW, P.VOID, P.SHADOW, 'short'),
     look: { outfit: 'npc_county', hat: 'npc_county_cap' },
     where: (c) => {
@@ -622,6 +624,9 @@ export const NPCS: readonly NpcDef[] = [
       // He comes back up once more, on his own time, to see something real.
       const back = c.mark('pruitt2');
       if (back && c.day === back) return between(m, H(9), H(18)) ? town(65, 35, 'right', 0, 'station') : null;
+      // Act II: the day he walks the Town Square to see the town working (his letter names it).
+      const walk = c.mark('walk');
+      if (walk && c.day === walk) return between(m, H(9), H(17)) ? town(36, 30, 'down', 1, 'walk') : null;
       if (c.flag('funded')) return null;
       // He comes back to see the festival for himself.
       if (c.flag('inspector_done')) return c.festival && m >= H(18) ? town(45, 31, 'left', 0, 'festival') : null;
@@ -629,12 +634,15 @@ export const NPCS: readonly NpcDef[] = [
       if (!arrives || c.day < arrives) return null;
       return between(m, H(9), H(17)) ? town(65, 35, 'right', 0, 'station') : null;
     },
+    lines: {
+      walk: ['I said the Square at ten, and I meant it. Show me a town on an ordinary day.', 'Not a show, ranger. I can smell a show from the county road.'],
+    },
     greet: ['Pruitt. County.', 'Don\'t mind me. Just counting things.'],
     chat: ['Every town I visit tells me it\'s special. Most of them are right. That\'s the hard part of this job.'],
     rumor: 'Pruitt flips a page: "Somebody filed a report about {c}, {time}, out by {place}. Says it likes {lure}. I don\'t file those."',
   },
   {
-    id: 'vance', name: 'Ranger Elias Vance', title: 'Former Fire-Watch Ranger', kind: 'person',
+    id: 'vance', name: 'Ranger Harlan Vance', title: 'Former Fire-Watch Ranger', kind: 'person',
     body: body('vance', P.LANTERN, P.AMBER, P.MIST, P.TWILIGHT, P.TWILIGHT, 'beard'),
     look: { outfit: 'ranger_jacket', hat: 'ranger_cap' },
     where: (c) => {
@@ -659,22 +667,22 @@ export const NPCS: readonly NpcDef[] = [
       return asleep('vance');
     },
     lines: {
-      home: ['Agnes kept my room exactly as I left it. Down to the dust, I think.', 'Percival still doesn\'t trust me. Three years is a long time to a cat.'],
-      porch: ['Sunday evenings on the porch. Barney brings the coffee. Agnes brings the arguments.', 'Danny used to sit right where you\'re standing. He\'d have liked you.'],
-      hum: ['I can hear them down there, every night at eleven. Agnes sings flat. She always did.', 'Not yet, ranger. Not without a light to carry. I came up here empty-handed once already.'],
+      home: ['Nora kept my room exactly as I left it. Down to the dust, I think.', 'Percival still doesn\'t trust me. Three years is a long time to a cat.'],
+      porch: ['Sunday evenings on the porch. Artie brings the coffee. Nora brings the arguments.', 'Danny used to sit right where you\'re standing. He\'d have liked you.'],
+      hum: ['I can hear them down there, every night at eleven. Nora sings flat. She always did.', 'Not yet, ranger. Not without a light to carry. I came up here empty-handed once already.'],
       ridge: ['Thursdays I bring the white one its supper. It still won\'t let me close. That\'s fair. It lets YOU close, I hear.'],
-      sunday: ['Mabel gave me the biggest stack of pancakes she\'s ever made, then told me she\'d kill me if I ever left again.'],
+      sunday: ['Ida gave me the biggest stack of pancakes she\'s ever made, then told me she\'d kill me if I ever left again.'],
     },
-    greet: ['Ranger. You kept the garden. Good.', 'Thirty-four years on the railroad and three in a warden cabin. I\'m still learning how to come home.', 'Agnes won\'t let me out of her sight. Can\'t blame her.'],
+    greet: ['Ranger. You kept the garden. Good.', 'Thirty-four years on the railroad and three in a warden cabin. I\'m still learning how to come home.', 'Nora won\'t let me out of her sight. Can\'t blame her.'],
     chat: [
       'I put a living thing in irons to win an argument with a ledger. You found the other way. Don\'t ever let anyone tell you it was the slow way.',
       'Danny went down No. 3 the morning of the cave-in and I was out walking track. I\'ve been out walking ever since, one way or another.',
       'The Wardens don\'t forget. But they let you try again, if you come with bait instead of iron. Most folks don\'t.',
-      'I owe Clara a dozen interviews. I\'ve done two. She records everything. Even my snoring.',
-      'The mine hums louder now. Gideon hears it too. Keep your lantern lit.',
+      'I owe Amara a dozen interviews. I\'ve done two. She records everything. Even my snoring.',
+      'The mine hums louder now. Caleb hears it too. Keep your lantern lit.',
       'My journal? Keep it. You\'ve earned the pages more than I have.',
     ],
-    rumor: 'Elias taps his old trackman\'s watch: "From the warden cabin I watched {c}, {time}, near {place}. It always came for {lure}."',
+    rumor: 'Harlan taps his old trackman\'s watch: "From the warden cabin I watched {c}, {time}, near {place}. It always came for {lure}."',
   },
   /* ---------------- Visitors the story brings ---------------- */
   {
@@ -692,12 +700,15 @@ export const NPCS: readonly NpcDef[] = [
     rumor: 'Carver checks a notepad: "Locals swear {c} comes out {time}, near {place}. Something about {lure}. Doesn\'t matter. Fog machine does the rest."',
   },
   {
-    id: 'voss', name: 'Mr. Anton Voss', title: 'Private Collector', kind: 'person',
+    id: 'voss', name: 'Mr. Victor Voss', title: 'Private Collector', kind: 'person',
     body: body('voss', P.FOG, P.MIST, P.FOG, P.MIST, P.VOID, 'short'),
     look: { outfit: 'npc_collector', hat: 'npc_bowler' },
     where: (c) => {
-      const a = c.mark('voss');
-      if (!a || c.day < a || c.day > a + 3 || c.flag('voss_gone')) return null;
+      const a = c.mark('voss'), b = c.mark('voss_a2');
+      const first = !!a && c.day >= a && c.day <= a + 3 && !c.flag('voss_gone');
+      // Act II: he comes for your field notes while the county reviews the town.
+      const second = !!b && c.day >= b && c.day <= b + 3 && !c.flag('voss2_gone');
+      if (!first && !second) return null;
       return between(c.minutes, H(10), H(16)) ? town(67, 35, 'left', 0, 'station') : null;
     },
     greet: ['Voss. I collect the singular.', 'Such a quiet town. One could hear a coin drop.'],
@@ -705,7 +716,7 @@ export const NPCS: readonly NpcDef[] = [
     rumor: 'Voss smooths his gloves: "My sources place {c} {time} near {place}. It favours {lure}. Rarer ones even more so."',
   },
   {
-    id: 'rowan', name: 'Rowan Ash', title: 'The New Ranger', kind: 'person',
+    id: 'rowan', name: 'Reid Ash', title: 'The New Ranger', kind: 'person',
     body: body('rowan', P.AMBER, P.RUST, P.VOID, P.SHADOW, P.TWILIGHT, 'ponytail'),
     look: { outfit: 'ranger_jacket', hat: 'npc_explorer' },
     where: (c) => {
@@ -719,14 +730,14 @@ export const NPCS: readonly NpcDef[] = [
       }
       return c.day <= a + 6 && between(m, H(9), H(17)) ? town(64, 36, 'up', 1, 'station') : null;
     },
-    greet: ['Hi! Rowan. I answered the same ad you did, I think. Overnight fire-watch, no questions asked?', 'You\'re the ranger. THE ranger. Can I ask you about a hundred things?'],
-    chat: ['I\'ve got a camp up past the orchard. It leaks. I like it.', 'Barney drove me up. He asked why I came. I told him. He didn\'t say anything for a whole mile.'],
+    greet: ['Hi! Reid. I answered the same ad you did, I think. Overnight fire-watch, no questions asked?', 'You\'re the ranger. THE ranger. Can I ask you about a hundred things?'],
+    chat: ['I\'ve got a camp up past the orchard. It leaks. I like it.', 'Artie drove me up. He asked why I came. I told him. He didn\'t say anything for a whole mile.'],
     lines: {
       field: ['Out surveying. I\'ve got prints by the creek, I think they\'re Jackalope. Or a very determined rabbit.', 'Did you know the Hoop Snake actually rolls? I didn\'t believe it either.'],
-      diner: ['Saturday pancakes. Mabel says I\'m too skinny. She says it to everybody.'],
+      diner: ['Saturday pancakes. Ida says I\'m too skinny. She says it to everybody.'],
       evening: ['Long day. Good day. Is it always like this here?'],
     },
-    rumor: 'Rowan flips a battered notebook open: "I saw {c}! Well, prints. {time}, out by {place}. It went for {lure}."',
+    rumor: 'Reid flips a battered notebook open: "I saw {c}! Well, prints. {time}, out by {place}. It went for {lure}."',
   },
   {
     id: 'maeve', name: 'Capt. Maeve Callahan', title: 'Keeper, Tidewater Point Light', kind: 'person',
@@ -777,7 +788,7 @@ export const NPCS: readonly NpcDef[] = [
     },
   },
   {
-    id: 'marsh', name: 'Dana Marsh', title: 'Allegheny Wireless', kind: 'person',
+    id: 'marsh', name: 'Tessa Marsh', title: 'Allegheny Wireless', kind: 'person',
     body: body('marsh', P.LANTERN, P.AMBER, P.RUST, P.CRAN, P.SHADOW, 'bun'),
     look: { outfit: 'npc_wireless', hat: 'none' },
     where: (c) => {
@@ -785,24 +796,26 @@ export const NPCS: readonly NpcDef[] = [
       if (!a || c.day < a || c.flag('tower_decided')) return null;
       return between(c.minutes, H(9), H(17)) ? town(37, 35, 'down', 1, 'square') : null;
     },
-    greet: ['Dana Marsh, Allegheny Wireless. Have you got a minute? Everyone up here has a minute.', 'Imagine calling your mother from the diner. Just imagine it.'],
+    greet: ['Tessa Marsh, Allegheny Wireless. Have you got a minute? Everyone up here has a minute.', 'Imagine calling your mother from the diner. Just imagine it.'],
     chat: ['One tower. Ninety feet. Your kids could do their homework online. Your diner could take cards.', 'I grew up two hollers over. No signal, no jobs. I\'m not the villain here, ranger.'],
-    rumor: 'Dana scrolls a dead phone out of habit: "Someone at the store said {c} comes {time} near {place}. Likes {lure}. I\'ll take their word."',
+    rumor: 'Tessa scrolls a dead phone out of habit: "Someone at the store said {c} comes {time} near {place}. Likes {lure}. I\'ll take their word."',
   },
   {
     id: 'ezri', name: 'Old Ezri Vance-Kerr', title: 'Traveling Apothecary', kind: 'person',
     body: body('ezri', P.LANTERN, P.AMBER, P.MOON, P.FOG, P.SHADOW, 'long'),
     look: { outfit: 'npc_ezri', hat: 'none' },
-    where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 33, y: 33, dir: 'down' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 38, dir: 'left' } : null),
-    greet: ['Mist and moonlight, Ranger. I have just the thing.', 'My cousin Agnes keeps the dead things. I keep the living secrets.'],
+    where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 33, y: 33, dir: 'down' } : arrivesForFestival(c) ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 38, dir: 'left', tag: 'arrive' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 38, dir: 'left' } : null),
+    lines: { arrive: ['Off the afternoon freight, Ranger. A festival, I hear? My cousin Nora wrote me three times. The fog\'s been following me up the valley all week. I believe it wants to come.', 'I have vials for the fire and a pocketful of lunar dew. Don\'t ask what it does. Come after dark.'] },
+    greet: ['Mist and moonlight, Ranger. I have just the thing.', 'My cousin Nora keeps the dead things. I keep the living secrets.'],
     chat: ['Lunar Dew draws the elder spirits. A drop on the tongue of the night.', 'The wisps flee from lies. Bring them oil that does not lie.'],
     rumor: 'Ezri stirs a vial: "{C} walks {time} near {place}. It drinks of {lure}."',
   },
   {
-    id: 'pike', name: 'Professor Sterling Pike', title: 'Anomaly Machinist', kind: 'person',
+    id: 'pike', name: 'Professor Everett Pike', title: 'Anomaly Machinist', kind: 'person',
     body: body('pike', P.LANTERN, P.AMBER, P.MIST, P.TWILIGHT, P.SHADOW, 'short'),
     look: { outfit: 'npc_pike', hat: 'npc_pike_goggles' },
-    where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 43, y: 33, dir: 'down' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 41, dir: 'left' } : null),
+    where: (c) => ((c.festival || c.foggyNight) && c.minutes >= H(18) ? { map: 'PINE_HOLLOW_TOWN', x: 43, y: 33, dir: 'down' } : arrivesForFestival(c) ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 41, dir: 'left', tag: 'arrive' } : c.foggyWeekend ? { map: 'PINE_HOLLOW_TOWN', x: 67, y: 41, dir: 'left' } : null),
+    lines: { arrive: ['Professor Everett Pike, early, as ever. I have a crate of Static Feathers. Not for sale. Possibly for sale. What is a festival without one modest electrical incident?', 'Do not stand near the pylon. Do stand near the pylon after dark. It is much better after dark.'] },
     greet: ['Ah! A field operative! Have you any Static Feathers? No? Pity.', 'Fog is excellent for conductivity. Also for business.'],
     chat: ['My Tesla Pylon is perfectly safe. Mostly safe. Stand back.', 'The Chronos Shutter freezes a fraction of a second. Long enough.'],
     rumor: 'Pike adjusts his goggles: "Electromagnetic spikes: {c}, {time}, at {place}. Attracted to {lure}."',
@@ -820,22 +833,22 @@ const MORE_LINES: Partial<Record<NpcId, Partial<Record<string, string[]>>>> = {
   agnes: {
     spring: ['Mud on the marble again. It\'s spring. I\'ve made my peace with it.', 'The dogwoods are out on Hollow Lane. I count them. Seventeen this year.'],
     summer: ['It\'s cooler in here than anywhere in town. Stay as long as you like, dear.', 'Summer visitors ask if the Mothman case is real. I say: read the placard.'],
-    fall: ['[happy] Fall! The leaves match the binding on the 1889 ledger. I notice these things.', 'Apple butter season. Mabel brings me a jar and pretends she doesn\'t.'],
+    fall: ['[happy] Fall! The leaves match the binding on the 1889 ledger. I notice these things.', 'Apple butter season. Ida brings me a jar and pretends she doesn\'t.'],
     winter: ['Woodsmoke and old paper. Winter suits a museum.', 'Mind the ice on the steps, dear. I salt them, but the steps are stubborn.'],
     morning: ['Good morning. I\'m on my second cup and my first accession.', 'Early, dear? Good. History keeps early hours.'],
-    evening: ['Evening, dear. I\'m just going over the day\'s donations in my head.', 'Supper at the diner. Mabel saves me the corner table. I pretend not to know.'],
+    evening: ['Evening, dear. I\'m just going over the day\'s donations in my head.', 'Supper at the diner. Ida saves me the corner table. I pretend not to know.'],
     night: ['[stern] It\'s late, dear. Even the specimens are asleep.'],
     fog: ['Fog like this, Grandmother said the hollow was dreaming. I believe her more every year.'],
     snow: ['Snow! The whole town goes quiet, like a reading room.'],
-    storm: ['[stern] Stay in, dear. Elias went up the ridge on a night like this.'],
+    storm: ['[stern] Stay in, dear. Harlan went up the ridge on a night like this.'],
   },
   barnaby: {
-    spring: ['Spring! The peepers by the station sound like a whole train of whistles.', 'Ramps on the bank by the water tower. I don\'t tell Ruth where. She knows anyway.'],
+    spring: ['Spring! The peepers by the station sound like a whole train of whistles.', 'Ramps on the bank by the water tower. I don\'t tell Esther where. She knows anyway.'],
     summer: ['Heat off the rails makes the line wobble. Like it\'s fixing to go somewhere.', 'Summer evenings I sit out till the lightning bugs come up. Buster snaps at them.'],
     fall: ['Best light of the year, on this platform. Gold all afternoon.', 'Leaves on the rails. In my day we\'d sand the line for that. Slick as soap.'],
     winter: ['Snow on the rails. Prettiest the line ever looks.', 'Cold one. The stove in the ticket booth still draws. I tested it.'],
     morning: ['Mornin\'. First coffee on the platform, like I\'ve done since \'38.', 'Morning, Ranger. Buster\'s already had his walk. I\'ve had half of mine.'],
-    evening: ['Evening. The signal lamp\'s the last thing I check before supper.', 'Supper at Mabel\'s. Buster waits by her back door. She slips him the bacon ends.'],
+    evening: ['Evening. The signal lamp\'s the last thing I check before supper.', 'Supper at Ida\'s. Buster waits by her back door. She slips him the bacon ends.'],
     night: ['Can\'t sleep? Me either. I listen for whistles that don\'t come.'],
     fog: ['Fog this thick, the old engineers rang the bell every hundred yards.'],
     snow: ['[happy] Snow! Buster eats it like it\'s a treat. Every year he\'s surprised.'],
@@ -845,19 +858,19 @@ const MORE_LINES: Partial<Record<NpcId, Partial<Record<string, string[]>>>> = {
     summer: ['Sweet tea\'s in the cooler, hon. Pour your own. My feet are done.', 'Too hot for the griddle. I\'m running it anyway. Pepperoni rolls wait for nobody.'],
     fall: ['Buckwheat cakes are back on the board! Fall is my favorite.', 'Apple pie, apple butter, apple stack cake. You can tell what week it is.'],
     winter: ['Soup beans and cornbread, hon. That\'s the whole winter menu and nobody complains.', 'Shut that door, the cold\'s getting in! Sit by the coffee urn.'],
-    morning: ['[happy] Morning, hon! Coffee\'s fresh, eggs are on. Sit anywhere.', 'The six-thirty crowd\'s just Barney, Gideon and the radio. You\'re early company.', 'Biscuits in five. You can wait or you can watch.'],
-    evening: ['Supper rush. Grab a stool and holler if I forget you.', 'Evening, hon. Pie\'s half-price after seven. Don\'t tell Agnes, she\'ll come in at six fifty-nine.'],
+    morning: ['[happy] Morning, hon! Coffee\'s fresh, eggs are on. Sit anywhere.', 'The six-thirty crowd\'s just Artie, Caleb and the radio. You\'re early company.', 'Biscuits in five. You can wait or you can watch.'],
+    evening: ['Supper rush. Grab a stool and holler if I forget you.', 'Evening, hon. Pie\'s half-price after seven. Don\'t tell Nora, she\'ll come in at six fifty-nine.'],
     night: ['We\'re about to close up, hon. I\'ll wrap you a roll for the road.'],
     fog: ['Foggy morning. Folks come in quiet, like it\'s church.'],
     snow: ['Snow day! Everyone in town comes here. Nobody wants to shovel.'],
     storm: ['If the power goes, I bake by lantern. The biscuits come out better, honestly.'],
   },
   gideon: {
-    spring: ['Spring. Mud to the axles and every hinge in town needs me.', 'Toby\'s been out at the bog every evening. Says he\'s fishing. He comes back with lights in his eyes.'],
+    spring: ['Spring. Mud to the axles and every hinge in town needs me.', 'Milo\'s been out at the bog every evening. Says he\'s fishing. He comes back with lights in his eyes.'],
     summer: ['Too hot to forge after noon. I forge anyway.', 'Summer. Sharpen your scythe twice as often. Grass grows faster than iron.'],
     fall: ['Fall. Everybody wants their axe sharp before the first frost.', 'Bring me your tools before the snow. I\'m slow in December. On purpose.'],
     winter: ['Forge is warm. Half the town stands by it in winter. I don\'t charge.', 'Cold snaps iron if you\'re careless. People too.'],
-    morning: ['Morning. Fire\'s up. Toby\'s not.', 'Early. Good. The best work happens before anybody wants anything.'],
+    morning: ['Morning. Fire\'s up. Milo\'s not.', 'Early. Good. The best work happens before anybody wants anything.'],
     evening: ['Evening. I bank the forge at dark. Hum\'s quiet tonight.', 'Long day. My arm\'s done. My ears aren\'t.'],
     night: ['Up late. Forge is banked. Some nights I just listen to it tick.'],
     fog: ['Fog. Sound carries strange. I heard the mine whistle once in fog like this. There\'s no whistle.'],
@@ -874,24 +887,24 @@ const MORE_LINES: Partial<Record<NpcId, Partial<Record<string, string[]>>>> = {
   },
   pippa: {
     spring: ['Spring means MUD. Mud means TRACKS. Tracks mean SCIENCE.'],
-    summer: ['No school! The Club meets every day now. Sam says that\'s too many. Sam is wrong.'],
+    summer: ['No school! The Club meets every day now. Leo says that\'s too many. Leo is wrong.'],
     fall: ['I\'m saving up for eleven buckwheat pancakes at the festival. It\'s a record attempt.'],
     winter: ['Snow tracks are the best tracks. I found a Jackalope print. Or a regular rabbit. Probably a Jackalope.'],
     morning: ['I\'m up! I\'ve been up since six! The Club has a schedule!'],
-    evening: ['Grandma Ruth says home by dark. It\'s almost dark. Almost isn\'t dark.'],
+    evening: ['Grandma Esther says home by dark. It\'s almost dark. Almost isn\'t dark.'],
   },
   sam: {
     spring: ['I found a salamander. I named it Professor. It left.'],
     summer: ['It\'s hot. I\'m drawing in the shade. The shade is my office.'],
     fall: ['The leaves are good for drawing. They hold still.'],
     winter: ['My hands are too cold to draw. I\'m drawing anyway. Badly.'],
-    morning: ['I had cereal. Pippa had three breakfasts. She says expeditions need fuel.'],
+    morning: ['I had cereal. Wren had three breakfasts. She says expeditions need fuel.'],
     evening: ['Grandma\'s making soup beans. I can smell them from here. Probably.'],
   },
   toby: {
-    spring: ['Spring at the bog! The peepers are so loud I can\'t hear Gideon yelling. It\'s great.'],
-    summer: ['It\'s ninety degrees by the bellows. I\'ve lost a whole pound. Gideon says that\'s sweat, not muscle.'],
-    fall: ['Gideon let me temper a hinge. It was mostly fine. Mostly is good, right?'],
+    spring: ['Spring at the bog! The peepers are so loud I can\'t hear Caleb yelling. It\'s great.'],
+    summer: ['It\'s ninety degrees by the bellows. I\'ve lost a whole pound. Caleb says that\'s sweat, not muscle.'],
+    fall: ['Caleb let me temper a hinge. It was mostly fine. Mostly is good, right?'],
     winter: ['Winter means the forge is the warmest place in town. Everybody visits. I pretend I\'m in charge.'],
     morning: ['I\'m up! I\'m up. I\'m mostly up.'],
     evening: ['I\'m going out to the bog after supper. Just to look. Not to follow anything. Promise.'],
@@ -934,13 +947,13 @@ const MORE_LINES: Partial<Record<NpcId, Partial<Record<string, string[]>>>> = {
     summer: ['Fire season, we used to call it. I still look for smoke every afternoon.'],
     fall: ['The ridge in fall. I watched it from the warden cabin for three years. It never got old.'],
     winter: ['Winter. I know every cold draft in the warden cabin by name.'],
-    morning: ['Morning. Agnes made me eat breakfast. She stands there till I finish.'],
+    morning: ['Morning. Nora made me eat breakfast. She stands there till I finish.'],
     evening: ['Evening. I walk the old line a little way. Habit.'],
   },
   garrett: {
     spring: ['Spring. The circuit\'s muddy and my horse would be complaining, if I still had a horse.'],
     summer: ['A hot Sunday. I will keep it short. I always say that.'],
-    fall: ['Harvest Sunday. I preach about gleaning. Ruth brings green beans. It works out.'],
+    fall: ['Harvest Sunday. I preach about gleaning. Esther brings green beans. It works out.'],
     winter: ['Cold Sunday. The faithful are the ones who came anyway.'],
   },
   maeve: {
@@ -953,16 +966,16 @@ const MORE_LINES: Partial<Record<NpcId, Partial<Record<string, string[]>>>> = {
 /** Who mentions whom: neighbors' doings, so the town feels like one place. Added to each person's chat. */
 const MORE_CHAT: Partial<Record<NpcId, string[]>> = {
   agnes: ['Matthias carves on his porch by Liesl\'s garden. I\'ve asked for a carving for the Society. He says "when it\'s good enough." It\'s always good enough.', 'The Reverend rides the whole circuit. Four churches, one Sunday each. Ours is the only one with a museum next door.'],
-  barnaby: ['Buster begs at Mabel\'s back door every evening. She says she doesn\'t feed him. Buster says otherwise.', 'Toby\'s out at the bog most evenings. Gideon pretends not to worry. I can see him from the platform, looking.'],
-  mabel: ['That hound of Barney\'s sits at my back door every supper like he\'s got a reservation.', 'Gideon came in this morning with soot to his eyebrows. Toby lit the forge "a little early." I gave him extra bacon.', 'The Reverend eats here when it rains. Two plates of soup beans and a sermon on gratitude.'],
-  gideon: ['Toby\'s getting better at the forge. Don\'t tell him. He\'ll stop trying.', 'Matthias asked me for a carving gouge. I made him three. He used the ugly one.'],
+  barnaby: ['Buster begs at Ida\'s back door every evening. She says she doesn\'t feed him. Buster says otherwise.', 'Milo\'s out at the bog most evenings. Caleb pretends not to worry. I can see him from the platform, looking.'],
+  mabel: ['That hound of Artie\'s sits at my back door every supper like he\'s got a reservation.', 'Caleb came in this morning with soot to his eyebrows. Milo lit the forge "a little early." I gave him extra bacon.', 'The Reverend eats here when it rains. Two plates of soup beans and a sermon on gratitude.'],
+  gideon: ['Milo\'s getting better at the forge. Don\'t tell him. He\'ll stop trying.', 'Matthias asked me for a carving gouge. I made him three. He used the ugly one.'],
   clara: ['Reverend Garrett asked if he could read a psalm on my show. I said yes. Best ratings of the year.', 'Walter brought me a mint tea for my throat. Now I want it every broadcast.'],
-  ruth: ['Liesl and I trade. My chow-chow for her bread. I\'m winning, but don\'t tell her.', 'Barney\'s hound got into my hens once. Nobody was hurt. Buster was scared of Pip for a month.'],
-  toby: ['Gideon says I\'m not allowed at the bog after dark. I go at dusk. Dusk isn\'t dark. Technically.', 'Mabel gives me pie for fixing her hinge. I broke the hinge a little so I could fix it again. Don\'t tell her.'],
-  liesl: ['Matthias carves on his porch while I garden. He says the beans help him think.', 'Buster comes to my back door too, after Mabel\'s. He has a route. Like the Reverend.'],
+  ruth: ['Liesl and I trade. My chow-chow for her bread. I\'m winning, but don\'t tell her.', 'Artie\'s hound got into my hens once. Nobody was hurt. Buster was scared of Pip for a month.'],
+  toby: ['Caleb says I\'m not allowed at the bog after dark. I go at dusk. Dusk isn\'t dark. Technically.', 'Ida gives me pie for fixing her hinge. I broke the hinge a little so I could fix it again. Don\'t tell her.'],
+  liesl: ['Matthias carves on his porch while I garden. He says the beans help him think.', 'Buster comes to my back door too, after Ida\'s. He has a route. Like the Reverend.'],
   matthias: ['Omi waters her garden while I carve. She talks to the beans. They grow. I don\'t argue.', 'Reverend Garrett asked for a pulpit he can carry. I\'m making a pocket-sized one. It\'s mostly a joke. Mostly.'],
-  walter: ['Toby asked me which herbs keep you calm. I gave him chamomile and said "for Gideon." He laughed so loud.', 'The Reverend walks up the bald on Mondays to pray. I pick around him. We are both very quiet.'],
-  pippa: ['Buster has a route: Mabel\'s door, Liesl\'s door, Grandma Ruth\'s porch. The Club mapped it.'],
+  walter: ['Milo asked me which herbs keep you calm. I gave him chamomile and said "for Caleb." He laughed so loud.', 'The Reverend walks up the bald on Mondays to pray. I pick around him. We are both very quiet.'],
+  pippa: ['Buster has a route: Ida\'s door, Liesl\'s door, Grandma Esther\'s porch. The Club mapped it.'],
   sam: ['Matthias showed me how to carve a whistle. Mine doesn\'t whistle. It\'s a decorative whistle.'],
 };
 

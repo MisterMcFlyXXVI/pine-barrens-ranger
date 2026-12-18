@@ -242,7 +242,7 @@ export class Companion {
   }
 }
 
-/** Rare Variant odds are up right now (ignoring Agnes's permanent brooch), or a storm is charging the air. */
+/** Rare Variant odds are up right now (ignoring Nora's permanent brooch), or a storm is charging the air. */
 export function rareOddsUp(game: Game): boolean {
   const base = game.progress.flags.has('agnes_brooch') ? 1.5 : 1;
   return game.rareMult() / base > 1.01 || game.weatherNow() === 'STORM';
@@ -284,12 +284,12 @@ export function petOvernight(game: Game): string | null {
 
 /* ---------------- Adoption ---------------- */
 
-/** Barney and Mabel walking up from the road with the basket (null when nobody's coming). */
+/** Artie and Ida walking up from the road with the basket (null when nobody's coming). */
 let visit: { t: number } | null = null;
 const ROAD_IN: Array<[number, number]> = [[62, 33], [62, 35]];   // where the town road enters the yard
 
 /**
- * The basket visit: once you've been into town and met folks, Barney and Mabel
+ * The basket visit: once you've been into town and met folks, Artie and Ida
  * walk up the road to your yard one daytime with a laundry basket. They walk
  * on from the road and find you; the choice opens when they reach you.
  * If you leave the yard first, they come back another day.
@@ -336,7 +336,7 @@ export function adoptionTick(game: Game): void {
     game.townsfolk.arrive(barney, 'CABIN_YARD', ROAD_IN[0][0], ROAD_IN[0][1], a[0], a[1], 60);
     game.townsfolk.arrive(mabel, 'CABIN_YARD', ROAD_IN[1][0], ROAD_IN[1][1], b[0], b[1], 60);
     visit = { t: 0 };
-    game.toast('Someone\'s coming up the road from town: Barney and Mabel, carrying a laundry basket between them.');
+    game.toast('Someone\'s coming up the road from town: Artie and Ida, carrying a laundry basket between them.');
     return;
   }
   sfx.open();
@@ -347,22 +347,22 @@ export function adoptionTick(game: Game): void {
       ensurePetHouse(game);
       sfx.fanfare();
       game.openOverlay(new Dialog([
-        k === 'pup' ? `Barney: "${name}. Good name. She'll find you a jackalope before she finds her own tail."` : k === 'cat' ? `Mabel: "${name}! Keep that one in cream and she\'ll keep your cabin in mice-free bliss."` : `Barney: "${name}. Clara will be tickled. Watch out, it steals bottle caps."`,
+        k === 'pup' ? `Artie: "${name}. Good name. She'll find you a jackalope before she finds her own tail."` : k === 'cat' ? `Ida: "${name}! Keep that one in cream and she\'ll keep your cabin in mice-free bliss."` : `Artie: "${name}. Amara will be tickled. Watch out, it steals bottle caps."`,
         `(${name} has come to live at the cabin. Pet ${k === 'cat' ? 'her' : k === 'pup' ? 'her' : 'it'} once a day. ${def.perk})`,
-        `Barney sets up a ${def.house.toLowerCase()} by the porch. (${name} stays around the cabin. Press A on the ${def.house.toLowerCase()} to take ${name} along with you, or to send ${pet0(k)} home.)`,
+        `Artie sets up a ${def.house.toLowerCase()} by the porch. (${name} stays around the cabin. Press A on the ${def.house.toLowerCase()} to take ${name} along with you, or to send ${pet0(k)} home.)`,
       ]));
     }));
   };
   game.openOverlay(new Dialog([
-    'Barney and Mabel set the laundry basket down at your feet, a little out of breath from the climb. The basket is wiggling.',
-    'Barney: "Buster\'s had a litter, and this one keeps chewing my timetables." Mabel: "And one of my barn kittens needs a porch to boss around."',
-    'Barney: "And Clara found this fella up on the ridge with a hurt wing. Mended now. Won\'t leave her antenna alone." A raven peers out of the basket and says something rude in static.',
-    'Mabel: "A fire-watch cabin needs company, hon. Take your pick."',
+    'Artie and Ida set the laundry basket down at your feet, a little out of breath from the climb. The basket is wiggling.',
+    'Artie: "Buster\'s had a litter, and this one keeps chewing my timetables." Ida: "And one of my barn kittens needs a porch to boss around."',
+    'Artie: "And Amara found this fella up on the ridge with a hurt wing. Mended now. Won\'t leave her antenna alone." A raven peers out of the basket and says something rude in static.',
+    'Ida: "A fire-watch cabin needs company, hon. Take your pick."',
   ], [
     { label: `${PETS.pup.title}`, fn: choose('pup') },
     { label: `${PETS.cat.title}`, fn: choose('cat') },
     { label: `${PETS.raven.title}`, fn: choose('raven') },
-    { label: 'Not just yet', fn: () => { p.days.petAsk = game.clock.day + 3; game.openOverlay(new Dialog(['Mabel: "Suit yourself, hon. We\'ll swing by again."'])); } },
+    { label: 'Not just yet', fn: () => { p.days.petAsk = game.clock.day + 3; game.openOverlay(new Dialog(['Ida: "Suit yourself, hon. We\'ll swing by again."'])); } },
   ]));
 }
 

@@ -4,7 +4,7 @@
  * consequence landing). The cast walks over to you (Townsfolk.summon), the way
  * heart scenes work. At most one beat a day unless a beat is `urgent`.
  *
- * Beats live in the story* modules (storyPast, storyMain, storyElias, storyTown,
+ * Beats live in the story* modules (storyPast, storyAct2, storyMain, storyElias, storyTown,
  * storyYear2, storyResonance); this file holds the engine, the letters and shared helpers.
  */
 import type { Game } from './game';
@@ -20,6 +20,7 @@ import { MAIN_BEATS, MAIN_LETTERS, mainOvernight } from './storyMain';
 import { ELIAS_BEATS } from './storyElias';
 import { TOWN_BEATS, TOWN_LETTERS } from './storyTown';
 import { YEAR2_BEATS, YEAR2_LETTERS } from './storyYear2';
+import { ACT2_BEATS, ACT2_LETTERS } from './storyAct2';
 import { MINE_BEATS } from './storyMine';
 import { RAIL_BEATS } from './rail';
 import { TIDE_BEATS } from './tidewater';
@@ -58,8 +59,8 @@ let wired = false;
 function wire(): void {
   if (wired) return;
   wired = true;
-  BEATS.push(...PAST_BEATS, ...MAIN_BEATS, ...ELIAS_BEATS, ...TOWN_BEATS, ...MINE_BEATS, ...YEAR2_BEATS, ...RAIL_BEATS, ...TIDE_BEATS, ...GHOST_BEATS, ...RESONANCE_BEATS);
-  LETTERS.push(...PAST_LETTERS, ...MAIN_LETTERS, ...TOWN_LETTERS, ...YEAR2_LETTERS);
+  BEATS.push(...PAST_BEATS, ...ACT2_BEATS, ...MAIN_BEATS, ...ELIAS_BEATS, ...TOWN_BEATS, ...MINE_BEATS, ...YEAR2_BEATS, ...RAIL_BEATS, ...TIDE_BEATS, ...GHOST_BEATS, ...RESONANCE_BEATS);
+  LETTERS.push(...PAST_LETTERS, ...ACT2_LETTERS, ...MAIN_LETTERS, ...TOWN_LETTERS, ...YEAR2_LETTERS);
 }
 
 export const done = (game: Game, id: string) => game.progress.flags.has(`beat_${id}`);
@@ -146,7 +147,7 @@ export function give(game: Game, id: string, n = 1): void {
 
 /**
  * You're away from Pine Hollow for a few days: the nights pass (crops grow,
- * mail comes, the town carries on), and Barney drives you home from the Elkins depot.
+ * mail comes, the town carries on), and Artie drives you home from the Elkins depot.
  */
 export function awayDays(game: Game, n: number, back: string[]): void {
   // Never run the "days away" hop while a Rail Pass trip is in progress: the trip's own
@@ -162,7 +163,7 @@ export function awayDays(game: Game, n: number, back: string[]): void {
       game.banner.t = 0;
       game.saveGame();
       sfx.morning();
-      game.openOverlay(new Dialog([`${n} days away. Barney\'s pickup rattles up the cabin road in the late afternoon light.`, ...back]));
+      game.openOverlay(new Dialog([`${n} days away. Artie\'s pickup rattles up the cabin road in the late afternoon light.`, ...back]));
       if (lines.length) game.toast(`While you were away: ${lines.slice(0, 2).join(' ')}`);
     });
   });
