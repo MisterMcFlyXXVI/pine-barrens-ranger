@@ -5,6 +5,7 @@
  */
 import { agnesReaction, totalDonations } from '../data/donations';
 import { applyUpgrades } from './artisan';
+import { markMilestone } from './barks';
 import { NPCS_BY_ID } from '../data/npcs';
 import type { Game } from './game';
 import type { MapId } from '../data/mapgen';
@@ -182,9 +183,15 @@ export function caseInteract(game: Game, x: number, y: number, kind: 'artifact' 
   const m = game.cur, id = m.def.meta?.get(m.idx(x, y)) ?? '';
   if (!ITEMS[id]) return;
   const list = kind === 'artifact' ? game.progress.digs.artifacts : game.progress.digs.minerals;
-  sfx.blip();
-  if (list.includes(id)) { game.openOverlay(new Dialog([`${ITEMS[id].name.toUpperCase()}. ${ITEMS[id].desc.replace(/^(ARTIFACT|MINERAL)\. /, '').replace(/ \(Donate.*\)$/, '')} "Found and donated by {name}."`])); return; }
   const wing = kind === 'artifact' ? 'VALLEY ARTIFACTS' : 'HOLLOW MINERALS';
+  sfx.blip();
+  if (list.includes(id)) {
+    const plaque = list.length >= 12
+      ? ' The wing is complete; a small brass plaque under the case reads: ALL TWELVE, BROUGHT HOME.'
+      : ` Accession ${list.length}/12.`;
+    game.openOverlay(new Dialog([`${ITEMS[id].name.toUpperCase()}. ${ITEMS[id].desc.replace(/^(ARTIFACT|MINERAL)\. /, '').replace(/ \(Donate.*\)$/, '')} "Found and donated by {name}."`, `${wing}:${plaque}`]));
+    return;
+  }
   if (game.inv.count(id) <= 0) { game.openOverlay(new Dialog([`${wing}: an empty case with a hand-lettered card: "${ITEMS[id].name}. Wanted."`])); return; }
   game.openOverlay(new Dialog([`${wing}: an empty case with a card that reads "${ITEMS[id].name}". You have one.`], [
     { label: 'Donate it', fn: () => donate(game, id, kind) },
@@ -202,7 +209,9 @@ function donate(game: Game, id: string, kind: 'artifact' | 'mineral'): void {
   const steps = kind === 'artifact' ? ARTIFACT_MILESTONES : MINERAL_MILESTONES;
   const hit = steps.find(([n]) => n === list.length);
   const d = game.progress.digs;
-  const pages = agnesReaction(id, kind, totalDonations(game.progress.donations, d.artifacts.length, d.minerals.length));
+  if (list.length === 1) markMilestone(game, kind === 'artifact' ? 'first_artifact' : 'first_mineral');
+  if (list.length === 12) markMilestone(game, kind === 'artifact' ? 'artifact_wing' : 'mineral_wing');
+  const pages = agnesReaction(id, kind, totalDonations(game.progress.donations, d.artifacts.length, d.minerals.length), list.length);
   if (!hit) { game.openOverlay(new Dialog(pages)); return; }
   const [, gold, keep, line] = hit;
   game.gold += gold;

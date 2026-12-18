@@ -749,12 +749,15 @@ export class Game {
     if (stipend) { this.gold += stipend; this.toast(`Nora presses an envelope on you: a research stipend. +${stipend}g`); }
     this.queueLetters();
     const d = this.progress.digs;
-    const pages = agnesReaction(c.drop.id, 'specimen', totalDonations(this.progress.donations, d.artifacts.length, d.minerals.length));
+    if (this.progress.donated.size === 1) markMilestone(this, 'first_specimen');
+    const pages = agnesReaction(c.drop.id, 'specimen', totalDonations(this.progress.donations, d.artifacts.length, d.minerals.length), this.progress.donated.size);
     const reached = this.progress.newlyReached();
     if (!reached.length) { this.openOverlay(new Dialog(pages)); return; }
     for (const m of reached) {
       for (const w of m.wear ?? []) this.wardrobe.add(w);
       pages.push(`NORA: "[happy] ${m.count} specimens! The Society awards you: ${m.title}."`, `${m.desc}${m.wear ? ' (Wear it from your cabin Wardrobe.)' : ''}`);
+      if (m.flag === 'giftshop') { this.progress.flags.add('proj_museum'); markMilestone(this, 'museum_giftshop'); }
+      if (m.flag === 'archive') markMilestone(this, 'museum_archive');
       if (m.flag === 'grant') pages.push('The County Restoration Grant is approved! From now on the County matches every coin the town puts in: Restoration Ledger projects cost half. Work crews start on the old rail car.');
     }
     sfx.fanfare();

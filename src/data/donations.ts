@@ -4,6 +4,10 @@
  * Each is an `NORA:` page so it gets her portrait and voice; the
  * engine (`agnesReaction`) adds the first-donation welcome and a
  * category fallback so no donation is ever silent.
+ *
+ * Donations are neutral for Valley Resonance: nothing here or in
+ * Game.donate/digs.donate calls `conduct`/`shift`, so preserving, worshipful
+ * and exploitative paths can all fill the museum equally.
  */
 
 export type DonationKind = 'specimen' | 'artifact' | 'mineral';
@@ -81,6 +85,10 @@ export const DONATION_LINES: Readonly<Record<string, string>> = {
 /** Prepended the first time anything at all is donated. */
 export const FIRST_DONATION = 'NORA: "[happy] Our very first donation in years. I am dusting off the first glass case for it. Thank you for keeping the Society\'s doors open."';
 
+/** Prepended the first time a wing (Valley Artifacts / Hollow Minerals) receives anything. */
+export const FIRST_ARTIFACT = 'NORA: "[happy] Our first Valley Artifact! I am clearing the case where the afternoon light reaches. It has waited long enough."';
+export const FIRST_MINERAL = 'NORA: "[happy] Our first Hollow Mineral! Caleb will want to argue about the label. I will let him, once, through the glass."';
+
 /** Used for any donateable item without a line of its own. */
 export const DONATION_FALLBACK: Record<DonationKind, string> = {
   specimen: 'NORA: "Another one for the glass. Harlan would have filled a whole notebook page on this. I will write the card myself."',
@@ -88,12 +96,23 @@ export const DONATION_FALLBACK: Record<DonationKind, string> = {
   mineral: 'NORA: "Out of our own hills. I will label it properly, and Caleb will come by to argue about the label."',
 };
 
-/** Nora's pages for one donation: the welcome (first ever), then her reaction. */
-export function agnesReaction(itemId: string, kind: DonationKind, totalDonations: number): string[] {
+/** Nora's pages for one donation: the welcome (first ever / first in a wing), then her reaction. */
+export function agnesReaction(itemId: string, kind: DonationKind, totalDonations: number, wingCount?: number): string[] {
   const out: string[] = [];
   if (totalDonations === 1) out.push(FIRST_DONATION);
+  if (wingCount === 1 && kind === 'artifact') out.push(FIRST_ARTIFACT);
+  else if (wingCount === 1 && kind === 'mineral') out.push(FIRST_MINERAL);
   out.push(DONATION_LINES[itemId] ?? DONATION_FALLBACK[kind]);
   return out;
+}
+
+/** The accession ledger line beside the Restoration Ledger at the museum lectern. */
+export function museumHoldings(donations: number, artifacts: number, minerals: number): string {
+  const done = [
+    ...(artifacts >= 12 ? ['Valley Artifacts wing complete'] : []),
+    ...(minerals >= 12 ? ['Hollow Minerals wing complete'] : []),
+  ];
+  return `Nora's accession ledger, open beside it: ${donations} cryptid specimens, Valley Artifacts ${artifacts}/12, Hollow Minerals ${minerals}/12${done.length ? ` (${done.join('; ')})` : ''}.`;
 }
 
 /** Every donation the Society holds: specimens plus both wings. */

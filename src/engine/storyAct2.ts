@@ -27,7 +27,7 @@ import { Dialog } from '../ui/menus';
 import {
   DINER_OPEN, DINER_CHOICES, DINER_CLOSE, freightPages, FREIGHT_AGNES, FREIGHT_PRUITT, WEB, WEB_ORDER, WEB_ENOUGH, WEB_DONE,
   VOSS2_LETTER, VOSS2_TALK, VOSS2_TOOK, VOSS2_REFUSED, VOSS2_OPEN, WALK_LETTER, rallyTallyLines, RALLY_OPEN, RALLY_VERDICT, RALLY_SPEECH,
-  RALLY_CLOSE, RALLY_MISSED, festivalOpen, LOG_FREIGHT, LOG_WEB, LOG_RALLY, LOG_VOSS, REMARKS, type Tier,
+  RALLY_CLOSE, RALLY_MISSED, festivalOpen, LOG_FREIGHT, LOG_WEB, LOG_RALLY, LOG_VOSS, REMARKS, RESTORATION_LETTERS, type Tier,
 } from '../data/act2';
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
@@ -178,10 +178,10 @@ const WALK_CARD: StoryLetter = {
 
 const rallyToday = (g: Game): boolean => g.progress.act === 2 && g.progress.days.walk === g.clock.day && st(g, 'rally') === undefined;
 
-/** How much of Pine Hollow Pruitt can see working: the three restorations, and always the museum. */
+/** How much of Pine Hollow Pruitt can see working: the three Ledger restorations, the museum (Gift Shop flag), and its cases. */
 export function rallyTally(g: Game) {
   const f = g.progress.flags;
-  return { neon: f.has('proj_neon'), station: f.has('proj_station'), gazebo: f.has('proj_gazebo'), cases: g.progress.donations };
+  return { neon: f.has('proj_neon'), station: f.has('proj_station'), gazebo: f.has('proj_gazebo'), museum: f.has('proj_museum'), cases: g.progress.donations };
 }
 
 export function tierOf(t: ReturnType<typeof rallyTally>): Tier {
@@ -235,9 +235,11 @@ export function act2Echo(g: Game): string[] {
 /** Called with the campaign tick: keeps the story keys the townsfolk's remarks read in step with the town. */
 export function act2Tick(g: Game): void {
   const p = g.progress, f = p.flags;
+  // The museum's own restoration milestone: its Gift Shop opens at 16 specimens.
+  if (!f.has('proj_museum') && g.progress.has('giftshop')) f.add('proj_museum');
   if (p.act !== 2) return;
   if (f.has('read_county6') && st(g, 'a2_notice') === undefined) setSt(g, 'a2_notice', '1');
-  for (const id of ['neon', 'station', 'gazebo']) if (f.has(`proj_${id}`) && st(g, `a2_p_${id}`) === undefined) setSt(g, `a2_p_${id}`, '1');
+  for (const id of ['neon', 'station', 'gazebo', 'museum']) if (f.has(`proj_${id}`) && st(g, `a2_p_${id}`) === undefined) setSt(g, `a2_p_${id}`, '1');
   // Stalls go up in three days after Ida's letter; the town talks about each stage.
   const stage = g.prepStage();
   if (stage >= 0 && !f.has('festival') && st(g, 'prep') !== String(stage)) setSt(g, 'prep', String(stage));
@@ -286,8 +288,16 @@ export function act2Timed(g: Game, within: number): string | null {
   return null;
 }
 
+/** A mailbox note the morning after a restoration milestone (neon, station, gazebo, museum). */
+const restorationCard = (kind: 'neon' | 'station' | 'gazebo' | 'museum'): StoryLetter => ({
+  id: `a2_p_${kind}`,
+  ready: (g) => live(g) && g.progress.flags.has(`proj_${kind}`),
+  read: (g) => { say(g, RESTORATION_LETTERS[kind](!buyersBarred(g))); },
+});
+const RESTORATION_CARDS: StoryLetter[] = (['neon', 'station', 'gazebo', 'museum'] as const).map(restorationCard);
+
 export const ACT2_BEATS: Beat[] = [A2_DINER, A2_FREIGHT, A2_RALLY];
-export const ACT2_LETTERS: StoryLetter[] = [VOSS2_CARD, WALK_CARD];
+export const ACT2_LETTERS: StoryLetter[] = [VOSS2_CARD, WALK_CARD, ...RESTORATION_CARDS];
 
 /* ================================================================== */
 /* The town remembers                                                  */

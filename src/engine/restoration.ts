@@ -6,6 +6,7 @@ import type { Game } from './game';
 import { applyStoryProps } from './storyProps';
 import { PROJECTS, PROJECT_BY_ID, GAZEBO } from '../data/restoration';
 import { CHAPEL_SIGN_ROOF } from '../data/church';
+import { museumHoldings } from '../data/donations';
 import type { Project, ProjectId } from '../data/restoration';
 import { ITEMS } from '../data/items';
 import { O } from '../data/tiles';
@@ -32,9 +33,11 @@ export function lockedWhy(game: Game, p: Project): string | null {
 export function openLedger(game: Game, where: 'museum' | 'bench'): void {
   const n = PROJECTS.filter((p) => funded(game, p.id)).length;
   sfx.open();
+  const d = game.progress.digs;
+  const holdings = where === 'museum' ? ` ${museumHoldings(game.progress.donations, d.artifacts.length, d.minerals.length)}` : '';
   const intro = where === 'museum'
-    ? `TOWN RESTORATION LEDGER. Nora keeps it open on the lectern, every donation entered in her copperplate hand. (${n}/${PROJECTS.length} projects funded.)${game.progress.flags.has('hollow_complete') ? ' A brass plaque beside the lectern reads: HOLLOW COMPLETION.' : ''}`
-    : `Your copy of the Town Restoration Ledger, tacked up over the workbench. (${n}/${PROJECTS.length} projects funded.)`;
+    ? `TOWN RESTORATION LEDGER. Nora keeps it open on the lectern, every donation entered in her copperplate hand. (${n}/${PROJECTS.length} projects funded.)${holdings}${game.progress.flags.has('hollow_complete') ? ' A brass plaque beside the lectern reads: HOLLOW COMPLETION.' : ''}`
+    : `Your copy of the Town Restoration Ledger, tacked up over the workbench. (${n}/${PROJECTS.length} projects funded.)${game.progress.donations + d.artifacts.length + d.minerals.length ? ` Holdings: ${game.progress.donations} specimens, ${d.artifacts.length}/12 artifacts, ${d.minerals.length}/12 minerals.` : ''}`;
   const grant = game.progress.has('grant') ? ' The County Grant is matching the town: coin costs are halved.' : '';
   game.openOverlay(new Dialog([intro + grant], [
     ...PROJECTS.map((p) => ({ label: `${p.num} ${p.title}${funded(game, p.id) ? ' -- DONE' : ''}`, fn: () => showProject(game, p, where) })),

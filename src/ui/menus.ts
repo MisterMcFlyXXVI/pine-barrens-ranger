@@ -112,49 +112,51 @@ function skinOf(spr: HTMLCanvasElement): string {
  * 2x2 here and these marks work at half-pixel detail: eyes sit at sprite (10,7) and (13,7), brows a row
  * up, the mouth two rows down. (ox, oy) is where sprite pixel (5,0) lands.
  */
-function drawExpression(g: CanvasRenderingContext2D, e: Expression, spr: HTMLCanvasElement, ox: number, oy: number): void {
+function drawExpression(g: CanvasRenderingContext2D, e: Expression, spr: HTMLCanvasElement, ox: number, oy: number, frame = 0): void {
   const X = (sx: number) => ox + (sx - 5) * 2, Y = (sy: number) => oy + sy * 2;
   const dark = hex(P.VOID), skin = skinOf(spr);
   const dot = (x: number, y: number, c = dark, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const eyes = [X(10), X(13)], ey = Y(7), my = Y(9);
   const mx = X(11) + 1; // the mouth's left end (the face's middle two pixels are 11-12)
+  const f = frame & 1; // two frames per mood, synced to the dialogue beat
   switch (e) {
     case 'happy':
-      // Eyes squeezed into little arcs, a warm cheek, a smile.
+      // Eyes squeezed into little arcs, a warm cheek, a smile that lifts a pixel on the beat.
       for (const ex of eyes) { dot(ex, ey, skin, 2, 2); dot(ex - 1, ey + 1); dot(ex, ey); dot(ex + 1, ey); dot(ex + 2, ey + 1); }
       dot(eyes[0] - 2, ey + 3, hex(P.RUST), 2, 1); dot(eyes[1] + 2, ey + 3, hex(P.RUST), 2, 1);
-      dot(mx - 1, my); dot(mx, my + 1, dark, 2, 1); dot(mx + 2, my);
+      dot(mx - 1, my - f); dot(mx, my + 1, dark, 2, 1); dot(mx + 2, my - f);
       break;
     case 'surprised':
       // Eyes wide with a catchlight, brows jumped up, a little round "oh".
-      for (const ex of eyes) { dot(ex, ey - 1, dark, 2, 3); dot(ex, ey - 1, hex(P.FOG)); dot(ex - 1, ey - 4, dark, 3, 1); }
-      dot(mx, my, dark, 2, 2);
+      for (const ex of eyes) { dot(ex, ey - 1, dark, 2, 3); dot(ex, ey - 1, hex(P.FOG)); dot(ex - 1, ey - 4 - f, dark, 3, 1); }
+      dot(mx + f, my, dark, f ? 1 : 2, 2);
       break;
     case 'stern':
-      // Brows angled down to the nose, eyes narrowed, mouth a flat line.
-      dot(eyes[0] - 1, ey - 3, dark, 2, 1); dot(eyes[0] + 1, ey - 2, dark, 2, 1);
-      dot(eyes[1] - 1, ey - 2, dark, 2, 1); dot(eyes[1] + 1, ey - 3, dark, 2, 1);
+      // Brows angled down to the nose, eyes narrowed, mouth a flat line that shifts on the beat.
+      const lift = f;
+      dot(eyes[0] - 1, ey - 3 + lift, dark, 2, 1); dot(eyes[0] + 1, ey - 2 + lift, dark, 2, 1);
+      dot(eyes[1] - 1, ey - 2 + lift, dark, 2, 1); dot(eyes[1] + 1, ey - 3 + lift, dark, 2, 1);
       for (const ex of eyes) dot(ex, ey, skin, 2, 1);
-      dot(mx - 1, my + 1, dark, 4, 1);
+      dot(mx - 1 + f, my + 1, dark, f ? 3 : 4, 1);
       break;
     case 'sad':
-      // Brows lifted in the middle, eyes cast down, a frown and a bead of sweat at the temple.
+      // Brows lifted in the middle, eyes cast down, a frown and a tear that slips one pixel on the beat.
       dot(eyes[0] - 1, ey - 2, dark, 2, 1); dot(eyes[0] + 1, ey - 3, dark, 2, 1);
       dot(eyes[1] - 1, ey - 3, dark, 2, 1); dot(eyes[1] + 1, ey - 2, dark, 2, 1);
       for (const ex of eyes) dot(ex, ey, skin, 2, 1);
-      dot(mx, my, dark, 2, 1); dot(mx - 1, my + 1); dot(mx + 2, my + 1);
-      dot(X(15) + 2, Y(4), hex(P.FOG)); dot(X(15) + 1, Y(4) + 1, hex(P.MIST), 2, 2);
+      dot(mx, my + f, dark, 2, 1); dot(mx - 1, my + 1 + f); dot(mx + 2, my + 1 + f);
+      dot(X(15) + 2, Y(4) + f, hex(P.FOG)); dot(X(15) + 1, Y(4) + 1 + f, hex(P.MIST), 2, 2);
       break;
     case 'smirk':
-      // One lid lowered, one corner of the mouth up.
+      // One lid lowered, one corner of the mouth up, higher on the beat.
       dot(eyes[0], ey, skin, 2, 1); dot(eyes[0] - 1, ey - 1, dark, 3, 1);
-      dot(mx - 1, my + 1, dark, 3, 1); dot(mx + 2, my); dot(mx + 3, my - 1);
+      dot(mx - 1, my + 1, dark, 3, 1); dot(mx + 2, my - f); dot(mx + 3, my - 1 - f);
       break;
   }
 }
 
-/** The speaker's face in a frame, with a name plate; their head bobs a pixel while they talk. */
-function drawPortrait(game: Game, g: CanvasRenderingContext2D, who: SpeakerId, x: number, y: number, talking: boolean, expr: Expression | null = null): void {
+/** The speaker's face in a frame, with a name plate; their head bobs and their mood moves on the beat. */
+function drawPortrait(game: Game, g: CanvasRenderingContext2D, who: SpeakerId, x: number, y: number, talking: boolean, expr: Expression | null = null, beat = 0): void {
   const spr = speakerSprite(game, who, Math.floor(game.time * 2) % 2);
   if (!spr) return;
   g.fillStyle = hex(P.VOID); g.fillRect(x - 1, y - 1, PORTRAIT + 2, PORTRAIT + 2);
@@ -169,7 +171,7 @@ function drawPortrait(game: Game, g: CanvasRenderingContext2D, who: SpeakerId, x
   else if (who === 'buster') g.drawImage(spr, 8, 0, 14, 13, x - 3, y + 2 + bob, 28, 26);
   else {
     g.drawImage(spr, 5, 0, 14, 13, x - 1, y + 1 + bob, 28, 26);
-    if (expr) drawExpression(g, expr, spr, x - 1, y + 1 + bob);
+    if (expr) drawExpression(g, expr, spr, x - 1, y + 1 + bob, beat);
   }
   g.restore();
   const name = speakerName(who);
@@ -193,32 +195,67 @@ export class Dialog implements Overlay {
     // Dialogue can say {name}: the player's name, or "Ranger" if they never gave one.
     const filled = pages.map(fillName);
     this.choices = choices?.map((c) => ({ ...c, label: fillName(c.label) }));
-    this.speakers = filled.map(speakerOf);
+    this.rawSpeakers = filled.map(speakerOf);
     // "[happy]" and the like set the portrait's face for that page; the tag itself is never shown.
-    this.exprs = filled.map(expressionOf);
-    this.pages = filled.map((pg, i) => (this.speakers[i] ? stripLabel(pg) : stripExpression(pg)));
-    // Enlarged text (1.5x or 2x): bigger glyphs, so long pages are cut into several short ones (same speaker each).
-    const sc = textScale();
-    if (sc > 1) {
-      const per = sc >= 2 ? 4 : 5;
-      const pages: string[] = [], speakers: Array<SpeakerId | null> = [], exprs: Array<Expression | null> = [];
-      this.pages.forEach((pg, i) => {
-        const lines = wrapText(pg, sc >= 2 ? 95 : 138);
-        // Never leave one stray word alone on a page: it rides along with the page before.
-        if (lines.length > per && lines.length % per === 1 && !lines[lines.length - 1].includes(' ')) { const w = lines.pop()!; lines[lines.length - 1] += ` ${w}`; }
-        for (let k = 0; k < lines.length; k += per) { pages.push(lines.slice(k, k + per).join(' ')); speakers.push(this.speakers[i]); exprs.push(this.exprs[i]); }
-      });
-      this.pages = pages;
-      this.speakers = speakers;
-      this.exprs = exprs;
-    }
+    this.rawExprs = filled.map(expressionOf);
+    this.raw = filled.map((pg, i) => (this.rawSpeakers[i] ? stripLabel(pg) : stripExpression(pg)));
+    this.pages = [...this.raw];
+    this.speakers = [...this.rawSpeakers];
+    this.exprs = [...this.rawExprs];
   }
   /** Who says each page (null = narration). */
   private speakers: Array<SpeakerId | null>;
   /** The face they make on each page (null = their usual one). */
   private exprs: Array<Expression | null>;
+  /** The whole pages, before enlarged text cuts them into screen-sized pages. */
+  private raw: string[];
+  private rawSpeakers: Array<SpeakerId | null>;
+  private rawExprs: Array<Expression | null>;
+  private layoutKey = '';
+
+  /**
+   * Enlarged text (1.5x or 2x): bigger glyphs, so long pages are cut into several short ones (same speaker
+   * and face). Cut at the real box width for the current screen, so a narrow phone wraps cleanly.
+   */
+  private reflow(game: Game): void {
+    const sc = textScale();
+    const key = sc <= 1 ? '1x' : `${game.w}x${game.h}:${sc}`;
+    if (this.layoutKey === key) return;
+    const first = !this.layoutKey;
+    this.layoutKey = key;
+    if (sc <= 1) {
+      this.pages = [...this.raw];
+      this.speakers = [...this.rawSpeakers];
+      this.exprs = [...this.rawExprs];
+    } else {
+      const lh = sc === 2 ? 12 : 10;
+      const per = Math.max(1, Math.min(sc >= 2 ? 4 : 5, Math.floor((game.h - 38) / lh)));
+      const w = Math.min(game.w - 8, 236);
+      const pages: string[] = [], speakers: Array<SpeakerId | null> = [], exprs: Array<Expression | null> = [];
+      this.raw.forEach((pg, i) => {
+        const pad = this.rawSpeakers[i] ? PORTRAIT + 6 : 0; // room for the portrait, as in box()
+        const lines = wrapText(pg, (w - 12 - pad) / sc);
+        // Never leave one stray word alone on a page: it rides along with the page before.
+        if (lines.length > per && lines.length % per === 1 && !lines[lines.length - 1].includes(' ')) {
+          const word = lines.pop()!;
+          lines[lines.length - 1] += ` ${word}`;
+        }
+        for (let k = 0; k < lines.length; k += per) {
+          // Keep the wrapped lines so a narrow screen never breaks the same word twice.
+          pages.push(lines.slice(k, k + per).join('\n'));
+          speakers.push(this.rawSpeakers[i]);
+          exprs.push(this.rawExprs[i]);
+        }
+      });
+      this.pages = pages;
+      this.speakers = speakers;
+      this.exprs = exprs;
+    }
+    if (!first) { this.page = Math.min(this.page, this.pages.length - 1); this.shown = 0; }
+  }
 
   update(game: Game, dt: number): void {
+    this.reflow(game);
     const inp = game.input;
     const text = this.pages[this.page];
     if (this.shown < text.length) {
@@ -281,10 +318,14 @@ export class Dialog implements Overlay {
   }
 
   draw(game: Game, g: CanvasRenderingContext2D): void {
+    this.reflow(game);
     const b = this.box(game);
     panel(g, b.x, b.y, b.w, b.h);
     const who = this.speakers[this.page];
-    if (who && b.pad) drawPortrait(game, g, who, b.x + 4, b.y + 4, this.shown < this.pages[this.page].length, this.exprs[this.page]);
+    const talking = this.shown < this.pages[this.page].length;
+    // Two-frame mood beats: the face shifts every couple of typed letters, then rests on its first frame.
+    const beat = talking ? Math.floor(this.shown / 2) % 2 : 0;
+    if (who && b.pad) drawPortrait(game, g, who, b.x + 4, b.y + 4, talking, this.exprs[this.page], beat);
     let left = Math.floor(this.shown);
     b.lines.forEach((line, k) => {
       if (left <= 0) return;

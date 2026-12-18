@@ -225,7 +225,43 @@ export const WALK_LETTER = (date: string): string[] => [
   `"Ranger. The Board asks to see 'the whole town working,' which is a phrase I did not invent. I will be in the Town Square at ten on ${date}. Gather whom you can. Not a show: I can smell a show from the county road. Just the town on an ordinary day, the way you'd have it if I weren't coming. -L. Pruitt"`,
 ];
 
-export interface RallyTally { neon: boolean; station: boolean; gazebo: boolean; cases: number }
+/* ------------------------------------------------------------------ */
+/* Restoration milestone letters (proj_neon, proj_station, gazebo, museum) */
+/* ------------------------------------------------------------------ */
+
+/** One mailbox note per town restoration milestone: the town's voice, the weekly hook, and the county/collector watching. */
+export const RESTORATION_LETTERS: Record<'neon' | 'station' | 'gazebo' | 'museum', (voss: boolean) => string[]> = {
+  neon: (voss) => [
+    `A note on Whistle-Stop Diner letterhead, folded around a coffee ring:`,
+    `"Ranger -- the sign's lit again. E-A-T, all three letters, and half the county slowing down on the road to look. Friday Night Story Hour starts again this Friday, six to nine. Bring somebody; bring a story. If it's a cryptid story, I already believe you. -Ida"`,
+    voss
+      ? `"P.S. A county car went by twice last night, slow, headlights off. And a fellow in a good coat has been asking at the counter whether the museum keeps late hours. I told him it's open free. He didn't seem to know what to do with that. -I."`
+      : `"P.S. A county car went by twice last night, slow, headlights off. One of Pruitt's clipboards, I'd bet. Let him look. Friday, six. -I."`,
+  ],
+  station: (voss) => [
+    `A square envelope with a C&O signal-lamp drawn on the back, in pencil:`,
+    `"RANGER. THE SIGNAL LAMP IS LIT. RED THE WHOLE LENGTH OF THE LINE, AND THE ROOF DOESN'T LEAK. I AM RUNNING THE HANDCAR TILL MIDNIGHT NOW. MERCHANTS COME IN ON FOGGY WEEKENDS -- OLD EZRI AND THE PROFESSOR, SAME AS EVER. COME SEE THE LAMP AFTER DARK. -ARTIE"`,
+    voss
+      ? `"P.S. PRUITT'S TRAIN STOPPED LONGER THAN THE TIMETABLE SAYS. HE ASKED HOW A TOWN THAT CAN'T PAY FOR A ROOF KEEPS A STATION LIT. I TOLD HIM WE PAID FOR IT OURSELVES. HE WROTE THAT DOWN. AND THE COLLECTOR IN THE GOOD COAT HAS BEEN PRICING TICKETS HE ISN'T TAKING. -A."`
+      : `"P.S. PRUITT'S TRAIN STOPPED LONGER THAN THE TIMETABLE SAYS. HE ASKED HOW A TOWN THAT CAN'T PAY FOR A ROOF KEEPS A STATION LIT. I TOLD HIM WE PAID FOR IT OURSELVES. HE WROTE THAT DOWN. -A."`,
+  ],
+  gazebo: (voss) => [
+    `A cream envelope smelling faintly of sawdust and mandolin polish:`,
+    `"Dear -- the lanterns are up on the gazebo, and the town played there Sunday till the light went. Sundays, one to five, weather permitting; sit a while and you'll leave with your whole wind back. We played 'Wildwood Flower' twice because nobody could agree on the second verse. -Esther"`,
+    voss
+      ? `"P.S. The county man from the walk-through sat on the park bench for an hour with his clipboard closed. And a gentleman in a fine coat stood by the rail asking who owns the instruments. Ours, Mr. Voss. Every one. -E.H."`
+      : `"P.S. The county man from the walk-through sat on the park bench for an hour with his clipboard closed. Didn't write a thing. I think he was listening. -E.H."`,
+  ],
+  museum: (voss) => [
+    `A note on Historical Society stationery, the Rules of the Society printed small at the foot:`,
+    `"Dear -- the Gift Shop has opened! Sixteen specimens, the cases dusted, and the school came through after lunch. Come any afternoon: the shop has Moonberry and Glow-Shroom seeds, and Cabin Display Pedestals for your own travelling cabinet. The school wants a Saturday morning tour now. I am keeping biscuits under the desk. -Nora"`,
+    voss
+      ? `"P.S. Mr. Pruitt's last letter asked how many of our cases the town owns outright and how many belong to a collector. I wrote back: all of them, and gave him the accession ledger. A buyer's card came the same day, asking for a private viewing before the review ends. I put it in the pencil drawer. -N.V."`
+      : `"P.S. Mr. Pruitt's last letter asked how many of our cases the town owns outright and how many belong to a collector. I wrote back: all of them, and gave him the accession ledger. I am not sure a county man has ever been sent a bill of sale for a museum before. -N.V."`,
+  ],
+};
+
+export interface RallyTally { neon: boolean; station: boolean; gazebo: boolean; museum: boolean; cases: number }
 
 export function rallyTallyLines(t: RallyTally): string[] {
   const out: string[] = [];
@@ -238,7 +274,9 @@ export function rallyTallyLines(t: RallyTally): string[] {
   out.push(t.gazebo
     ? `The gazebo on the west lawn has its lanterns strung. Somebody has left a banjo on the bench, which in Pine Hollow is a kind of flag.`
     : `The west lawn is just a lawn so far. Esther has marked the corners of a gazebo in clothesline and is daring anyone to step over it.`);
-  out.push(`And the Historical Society has its door propped open: Nora at the desk, ${t.cases} specimens in the cases, and a line of schoolchildren on the steps.`);
+  out.push(t.museum
+    ? `And the Historical Society has its door propped open: Nora at the desk, ${t.cases} specimens in the cases, the Gift Shop open and schoolchildren on the steps.`
+    : `And the Historical Society has its door propped open: Nora at the desk, ${t.cases} specimens in the cases, and a line of schoolchildren on the steps.`);
   return out;
 }
 
@@ -363,6 +401,8 @@ export const REMARKS: readonly Remark[] = [
   { key: 'a2_p_station', value: '1', npc: 'toby', line: `I carried tin up that roof! Forty sheets! Caleb says I only carried thirty-eight. Caleb counts badly.` },
   { key: 'a2_p_gazebo', value: '1', npc: 'ruth', line: `Sundays in the gazebo again. Earl would have played the spoons and been told to stop. I think the county ought to hear spoons.` },
   { key: 'a2_p_gazebo', value: '1', npc: 'pippa', line: `The gazebo is the BEST place to hide from Leo. Also to hold Junior Cryptid Club meetings. We've voted to make it official.` },
+  { key: 'a2_p_museum', value: '1', npc: 'agnes', line: `Sixteen specimens and the Gift Shop is open, dear. A child asked me for the moonberry seed and called me "ma'am." I have never been so happy to be called ma'am.` },
+  { key: 'a2_p_museum', value: '1', npc: 'mabel', line: `Nora's gift shop is open! The school's already asking about a Saturday visit. I told them I'd supply the pie.` },
   // The county notice, in the dining room and the museum.
   { key: 'a2_notice', value: '1', npc: 'agnes', line: `A charter's a thin thing, dear. It's a piece of paper that says we're allowed to be a museum. I read ours every night, now, to be sure it still says so.` },
   { key: 'a2_notice', value: '1', npc: 'pippa', line: `The county sent a LETTER. Leo says it means they're going to take the school. I said they can't take a school, it's too big. Is that right?` },

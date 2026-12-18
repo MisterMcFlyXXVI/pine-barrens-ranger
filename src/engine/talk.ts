@@ -165,10 +165,10 @@ function rumorTrusted(game: Game, id: string): boolean {
   return ALWAYS_FULL.has(id);
 }
 
-/** A full rumor about a creature you haven't mastered goes in its Field Guide entry (a few kept). */
+/** A whisper or full rumor about a creature you haven't mastered goes in its Field Guide entry (a few kept). */
 function jotRumor(game: Game, d: NpcDef, r: Rumor): void {
   const e = game.dex[r.cryptid];
-  if (!e || stars(e) >= 3) return;
+  if (!e || stars(e) >= 3 || !r.note) return;
   const heard = (e.heard ??= []);
   if (heard.some((h) => h.note === r.note)) return;
   heard.push({ by: d.id, day: game.clock.day, note: r.note });
@@ -189,9 +189,8 @@ function rumorPages(game: Game, d: NpcDef): string[] {
   const r = rumorFor(d, day, trusted);
   p.days[`rumor_${d.id}`] = day;
   if (r.depth === 'full') p.days[`rumor_full_${d.id}`] = day;
-  // A whisper that never names the creature doesn't give it away in the Dex.
-  if (r.depth !== 'hush') game.markRumor(r.cryptid);
-  if (r.depth === 'full') jotRumor(game, d, r);
+  // A whisper that never names the creature doesn't give it away in the Dex; the others log quietly.
+  if (r.depth !== 'hush') { game.markRumor(r.cryptid); jotRumor(game, d, r); }
   return [r.text];
 }
 
@@ -219,7 +218,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
       game.openOverlay(new Dialog(['Buster! The bloodhound licks your hand, howls once, and bolts east toward town.', 'Quest updated: tell Arthur at the station.']));
       return;
     }
-    game.openOverlay(new Dialog(busterPages(game, npc.stop?.tag)));
+    game.openOverlay(new Dialog(busterPages(game, npc.stop?.tag, game.clock.season)));
     return;
   }
   if (eliasLantern(game, d.id)) return;
@@ -269,6 +268,7 @@ export function talkTo(game: Game, npc: NpcRT): void {
 
   // What they say first depends on what they're up to (at home, on a break, fishing your pond, rain...).
   const w = game.weatherNow();
+  const season = game.clock.season;
   const tag = npc.map === npc.stop?.map ? npc.stop?.tag : undefined;
   const L = d.lines ?? {};
   // Storms and rain take over the hello; otherwise the usual greetings mix with the season's talk, the hour's
@@ -276,10 +276,10 @@ export function talkTo(game: Game, npc: NpcRT): void {
   const mins = game.clock.minutes % (24 * 60);
   const hour = mins < 5 * 60 || mins >= 21 * 60 ? 'night' : mins < 10 * 60 ? 'morning' : mins >= 18 * 60 ? 'evening' : '';
   const wet = w === 'STORM' ? (L.storm ?? L.rain) : w === 'RAIN' ? L.rain : undefined;
-  const mixed = [...d.greet, ...(L[game.clock.season.toLowerCase()] ?? []), ...((hour && L[hour]) || []), ...((w === 'FOG' && L.fog) || []), ...((w === 'SNOW' && L.snow) || [])];
+  const mixed = [...d.greet, ...(L[season.toLowerCase()] ?? []), ...((hour && L[hour]) || []), ...((w === 'FOG' && L.fog) || []), ...((w === 'SNOW' && L.snow) || [])];
   const pool = (tag && L[tag]) || wet || mixed;
   // Something on their mind (a gathering, your news, last night's storm) comes before the usual hello.
-  const greet = barkFor(game, d.id) ?? pool[Math.floor(hash2(game.clock.day, d.name.length + game.talkCount(d.id), 7) * pool.length)];
+  const greet = barkFor(game, d.id, season) ?? pool[Math.floor(hash2(game.clock.day, d.name.length + game.talkCount(d.id), 7) * pool.length)];
   const active = QUESTS.find((q) => giverMatches(q, d.id) && p.active(q.id));
   // A remark that already names its speaker ("CALEB: ...") is used as it is.
   const pages = [/^(\[\w+\]\s*)?[A-Z][A-Z ."']{1,30}:\s/.test(greet) ? greet : `${d.name}: "${greet.replace(/^"|"$/g, '')}"`];

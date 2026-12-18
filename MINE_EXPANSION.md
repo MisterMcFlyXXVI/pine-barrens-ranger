@@ -11,6 +11,10 @@ Code: `src/data/mine.ts` (roster, ledger, maps), `src/engine/mine.ts` (rules, en
 
 ## 1. The gate
 
+**The Deep Seam is an optional post-epilogue expansion/DLC hook, not a campaign gate.** Nothing in the
+four acts, the Act II festival, the finale or either epilogue ending requires it; the epilogue objectives
+list P4 and the mine gate as optional.
+
 1. Finish Act IV and the dawn epilogue at the station (flag `finale`).
 2. Reach 4 hearts with Caleb for the **Lamp-House Key** (heart scene "The first carving").
 3. Fund **Restoration Project P4, Mine & Lamp House** on the Ledger (flag `mine_open`).
@@ -21,11 +25,13 @@ back entrance stays caved in.
 
 ## 2. What happened in 1914 (and why Walter knows)
 
-- **The Deep Seam.** Below No. 3's working levels lies an older, deeper seam. In **March 1914**,
-  company foreman **Amos Garrity** ordered the night shift to *rob the pillars* (cut out the coal pillars
-  holding up the roof, for the tonnage bonus). When the roof began to "work", he blew his brass whistle
-  to send the men back to the face. Then the roof came down, and the company **sealed the crosscuts with the
-  men behind them** to save the haulageway. Twelve brass checks never came off the In-and-Out Board.
+- **The Deep Seam.** Below No. 3's working levels lies an older, deeper seam. On the **night shift of
+  11 March 1914**, company foreman **Amos Garrity** ordered the shift to *rob the pillars* (cut out the coal
+  pillars holding up the roof, for the tonnage bonus). When the roof began to "work", fire boss **Clement
+  Vance** pulled his men back; Garrity blew his brass whistle and sent them in again. The roof came down,
+  and on **12 March 1914** the company **sealed crosscuts 4, 9 and 11** -- the three sealed crosscuts in
+  the maps (Kessler's on L2; Vance's and Lusk's on L3) -- with the men behind them, to save the haulageway.
+  Twelve brass checks never came off the In-and-Out Board (14, 27, 31, 45, 52, 63, 71, 78, 84, 90, 97, 103).
 - **The timber-wright.** **Josef Meissgeier**, Opa Walter's great-uncle, was a *Zimmermann* (timber-wright)
   from the Allgäu who built No. 3's timber cribs. He refused to countersign the Superintendent's order to rob the pillars, and he wrote his warnings
   in the company ledger in old German script (Kurrent): *"Der Berg nimmt seinen Zehnten an Stille"*,
@@ -33,8 +39,8 @@ back entrance stays caved in.
   whistles, the picks, the men. Josef never went underground again. His letters home are why Walter, who left Germany in 1948
   and spent fourteen years in Pennsylvania, came up to Pine Hollow in 1962 to claim Josef's old place.
 - **Walter's own tag.** Walter worked No. 3 from 1962 until the March 1978 cave-in (Danny Vance's death).
-  He hung check **312** on the board that morning and walked away: he *turned in* his tag and never went
-  underground again. He took it down himself when the town reopened the Lamp House (P4). The 1978 collapse
+  He hung check **312** on the board that morning and walked away without taking it; it stayed on the
+  board until he took it down himself when the town reopened the Lamp House (P4). The 1978 collapse
   broke into the old sealed works. That is the hum Caleb has heard through the boards ever since.
 - **The Foreman** is what is left of Garrity: a towering, slag-crusted shape dragging his tally chain,
   still counting tons, still blowing his whistle at any light or noise in his mine.
@@ -176,11 +182,22 @@ Dewey is Wren's great-great-uncle; Silas was Earl Haddix's grandfather (Esther's
 
 ## 11. Continuity notes
 
-- The 1914 sealed shift is older than the Miners' Memorial (1927) and the 1978 cave-in. Danny Vance
-  died in 1978 and is **not** one of the twelve.
+- **Timeline and roles**: the roof fell on the night shift of 11 March 1914; the company sealed
+  crosscuts 4, 9 and 11 on 12 March 1914. **Josef Meissgeier** (Walter's great-uncle, timber-wright)
+  refused to countersign the pillar order and wrote the Kurrent warnings; **Clement Vance** (fire boss,
+  Nora and Harlan's great-uncle) pulled his men back and went back in for them. Clement is not the
+  timber-wright; Josef is not a Vance.
+- **Esther's cedar box** (`ruth2` heart scene) holds Earl Haddix's own lamp tag, **No. 47**, from his years
+  at No. 3 and the 1978 rescue; it is **not** one of the twelve 1914 checks listed above. The 1914 shift
+  is older than the Miners' Memorial (1927) and the 1978 cave-in. Danny Vance died in 1978 and is **not**
+  one of the twelve.
 - The P4 reopening scene (Walter taking check 312 down) is unchanged. The 1914 board is the older board
   found behind its panel.
-- Above ground nothing new spawns, and no cryptid, encounter or campaign rule changes.
+- Above ground nothing new spawns, and no cryptid, encounter or campaign rule changes. Active encounters,
+  shrines, dialogue and finale lines use only `van_meter_visitor` (#11) and `black_shuck` (#35); the old
+  retired ids are remapped in `LEGACY_IDS` (`src/engine/save.ts`) on load.
+- **Optional expansion**: P4 and the Deep Seam are never required by the four acts, the Act II festival,
+  the finale or the epilogues; the epilogue checklist marks the mine objective optional.
 
 ## 12. Second pass: atmosphere, depth and the afterward
 

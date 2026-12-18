@@ -255,16 +255,16 @@ export const RUMOR_POOLS: Readonly<Record<string, RumorPool>> = {
   },
   marsh: {
     full: [
-      'DANA MARSH: "A caller from {place} says {c} turns up {time}. Their granddad always left {lure} out. I want that on the record."',
-      'DANA MARSH: "My logbook entry for {c}: {place}, {time}, and a note that {lure} was missing from the porch. The mic was still warm."',
-      'DANA MARSH: [happy] "WKPB has a rule: if three people say {c} is at {place} {time}, bring {lure}. Tonight the phones have not stopped."',
+      'TESSA MARSH: "A caller from {place} says {c} turns up {time}. Their granddad always left {lure} out. I want that on the record."',
+      'TESSA MARSH: "My logbook entry for {c}: {place}, {time}, and a note that {lure} was missing from the porch. The mic was still warm."',
+      'TESSA MARSH: [happy] "WKPB has a rule: if three people say {c} is at {place} {time}, bring {lure}. Tonight the phones have not stopped."',
     ],
     vague: [
-      'DANA MARSH: "We are getting calls about {c} around {place}, {time}. The callers all sound calm. That is what worries me."',
-      'DANA MARSH: "A man on the ridge line says {c} was by {place}, {time}. He would not say what it wanted."',
+      'TESSA MARSH: "We are getting calls about {c} around {place}, {time}. The callers all sound calm. That is what worries me."',
+      'TESSA MARSH: "A man on the ridge line says {c} was by {place}, {time}. He would not say what it wanted."',
     ],
     hush: [
-      'DANA MARSH: "Something was reported at {place}, {time}. The caller left the line open and I listened to it breathing."',
+      'TESSA MARSH: "Something was reported at {place}, {time}. The caller left the line open and I listened to it breathing."',
     ],
   },
   maeve: {
@@ -295,7 +295,49 @@ export const RUMOR_POOLS: Readonly<Record<string, RumorPool>> = {
       'HARLAN: "Something crosses {place} {time}. I won\'t name it. You name things, you start owning them."',
     ],
   },
+  inspector: {
+    full: [
+      'PRUITT: "A property owner out by {place} filed a sighting report, {time}. Wrote down {c} and \'attracted to {lure}\' in the same box. I have no form for that."',
+      'PRUITT: "The county keeps a nuisance log. Three entries for {c} near {place}, {time}. Every one notes {lure} left out. That is not nuisance. That is a feeding schedule."',
+      'PRUITT: [stern] "I walked {place} myself {time}. Something had been at {lure}. I did not put {c} in the report. The report is thin enough."',
+    ],
+    vague: [
+      'PRUITT: "The county log has {c} near {place}, {time}. The witness did not say what it wanted. Witnesses never do."',
+      'PRUITT: "Somebody in the Square says {c} turns up by {place}, {time}. I have not verified it. I am not going to."',
+    ],
+    hush: [
+      'PRUITT: "A call came in about something at {place}, {time}. No description. The caller hung up before I could ask for a name."',
+    ],
+  },
+  carver: {
+    full: [
+      'DEL: "Had my camera crew out by {place} {time}. We set out {lure} for a lure shot, and {c} walked right into the frame. We did not air it. Too quiet."',
+      'DEL: "A local fixed me a spot: {place}, {time}, {c}, and {lure} on a stump. Best light I have ever had. Fog machine did not hurt."',
+      'DEL: [happy] "Nine seasons and the only real monster I ever saw was {c}, out at {place} {time}. It came for the {lure}. Give me a contract and I will make it a star."',
+    ],
+    vague: [
+      'DEL: "One of my PAs swears {c} is out at {place}, {time}. I need a camera on it before the budget runs dry."',
+      'DEL: "Locals keep telling me {c} works {place} {time}. They will not say what brings it. That is the part I need for the tease."',
+    ],
+    hush: [
+      'DEL: "We picked up something on the boom mic out at {place}, {time}. Not wind. I am rewinding it a seventh time."',
+    ],
+  },
+  ada: {
+    full: [
+      'ADA: "My ledger has an entry for {c}: {place}, {time}. The line under it says {lure} was left out and gone by morning. I wrote down the weather too. It was the same."',
+      'ADA: "A conductor on the old gorge line used to bring {lure} to {place} {time}. He came back with {c}. I stamped his pass and told him to write it down. He did, on a napkin."',
+      'ADA: [happy] "I do not put {c} in the column of things I have seen. I put it in the column of things I have written down near {place} {time}, with {lure} set out. There are columns for everything."',
+    ],
+    vague: [
+      'ADA: "Somebody came through the depot talking about {c} at {place}, {time}. They did not stay long enough to say what drew it. I noted the time."',
+      'ADA: "The old stories from the gorge say {c} shows up near {place} {time}. The page is torn where the rest was written."',
+    ],
+    hush: [
+      'ADA: "There is a page in my ledger for something seen at {place}, {time}. I wrote down the date and the mud. Not the name."',
+    ],
+  },
 };
 
 /** NPCs who tell everyone everything (visitors and the odd ones out), with no trust tiers. */
-export const ALWAYS_FULL = new Set(['inspector', 'carver', 'voss', 'maeve', 'marsh', 'ezri', 'pike']);
+export const ALWAYS_FULL = new Set(['inspector', 'carver', 'voss', 'maeve', 'marsh', 'ezri', 'pike', 'ada']);

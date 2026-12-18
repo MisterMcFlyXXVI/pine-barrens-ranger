@@ -30,6 +30,9 @@ export const UPDATE: GameUpdate = {
     'Act II is a small-town mystery. A county notice reaches the mailbox early, and the diner talks it over. Artie brings out the Station Freight Book.',
     'Four neighbours each hold a piece of Harlan\'s story. A quiet-coin offer may come by letter, and the woods remember what you do with it.',
     'Inspector Pruitt walks the town and asks what you have rebuilt. Your restorations decide how the rally goes, and the festival opens with your answer.',
+    'Nora has a reaction for every specimen, artifact and mineral, with new first-find lines and town talk around the museum; the lectern ledger and case plaques record each wing. Donations stay neutral on Valley Resonance.',
+    'Act II restorations now write to your mailbox: Nora, Ida, Artie and Esther send notes on the neon sign, station, gazebo and Museum Gift Shop, with weekly hooks and the county inspector and Mr. Voss listening.',
+    'Heirloom Tobacco and Winter Squash are full farm crops: hang burley on the drying rack, age lantern fuel in a charred oak barrel, then make Perique in the seasoned barrel for the Hearth Censer. The Hollow Encyclopedia adds squash and barrel entries, with unlock toasts and tab counters.',
   ],
 };
 

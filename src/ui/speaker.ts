@@ -85,6 +85,7 @@ export function speakerName(id: SpeakerId): string {
   if (id === 'walter') return 'OPA WALTER';
   if (id === 'buster') return 'BUSTER';
   if (id === 'marsh') return 'TESSA MARSH';
+  if (id === 'maeve') return 'CAPT. MAEVE';
   return NPCS_BY_ID[id].name.split(' ')[0].replace(/"/g, '').toUpperCase();
 }
 
@@ -96,7 +97,9 @@ export function speakerSprite(game: Game, id: SpeakerId, frame: number): Canv | 
   if (id === 'buster') return frame ? MISC.busterR1 : MISC.busterR;
   const d = NPCS_BY_ID[id];
   if (!d || d.kind !== 'person') return null;
-  // What they're wearing right now: a gathering's costume, else the Hollow Choir's clothes and marks.
+  // What they're wearing right now: an event costume (Belsnickel furs, Fasnacht masks, any event
+  // `costumes`), else the Hollow Choir's clothes and marks. Matches render.ts: event costumes win
+  // over Choir dress, so the portrait always shows the same outfit as the sprite on the map.
   const ev = eventLook(game, id, d.look);
   if (ev !== d.look) return personFrame(d.body, ev, 'down', 0, 'walk');
   return npcSprite(game, id, personFrame(d.body, choirLook(game, id, ev), 'down', 0, 'walk'), 'down');

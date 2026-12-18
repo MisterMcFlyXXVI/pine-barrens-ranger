@@ -33,6 +33,8 @@ export interface Stop {
 export interface ScheduleCtx {
   minutes: number;
   weekday: string;
+  /** Spring, Summer, Fall or Winter. */
+  season: string;
   festival: boolean;
   foggyNight: boolean;
   /** Foggy weekend afternoon once the station is restored: merchants come in by rail. */
@@ -63,7 +65,7 @@ export interface NpcDef {
   where: (c: ScheduleCtx) => Stop | null;
   greet: string[];
   chat: string[];
-  /** Phrase template for rumors; {c} cryptid, {place}, {time}, {lure}. */
+  /** Fallback phrase template for rumors (people without a RUMOR_POOLS entry, and Buster); {c} cryptid, {place}, {time}, {lure}. */
   rumor: string;
   /** Greetings for particular situations, by stop tag ('home', 'bench', 'fishing'...) or 'rain'. */
   lines?: Partial<Record<string, string[]>>;
@@ -88,7 +90,7 @@ const diner = (x: number, y: number, dir: Dir, tag = 'diner') => at('DINER_INT',
 /** Sunday breakfast at the Whistle-Stop, 8 to 11: most of the town turns up. */
 const sundayBreakfast = (c: ScheduleCtx) => c.weekday === 'Sun' && between(c.minutes, H(8), H(11));
 /** Once Harlan is home: Sunday evenings he sits out on Nora's porch with her and Artie. */
-const sundayPorch = (c: ScheduleCtx) => c.campaignDone && c.weekday === 'Sun' && between(c.minutes, H(17), H(19, 30)) && !c.wet;
+const sundayPorch = (c: ScheduleCtx) => c.campaignDone && c.weekday === 'Sun' && between(c.minutes, H(17), H(19, 30)) && !c.wet && c.season !== 'Winter';
 
 /** Festival-night gathering spots in the Town Square. */
 const FEST: Record<string, Stop> = {
@@ -104,8 +106,8 @@ const FEST: Record<string, Stop> = {
   matthias: { map: 'PINE_HOLLOW_TOWN', x: 38, y: 34, dir: 'up', wander: 1 },
 };
 
-/** Opa Walter goes up to the High Bald on Radio Ridge to pick herbs, Tuesdays and Fridays when it's dry. */
-export const herbDay = (c: { weekday: string; wet: boolean }) => (c.weekday === 'Tue' || c.weekday === 'Fri') && !c.wet;
+/** Opa Walter goes up to the High Bald on Radio Ridge to pick herbs, Tuesdays and Fridays when it's dry and not winter. */
+export const herbDay = (c: { weekday: string; wet: boolean; season?: string }) => (c.weekday === 'Tue' || c.weekday === 'Fri') && !c.wet && c.season !== 'Winter';
 /** The High Bald burned in the last week (an omen you weren't there for). */
 const burned = (c: ScheduleCtx) => { const d = c.mark('bald_burned'); return d !== undefined && c.day - d < 7; };
 /** Omi Liesl's Saturday bakery stall in the Town Square. */
@@ -141,7 +143,7 @@ function kidDay(c: ScheduleCtx, id: 'pippa' | 'sam', k: number): Stop {
   // Saturday mornings: Club field trip to the Ranger's cabin.
   if (c.weekday === 'Sat' && between(m, H(9), H(12)) && !c.wet) return at('CABIN_YARD', 25 + k, 21, 'down', 1, 'visit');
   if (m < H(12)) return c.wet ? at('MUSEUM_INT', 10 + k * 5, 10, 'up', 1, 'museum') : town(35 + k * 3, 32 + k, 'down', 3);
-  if (m < H(17)) return c.wet ? homeSit(id) : at('PINE_TRAIL_AND_ORCHARD', 62 + k * 2, 24 + k, k ? 'left' : 'down', 2, 'orchard');
+  if (m < H(17)) return c.wet || c.season === 'Winter' ? homeSit(id) : at('PINE_TRAIL_AND_ORCHARD', 62 + k * 2, 24 + k, k ? 'left' : 'down', 2, 'orchard');
   if (m < H(19)) return c.wet ? diner(7 + k * 4, 8, 'up', 'rain') : town(36 + k, 33 + k, 'down', 2);
   if (m < H(20, 30 + o)) return homeSit(id);
   return asleep(id);
@@ -159,7 +161,7 @@ export const NPCS: readonly NpcDef[] = [
       if (m < H(7)) return asleep('agnes');
       if (sundayBreakfast(c)) return diner(14, 8, 'right', 'sunday');
       if (m < H(8) || (c.weekday === 'Sun' && m < H(12))) return homeAm('agnes');
-      if (between(m, H(12), H(12, 45)) && !c.wet) return town(33, 30, 'left', 0, 'bench');
+      if (between(m, H(12), H(12, 45)) && !c.wet && c.season !== 'Winter') return town(33, 30, 'left', 0, 'bench');
       if (m < H(17)) return at('MUSEUM_INT', 13, 14, 'down', 0, 'work');
       if (sundayPorch(c)) return town(12, 48, 'right', 0, 'porch');
       if (m < H(20)) return diner(14, 8, 'right');
@@ -1064,5 +1066,7 @@ export function rumorFor(npc: NpcDef, day: number, trusted = true): Rumor {
     const v = fill[k.toLowerCase()];
     return k === k.toLowerCase() ? v : cap(v);
   });
-  return { text, cryptid: c.id, depth, note: `${cap(place)}, ${time}; goes for ${lure}.` };
+  // A vague whisper jots place and hour only; the lure is the reward for earning (or gifting) the full story.
+  const note = depth === 'full' ? `${cap(place)}, ${time}; goes for ${lure}.` : depth === 'vague' ? `${cap(place)}, ${time}.` : '';
+  return { text, cryptid: c.id, depth, note };
 }

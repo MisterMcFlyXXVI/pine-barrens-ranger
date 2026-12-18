@@ -622,6 +622,51 @@ const DARTER: Lines = {
   barnaby: 'Saw a candy darter once as a boy, in the Gauley. Thought I\'d dreamt it.',
 };
 
+/** Museum accession news: first finds, wings filling, the Archive and Gift Shop milestones. */
+const DONATION_NEWS: Record<string, Lines> = {
+  first_specimen: {
+    _: 'Nora\'s got a light on in the Society after hours. First specimen in years, folks are saying.',
+    agnes: 'Our first new specimen in years, dear, and the case is dusted. I stayed late just to look at it lit.',
+    mabel: 'First donation at the Society in years! Nora came into the diner this morning humming, and Nora does not hum.',
+    gideon: 'Nora\'s got a new specimen under glass. She asked me to look at the mount and not touch it. I didn\'t touch it.',
+  },
+  museum_archive: {
+    _: 'The Society\'s Archive Basement is open again. Half the county\'s gone down the stairs to look at old survey maps.',
+    agnes: 'The Archive Basement is open, dear. I found a map of the valley from before the railroad and stood down there reading it till my feet went cold.',
+    ruth: 'Nora showed me the Society\'s old survey maps. Our whole hollow used to be one sheet of paper. I asked for a copy of the page with the church on it.',
+  },
+  museum_giftshop: {
+    _: 'The Society gift shop is open! Moonberry seeds and pedestals, and the whole town walking through the cases twice.',
+    mabel: 'Nora opened the gift shop and Wren\'s class bought every moonberry seed before lunch. Every one.',
+    agnes: 'The Gift Shop is OPEN, dear. I sold a display pedestal to a man who came in to ask about the county review and left with a membership. I am hardly sorry at all.',
+    pippa: 'The gift shop has CABIN DISPLAY PEDESTALS. I\'m saving for the little one so I can put my own museum in my room.',
+  },
+  first_artifact: {
+    _: 'Nora\'s put a Valley Artifact on the front shelf. First one in the wing, folks say.',
+    agnes: 'Our first Valley Artifact, dear. I am putting it where the afternoon light reaches. It has waited long enough.',
+    ruth: 'Nora showed me the first artifact from the mud. Somebody\'s whole afternoon a hundred years ago, and now it\'s on a shelf.',
+    gideon: 'Nora\'s first artifact. Flint, she says. I\'d have sold it for a whetstone, so it\'s a good thing it went to a museum.',
+  },
+  first_mineral: {
+    _: 'The Hollow Minerals wing has its first stone under glass. Caleb\'s been telling everybody about its grain.',
+    agnes: 'Our first Hollow Mineral, dear! Caleb came by to argue about the label. I let him hold the card, not the stone.',
+    gideon: 'First mineral in Nora\'s new wing. Hardness, cleavage, grain: I could have told her all that from here. She had to weigh it herself.',
+    clara: 'Nora has a mineral under glass now, and Wren says it hums. It does not hum. I checked it with the meter. She\'s very disappointed.',
+  },
+  artifact_wing: {
+    _: 'All twelve Valley Artifacts are in Nora\'s cases. There\'s a brass plaque under the wing now.',
+    agnes: 'Twelve artifacts, dear. The whole wing. I stood in front of it before opening and had to have a sit-down.',
+    ruth: 'Twelve pieces of the valley\'s old life in one room. Earl\'s granddaddy would have stood there with his hat in his hand.',
+    gideon: 'Twelve artifacts under glass. I\'ve handled half of them at the forge and broke none. That\'s a record.',
+  },
+  mineral_wing: {
+    _: 'The Hollow Minerals cases are full, all twelve. Nora\'s added a little lamp so the calcite glows.',
+    agnes: 'The Hollow Minerals wing is complete. Twelve stones, and the children press their faces to the glass at the calcite. I clean it every evening.',
+    gideon: 'Twelve minerals, all catalogued. I only disagreed with two labels, and Nora changed one. That\'s progress.',
+    clara: 'Wren made you that geode lamp for finishing the mineral wing. She\'s very proud. The other children think it means the rock sings. It does not. Probably.',
+  },
+};
+
 /** A week or more after a restoration: how it's settled in. */
 const PROJECT_AFTER: Record<string, Lines> = {
   proj_neon: {
@@ -669,8 +714,8 @@ const BUSTER_SAYS = ['Woof!', 'Wuff.', 'Arroo-roo-roo!', 'Hrrmph.', '*snuffle* W
 const MEATY = new Set(['raw_venison', 'foraged_meat', 'smoked_venison', 'venison_stew', 'rabbit_haunch', 'rabbit_pot_pie', 'pepperoni_roll']);
 
 /** What Buster says (and does) when you stop to say hello. */
-export function busterPages(game: Game, tag?: string): string[] {
-  const day = game.clock.day, w = game.weatherNow(), season = game.clock.season;
+export function busterPages(game: Game, tag?: string, season: string = game.clock.season): string[] {
+  const day = game.clock.day, w = game.weatherNow();
   const held = game.selected?.id;
   const say = `BUSTER: "${BUSTER_SAYS[(day + game.talkCount('buster')) % BUSTER_SAYS.length]}"`;
   let act: string;
@@ -720,7 +765,7 @@ function homesteadBark(game: Game, id: string, said: (k: string) => boolean): { 
   return null;
 }
 
-export function barkFor(game: Game, id: string): string | null {
+export function barkFor(game: Game, id: string, season: string = game.clock.season): string | null {
   const day = game.clock.day, p = game.progress;
   const said = (key: string) => p.barks[`${id}:${key}`] !== undefined;
   const saidToday = (key: string) => p.barks[`${id}:${key}`] === day;
@@ -765,6 +810,11 @@ export function barkFor(game: Game, id: string): string | null {
     const d = p.days[`m_${flag}`];
     if (d !== undefined && day > d && day - d <= 3 && !said(flag)) return say(flag, pick(lines, id));
   }
+  // Museum news: first finds in each wing, the Archive and Gift Shop, complete wings.
+  for (const [key, lines] of Object.entries(DONATION_NEWS)) {
+    const d = p.days[`m_${key}`];
+    if (d !== undefined && day > d && day - d <= 4 && !said(`don_${key}`)) return say(`don_${key}`, pick(lines, id));
+  }
   // The Deep Seam: kin brought OUT, the seam sealed (after the finale only).
   const kin = KIN[id];
   if (kin && p.mine.tags[kin[0] as keyof typeof p.mine.tags] === 'out' && !said(`kin_${kin[0]}`)) return say(`kin_${kin[0]}`, kin[1]);
@@ -808,7 +858,7 @@ export function barkFor(game: Game, id: string): string | null {
   const home = homesteadBark(game, id, said);
   if (home) { if (home.own || hash01(day, id) < 0.4) return say(home.key, home.line); say(home.key, ''); }
   // The first week of a new season.
-  const season = game.clock.season, sk = `season_${game.clock.year}_${season}`;
+  const sk = `season_${game.clock.year}_${season}`;
   if (game.clock.dayOfSeason <= 7 && !said(sk) && SEASON[season]) return say(sk, pick(SEASON[season], id));
   // Weather and the hour.
   const morning = game.clock.minutes < 12 * 60;

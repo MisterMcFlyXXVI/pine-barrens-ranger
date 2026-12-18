@@ -72,7 +72,7 @@ export const MINERS: readonly Miner[] = [
   ] },
   { id: 'vance', check: 97, name: 'Clement Vance', age: 44, job: 'fire boss', puzzle: 'crosscut', level: 'MINE_L3', memory: [
     'Check 97 goes on the OUT peg. A safety lamp flame steadies, blue at the root.',
-    'Clement at the kitchen table with his niece on his lap, letting her chalk his initials and the date on a slate the way a fire boss chalks the face each morning. "C.V. -- all clear." She will grow up to be Nora and Harlan\'s mother. He told Garrity no. He went back in for his men anyway.',
+    'Clement at the kitchen table with his niece on his lap, letting her chalk his initials and the date on a slate the way a fire boss chalks the face each morning. "C.V. -- all clear." She will grow up to be Nora and Harlan\'s mother. When the roof began to work he pulled his men back. Garrity blew the whistle and sent them in again. Clement went back in after them.',
   ] },
   { id: 'lusk', check: 103, name: 'Benjy Lusk', age: 11, job: 'trapper boy', puzzle: 'crosscut', level: 'MINE_L3', memory: [
     'Check 103 goes on the OUT peg, the last one. It is very quiet in the lamp house.',

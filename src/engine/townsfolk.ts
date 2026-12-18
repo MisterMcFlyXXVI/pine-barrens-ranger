@@ -235,6 +235,7 @@ export class Townsfolk {
     return {
       minutes: c.minutes,
       weekday: c.weekday,
+      season: c.season,
       festival: game.isFestival(),
       foggyNight: game.dayWeather.evening === 'FOG' && c.minutes >= 1080,
       foggyWeekend: foggyWeekend(game),

@@ -85,14 +85,18 @@ export function objectives(game: Game, act: number): Objective[] {
         { text: 'Carry a Static Radio (craft it at your Porch Workbench)', done: game.inv.count('static_radio') > 0 },
         { text: 'Use the Static Radio at the Radio Ridge Crossroads in the Witching Hour', done: false },
       ];
-    default:
+    default: {
+      // The Deep Seam is an optional post-epilogue expansion hook, never a campaign gate.
+      const core = PROJECTS.filter((x) => x.id !== 'mine');
+      const coreDone = core.filter((x) => p.flags.has(x.flag)).length;
       return [
         { text: `Reach 32 donations: the County Restoration Grant (${p.donations}/32)`, done: p.donations >= 32 },
-        { text: `Fund the Town Restoration Ledger (${PROJECTS.filter((x) => p.flags.has(x.flag)).length}/${PROJECTS.length} projects)`, done: PROJECTS.every((x) => p.flags.has(x.flag)) },
-        { text: 'Re-light the Lamp House and walk up to the open mine gate', done: p.flags.has('mine') && p.flags.has('mine_open') },
+        { text: `Fund the Town Restoration Ledger (${coreDone}/${core.length} core projects)`, done: coreDone === core.length },
+        { text: `  Optional expansion: Fund P4 Mine & Lamp House and walk up to the open mine gate (${p.flags.has('mine_open') ? 'open' : 'locked'})`, done: p.flags.has('mine') && p.flags.has('mine_open'), optional: true },
         { text: `Complete the Cryptid-Dex (${tot.entries}/${HOLLER_CRYPTIDS.length * 2})`, done: tot.entries >= HOLLER_CRYPTIDS.length * 2 },
         { text: `Recover every journal page (${pagesFound(game)}/${JOURNAL_PAGES.length - 1})`, done: pagesFound(game) >= JOURNAL_PAGES.length - 1 },
       ];
+    }
   }
 }
 

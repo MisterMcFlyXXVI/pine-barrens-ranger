@@ -28,7 +28,7 @@ const SCENE_HOLD = 5;
 
 export function sceneTime(game: Game): SceneTime {
   const w = game.weatherNow();
-  return { minutes: game.clock.minutes, weekday: game.clock.weekday, wet: w === 'RAIN' || w === 'STORM', fog: w === 'FOG', storm: w === 'STORM' };
+  return { minutes: game.clock.minutes, weekday: game.clock.weekday, season: game.clock.season, wet: w === 'RAIN' || w === 'STORM', fog: w === 'FOG', storm: w === 'STORM' };
 }
 
 function pts(game: Game, who: HeartScene['who']): number {

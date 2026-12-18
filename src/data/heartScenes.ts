@@ -12,7 +12,7 @@
 import type { MapId } from './mapgen';
 import type { FriendId } from './friends';
 
-export interface SceneTime { minutes: number; weekday: string; wet: boolean; fog: boolean; storm: boolean }
+export interface SceneTime { minutes: number; weekday: string; season: string; wet: boolean; fog: boolean; storm: boolean }
 
 export interface HeartScene {
   id: string;
@@ -192,7 +192,7 @@ export const HEART_SCENES: readonly HeartScene[] = [
     id: 'ruth2', hint: 'Her parlor, a rainy afternoon', who: 'ruth', hearts: 2, map: 'HOUSE_RUTH', when: (t) => t.wet && AFTERNOON(t), title: 'Earl\'s lamp tag',
     lines: [
       'Rain on the windows. Esther opens a cedar box on the table and turns it toward you.',
-      'Inside: a brass tag, stamped 47. PINE HOLLOW No. 3.',
+      'Inside: a brass tag, stamped 47. PINE HOLLOW No. 3. Not one of the twelve on the 1914 board: this one is Earl Haddix\'s.',
       'ESTHER: "Each miner hung his tag on the lamp-house board going in and took it back coming out. If your tag was still on the board at the end of shift, they knew to come looking."',
       '[sad] ESTHER: "Earl came out every day for thirty-one years. March of \'78 he went back in, on the rescue crew, three days digging. He carried Walter Meissgeier out on his back. He couldn\'t get to Danny Vance." She closes the box. "He never forgave himself for that. Harlan never once held it against him. That\'s the kind of man Harlan is."',
     ],
@@ -414,8 +414,8 @@ export const HEART_SCENES: readonly HeartScene[] = [
   },
   /* ---------------- Opa Walter Meissgeier ---------------- */
   {
-    id: 'walter1', hint: 'The High Bald on Radio Ridge, a picking morning (Tue/Fri)', who: 'walter', hearts: 1, map: 'RADIO_RIDGE_AND_CROSSROADS', near: [31, 17, 7],
-    when: (t) => (t.weekday === 'Tue' || t.weekday === 'Fri') && !t.wet && MORNING(t), give: ['mountain_mint', 3], title: 'The High Bald',
+    id: 'walter1', hint: 'The High Bald on Radio Ridge, a picking morning (Tue/Fri, spring to fall)', who: 'walter', hearts: 1, map: 'RADIO_RIDGE_AND_CROSSROADS', near: [31, 17, 7],
+    when: (t) => (t.weekday === 'Tue' || t.weekday === 'Fri') && t.season !== 'Winter' && !t.wet && MORNING(t), give: ['mountain_mint', 3], title: 'The High Bald',
     lines: [
       'Opa Walter is on his knees in the meadow grass at the top of the ridge, a canvas satchel open beside him, wind in his beard.',
       '[happy] OPA WALTER: "You found me! Come, come. This is a bald. No trees, only grass and flowers and sky, right on top of the mountain. Nobody knows why. I think God wanted somewhere to sit down."',
@@ -440,8 +440,8 @@ export const HEART_SCENES: readonly HeartScene[] = [
     ],
   },
   {
-    id: 'walter3', hint: 'The old grade post on the High Bald, a picking day', who: 'walter', hearts: 4, map: 'RADIO_RIDGE_AND_CROSSROADS', near: [37, 15, 6],
-    when: (t) => (t.weekday === 'Tue' || t.weekday === 'Fri') && !t.wet && between(t, h(7), h(15, 30)), give: ['herb_satchel', 1], title: 'The high line',
+    id: 'walter3', hint: 'The old grade post on the High Bald, a picking day (spring to fall)', who: 'walter', hearts: 4, map: 'RADIO_RIDGE_AND_CROSSROADS', near: [37, 15, 6],
+    when: (t) => (t.weekday === 'Tue' || t.weekday === 'Fri') && t.season !== 'Winter' && !t.wet && between(t, h(7), h(15, 30)), give: ['herb_satchel', 1], title: 'The high line',
     lines: [
       'Opa Walter is sitting against the old C&O grade post at the edge of the bald, where the roadbed climbs on into fog and dark red spruce.',
       'OPA WALTER: "The Spruce Knob branch. When I came here, the Shay engines still climbed this, gears grinding, up to Bald Knob. Up there it is cold even in July. Red spruce, moss as deep as your knee, flowers I have no English name for."',
@@ -455,7 +455,7 @@ export const HEART_SCENES: readonly HeartScene[] = [
 /** Post-heart-scene remarks: each remembers once after its heart_<id> flag is set. */
 export const HEART_BARKS: Readonly<Record<string, { npc: string; line: string }>> = {
   agnes1: { npc: 'agnes', line: 'That badge in the drawer -- I am glad you know whose it was. I think it fits the both of us now.' },
-  agnes2: { npc: 'agnes', line: 'You read Clement\'s letters with such care. I slept easier after we talked, dear.' },
+  agnes2: { npc: 'agnes', line: 'You listened to three autumns of letters, dear. I slept easier after we talked.' },
   agnes3: { npc: 'agnes', line: 'I saw you at the memorial looking at the names. Thank you for standing there with me.' },
   agnes4: { npc: 'agnes', line: 'That radio key was never mine to give. It was yours to find. I am glad you let me see it happen.' },
   barney1: { npc: 'barnaby', line: 'Thought about our checkers game all week. You play like someone who listens to the board.' },
