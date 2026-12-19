@@ -214,15 +214,20 @@ export function rackInteract(game: Game, tx: number, ty: number): boolean {
   }
   const stacks = game.inv.slots.map((s, i) => [s, i] as const).filter(([s]) => s && AGEABLE.has(s.id) && (s.q ?? 0) < 2);
   if (!stacks.length) { sfx.blip(); game.openOverlay(new Dialog(['An oak aging rack. Set a jar or jug of apple butter, cider, syrup or lantern fuel, or a wheel of cheese or Tidewater butter, here and the cellar will do the rest: plain to Silver, Silver to Gold, a week at a time. (Cellar Master: 25% faster, and Tidewater cheese and butter sometimes give an extra piece.)'])); return true; }
-  game.openOverlay(new Dialog(['Set something on the rack to age?'], [
-    ...stacks.slice(0, 5).map(([s, i]) => ({ label: `${s!.q ? `${QNAME[s!.q]} ` : ''}${ITEMS[s!.id].name}`, fn: () => {
+  const openPage = (from: number): void => {
+    const page = stacks.slice(from, from + 5);
+    const choices: Choice[] = page.map(([s, i]) => ({ label: `${s!.q ? `${QNAME[s!.q]} ` : ''}${ITEMS[s!.id].name}`, fn: () => {
       game.progress.artisan.racks[k] = { id: s!.id, q: s!.q ?? 0, since: game.clock.day };
       game.inv.removeAt(i, 1);
       sfx.knock();
       game.toast(`You set the ${ITEMS[s!.id].name.toLowerCase()} on the rack.`);
-    } })),
-    { label: 'Never mind', fn: () => undefined },
-  ]));
+    } }));
+    const rest = stacks.length - (from + page.length);
+    if (rest > 0) choices.push({ label: `More to choose (${rest} more)`, fn: () => openPage(from + 5) });
+    choices.push({ label: 'Never mind', fn: () => undefined });
+    game.openOverlay(new Dialog([from ? `Set something on the rack to age? (${from + 1}-${from + page.length} of ${stacks.length})` : 'Set something on the rack to age?'], choices));
+  };
+  openPage(0);
   return true;
 }
 

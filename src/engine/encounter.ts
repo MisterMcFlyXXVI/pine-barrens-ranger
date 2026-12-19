@@ -634,6 +634,10 @@ export class Encounter implements Overlay {
     this.nudged = true;
     const swapped = this.game.kit.document !== 'flash_photo';
     if (swapped) this.game.kit.document = 'flash_photo';
+    if (this.has('flashImmune')) {
+      this.say(`Trust is high enough for a GOLD LONG EXPOSURE!${swapped ? ' FLASH PHOTO is now in your DOCUMENT slot.' : ''} A flash passes through it: hold steady and focus before Trust hits 100.`);
+      return;
+    }
     this.say(`Trust is high enough for a GOLD PHOTO!${swapped ? ' FLASH PHOTO is now in your DOCUMENT slot.' : ''} Shoot before Trust hits 100.`);
   }
 
@@ -723,6 +727,8 @@ export class Encounter implements Overlay {
     this.say(`You use the ${moveName(id)}.`);
     if (id === 'mimic_call') this.mimicUsed = true;
     if (id === 'parabolic_dish') this.stanceKnown = true;
+    // Suppress a howl first, before any branch below returns, so the dish or radio silences the Howler on every path.
+    if (this.has('howl') && (id === 'static_radio' || id === 'parabolic_dish')) { this.howlSuppressed = true; this.say('Your signal drowns out its howling!'); }
     const win = (trust: number, msg: string, calm = 0) => {
       this.because('MOVE SUITED IT');
       this.addTrust(trust); if (calm) this.addStartle(-calm);
@@ -745,8 +751,6 @@ export class Encounter implements Overlay {
     if (this.has('beast') && id === 'silver_bell' && breathPrev) return win(30, 'The silver tone rings out over your stillness. The beast lowers its hackles.', 15);
     if (this.has('stillness') && id === 'dim_lantern' && breathPrev) return win(30, `Perfectly still, you raise the lantern. The ${n} steps closer.`);
     if (this.has('proud') && (id === 'brass_bell' || id === 'parabolic_dish')) return win(25, `You stand your ground. The ${n} respects that.`);
-    // Suppress the howl before the vocal branch returns, so the dish silences the Howler either way.
-    if (this.has('howl') && (id === 'static_radio' || id === 'parabolic_dish')) { this.howlSuppressed = true; this.say('Your signal drowns out its howling!'); }
     if (this.has('vocal') && id === 'parabolic_dish') return win(30, `The dish catches its calls perfectly. The ${n} seems flattered.`);
     if (id === 'foghorn_call') {
       if (this.has('coastal')) return win(30, `The foghorn moans out over the water, and far off a bell buoy answers. The ${n} turns toward the sound, settled, as if it knows the call.`, 10);
@@ -880,7 +884,11 @@ export class Encounter implements Overlay {
     }
     if (this.has('thief') && this.gainThisTurn < 10 && this.rnd() < 0.6) {
       const bait = this.game.kit.bait;
-      if (inv.count(bait) > 0) { if (this.rnd() < 0.5) noteStolen(this.game, bait, 1, d.id); inv.remove(bait, 1); this.say(`The ${n} snatches a ${ITEMS[bait].name} and scampers back!`); }
+      if (inv.count(bait) > 0 && this.rnd() < 0.5) {
+        noteStolen(this.game, bait, 1, d.id);
+        inv.remove(bait, 1);
+        this.say(`The ${n} snatches a ${ITEMS[bait].name} and scampers back!`);
+      }
     }
     let passive = this.has('squonk') ? 4 : PASSIVE[d.temperament] ?? 3;
     const meadow = ['PINE_TRAIL_AND_ORCHARD', 'RADIO_RIDGE_AND_CROSSROADS', 'CABIN_YARD'].includes(this.game.cur.id);
@@ -1238,7 +1246,11 @@ export class Encounter implements Overlay {
       if (id === 'quick_sketch') return this.trust >= 15 || this.has('squonk') ? R('SAFE', 'safe', 'Quiet notes. Small Startle.') : R('TOO EARLY', 'caution', 'Needs 15% Trust first.');
       if (id === 'plaster_cast') return this.trust >= 40 ? R('EVIDENCE', 'caution', 'Collects a cast. Some Startle.') : R('TOO EARLY', 'risk', 'Needs 40% Trust. Kneeling now startles it.');
       if (!this.hasFilm()) return R('NO FILM', 'risk', 'Out of film.');
-      if (lore && this.has('flashImmune')) return R('NO EFFECT', 'caution', 'The flash passes right through it.');
+      if (lore && this.has('flashImmune')) {
+        return this.window > 0 || this.trust >= this.goldNeed()
+          ? R('LONG EXPOSURE', 'safe', 'No flash: hold the camera steady for a Gold Long Exposure.')
+          : R('LONG EXPOSURE', 'caution', `No flash, no Startle. Hold steady and focus; gold at ${this.goldNeed()}% Trust (now ${Math.round(this.trust)}%).`);
+      }
       if (lore && this.has('flashLove')) return R('IT LOVES IT', 'safe', 'It basks in the flash.');
       if (this.window > 0) return R('PHOTO WINDOW', 'safe', 'Catch this display: a free gold shot.');
       if (this.gear('chronos_shutter') || this.trust >= this.goldNeed()) return R('GOLD READY', 'safe', 'Trust is high enough for a Gold Photo.');

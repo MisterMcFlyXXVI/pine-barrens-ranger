@@ -282,7 +282,7 @@ export function buildTown(): MapDef {
       // MINE_ENTRANCE_PORTAL — the No. 3 adit (opens with Ledger P4; the drift down to the Deep Seam).
       { x: 54, y: 6, w: 1, h: 1, to: 'COAL_MINE', tx: 0, ty: 0, dir: 'up',
         closedMsg: 'Planks are nailed across the mine adit. Caleb says the town could pay to reopen it someday (the Restoration Ledger, at the Historical Society).',
-        grantMsg: 'Fresh timbers shore up the adit. The No. 3 drift is open: step into it to go down to Level 1 (gear up at the Lamp House locker first).' },
+        grantMsg: 'Fresh timbers shore up the adit. The No. 3 drift is open: step inside for the way down. Gear up at the Lamp House locker on the hill first; the lift there goes straight down.' },
       // EXPANSION_RAIL_PORTAL — the restored rail car (Ranger's Rail Pass).
       { x: 72, y: 46, w: 2, h: 1, to: 'EXPANSION_RAIL', tx: 0, ty: 0, dir: 'up',
         closedMsg: 'The rail car is rusted to the tracks. Arthur sighs: "No trains since the storm of \'79."',

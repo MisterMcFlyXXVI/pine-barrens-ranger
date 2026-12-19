@@ -6,13 +6,14 @@
 import type { Game } from './game';
 import type { Dir } from '../util';
 import type { Climb } from '../data/mapgen';
-import { T } from '../data/tiles';
+import { O, T, objProps } from '../data/tiles';
 import { sfx } from '../audio/sfx';
 import { Dialog } from '../ui/menus';
 import { gainXp } from './skills';
 import { note } from './mine';
 import { isMineMap } from '../data/mine';
 import { cramponsOn } from './rail';
+import { tierShort } from './forge';
 
 export const ROPE = 'climbing_rope';
 
@@ -89,6 +90,32 @@ export function climbInteract(game: Game, tx: number, ty: number): boolean {
   p.chain = false;
   pending = { kind: 'climb', c, up };
   return true;
+}
+
+/**
+ * One-line reason a blocked step is refused, naming the exact missing tool or state
+ * (briar scythe tier, deadfall axe tier, boulder pickaxe tier, Bog Waders, Climbing Rope,
+ * the locked Lamp House). Null for plain terrain walls. Call from the movement bump.
+ */
+export function gateRefusal(game: Game, nx: number, ny: number): string | null {
+  const m = game.cur;
+  const g = m.ground(nx, ny), o = m.obj(nx, ny), props = objProps(o);
+  if (g === T.SHALLOW || g === T.SPRING) return 'Deep, cold muck. You need Bog Waders to wade through (Caleb\'s Outfitter in town).';
+  if (g === T.CLIFF) {
+    const pitch = (m.def.climbs ?? []).some((c) => c.x === nx && ny < c.bottom && ny > c.top);
+    if (pitch) return hasRope(game)
+      ? 'An old rope pitch. Face it and press A to climb.'
+      : 'A sheer rock face with an old rope pitch. You need a Climbing Rope (the Outfitter sells them, or braid one on the Workbench from Plant Fiber).';
+    return 'A sheer rock face. Look for stone steps or a switchback trail.';
+  }
+  if (g === T.LEDGE) return 'A rock ledge, too high to climb back up. Ledges only go one way: down. Look for steps or a switchback.';
+  if (props.solid) {
+    if (o === O.LAMP_HOUSE) return 'The lamp house is padlocked. Restore the No. 3 Mine in the Town Restoration Ledger (Caleb\'s Lamp-House Key and the story\'s end) to open it.';
+    const short = props.tool ? tierShort(game, props.tool, o) : null;
+    if (short) return `It barely marks the ${props.name.toLowerCase()}. You need a ${short} (Caleb\'s forge).`;
+    if (m.def.sealed?.has(m.idx(nx, ny))) return 'This one has stood here longer than the town. Leave it be.';
+  }
+  return null;
 }
 
 /** Called when a move completes (before portals and pickups). */

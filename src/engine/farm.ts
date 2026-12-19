@@ -101,7 +101,7 @@ export function barnSiteBlocked(game: Game): string | null {
   const m = game.getMap(YARD);
   for (let y = BARN.y; y < PADDOCK.y + PADDOCK.h; y++) for (let x = PADDOCK.x; x < PADDOCK.x + PADDOCK.w; x++) {
     const i = m.idx(x, y);
-    if (m.placed.has(i) || m.plotIndex(x, y) >= 0 || m.obj(x, y) !== O.NONE) return 'Clear the barn site first: the open ground west of the garden (beds, trees, rocks and things you set out).';
+    if (m.placed.has(i) || m.plotIndex(x, y) >= 0 || m.obj(x, y) !== O.NONE || m.forage.has(i) || m.portalAt(x, y) || m.structureAt(x, y)) return 'Clear the barn site first: the open ground west of the garden (beds, trees, rocks and things you set out).';
   }
   return null;
 }
@@ -439,11 +439,11 @@ function tend(game: Game, a: AnimalState): void {
   if (a.milk) {
     let q = rollQuality(game, 'animal');
     if (q < 2 && a.bond >= 6 && Math.random() < 0.35) q = (q + 1) as 1 | 2;
-    if (!game.inv.canFit(def.milk, q)) { sfx.error(); game.notice(voice('bag')); return; }
     a.milk = false;
-    game.inv.add(def.milk, 1, q);
+    const left = game.inv.add(def.milk, 1, q);
+    if (left) game.storage.add(def.milk, left);
     gainXp(game, 'homestead', 5);
-    bits.push(`You milk ${a.name}: 1 ${q ? `${QNAME[q]} ` : ''}${ITEMS[def.milk].name}.`);
+    bits.push(`You milk ${a.name}: 1 ${q ? `${QNAME[q]} ` : ''}${ITEMS[def.milk].name}.${left ? ' (Your bag is full: it went to your Storage Crate.)' : ''}`);
     sfx.plop();
   }
   if (!bits.length) bits.push(`${a.name} has had her scratch and given her milk today. ${a.fed ? 'She looks content.' : 'She looks hungry: fork some hay into the loft.'}`);
@@ -463,9 +463,11 @@ function barnInteract(game: Game): void {
     game.toast(`You fork ${n} hay into the loft. (${f.hay}/${LOFT_MAX})`);
   } });
   if (f.manure > 0) opts.push({ label: `Shovel manure (${f.manure})`, fn: () => {
-    if (!game.inv.canFit('manure')) { sfx.error(); game.notice(voice('bag')); return; }
-    const n = f.manure; f.manure = 0; game.inv.add('manure', n); sfx.till();
-    game.toast(`${n} barn manure, well rotted. Work it into a bed for Gold odds.`);
+    const n = f.manure; f.manure = 0;
+    const left = game.inv.add('manure', n);
+    if (left) game.storage.add('manure', left);
+    sfx.till();
+    game.toast(`${n} barn manure, well rotted. Work it into a bed for Gold odds.${left ? ' (Some went to your Storage Crate.)' : ''}`);
   } });
   if (!outside(game)) for (const a of f.animals) opts.push({ label: `Tend ${a.name}`, fn: () => tend(game, a) });
   opts.push({ label: 'Leave', fn: () => undefined });

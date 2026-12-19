@@ -16,6 +16,7 @@ import { sfx } from '../audio/sfx';
 import { inRect, panel, slotBox, Rect } from './panel';
 import { drawClipped, More, tapMore } from './readMore';
 import { SplitPicker, drawSplitButton, splitButton } from './split';
+import { REGIONAL_ITEM_IDS } from '../data/regional';
 
 const COLS = 9, S = 18, GAP = 1;
 
@@ -72,6 +73,7 @@ export class StorageMenu implements Overlay {
   private moveStack(game: Game, from: Inventory, to: Inventory, i: number, count?: number): void {
     const st = from.slots[i];
     if (!st) { sfx.error(); return; }
+    if (REGIONAL_ITEM_IDS.has(st.id)) { sfx.error(); game.toast('High Barrens goods stay in the travel satchel.'); return; }
     const want = Math.min(st.n, count ?? st.n);
     const left = to.add(st.id, want, st.q ?? 0);
     const moved = want - left;
@@ -148,7 +150,7 @@ export class StorageMenu implements Overlay {
   draw(game: Game, g: CanvasRenderingContext2D): void {
     const L = this.layout(game);
     panel(g, L.x, L.y, L.w, L.h);
-    drawText(g, 'CABIN STORAGE', L.x + 5, L.y + 4, P.LANTERN);
+    drawText(g, this.cellar === 'pantry' ? 'PANTRY' : this.cellar ? 'ROOT CELLAR' : 'CABIN STORAGE', L.x + 5, L.y + 4, P.LANTERN);
     drawTextRight(g, 'TAP TWICE: MOVE', L.x + L.w - 5, L.y + 4, P.MIST);
     L.grids.forEach((gr, k) => {
       const total = Math.ceil(gr.inv.slots.length / COLS);

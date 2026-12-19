@@ -6,7 +6,7 @@
  */
 import type { Game } from './game';
 import type { Beat, StoryLetter } from './storyBeats';
-import { ask, awayDays, give, say } from './storyBeats';
+import { ask, awayBlock, awayDays, give, say } from './storyBeats';
 import { askWhy, past, setSt, st } from './story';
 import { PAST_EVENTS, PASTS, REASK, TOAST_ASK, TOAST_ECHO, TOAST_REPLY, toastChoices, PAST_BARKS, type Past, type PastChoice } from '../data/backstory';
 import type { LogEntry } from '../data/campaign';
@@ -23,6 +23,8 @@ function choosePast(game: Game, c: PastChoice): void {
   if (c.cost) game.gold -= c.cost;
   if (c.keep) game.afterOverlays(() => give(game, c.keep!));
   if (c.away) {
+    const why = awayBlock(game, c.away);
+    if (why) { game.gold += c.cost ?? 0; game.notice(`You can't get away for ${c.away} days with ${why} so close. See to it first.`); return; }
     // The reply's last page is the homecoming; the rest happens before you go.
     say(game, c.reply.slice(0, 1));
     awayDays(game, c.away, c.reply.slice(1));
@@ -35,7 +37,7 @@ function pastScene(game: Game, p: Past): void {
   const ev = PAST_EVENTS[p];
   ask(game, [`~ ${ev.title.toUpperCase()} ~`, ...ev.lines], ev.choices.map((c) => ({
     label: c.label,
-    locked: c.cost && game.gold < c.cost ? `you need ${c.cost}g` : undefined,
+    locked: c.cost && game.gold < c.cost ? `you need ${c.cost}g` : c.away && awayBlock(game, c.away) ? `can't get away with ${awayBlock(game, c.away)} so close` : undefined,
     fn: () => choosePast(game, c),
   })));
 }

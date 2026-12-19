@@ -169,7 +169,9 @@ export function sealShortcuts(def: MapDef): void {
           if (!base[k] || after[k] || k === t) continue;
           const plain = !TRAIL_GROUND.has(def.ground[k]) && !WATERY.has(def.ground[k]) && !def.signs.has(k) && !def.anchors.has(k) && !def.structAt.has(k)
             && !objProps(def.objects[k]).interact && !route?.has(k);
-          if (!plain || lost.length >= 8) ok = false; else lost.push(k);
+          // A pocket of up to 40 plain tiles may be filled in (same budget as the treeline above), so a wide
+          // meadow loop cannot stop the seal short of MIN_DETOUR.
+          if (!plain || lost.length >= 40) ok = false; else lost.push(k);
         }
         if (ok) {
           sealed.add(t);

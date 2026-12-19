@@ -18,6 +18,7 @@ import { drawClipped, More, tapMore } from './readMore';
 import { ITEMS } from '../data/items';
 import { sellPrice, QNAME } from '../engine/skills';
 import { noteShipped } from '../engine/digs';
+import { REGIONAL_ITEM_IDS } from '../data/regional';
 import { SplitPicker, drawSplitButton, splitButton } from './split';
 
 const COLS = 9, S = 18, GAP = 1;
@@ -73,6 +74,7 @@ export class SellMenu implements Overlay {
     if (!slot) { sfx.error(); return; }
     // Copy it first: removing from the bag changes the slot's stack in place.
     const id = slot.id, n = Math.min(slot.n, count ?? slot.n), q = slot.q ?? 0, unit = unitPrice(game, id, q);
+    if (REGIONAL_ITEM_IDS.has(id)) { sfx.error(); game.toast('High Barrens goods sell on the train, not here.'); return; }
     if (!unit) { sfx.error(); game.toast(this.mode === 'bin' ? `${ITEMS[id].name} can't be shipped.` : `Caleb shakes his head: "Keep that one."`); return; }
     game.inv.removeAt(i, n);
     noteShipped(game, id);

@@ -148,7 +148,10 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
     if (!game.inv.canFit(d.item)) { sfx.error(); game.toast(voice('bag')); return; }
     if (d.obj === O.ROOT_CELLAR && game.cellar.slots.some((st) => st)) { sfx.error(); game.notice('Empty the root cellar before you fill it in.'); return; }
     if (d.obj === O.SMOKEHOUSE && Object.keys(days).some((k) => (k.startsWith('smoke:') || k.startsWith('smoked:')) && days[k] > 0)) { sfx.error(); game.notice('Take out what\'s hanging in the smokehouse first.'); return; }
-    m.removeObject(m.idx(x, y)); game.inv.add(d.item, 1); sfx.confirm();
+    const pi = m.idx(x, y);
+    m.removeObject(pi); game.inv.add(d.item, 1); sfx.confirm();
+    if (d.obj === O.BEE_SKEP) delete days[`skep_${pi}`];
+    delete game.progress.artisan.machines[`${m.id}:${pi}`];
     game.toast(`${d.name} back in your bag.`);
   } };
   if (d.machine) {
@@ -173,11 +176,13 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
       if (!game.progress.flags.has('hens')) { lines.push('An empty coop, smelling of new pine. Somebody in town said they\'d bring you hens. (They come the morning after you build it.)'); break; }
       const n = eggsToday(game);
       if (n) {
-        if (!game.inv.canFit('foraged_egg')) { sfx.error(); game.notice('Your bag is full. Make room for the eggs.'); return true; }
-        days.eggs = day; for (let k = 0; k < n; k++) game.inv.add('foraged_egg', 1, rollQuality(game, 'animal')); gainXp(game, 'homestead', 3 * n); sfx.cluck(); sfx.harvest();
+        days.eggs = day;
+        let stored = 0;
+        for (let k = 0; k < n; k++) { const left = game.inv.add('foraged_egg', 1, rollQuality(game, 'animal')); if (left) { game.storage.add('foraged_egg', left); stored += left; } }
+        gainXp(game, 'homestead', 3 * n); sfx.cluck(); sfx.harvest();
         game.particles.pop(x * 16 + 8, y * 16 + 4, HS.egg[0]);
         const hens = henNames(game.getMap(YARD).countPlaced(O.CHICKEN_COOP));
-        game.toast(`${n} warm egg${n === 1 ? '' : 's'} from ${hens.slice(day % hens.length).concat(hens).slice(0, Math.min(hens.length, n)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Esther would be proud.`);
+        game.toast(`${n} warm egg${n === 1 ? '' : 's'} from ${hens.slice(day % hens.length).concat(hens).slice(0, Math.min(hens.length, n)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Esther would be proud.${stored ? ' (Bag full: the rest went to your Storage Crate.)' : ''}`);
         return true;
       }
       sfx.cluck();
@@ -197,9 +202,11 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
       const key = `skep_${m.idx(x, y)}`, last = days[key] ?? day;
       if (game.clock.season === 'Winter') { lines.push('The bees are clustered for winter, a low hum through the straw. No honey till spring.'); break; }
       if (day - last >= 3) {
-        if (!game.inv.canFit('wild_honeycomb')) { sfx.error(); game.notice('Your bag is full. Make room for the honeycomb.'); return true; }
-        days[key] = day; game.inv.add('wild_honeycomb', 1, rollQuality(game, 'animal')); gainXp(game, 'homestead', 4); sfx.harvest();
-        game.toast('You lift a comb of wild honey from the skep. The bees grumble but let you.');
+        days[key] = day;
+        const left = game.inv.add('wild_honeycomb', 1, rollQuality(game, 'animal'));
+        if (left) game.storage.add('wild_honeycomb', left);
+        gainXp(game, 'homestead', 4); sfx.harvest();
+        game.toast(`You lift a comb of wild honey from the skep. The bees grumble but let you.${left ? ' (Bag full: it went to your Storage Crate.)' : ''}`);
         return true;
       }
       lines.push(`${d.look} (Honey in ${3 - (day - last)} day${3 - (day - last) === 1 ? '' : 's'}.)`);
@@ -210,10 +217,13 @@ export function decoInteract(game: Game, tx: number, ty: number): boolean {
       if (ready.length) {
         for (const k of ready) {
           const id = k.slice(7);
-          if (!game.inv.canFit(id)) { sfx.error(); game.notice('Your bag is full. Make room for what\'s in the smokehouse.'); return true; }
+          if (!ITEMS[id]) { delete days[k]; continue; }
           const extra = prof(game, 'cellar') && Math.random() < 0.25 ? 1 : 0;
-          game.inv.add(id, days[k] + extra); gainXp(game, 'homestead', 5 * days[k]);
-          game.toast(`${days[k] + extra} ${ITEMS[id].name} out of the smokehouse.${extra ? ' (Cellar Master: one more than you hung.)' : ''}`); delete days[k];
+          const total = days[k] + extra;
+          const left = game.inv.add(id, total);
+          if (left) game.storage.add(id, left);
+          gainXp(game, 'homestead', 5 * days[k]);
+          game.toast(`${total} ${ITEMS[id].name} out of the smokehouse.${extra ? ' (Cellar Master: one more than you hung.)' : ''}${left ? ' (Bag full: some went to your Storage Crate.)' : ''}`); delete days[k];
         }
         sfx.harvest();
         return true;

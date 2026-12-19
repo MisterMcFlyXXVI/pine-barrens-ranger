@@ -26,7 +26,7 @@ import { RAIL_BEATS } from './rail';
 import { TIDE_BEATS } from './tidewater';
 import { GHOST_BEATS } from './ghost';
 import { RESONANCE_BEATS } from './storyResonance';
-import { missedOvernight } from './storyThreads';
+import { missedOvernight, timedSoon } from './storyThreads';
 
 export interface Beat {
   id: string;
@@ -145,6 +145,12 @@ export function give(game: Game, id: string, n = 1): void {
   else game.toast(`You got ${ITEMS[id].name}.`);
 }
 
+/** Why you can't leave the valley for `n` days right now (a dated story moment falls inside the trip), or null. */
+export function awayBlock(game: Game, n: number): string | null {
+  if (game.progress.days.finale === game.clock.day) return 'the finale at the station';
+  return timedSoon(game, n);
+}
+
 /**
  * You're away from Pine Hollow for a few days: the nights pass (crops grow,
  * mail comes, the town carries on), and Artie drives you home from the Elkins depot.
@@ -153,6 +159,9 @@ export function awayDays(game: Game, n: number, back: string[]): void {
   // Never run the "days away" hop while a Rail Pass trip is in progress: the trip's own
   // overnight and return path stays in charge of the clock, beds and the kit.
   if (game.rail.trip) return;
+  // A dated story appointment inside the trip window: you can't be gone over it.
+  const block = awayBlock(game, n);
+  if (block) { game.afterOverlays(() => { sfx.error(); game.openOverlay(new Dialog([`You can't get away for ${n} days with ${block} so close. See to it first; the road will still be there after.`])); }); return; }
   game.afterOverlays(() => {
     sfx.whistle();
     game.transition(() => {

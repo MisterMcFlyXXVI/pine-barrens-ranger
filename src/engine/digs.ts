@@ -51,6 +51,7 @@ const MINERAL_IDS = MINERALS.map((a) => a[0]);
 /** Overnight: yesterday's spots grow over; new ones turn up (more after rain, and in the spring thaw). */
 export function digsOvernight(game: Game): string[] {
   const d = game.progress.digs;
+  const lines = reviewOvernight(game);
   for (const k of d.spots) {
     const [map, i] = k.split(':');
     const m = game.getMap(map as MapId), idx = Number(i);
@@ -71,7 +72,7 @@ export function digsOvernight(game: Game): string[] {
       placed++;
     }
   }
-  return wet ? ['The rain has turned up the ground: more dig spots than usual out in the valley today.'] : [];
+  return wet ? [...lines, 'The rain has turned up the ground: more dig spots than usual out in the valley today.'] : lines;
 }
 
 function geodeFor(map: MapId): string {
@@ -225,8 +226,9 @@ function donate(game: Game, id: string, kind: 'artifact' | 'mineral'): void {
 /* ------------------------------------------------------------------ */
 
 const FRIEND_IDS = Object.keys(FRIENDS) as FriendId[];
-/** What counts as a distinct shippable good. */
-const SHIPPABLE = Object.values(ITEMS).filter((i) => i.price > 0 && ['crop', 'forage', 'food', 'bait', 'material'].includes(i.kind)).map((i) => i.id);
+/** What counts as a distinct shippable good. Museum pieces and dig finds are left out: donating is their job. */
+const DONATION_ONLY = new Set<string>([...ARTIFACT_IDS, ...MINERAL_IDS, ...Object.keys(GEODES), 'clay', 'almanac_leaf']);
+const SHIPPABLE = Object.values(ITEMS).filter((i) => i.price > 0 && ['crop', 'forage', 'food', 'bait', 'material'].includes(i.kind) && !DONATION_ONLY.has(i.id)).map((i) => i.id);
 const CRAFTABLE = RECIPES.map((r) => r.id);
 
 export function noteShipped(game: Game, id: string): void { if (!game.progress.digs.shipped.includes(id)) game.progress.digs.shipped.push(id); }
@@ -326,22 +328,28 @@ const SAY: readonly (readonly string[])[] = [
 
 let summoning = false;
 
-/** On the last day of Winter (or the first week after, if you were out), Caleb walks up to the cabin with his notebook. */
-export function reviewTick(game: Game): void {
+/** Queue every finished year that has no stars yet, oldest first. */
+function queueReviews(game: Game): void {
   const p = game.progress, d = p.digs;
   if (!d.snap) { d.snap = snapNow(game); return; }
-  const c = game.clock, dos = ((c.day - 1) % 28) + 1;
-  // A year's review comes due at Winter 28; Spring 1-7 is the grace week. Miss that and it queues
-  // here instead of vanishing, so no year permanently loses its stars.
+  const c = game.clock, dos = c.dayOfSeason;
   const endOfWinter = c.season === 'Winter' && dos === 28;
-  const due = endOfWinter ? c.year : c.year > 1 ? c.year - 1 : 0;
-  if (due && d.stars[String(due)] === undefined) {
-    if (!d.pending.includes(due)) d.pending.push(due);
-    d.pending.sort((a, b) => a - b);
+  // At Winter 28 the ending year is due; from Spring 1 onward, every earlier year is due.
+  const latest = endOfWinter ? c.year : c.year > 1 ? c.year - 1 : 0;
+  for (let y = 1; y <= latest; y++) {
+    if (d.stars[String(y)] === undefined && !d.pending.includes(y)) d.pending.push(y);
   }
-  if (summoning) return;
   d.pending = d.pending.filter((y) => d.stars[String(y)] === undefined);
-  if (!d.pending.length) return;
+  d.pending.sort((a, b) => a - b);
+}
+
+/** On the last day of Winter (or the first week after, if you were out), Caleb walks up to the cabin with his notebook. */
+export function reviewTick(game: Game): void {
+  const d = game.progress.digs;
+  if (!d.snap) { d.snap = snapNow(game); return; }
+  queueReviews(game);
+  if (summoning || !d.pending.length) return;
+  const c = game.clock;
   const year = d.pending[0];
   if (game.cur.id !== 'CABIN_YARD' || game.overlays.length || c.minutes < 9 * 60 || c.minutes > 19 * 60) return;
   summoning = true;
@@ -352,6 +360,24 @@ export function reviewTick(game: Game): void {
   });
 }
 
+/**
+ * Safety net: if a review is still owed once the Spring 1-7 grace week has passed, it runs on the next
+ * overnight (after the sleep summary closes) so a year can never be silently skipped. Pending reviews
+ * stay on the queue during the grace week and Caleb still catches you on the next cabin-yard visit.
+ */
+function reviewOvernight(game: Game): string[] {
+  const d = game.progress.digs;
+  if (!d.snap) { d.snap = snapNow(game); return []; }
+  queueReviews(game);
+  if (!d.pending.length) return [];
+  const c = game.clock;
+  if (c.season === 'Spring' && c.dayOfSeason <= 7) return [];
+  const year = d.pending[0];
+  d.pending = d.pending.filter((y) => y !== year);
+  if (d.stars[String(year)] === undefined) game.afterOverlays(() => { if (d.stars[String(year)] === undefined) runReview(game, year); });
+  return [`Caleb's year-end review for Year ${year} is owed. He knocks at the cabin door this morning.`];
+}
+
 function runReview(game: Game, year: number): void {
   const d = game.progress.digs;
   const s = reviewScores(game), total = s.reduce((a, b) => a + b, 0);
@@ -360,7 +386,8 @@ function runReview(game: Game, year: number): void {
   d.stars[String(year)] = stars;
   d.snap = snapNow(game);
   const pages = [
-    `CALEB: "Year's end. I told Harlan I'd do this for whoever had the cabin. Sit down a minute." He takes a pencil stub and a pocket notebook out of his coat.`,
+    `YEAR ${year} REVIEW.`,
+    `CALEB: "Year ${year}'s end. I told Harlan I'd do this for whoever had the cabin. Sit down a minute." He takes a pencil stub and a pocket notebook out of his coat.`,
     ...REVIEW_CATEGORIES.map((cat, i) => `${cat.toUpperCase()}: ${'*'.repeat(s[i])}${'.'.repeat(5 - s[i])}  ${SAY[i][s[i]]}`),
     stars ? `CALEB: "That's ${stars} star${stars > 1 ? 's' : ''}." He takes ${stars > 1 ? `${stars} little iron-and-oak stars` : 'a little iron-and-oak star'} out of his pocket, and goes inside to fit ${stars > 1 ? 'them' : 'it'} to the plaque over your mantel.${stars > best && best ? ' More than last year.' : ''}`
       : 'CALEB: "No stars this year. That\'s not a judgment. It\'s a starting place. I\'ll be back next winter."',

@@ -273,7 +273,7 @@ export const PAST_EVENTS: Record<Past, PastEvent> = {
     title: 'The ring',
     lines: [
       'Esther Haddix is at the Miners\' Memorial with a bunch of ramps, the way she is most evenings. She sees you and makes room on the bench.',
-      'ESTHER: "Earl\'s been gone six years." She holds up her left hand: a thin gold band, worn smooth. "Still on. People ask when I\'ll take it off, like it\'s a coat I forgot I had on."',
+      'ESTHER: "Earl\'s been gone nine years." She holds up her left hand: a thin gold band, worn smooth. "Still on. People ask when I\'ll take it off, like it\'s a coat I forgot I had on."',
       'She looks at your hand, then at your face. ESTHER: "Yours is still on too. Nobody\'s got a right to tell you what to do with it. But I\'ll sit here while you decide, if you like."',
     ],
     choices: [

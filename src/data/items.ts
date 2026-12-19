@@ -108,7 +108,7 @@ const base: ItemDef[] = [
   { id: 'timber', name: 'Timber', kind: 'material', price: 12, stack: 99, desc: 'Sawn planks for building. Salvaged from fallen logs, stumps and old lumber, or bought at the General Store.' },
   { id: 'lucky_clover', name: 'Lucky Clover', kind: 'food', price: 40, stack: 20, edible: 25, buff: 'lucky', desc: 'Four leaves, left by something small and antlered. +25 energy. Lucky: double Rare Variant odds today.' },
   // ---- Keepsakes from the townsfolk (can't be shipped or gifted) ----
-  { id: 'radio_key', name: "Harlan's Brass Radio Key", kind: 'keepsake', price: 0, stack: 1, desc: 'The Morse key from the warden cabin set. Nora kept it in the Archive. Your porch radio reaches the ridge with it.' },
+  { id: 'radio_key', name: "Harlan's Brass Radio Key", kind: 'keepsake', price: 0, stack: 1, desc: 'The Morse key from the warden cabin set. Nora kept it in the Archive; she gives it to you in her 5-heart night scene in the Archive Basement. Your porch radio reaches the ridge with it.' },
   { id: 'conductor_whistle', name: "Artie's Conductor Whistle", kind: 'keepsake', price: 0, stack: 1, desc: 'Brass, worn smooth. Blow it at any repaired handcar stop and Artie comes running, any hour.' },
   { id: 'lamphouse_key', name: 'Lamp-House Key', kind: 'keepsake', price: 0, stack: 1, desc: 'The key to the old Pine Hollow No. 3 lamp house. Caleb kept it 19 years. (Town Restoration: the Mine.)' },
   { id: 'binocular_strap', name: "Harlan's Binocular Strap", kind: 'keepsake', price: 0, stack: 1, desc: 'Leather, initialed H.V. With it slung round your neck you spot one more cryptid clue at a time.' },
@@ -259,7 +259,7 @@ export const CATALOG: readonly CatalogTab[] = [
 /** Inventory kinds that can be thrown as bait in an encounter. */
 export const BAIT_KINDS: ReadonlySet<ItemKind> = new Set<ItemKind>(['crop', 'forage', 'bait', 'material']);
 /** Artisan food & drink that also work as bait (Tier 3/4 lures). */
-export const EXTRA_BAIT_IDS: ReadonlySet<string> = new Set(['sweet_cider', 'apple_butter']);
+export const EXTRA_BAIT_IDS: ReadonlySet<string> = new Set(['sweet_cider', 'apple_butter', 'pickled_ramps', 'smoked_egg', 'smoked_cheese']);
 
 export const STARTING_ITEMS: ReadonlyArray<[string, number]> = [
   ['hoe', 1], ['watering_can', 1], ['machete', 1], ['felling_axe', 1], ['pickaxe', 1],

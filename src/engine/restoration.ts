@@ -10,7 +10,7 @@ import { museumHoldings } from '../data/donations';
 import type { Project, ProjectId } from '../data/restoration';
 import { ITEMS } from '../data/items';
 import { O } from '../data/tiles';
-import { addProjectNeed, haveCount, PROJ_PREFIX, removeNeed } from './materials';
+import { addProjectNeed, countOwned, missingMats, PROJ_PREFIX, removeNeed } from './materials';
 import { Dialog } from '../ui/menus';
 import { sfx } from '../audio/sfx';
 import { music } from '../audio/music';
@@ -49,11 +49,14 @@ function showProject(game: Game, p: Project, where: 'museum' | 'bench'): void {
   const back = { label: 'Back', fn: () => openLedger(game, where) };
   if (funded(game, p.id)) { game.openOverlay(new Dialog([`${p.num} ${p.title.toUpperCase()}: FUNDED.`, p.done[p.done.length - 1]], [back])); return; }
   const gold = projectGold(game, p);
-      const mats = p.mats.map(([it, n]) => `${n} ${ITEMS[it].name} (bag ${game.inv.count(it)}, crate ${game.storage.count(it)}, pantry ${game.pantry.count(it)})`).join(', ');
+  const mats = p.mats.map(([it, n]) => {
+    const o = countOwned(game, it);
+    return `${n} ${ITEMS[it].name} (bag ${o.bag}, crate ${o.crate}, pantry ${o.pantry})`;
+  }).join(', ');
   const locked = lockedWhy(game, p);
-  const short = p.mats.filter(([it, n]) => haveCount(game, it) < n).map(([it, n]) => `${n - haveCount(game, it)} ${ITEMS[it].name}`);
+  const short = missingMats(game, p.mats).map((m) => `${m.short} ${m.name}`);
   const can = !locked && short.length === 0 && game.gold >= gold;
-  const pages = [`${p.num} ${p.title.toUpperCase()}. ${p.pitch}`, `Needs: ${mats}, and ${gold}g (you have ${game.gold}g). Materials in your Storage Crate count.`];
+  const pages = [`${p.num} ${p.title.toUpperCase()}. ${p.pitch}`, `Needs: ${mats}, and ${gold}g (you have ${game.gold}g). Materials in your bag, Storage Crate and kitchen pantry all count.`];
   if (!locked) {
     const need = [...short, ...(game.gold < gold ? [`${gold - game.gold}g more`] : [])];
     pages.push(need.length ? `Still missing: ${need.join(', ')}.` : 'You have everything. Fund it!');

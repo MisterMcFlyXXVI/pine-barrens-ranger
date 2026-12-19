@@ -98,14 +98,14 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'squonk', num: 4, name: 'Squonk', tier: 1, maps: ['OLD_GROWTH_AND_SAWMILL'], times: 'ANY', weather: ['RAIN'],
-    lures: ['wild_onion'], stances: ['SHY'], temperament: 'skittish', startStartle: 50, traits: ['squonk'],
+    lures: ['wild_onion', 'pickled_ramps'], stances: ['SHY'], temperament: 'skittish', startStartle: 50, traits: ['squonk'],
     drop: d('squonk_tear', 'Squonk Tear Vial', 'A vial of salty tears. It cried the whole time.', 65),
     look: 'A drooping, warty pig-thing that weeps constantly.',
     notes: 'Starts half-startled and weeps louder each turn. A Quick Sketch is completely safe.',
   },
   {
     id: 'albatwitch', num: 5, name: 'Albatwitch', tier: 1, maps: ['PINE_TRAIL_AND_ORCHARD'], zones: ['orchard'], times: ['DUSK'], weather: 'ANY',
-    lures: ['wild_apple', 'apple_cider'], stances: ['CURIOUS'], temperament: 'neutral', traits: ['thief', 'mimicLove'],
+    lures: ['wild_apple', 'apple_cider', 'sweet_cider', 'pear'], stances: ['CURIOUS'], temperament: 'neutral', traits: ['thief', 'mimicLove'],
     drop: d('albatwitch_core', 'Gnawed Apple Core', 'Tiny teeth marks. Still sticky.', 40),
     look: 'A tiny hunched ape juggling a red apple.',
     notes: 'Haunts the Apple Grove at dusk. Steals your bait on turns you fail to impress it. Adores Mimic Call.',
@@ -268,7 +268,7 @@ export const CRYPTIDS: readonly CryptidDef[] = [
   },
   {
     id: 'pigman', num: 28, name: 'Pigman of Northfield', tier: 3, maps: ['OLD_GROWTH_AND_SAWMILL'], zones: ['sawmill'], times: ['NIGHT'], weather: 'ANY',
-    lures: ['sweet_corn', 'fermented_mash', 'apple_butter'], stances: ['AGITATED', 'SHY'], temperament: 'territorial', traits: ['feedFirst'],
+    lures: ['sweet_corn', 'fermented_mash', 'apple_butter', 'smoked_egg', 'smoked_cheese'], stances: ['AGITATED', 'SHY'], temperament: 'territorial', traits: ['feedFirst'],
     drop: d('pigman_button', 'Overall Button', 'A brass button from tattered overalls.', 120),
     look: 'A hulking biped in tattered overalls with a pale porcine snout.',
     notes: 'Feed it bait before using Crouch Step or Flash Photo, or it panics.',

@@ -215,7 +215,9 @@ export function developFilm(game: Game): number {
 
 /** The species pool for a map: Valley cryptids in the Holler, the regional ones at a Rail Pass stop. */
 function poolFor(map: string): readonly CryptidDef[] {
-  return map.startsWith('BARRENS_') || map.startsWith('TIDEWATER_') ? REGIONAL : CRYPTIDS.filter((c) => !c.deep);
+  if (map.startsWith('BARRENS_') || map.startsWith('TIDEWATER_') || map.startsWith('GHOST_')) return REGIONAL;
+  if (map === 'MINE_L4') return CRYPTIDS;
+  return CRYPTIDS.filter((c) => !c.deep);
 }
 
 /** The cryptids that share a map with the frame, unlogged ones first. */

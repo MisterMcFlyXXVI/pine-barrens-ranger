@@ -14,34 +14,51 @@ export const PROJ_PREFIX = 'proj:';
 
 export interface Need { recipe: string; qty: number }
 
-export interface NeedPart { id: string; name: string; need: number; bag: number; crate: number; have: number }
+export interface NeedPart { id: string; name: string; need: number; bag: number; crate: number; pantry: number; have: number }
 export interface NeedStatus { need: Need; recipe: Recipe; name: string; parts: NeedPart[]; ready: boolean; missing: number; project?: ProjectId }
 
 export const RECIPE_BY_ID: Record<string, Recipe> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
-/** Total of an item the workbench can use: bag + Storage Crate. */
+/** Where an item is held, and its total: bag + Storage Crate + kitchen pantry. One helper for every count check. */
+export function countOwned(game: Game, id: string): { bag: number; crate: number; pantry: number; have: number } {
+  const bag = game.inv.count(id), crate = game.storage.count(id), pantry = game.pantry.count(id);
+  return { bag, crate, pantry, have: bag + crate + pantry };
+}
+
+/** Total of an item the workbench or the Ledger can use: bag + Storage Crate + pantry. */
 export function haveCount(game: Game, id: string): number {
-  return game.inv.count(id) + game.storage.count(id) + game.pantry.count(id);
+  return countOwned(game, id).have;
+}
+
+export interface MatShort { id: string; name: string; need: number; have: number; short: number }
+
+/** The shared shortfall list for any material list (Ledger projects, upgrades, machine work). */
+export function missingMats(game: Game, mats: ReadonlyArray<readonly [string, number]>): MatShort[] {
+  const out: MatShort[] = [];
+  for (const [id, need] of mats) {
+    const have = haveCount(game, id);
+    if (have < need) out.push({ id, name: ITEMS[id]?.name ?? id, need, have, short: need - have });
+  }
+  return out;
+}
+
+function partFor(game: Game, id: string, need: number): NeedPart {
+  const o = countOwned(game, id);
+  return { id, name: ITEMS[id]?.name ?? id, need, bag: o.bag, crate: o.crate, pantry: o.pantry, have: o.have };
 }
 
 export function needStatus(game: Game, need: Need): NeedStatus | null {
   if (need.recipe.startsWith(PROJ_PREFIX)) {
     const pr = PROJECT_BY_ID[need.recipe.slice(PROJ_PREFIX.length) as ProjectId];
     if (!pr || game.progress.flags.has(pr.flag)) return null;
-    const parts = pr.mats.map(([id, n]) => {
-      const bag = game.inv.count(id), crate = game.storage.count(id), pantry = game.pantry.count(id);
-      return { id, name: ITEMS[id]?.name ?? id, need: n, bag, crate, have: bag + crate + pantry };
-    });
+    const parts = pr.mats.map(([id, n]) => partFor(game, id, n));
     const missing = parts.reduce((a, p) => a + Math.max(0, p.need - p.have), 0);
     const recipe: Recipe = { id: need.recipe, out: '', qty: 1, inputs: pr.mats };
     return { need, recipe, name: `${pr.num} ${pr.title}`, parts, ready: missing === 0, missing, project: pr.id };
   }
   const recipe = RECIPE_BY_ID[need.recipe];
   if (!recipe) return null;
-  const parts = recipe.inputs.map(([id, n]) => {
-    const bag = game.inv.count(id), crate = game.storage.count(id), pantry = game.pantry.count(id);
-    return { id, name: ITEMS[id]?.name ?? id, need: n * need.qty, bag, crate, have: bag + crate + pantry };
-  });
+  const parts = recipe.inputs.map(([id, n]) => partFor(game, id, n * need.qty));
   const missing = parts.reduce((a, p) => a + Math.max(0, p.need - p.have), 0);
   return { need, recipe, name: ITEMS[recipe.out]?.name ?? recipe.out, parts, ready: missing === 0, missing };
 }

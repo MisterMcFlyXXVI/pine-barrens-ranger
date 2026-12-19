@@ -121,7 +121,7 @@ import type { Ending } from './storyFinale';
 import { altarInteract, altarPrompt, applyAltars, boonWeather, drawResonanceBanner, festivalRareFactor, resonanceOvernight, resonanceRareMult, resonanceTick, resonanceUse } from './resonance';
 import { applySecrets, secretInteract, secretPrompt, secretTool, crossroadsRitual, atCrossroadsMidnight, wishFountain, secretRareMult, secretsTick, wishToday } from './secrets';
 import { SellMenu, type Sale } from '../ui/shipping';
-import { ledgeStep, landed, climbInteract, climbPrompt } from './climb';
+import { ledgeStep, landed, climbInteract, climbPrompt, gateRefusal } from './climb';
 import { mineTick, mineArrive, mineInteract, placeHemlock, placeTorch, mineBusy, crawlBlocked, mineStep, throwCoal, mineEmptyA, banked, carried } from './mine';
 import { MineMap } from '../ui/mineMap';
 import { isDeepSeam, isMineMap, MINE_LEVELS, MINERS } from '../data/mine';
@@ -1504,8 +1504,8 @@ export class Game {
     // Tidewater: with the skiff, open water and flooded flats are rowable.
     if (this.cur.blocked(nx, ny, this.hasWaders()) && !rowable(this, nx, ny)) {
       if (p.bumpCd <= 0) { sfx.bump(); p.bumpCd = 0.45; }
-      if (WADE_GROUND.has(this.cur.ground(nx, ny))) this.notice('The water is deep, cold muck. You need Bog Waders to wade through (Caleb\'s Outfitter in town).');
-      else if (this.cur.ground(nx, ny) === T.CLIFF) this.notice((this.cur.def.climbs ?? []).some((c) => c.x === nx && ny < c.bottom && ny > c.top) ? 'A sheer rock face with an old rope pitch. Face it and press A.' : 'A sheer rock face. Look for stone steps or a switchback trail.');
+      const why = gateRefusal(this, nx, ny);
+      if (why) this.notice(why);
       p.chain = false;
       return;
     }

@@ -355,8 +355,16 @@ function goHome(game: Game): void {
     leftover += v;
     sold.push(`${n} ${ITEMS[id]?.name ?? id}`);
   }
-  // Nothing regional makes it home in the bag either (it shouldn't be there, but be sure).
-  for (const store of [game.inv, game.storage]) for (const id of REGIONAL_ITEM_IDS) { const n = store.count(id); if (n) { store.remove(id, n); leftover += Math.floor((ITEMS[id]?.price ?? 0) * LEFTOVER_RATE) * n; } }
+  // Nothing regional makes it home in the bag or any store either (it shouldn't be there, but be sure).
+  for (const store of [game.inv, game.storage, game.pantry, game.cellar]) for (const id of REGIONAL_ITEM_IDS) { const n = store.count(id); if (n) { store.remove(id, n); leftover += Math.floor((ITEMS[id]?.price ?? 0) * LEFTOVER_RATE) * n; } }
+  // Nor in the shipping bin: the conductor buys those off you on the train as well.
+  for (const st of game.shipped) {
+    if (!REGIONAL_ITEM_IDS.has(st.id) || !st.n) continue;
+    leftover += Math.floor((ITEMS[st.id]?.price ?? 0) * LEFTOVER_RATE) * st.n;
+    sold.push(`${st.n} ${ITEMS[st.id]?.name ?? st.id}`);
+    st.n = 0;
+  }
+  game.shipped = game.shipped.filter((st) => st.n > 0);
   game.gold += leftover;
   const fee = Math.min(game.gold, t.owed);
   game.gold -= fee;

@@ -121,7 +121,7 @@ export function buildPineTrail(): MapDef {
   b.sign(37, 74, 'PINE TRAIL. Rustling clover hides Jackalopes by day. Keep Wild Clover handy.');
   b.sign(72, 62, 'EAST: Pine Hollow Town. Diner, Outfitter & the Historical Society.');
   b.sign(46, 31, "APPLE GROVE. Shake a tree for heirloom apples. Something small steals them at dusk...");
-  b.sign(14, 39, 'SHORTCUT. A deadfall has come down across the old path. Caleb says a Wrought-Iron Axe from his forge would clear it.');
+  b.sign(14, 39, 'SHORTCUT. A heavy deadfall lies across the old path, and a boulder blocks the next branch. Caleb says a Wrought-Iron Axe and a Wrought-Iron Pickaxe from his forge would clear them.');
 
   const forage = b.collect((x, y) => (b.g(x, y) === T.GRASS || b.g(x, y) === T.CLOVER) && b.free(x, y) && !inOrchard(x, y) && nearTree(b, x, y));
   const appleSpots = b.collect((x, y) => inOrchard(x, y) && b.free(x, y) && b.neighbors4(x, y, (_g, o) => o === O.APPLE_TREE));

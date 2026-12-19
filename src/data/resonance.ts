@@ -91,7 +91,7 @@ export interface AltarDef {
 export const ALTARS: readonly AltarDef[] = [
   {
     id: 'town', map: 'PINE_HOLLOW_TOWN', at: [37, 10], name: 'Wayside Altar', boon: 'calm',
-    takes: ['wild_honeycomb', 'wild_apple', 'cranberries', 'pawpaw', 'persimmon', 'pear', 'peach', 'blackberry', 'wild_blueberry'],
+    takes: ['wild_honeycomb', 'wild_apple', 'cranberries', 'pawpaw', 'persimmon', 'pear', 'peach', 'blackberry'],
     takesText: 'honeycomb or fruit',
     dormant: 'A knee-high fieldstone table behind the Historical Society, half sunk in clover. Someone scratched a moth into the top a long time ago. There are old wax drips in the moth\'s wings.',
     awake: 'The Wayside Altar. The moth scratched into the top is filled with fresh wax, and the clover around it grows in a ring.',
