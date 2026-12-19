@@ -157,8 +157,8 @@ export function drawLiving(game: Game, g: CanvasRenderingContext2D, v: View): vo
   if (m.id === 'PINE_HOLLOW_TOWN') town(game, g, cx, cy, wet);
   if (SOAR_MAPS.has(m.id) && day && !wet) soar(g, cx, cy);
   if (m.id === 'RADIO_RIDGE_AND_CROSSROADS') guyWires(game, g, cx, cy, false);
-  wind(game, g, season, wet, day);
-  if (FOGGY_MAPS.has(m.id) && (w === 'FOG' || mins < 450 || (mins > 1110 && mins < 1230))) fogTendrils(game, g, w === 'FOG' ? 1 : 0.55);
+  wind(game, g, cx, cy, season, wet, day);
+  if (FOGGY_MAPS.has(m.id) && (w === 'FOG' || mins < 450 || (mins > 1110 && mins < 1230))) fogTendrils(game, g, cx, cy, w === 'FOG' ? 1 : 0.55);
 }
 
 function perch(g: CanvasRenderingContext2D, key: number, x: number, y: number, d: number, gull: boolean, h: number): void {
@@ -314,8 +314,8 @@ function guyWires(game: Game, g: CanvasRenderingContext2D, cx: number, cy: numbe
   }
 }
 
-/** Screen-space drift on the wind: by season and place. */
-function wind(game: Game, g: CanvasRenderingContext2D, season: number, wet: boolean, day: boolean): void {
+/** Drift on the wind: anchored to the map (wrapping around the view), by season and place. */
+function wind(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, season: number, wet: boolean, day: boolean): void {
   const id = game.cur.id;
   const W = game.w + 20, H = game.h + 20;
   const gust = Math.sin(lt * 0.15) * 0.5 + 0.8;
@@ -336,8 +336,8 @@ function wind(game: Game, g: CanvasRenderingContext2D, season: number, wet: bool
     if (!spend()) return;
     seed++;
     const s1 = hash2(seed, 11, 611), s2 = hash2(seed, 13, 612);
-    const xx = ((s1 * 997 + lt * k.speed * gust * (0.7 + s2 * 0.6)) % W + W) % W - 10;
-    const yy = ((s2 * 701 + lt * k.fall + Math.sin(lt * 1.2 + seed) * 6) % H + H) % H - 10;
+    const xx = (((s1 * 997 + lt * k.speed * gust * (0.7 + s2 * 0.6) - cx) % W) + W) % W - 10;
+    const yy = (((s2 * 701 + lt * k.fall + Math.sin(lt * 1.2 + seed) * 6 - cy) % H) + H) % H - 10;
     const c = k.c[seed % k.c.length];
     if (k.size === 'leaf') { const f = Math.floor(lt * 4 + seed) % 2; dot(g, xx, yy, c, f ? 2 : 1, f ? 1 : 2); }
     else if (k.size === 'fluff') { g.globalAlpha = 0.8; dot(g, xx, yy, c); dot(g, xx - 1, yy, c); dot(g, xx, yy - 1, c); g.globalAlpha = 1; }
@@ -347,13 +347,14 @@ function wind(game: Game, g: CanvasRenderingContext2D, season: number, wet: bool
   }
 }
 
-/** Long low fog tendrils that drift across the view. */
-function fogTendrils(game: Game, g: CanvasRenderingContext2D, k: number): void {
+/** Long low fog tendrils that drift across the map, anchored to it rather than the screen. */
+function fogTendrils(game: Game, g: CanvasRenderingContext2D, cx: number, cy: number, k: number): void {
   g.fillStyle = hex(P.FOG);
+  const W = game.w + 160, H = game.h;
   for (let n = 0; n < 6; n++) {
     const s = hash2(n, 3, 621);
-    const y = ((s * game.h * 1.3 + Math.sin(lt * 0.05 + n) * 12) % game.h);
-    const x = ((lt * (5 + s * 6) + s * 800) % (game.w + 160)) - 140;
+    const y = (((s * game.h * 1.3 + Math.sin(lt * 0.05 + n) * 12 - cy) % H) + H) % H;
+    const x = ((((lt * (5 + s * 6) + s * 800 - cx) % W) + W) % W) - 140;
     g.globalAlpha = 0.1 * k;
     g.fillRect(Math.round(x), Math.round(y), 120, 5);
     g.fillRect(Math.round(x + 18), Math.round(y - 3), 70, 3);
@@ -412,11 +413,12 @@ export function drawLivingTop(game: Game, g: CanvasRenderingContext2D, v: View):
   }
   const w = game.weatherNow();
   if (BAT_MAPS.has(m.id) && season < 3 && (ph === 'dusk' || ph === 'night') && w !== 'RAIN' && w !== 'STORM') {
+    const W = game.w + 80, H = game.h + 60;
     for (let n = 0; n < 4; n++) {
       const s = hash2(n, 5, 641);
       const t = lt * (0.9 + s * 0.5) + s * 40;
-      const bxx = game.w * (0.15 + 0.7 * s) + Math.sin(t) * 60 + Math.sin(t * 3.1) * 14;
-      const byy = game.h * 0.25 + Math.cos(t * 1.3) * 34 + Math.sin(t * 4.7) * 6 + n * 12;
+      const bxx = (((game.w * (0.15 + 0.7 * s) + Math.sin(t) * 60 + Math.sin(t * 3.1) * 14 - cx) % W) + W) % W - 40;
+      const byy = (((game.h * 0.25 + Math.cos(t * 1.3) * 34 + Math.sin(t * 4.7) * 6 + n * 12 - cy) % H) + H) % H;
       const f = Math.floor(lt * 14 + n) % 2;
       g.globalAlpha = 0.85;
       dot(g, bxx, byy, P.VOID, 2, 2); dot(g, bxx - 3, byy - f, P.VOID, 3, 1); dot(g, bxx + 2, byy - f, P.VOID, 3, 1);

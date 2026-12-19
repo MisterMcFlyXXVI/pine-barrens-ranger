@@ -170,13 +170,17 @@ export function drawAmbient(game: Game, g: CanvasRenderingContext2D, v: View): v
     }
   }
 
-  // Canada geese crossing the sky in spring and fall, in a loose V.
+  // Canada geese crossing the sky in spring and fall, in a loose V. Their path is
+  // anchored to the map (wrapping around the view), not the screen, so their speed
+  // does not depend on which way the player travels.
   if ((season === 0 || season === 2) && (phase === 'day' || phase === 'dusk') && w !== 'RAIN' && w !== 'STORM' && w !== 'SNOW' && w !== 'FOG') {
     const cycle = 46;
     const k = (time % cycle) / cycle;
     if (k < 0.32) {
       const dir = season === 0 ? 1 : -1;
-      const lead = dir > 0 ? -24 + (k / 0.32) * (game.w + 48) : game.w + 24 - (k / 0.32) * (game.w + 48);
+      const span = game.w + 96, p = k / 0.32;
+      const wx = dir > 0 ? -48 + p * span : span - 48 - p * span;
+      const lead = (((wx - cx) % span) + span) % span - 48;
       const baseY = 26 + Math.sin(time * 0.7) * 8;
       for (let i = 0; i < 7; i++) {
         const rank = Math.ceil(i / 2), side = i === 0 ? 0 : (i % 2 ? -1 : 1);
@@ -190,14 +194,17 @@ export function drawAmbient(game: Game, g: CanvasRenderingContext2D, v: View): v
     }
   }
 
-  // Leaves drifting down in the fall (screen-space, gently looping).
+  // Leaves drifting down in the fall: anchored to the map, wrapping around the view.
   if (season === 2 && !wet) {
     const n = m.id === 'PINE_HOLLOW_TOWN' ? 6 : 14;
+    const spanW = game.w + 20, spanH = game.h + 20;
     for (let k = 0; k < n; k++) {
       const s1 = hash2(k, 3, 91), s2 = hash2(k, 7, 92);
       const fall = 14 + s2 * 12;
-      const yy = ((s1 * 400 + time * fall) % (game.h + 20)) - 10;
-      const xx = ((s2 * 600 + time * 9 + Math.sin(time * 1.4 + k) * 10) % (game.w + 20)) - 10;
+      const wy = s1 * 400 + time * fall;
+      const wx = s2 * 600 + time * 9 + Math.sin(time * 1.4 + k) * 10;
+      const yy = ((((wy - cy) % spanH) + spanH) % spanH) - 10;
+      const xx = ((((wx - cx) % spanW) + spanW) % spanW) - 10;
       const c = [P.AMBER, P.RUST, P.CRAN, P.LANTERN][k % 4];
       const flip = Math.floor(time * 3 + k) % 2;
       dot(g, xx, yy, c, flip ? 2 : 1, flip ? 1 : 2);
