@@ -57,6 +57,14 @@ export class Input {
     if (s.size === 0) this.dirOrder = this.dirOrder.filter((d) => d !== a);
   }
 
+  /** Drop every keyboard-held action (touch holders stay). Used when the browser may have swallowed a key-up. */
+  releaseKeys(match: (code: string) => boolean = () => true): void {
+    for (const [a, s] of this.holders) {
+      for (const src of [...s]) if (src.startsWith('k:') && match(src.slice(2))) s.delete(src);
+      if (s.size === 0) this.dirOrder = this.dirOrder.filter((d) => d !== a);
+    }
+  }
+
   releaseAll(): void {
     this.holders.clear();
     this.dirOrder = [];
