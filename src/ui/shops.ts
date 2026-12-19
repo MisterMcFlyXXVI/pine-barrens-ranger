@@ -54,6 +54,8 @@ export abstract class ListMenu implements Overlay {
   tabs(): string[] { return []; }
   footer(): string { return 'A: SELECT  B: CLOSE'; }
   showGold(): boolean { return true; }
+  /** An optional on/off filter chip in the title row (V on the keyboard, or a tap). */
+  protected filterChip(): { label: string; on: boolean; toggle: () => void } | null { return null; }
 
   /** Characters that fit on a row's label / sub line (rows clip; the detail box shows the rest). */
   private rowChars(w: number, row: Row): { label: number; sub: number } {
@@ -73,7 +75,7 @@ export abstract class ListMenu implements Overlay {
     return out;
   }
 
-  private layout(game: Game): Rect & { rows: Rect[]; tabs: Rect[]; visible: number; rowH: number; detailLines: number; detailRect: Rect } {
+  private layout(game: Game): Rect & { rows: Rect[]; tabs: Rect[]; visible: number; rowH: number; detailLines: number; detailRect: Rect; chip: Rect | null } {
     const w = Math.min(game.w - 8, 250);
     const rowH = 18;
     const hasTabs = this.tabs().length > 0;
@@ -97,7 +99,11 @@ export abstract class ListMenu implements Overlay {
       return r;
     });
     const detailRect = { x: x + 4, y: y + h - 17 - detailLines * 7, w: w - 8, h: detailLines * 7 + 3 };
-    return { x, y, w, h, rows, tabs, visible, rowH, detailLines, detailRect };
+    const fc = this.filterChip();
+    const goldW = this.showGold() ? `${game.gold}G`.length * 4 + 4 : 0;
+    const chipW = fc ? fc.label.length * 4 + 6 : 0;
+    const chip = fc ? { x: x + w - 5 - goldW - chipW, y: y + 3, w: chipW, h: 9 } : null;
+    return { x, y, w, h, rows, tabs, visible, rowH, detailLines, detailRect, chip };
   }
 
   update(game: Game): void {
@@ -111,9 +117,12 @@ export abstract class ListMenu implements Overlay {
     if (inp.repeat('down')) { this.cursor = (this.cursor + 1) % n; sfx.blip(); }
     let go = inp.pressed('a');
     const L = this.layout(game);
+    const fc = this.filterChip();
+    if (fc && inp.pressed('split')) { fc.toggle(); this.cursor = 0; this.scroll = 0; sfx.blip(); return; }
     const curRow = rows[this.cursor];
     if (curRow?.alt && inp.pressed('dex')) { curRow.alt(); return; }
     for (const t of inp.taps) {
+      if (fc && L.chip && inRect(L.chip, t.x, t.y)) { fc.toggle(); this.cursor = 0; this.scroll = 0; sfx.blip(); return; }
       if (curRow?.alt && this.altRect && inRect(this.altRect, t.x, t.y)) { curRow.alt(); return; }
       // Tap the description box: open the selected entry's full text.
       const cur = rows[this.cursor];
@@ -144,6 +153,11 @@ export abstract class ListMenu implements Overlay {
     panel(g, L.x, L.y, L.w, L.h, 'paper');
     drawText(g, this.title(game), L.x + 5, L.y + 5, P.CRAN);
     if (this.showGold()) drawTextRight(g, `${game.gold}G`, L.x + L.w - 5, L.y + 5, P.RUST);
+    const fc = this.filterChip();
+    if (fc && L.chip) {
+      g.fillStyle = hex(fc.on ? P.FOREST : P.AMBER); g.fillRect(L.chip.x, L.chip.y, L.chip.w, L.chip.h);
+      drawTextCentered(g, fc.label, L.chip.x + L.chip.w / 2, L.chip.y + 2, fc.on ? P.LANTERN : P.RUST);
+    }
     this.tabs().forEach((t, i) => {
       const r = L.tabs[i], sel = i === this.tab;
       g.fillStyle = hex(sel ? P.CRAN : P.AMBER); g.fillRect(r.x, r.y, r.w, r.h);
@@ -271,8 +285,13 @@ export class GearMenu extends ListMenu {
 
 /** Porch Workbench (crafting; seeds are SeedCatalogMenu) or, with station 'stove', the cabin stove (cooking). */
 export class CraftMenu extends ListMenu {
+  /** "Can make now" filter; remembered between visits to either station this session. */
+  private static makeableOnly = false;
   constructor(private readonly station: 'workbench' | 'stove' = 'workbench', private readonly kitchen = false) { super(); }
   override tabs(): string[] { return this.station === 'stove' ? ['COOK', 'LIST'] : ['CRAFT', 'HOME', 'BLUEPRINTS', 'LIST']; }
+  protected override filterChip() {
+    return { label: 'V: CAN MAKE', on: CraftMenu.makeableOnly, toggle: () => { CraftMenu.makeableOnly = !CraftMenu.makeableOnly; } };
+  }
   title(): string { return this.station === 'stove' ? 'CABIN STOVE' : 'PORCH WORKBENCH'; }
   private tabName(): string { return this.tabs()[this.tab] ?? ''; }
   override footer(): string {
@@ -316,6 +335,17 @@ export class CraftMenu extends ListMenu {
     }));
   }
   rows(game: Game): Row[] {
+    const all = this.allRows(game);
+    if (!CraftMenu.makeableOnly) return all;
+    // Every dimmed row is one you can't make right now: missing materials, locked, owned, built or blocked.
+    const can = all.filter((r) => !r.dim);
+    if (can.length) return can;
+    const list = this.tabName() === 'LIST' && !listStatus(game).length;
+    if (list) return all;
+    return [{ label: 'NOTHING YOU CAN MAKE YET', sub: 'GATHER MORE, OR TURN OFF CAN MAKE', dim: true,
+      desc: 'Nothing on this tab is ready with what is in your bag, the Storage Crate and the pantry. Press V (or tap CAN MAKE) to see every recipe again.' }];
+  }
+  private allRows(game: Game): Row[] {
     if (this.tabName() === 'LIST') return this.listRows(game);
     const taughtRow = (r: Recipe): Row => game.progress.flags.has(r.taught!.flag) ? this.recipeRow(game, r)
       : { icon: r.out, label: `??? ${ITEMS[r.out].name}`, sub: `TAUGHT BY ${r.taught!.by}`, right: 'LOCKED', dim: true, desc: `A folk recipe. Get to know ${r.taught!.by.split(' ').map((w) => w[0] + w.slice(1).toLowerCase()).join(' ')} and you might be shown how.` };

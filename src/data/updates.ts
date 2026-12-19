@@ -15,9 +15,10 @@ export interface GameUpdate {
 }
 
 export const UPDATE: GameUpdate = {
-  id: '2027-06-cinderbank-audit',
-  kicker: 'CINDERBANK, BARRENS FASNACHT, NEW #11 & #35, AND ACT II',
+  id: '2027-06-cinderbank-audit-can-make',
+  kicker: 'CAN MAKE FILTER, CINDERBANK, BARRENS FASNACHT, NEW #11 & #35, AND ACT II',
   notes: [
+    'The Porch Workbench and the cabin stove (including the Full Kitchen range) have a new CAN MAKE filter. Press V, or tap the chip beside your gold, to show only what you can make right now from your bag, the Storage Crate and the pantry. It works on every tab, and the menu remembers your choice.',
     'A third Rail Pass stop is open: CINDERBANK IN THE GORGE. Finish Tidewater\'s story (or reach Act IV) and Artie will put the old coal-gorge branch back on the ticket board. Ride down to the depot, the empty company store and the boarded tenant houses; walk north into the gorge to find the river trestle, the No. 2 tipple, the sealed drift and the Overlook above the town.',
     'Ada Redfern, depot agent and archivist, keeps the waiting-room stove lit and a ledger of everything the gorge keeps. Meet her at her table in the depot; she will explain the town, the kit and the ledger. Your cot is by the stove, and she runs the darkroom in the back room of the company store.',
     'The company store buys what the gorge grows at full price: wild ramps, serviceberries, pawpaws, black walnuts, river glass, old railroad spikes and, in winter, wintergreen berries. There is a new Depot Canvas Satchel for them, plus a Signal Lantern you can uncover from the kit tray in the gorge (once an hour) to call out the ghost-town creatures. It is also a new SIGNAL in encounters.',
