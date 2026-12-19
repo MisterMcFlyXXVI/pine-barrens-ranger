@@ -24,6 +24,8 @@ export class TouchControls {
   private dpadDirs = new Map<number, Dir | null>();
   private arms = new Map<Dir, HTMLElement>();
   private dpad!: HTMLElement;
+  /** Every touch control that tracks fingers, so a lost pointerup/cancel can be detected and healed. */
+  private groups: Array<{ node: HTMLElement; ids: () => number[]; drop: (id: number) => void }> = [];
 
   constructor(
     private readonly deck: HTMLElement,
@@ -54,6 +56,30 @@ export class TouchControls {
     // ...but let the account panel scroll.
     document.addEventListener('touchmove', (e) => { if (!(e.target instanceof Element && e.target.closest('.acct'))) stop(e); }, { passive: false });
     this.deck.addEventListener('touchstart', stop, { passive: false });
+
+    // iOS (above all as a Home Screen app) sometimes never delivers pointerup/pointercancel: a system swipe,
+    // the app switcher, a call or a notification takes the finger. The touch lists always say how many
+    // fingers are really down, so any touch event can drop holds that no finger is behind (the oldest first).
+    const heal = (e: TouchEvent) => this.reconcile(e.touches);
+    document.addEventListener('touchstart', heal, { capture: true, passive: true });
+    document.addEventListener('touchend', heal, { capture: true, passive: true });
+    document.addEventListener('touchcancel', heal, { capture: true, passive: true });
+    // Leaving the app with a finger down delivers nothing at all on return.
+    const dropAll = () => this.releaseAll();
+    window.addEventListener('blur', dropAll);
+    window.addEventListener('pagehide', dropAll);
+    window.addEventListener('pageshow', dropAll);
+    document.addEventListener('visibilitychange', dropAll);
+  }
+
+  /** Drop touch holds that have no finger on their control any more. */
+  private reconcile(touches: TouchList): void {
+    for (const g of this.groups) {
+      let n = 0;
+      for (let i = 0; i < touches.length; i++) { const t = touches[i].target; if (t instanceof Node && g.node.contains(t)) n++; }
+      const ids = g.ids();
+      for (let k = 0; k < ids.length - n; k++) g.drop(ids[k]);
+    }
   }
 
   setEnabled(on: boolean, remember: boolean): void {
@@ -116,12 +142,14 @@ export class TouchControls {
       e.preventDefault();
       this.setDpad(e.pointerId, dirFrom(e, this.dpadDirs.get(e.pointerId) ?? null));
     });
-    const end = (e: PointerEvent) => {
-      if (!this.dpadDirs.has(e.pointerId)) return;
-      this.setDpad(e.pointerId, null);
-      this.dpadDirs.delete(e.pointerId);
+    const dropDpad = (id: number) => {
+      if (!this.dpadDirs.has(id)) return;
+      this.setDpad(id, null);
+      this.dpadDirs.delete(id);
       if (this.dpadDirs.size === 0) dpad.classList.remove('engaged');
     };
+    this.groups.push({ node: dpad, ids: () => [...this.dpadDirs.keys()], drop: dropDpad });
+    const end = (e: PointerEvent) => dropDpad(e.pointerId);
     dpad.addEventListener('pointerup', end);
     dpad.addEventListener('pointercancel', end);
     dpad.addEventListener('lostpointercapture', end);
@@ -172,12 +200,14 @@ export class TouchControls {
       this.input.press(action, `t:${action}:${e.pointerId}`);
       buzz(10);
     });
-    const up = (e: PointerEvent) => {
-      if (!active.has(e.pointerId)) return;
-      active.delete(e.pointerId);
-      this.input.release(action, `t:${action}:${e.pointerId}`);
+    const drop = (id: number) => {
+      if (!active.has(id)) return;
+      active.delete(id);
+      this.input.release(action, `t:${action}:${id}`);
       if (active.size === 0) node.classList.remove('down');
     };
+    this.groups.push({ node, ids: () => [...active], drop });
+    const up = (e: PointerEvent) => drop(e.pointerId);
     node.addEventListener('pointerup', up);
     node.addEventListener('pointercancel', up);
     node.addEventListener('lostpointercapture', up);

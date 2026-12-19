@@ -27,8 +27,15 @@ const KEYMAP: Record<string, Action> = {
 export function bindKeyboard(input: Input, onGesture: () => void): void {
   // Let text fields (the account sign-in form) receive their keys untouched.
   const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+  // A key-up the browser never delivers leaves a direction (or Shift = run) "held" forever. The modifier
+  // flags on any key or pointer event are always current, so use them to drop a Shift whose key-up went missing.
+  const syncShift = (e: { shiftKey: boolean }) => { if (!e.shiftKey) input.releaseKeys((c) => c === 'ShiftLeft' || c === 'ShiftRight'); };
   window.addEventListener('keydown', (e) => {
-    if (typing(e)) return;
+    syncShift(e);
+    // macOS sends no key-up for keys released while Cmd is down, and Cmd+key shortcuts swallow them too:
+    // let go of everything so a direction can't stay stuck.
+    if (e.metaKey || e.key === 'Meta' || e.key === 'OS') input.releaseKeys();
+    if (typing(e)) { input.releaseKeys(); return; }
     // Leave browser shortcuts (Ctrl/Cmd+R, W, S, A, Q, Alt+...) to the browser.
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     onGesture();
@@ -42,10 +49,19 @@ export function bindKeyboard(input: Input, onGesture: () => void): void {
     input.press(a, `k:${e.code}`);
   });
   window.addEventListener('keyup', (e) => {
-    if (typing(e)) return;
+    // Always release, even from a text field: focus can move into one while a key is still down.
+    syncShift(e);
+    if (e.key === 'Meta' || e.key === 'OS') input.releaseKeys();
     const a = KEYMAP[e.code];
     if (a) input.release(a, `k:${e.code}`);
   });
+  window.addEventListener('pointerdown', (e) => syncShift(e));
+  window.addEventListener('pointermove', (e) => syncShift(e));
+  // Anything that can steal focus or the key-up: switching windows or tabs, a context menu, a page restore.
+  const dropKeys = () => input.releaseKeys();
   window.addEventListener('blur', () => input.releaseAll());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) input.releaseAll(); });
+  window.addEventListener('focus', dropKeys);
+  window.addEventListener('pagehide', dropKeys);
+  window.addEventListener('contextmenu', dropKeys);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) input.releaseAll(); else dropKeys(); });
 }
