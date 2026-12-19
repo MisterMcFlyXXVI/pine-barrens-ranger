@@ -348,7 +348,12 @@ let barrelLevel = 2;
 
 function objSprite(m: MapRuntime, o: number, x: number, y: number, time: number, night: boolean, rustling: boolean): Canv | null {
   const h = hash2(x, y, 3);
-  if (o >= O.FIRE_PIT && o <= O.MANNEQUIN && homeGame) return decoSprite(homeGame, o, x, y, time, night, season);
+  // Decos are spread through the object ids up to the mannequin; only return when decoSprite
+  // has art, so the other objects in that range (farm plants, machines, digs, props) fall through.
+  if (o >= O.FIRE_PIT && o <= O.MANNEQUIN && homeGame) {
+    const d = decoSprite(homeGame, o, x, y, time, night, season);
+    if (d) return d;
+  }
   if (o >= O.SPRINKLER && o <= O.CHEESE_PRESS) {
     if (o === O.BUTTER_CHURN || o === O.CHEESE_PRESS) return farmMachineSprite(o, artGame ? machineState(artGame, m.id, m.idx(x, y)) : 0);
     return farmSprite(artGame, m, o, x, y, time, season);
